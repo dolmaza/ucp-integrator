@@ -1,11 +1,14 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+# The stamp records which lockfile node_modules was installed from (see the dev CMD).
+RUN npm ci && cp package-lock.json node_modules/.lock-stamp
 
 FROM deps AS dev
 EXPOSE 5173
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+# Compose mounts the source over /app and keeps node_modules in a volume that outlives rebuilds,
+# so after a dependency change the volume can be stale: reinstall whenever the lockfile differs.
+CMD ["sh", "-c", "cmp -s package-lock.json node_modules/.lock-stamp || (npm ci && cp package-lock.json node_modules/.lock-stamp); exec npm run dev -- --host 0.0.0.0"]
 
 FROM deps AS build
 COPY . .
