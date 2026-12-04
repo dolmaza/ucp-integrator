@@ -1,17 +1,19 @@
 using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
+using UcpIntegrator.Api.EndToEndTests.Infrastructure;
 
 namespace UcpIntegrator.Api.EndToEndTests;
 
-public sealed class LivenessProbeTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+[Collection(ApiTestGroup.Name)]
+public sealed class LivenessProbeTests(ApiFactory factory)
 {
-    [Fact]
-    public async Task Alive_ReturnsHealthy()
+    [Theory]
+    [InlineData("/alive")]
+    [InlineData("/health")]
+    public async Task Probe_IsAnonymousAndHealthy(string path)
     {
         using var client = factory.CreateClient();
 
-        var response = await client.GetAsync(new Uri("/alive", UriKind.Relative));
+        var response = await client.GetAsync(new Uri(path, UriKind.Relative));
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         (await response.Content.ReadAsStringAsync()).Should().Be("Healthy");
