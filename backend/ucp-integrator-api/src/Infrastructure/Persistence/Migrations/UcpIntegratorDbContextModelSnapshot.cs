@@ -184,6 +184,152 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                     b.ToTable("admin_user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("UcpIntegrator.Domain.Connectors.Connector", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int?>("ActiveVersionNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("active_version_number");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.HasKey("Id")
+                        .HasName("pk_connectors");
+
+                    b.ToTable("connectors", (string)null);
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Domain.Connectors.ConnectorVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int?>("BasedOn")
+                        .HasColumnType("integer")
+                        .HasColumnName("based_on");
+
+                    b.Property<Guid>("ConnectorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("connector_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Definition")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("definition");
+
+                    b.Property<int>("DefinitionRevision")
+                        .HasColumnType("integer")
+                        .HasColumnName("definition_revision");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("TestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("tested_at");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_connector_versions");
+
+                    b.HasIndex("ConnectorId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_connector_versions_connector_id_number");
+
+                    b.ToTable("connector_versions", (string)null);
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Infrastructure.Connectors.Persistence.StoredTestRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("DefinitionRevision")
+                        .HasColumnType("integer")
+                        .HasColumnName("definition_revision");
+
+                    b.Property<DateTimeOffset>("FinishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finished_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.PrimitiveCollection<string[]>("OperationKeys")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("operation_keys");
+
+                    b.Property<bool>("Passed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("passed");
+
+                    b.Property<string>("Results")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("results");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<Guid>("VersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("version_id");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("version_number");
+
+                    b.HasKey("Id")
+                        .HasName("pk_connector_test_runs");
+
+                    b.HasIndex("VersionId", "StartedAt")
+                        .HasDatabaseName("ix_connector_test_runs_version_id_started_at");
+
+                    b.ToTable("connector_test_runs", (string)null);
+                });
+
             modelBuilder.Entity("UcpIntegrator.Infrastructure.Identity.AdminUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -322,6 +468,38 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                     b.ToTable("refresh_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("UcpIntegrator.Infrastructure.Security.KeyVault.VaultSecret", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("name");
+
+                    b.Property<byte[]>("Ciphertext")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("ciphertext");
+
+                    b.Property<byte[]>("Nonce")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("nonce");
+
+                    b.Property<byte[]>("Tag")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("tag");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Name")
+                        .HasName("pk_vault_secrets");
+
+                    b.ToTable("vault_secrets", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
@@ -379,6 +557,26 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_admin_user_tokens_admin_users_user_id");
                 });
 
+            modelBuilder.Entity("UcpIntegrator.Domain.Connectors.ConnectorVersion", b =>
+                {
+                    b.HasOne("UcpIntegrator.Domain.Connectors.Connector", null)
+                        .WithMany("Versions")
+                        .HasForeignKey("ConnectorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_connector_versions_connectors_connector_id");
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Infrastructure.Connectors.Persistence.StoredTestRun", b =>
+                {
+                    b.HasOne("UcpIntegrator.Domain.Connectors.ConnectorVersion", null)
+                        .WithMany()
+                        .HasForeignKey("VersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_connector_test_runs_connector_versions_version_id");
+                });
+
             modelBuilder.Entity("UcpIntegrator.Infrastructure.Identity.RefreshTokens.RefreshToken", b =>
                 {
                     b.HasOne("UcpIntegrator.Infrastructure.Identity.AdminUser", null)
@@ -387,6 +585,11 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_refresh_tokens_admin_users_user_id");
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Domain.Connectors.Connector", b =>
+                {
+                    b.Navigation("Versions");
                 });
 #pragma warning restore 612, 618
         }

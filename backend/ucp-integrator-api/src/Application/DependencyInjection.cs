@@ -3,6 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using UcpIntegrator.Application.Abstractions.Messaging;
 using UcpIntegrator.Application.Auth;
 using UcpIntegrator.Application.Behaviors;
+using UcpIntegrator.Application.Connectors.Diagnostics;
+using UcpIntegrator.Application.Connectors.Testing;
 
 namespace UcpIntegrator.Application;
 
@@ -12,6 +14,8 @@ public static class DependencyInjection
     {
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
         services.AddScoped<SessionIssuer>();
+        services.AddScoped<DefinitionDiagnostics>();
+        services.AddScoped<TestRunner>();
 
         return services
             .AddHandlers(typeof(ICommandHandler<>), typeof(ValidatingCommandHandler<>))

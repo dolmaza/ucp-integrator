@@ -1,0 +1,3 @@
+namespace UcpIntegrator.Application.Connectors.Queries.ListConnectorTemplates;
+
+public sealed record ListConnectorTemplatesQuery;

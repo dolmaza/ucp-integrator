@@ -1,0 +1,2980 @@
+{
+  "key": "mock-shop",
+  "name": "Mock shop (Generic REST)",
+  "description": "The bundled reference shop: a WooCommerce-like REST API with snake_case JSON, decimal GEL prices and an API key. Every operation and payment path is mapped, so it is also a worked example.",
+  "definition": {
+    "baseUrl": "${MOCK_SHOP_URL}/api/v1",
+    "auth": {
+      "scheme": "apiKey",
+      "secretRef": "mock-shop-api-key",
+      "headerName": "X-Api-Key"
+    },
+    "variables": {
+      "currency": "GEL"
+    },
+    "paymentPaths": [
+      "hostedPage",
+      "walletToken",
+      "cashOnDelivery",
+      "savedToken"
+    ],
+    "operations": {
+      "catalog.search": {
+        "method": "GET",
+        "path": "/products",
+        "response": {
+          "fields": {
+            "items": {
+              "path": "$.data[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.id"
+                  },
+                  "title": {
+                    "path": "$.name"
+                  },
+                  "price": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.price",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "path": "$.currency"
+                      }
+                    }
+                  },
+                  "available": {
+                    "path": "$.in_stock"
+                  },
+                  "description": {
+                    "path": "$.description"
+                  },
+                  "url": {
+                    "path": "$.permalink"
+                  },
+                  "imageUrls": {
+                    "path": "$.images[*]",
+                    "items": {
+                      "path": "$"
+                    }
+                  },
+                  "compareAtPrice": {
+                    "path": "$.regular_price",
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ vars.currency }}"
+                      }
+                    }
+                  },
+                  "stockQuantity": {
+                    "path": "$.stock"
+                  },
+                  "category": {
+                    "path": "$.category"
+                  },
+                  "sku": {
+                    "path": "$.sku"
+                  }
+                }
+              }
+            },
+            "nextCursor": {
+              "template": "{{ if root.meta.page < root.meta.total_pages }}{{ root.meta.page + 1 }}{{ end }}"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "query": {
+          "q": "{{ input.query }}",
+          "category": "{{ input.category }}",
+          "lang": "{{ input.locale }}",
+          "page": "{{ input.cursor ?? 1 }}",
+          "per_page": "{{ input.pageSize }}"
+        }
+      },
+      "catalog.lookup": {
+        "method": "GET",
+        "path": "/products/batch",
+        "response": {
+          "fields": {
+            "items": {
+              "path": "$.data[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.id"
+                  },
+                  "title": {
+                    "path": "$.name"
+                  },
+                  "price": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.price",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "path": "$.currency"
+                      }
+                    }
+                  },
+                  "available": {
+                    "path": "$.in_stock"
+                  },
+                  "description": {
+                    "path": "$.description"
+                  },
+                  "url": {
+                    "path": "$.permalink"
+                  },
+                  "imageUrls": {
+                    "path": "$.images[*]",
+                    "items": {
+                      "path": "$"
+                    }
+                  },
+                  "compareAtPrice": {
+                    "path": "$.regular_price",
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ vars.currency }}"
+                      }
+                    }
+                  },
+                  "stockQuantity": {
+                    "path": "$.stock"
+                  },
+                  "category": {
+                    "path": "$.category"
+                  },
+                  "sku": {
+                    "path": "$.sku"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "query": {
+          "ids": "{{ input.ids | array.join \",\" }}",
+          "lang": "{{ input.locale }}"
+        }
+      },
+      "cart.create": {
+        "method": "POST",
+        "path": "/carts",
+        "response": {
+          "fields": {
+            "ref": {
+              "path": "$.token"
+            },
+            "currency": {
+              "path": "$.currency"
+            },
+            "lines": {
+              "path": "$.items[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.key"
+                  },
+                  "productId": {
+                    "path": "$.product_id"
+                  },
+                  "title": {
+                    "path": "$.name"
+                  },
+                  "quantity": {
+                    "path": "$.quantity"
+                  },
+                  "unitPrice": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.unit_price",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  },
+                  "lineTotal": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.line_total",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "subtotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.subtotal",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "discountTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.discount",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "shippingTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.shipping",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "taxTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.tax",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "discounts": {
+              "path": "$.coupons[*]",
+              "items": {
+                "fields": {
+                  "code": {
+                    "path": "$.code"
+                  },
+                  "amount": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.discount",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "buyer": {
+              "path": "$.customer",
+              "fields": {
+                "fullName": {
+                  "path": "$.name"
+                },
+                "email": {
+                  "path": "$.email"
+                },
+                "phone": {
+                  "path": "$.phone"
+                },
+                "personalId": {
+                  "path": "$.personal_id"
+                }
+              }
+            },
+            "shippingAddress": {
+              "path": "$.shipping_address",
+              "fields": {
+                "line1": {
+                  "path": "$.address1"
+                },
+                "line2": {
+                  "path": "$.address2"
+                },
+                "city": {
+                  "path": "$.city"
+                },
+                "countryCode": {
+                  "path": "$.country"
+                },
+                "fullName": {
+                  "path": "$.name"
+                },
+                "phone": {
+                  "path": "$.phone"
+                },
+                "region": {
+                  "path": "$.state"
+                },
+                "district": {
+                  "path": "$.district"
+                },
+                "postalCode": {
+                  "path": "$.postcode"
+                },
+                "landmark": {
+                  "path": "$.landmark"
+                }
+              }
+            },
+            "selectedFulfillmentOptionId": {
+              "path": "$.shipping_method"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "body": "{ \"currency\": {{ input.currency | object.to_json }} }"
+      },
+      "cart.get": {
+        "method": "GET",
+        "path": "/carts/{{ input.cartRef }}",
+        "response": {
+          "fields": {
+            "ref": {
+              "path": "$.token"
+            },
+            "currency": {
+              "path": "$.currency"
+            },
+            "lines": {
+              "path": "$.items[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.key"
+                  },
+                  "productId": {
+                    "path": "$.product_id"
+                  },
+                  "title": {
+                    "path": "$.name"
+                  },
+                  "quantity": {
+                    "path": "$.quantity"
+                  },
+                  "unitPrice": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.unit_price",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  },
+                  "lineTotal": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.line_total",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "subtotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.subtotal",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "discountTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.discount",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "shippingTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.shipping",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "taxTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.tax",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "discounts": {
+              "path": "$.coupons[*]",
+              "items": {
+                "fields": {
+                  "code": {
+                    "path": "$.code"
+                  },
+                  "amount": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.discount",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "buyer": {
+              "path": "$.customer",
+              "fields": {
+                "fullName": {
+                  "path": "$.name"
+                },
+                "email": {
+                  "path": "$.email"
+                },
+                "phone": {
+                  "path": "$.phone"
+                },
+                "personalId": {
+                  "path": "$.personal_id"
+                }
+              }
+            },
+            "shippingAddress": {
+              "path": "$.shipping_address",
+              "fields": {
+                "line1": {
+                  "path": "$.address1"
+                },
+                "line2": {
+                  "path": "$.address2"
+                },
+                "city": {
+                  "path": "$.city"
+                },
+                "countryCode": {
+                  "path": "$.country"
+                },
+                "fullName": {
+                  "path": "$.name"
+                },
+                "phone": {
+                  "path": "$.phone"
+                },
+                "region": {
+                  "path": "$.state"
+                },
+                "district": {
+                  "path": "$.district"
+                },
+                "postalCode": {
+                  "path": "$.postcode"
+                },
+                "landmark": {
+                  "path": "$.landmark"
+                }
+              }
+            },
+            "selectedFulfillmentOptionId": {
+              "path": "$.shipping_method"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "cart.setLines": {
+        "method": "PUT",
+        "path": "/carts/{{ input.cartRef }}/items",
+        "response": {
+          "fields": {
+            "ref": {
+              "path": "$.token"
+            },
+            "currency": {
+              "path": "$.currency"
+            },
+            "lines": {
+              "path": "$.items[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.key"
+                  },
+                  "productId": {
+                    "path": "$.product_id"
+                  },
+                  "title": {
+                    "path": "$.name"
+                  },
+                  "quantity": {
+                    "path": "$.quantity"
+                  },
+                  "unitPrice": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.unit_price",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  },
+                  "lineTotal": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.line_total",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "subtotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.subtotal",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "discountTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.discount",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "shippingTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.shipping",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "taxTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.tax",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "discounts": {
+              "path": "$.coupons[*]",
+              "items": {
+                "fields": {
+                  "code": {
+                    "path": "$.code"
+                  },
+                  "amount": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.discount",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "buyer": {
+              "path": "$.customer",
+              "fields": {
+                "fullName": {
+                  "path": "$.name"
+                },
+                "email": {
+                  "path": "$.email"
+                },
+                "phone": {
+                  "path": "$.phone"
+                },
+                "personalId": {
+                  "path": "$.personal_id"
+                }
+              }
+            },
+            "shippingAddress": {
+              "path": "$.shipping_address",
+              "fields": {
+                "line1": {
+                  "path": "$.address1"
+                },
+                "line2": {
+                  "path": "$.address2"
+                },
+                "city": {
+                  "path": "$.city"
+                },
+                "countryCode": {
+                  "path": "$.country"
+                },
+                "fullName": {
+                  "path": "$.name"
+                },
+                "phone": {
+                  "path": "$.phone"
+                },
+                "region": {
+                  "path": "$.state"
+                },
+                "district": {
+                  "path": "$.district"
+                },
+                "postalCode": {
+                  "path": "$.postcode"
+                },
+                "landmark": {
+                  "path": "$.landmark"
+                }
+              }
+            },
+            "selectedFulfillmentOptionId": {
+              "path": "$.shipping_method"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "body": "{ \"items\": [{{ for line in input.lines }}{{ if !for.first }}, {{ end }}{ \"product_id\": {{ line.productId | string.to_int }}, \"quantity\": {{ line.quantity }} }{{ end }}] }"
+      },
+      "cart.setBuyer": {
+        "method": "PUT",
+        "path": "/carts/{{ input.cartRef }}/customer",
+        "response": {
+          "fields": {
+            "ref": {
+              "path": "$.token"
+            },
+            "currency": {
+              "path": "$.currency"
+            },
+            "lines": {
+              "path": "$.items[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.key"
+                  },
+                  "productId": {
+                    "path": "$.product_id"
+                  },
+                  "title": {
+                    "path": "$.name"
+                  },
+                  "quantity": {
+                    "path": "$.quantity"
+                  },
+                  "unitPrice": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.unit_price",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  },
+                  "lineTotal": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.line_total",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "subtotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.subtotal",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "discountTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.discount",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "shippingTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.shipping",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "taxTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.tax",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "discounts": {
+              "path": "$.coupons[*]",
+              "items": {
+                "fields": {
+                  "code": {
+                    "path": "$.code"
+                  },
+                  "amount": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.discount",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "buyer": {
+              "path": "$.customer",
+              "fields": {
+                "fullName": {
+                  "path": "$.name"
+                },
+                "email": {
+                  "path": "$.email"
+                },
+                "phone": {
+                  "path": "$.phone"
+                },
+                "personalId": {
+                  "path": "$.personal_id"
+                }
+              }
+            },
+            "shippingAddress": {
+              "path": "$.shipping_address",
+              "fields": {
+                "line1": {
+                  "path": "$.address1"
+                },
+                "line2": {
+                  "path": "$.address2"
+                },
+                "city": {
+                  "path": "$.city"
+                },
+                "countryCode": {
+                  "path": "$.country"
+                },
+                "fullName": {
+                  "path": "$.name"
+                },
+                "phone": {
+                  "path": "$.phone"
+                },
+                "region": {
+                  "path": "$.state"
+                },
+                "district": {
+                  "path": "$.district"
+                },
+                "postalCode": {
+                  "path": "$.postcode"
+                },
+                "landmark": {
+                  "path": "$.landmark"
+                }
+              }
+            },
+            "selectedFulfillmentOptionId": {
+              "path": "$.shipping_method"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "body": "{ \"name\": {{ input.buyer.fullName | object.to_json }}, \"email\": {{ input.buyer.email | object.to_json }}, \"phone\": {{ input.buyer.phone | object.to_json }}, \"personal_id\": {{ input.buyer.personalId | object.to_json }} }"
+      },
+      "cart.setShippingAddress": {
+        "method": "PUT",
+        "path": "/carts/{{ input.cartRef }}/shipping-address",
+        "response": {
+          "fields": {
+            "ref": {
+              "path": "$.token"
+            },
+            "currency": {
+              "path": "$.currency"
+            },
+            "lines": {
+              "path": "$.items[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.key"
+                  },
+                  "productId": {
+                    "path": "$.product_id"
+                  },
+                  "title": {
+                    "path": "$.name"
+                  },
+                  "quantity": {
+                    "path": "$.quantity"
+                  },
+                  "unitPrice": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.unit_price",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  },
+                  "lineTotal": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.line_total",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "subtotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.subtotal",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "discountTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.discount",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "shippingTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.shipping",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "taxTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.tax",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "discounts": {
+              "path": "$.coupons[*]",
+              "items": {
+                "fields": {
+                  "code": {
+                    "path": "$.code"
+                  },
+                  "amount": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.discount",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "buyer": {
+              "path": "$.customer",
+              "fields": {
+                "fullName": {
+                  "path": "$.name"
+                },
+                "email": {
+                  "path": "$.email"
+                },
+                "phone": {
+                  "path": "$.phone"
+                },
+                "personalId": {
+                  "path": "$.personal_id"
+                }
+              }
+            },
+            "shippingAddress": {
+              "path": "$.shipping_address",
+              "fields": {
+                "line1": {
+                  "path": "$.address1"
+                },
+                "line2": {
+                  "path": "$.address2"
+                },
+                "city": {
+                  "path": "$.city"
+                },
+                "countryCode": {
+                  "path": "$.country"
+                },
+                "fullName": {
+                  "path": "$.name"
+                },
+                "phone": {
+                  "path": "$.phone"
+                },
+                "region": {
+                  "path": "$.state"
+                },
+                "district": {
+                  "path": "$.district"
+                },
+                "postalCode": {
+                  "path": "$.postcode"
+                },
+                "landmark": {
+                  "path": "$.landmark"
+                }
+              }
+            },
+            "selectedFulfillmentOptionId": {
+              "path": "$.shipping_method"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "body": "{ \"address1\": {{ input.address.line1 | object.to_json }}, \"address2\": {{ input.address.line2 | object.to_json }}, \"city\": {{ input.address.city | object.to_json }}, \"country\": {{ input.address.countryCode | object.to_json }}, \"phone\": {{ input.address.phone | object.to_json }}, \"state\": {{ input.address.region | object.to_json }}, \"district\": {{ input.address.district | object.to_json }}, \"postcode\": {{ input.address.postalCode | object.to_json }}, \"landmark\": {{ input.address.landmark | object.to_json }}, \"name\": {{ input.address.fullName ?? \"\" | object.to_json }} }"
+      },
+      "fulfillment.getOptions": {
+        "method": "GET",
+        "path": "/carts/{{ input.cartRef }}/shipping-methods",
+        "response": {
+          "fields": {
+            "options": {
+              "path": "$.methods[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.id"
+                  },
+                  "title": {
+                    "path": "$.name"
+                  },
+                  "kind": {
+                    "path": "$.type",
+                    "template": "{{ if value == \"pickup\" }}pickup{{ else }}shipping{{ end }}"
+                  },
+                  "price": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.cost",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ vars.currency }}"
+                      }
+                    }
+                  },
+                  "estimate": {
+                    "path": "$.eta"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "cart.selectFulfillmentOption": {
+        "method": "PUT",
+        "path": "/carts/{{ input.cartRef }}/shipping-method",
+        "response": {
+          "fields": {
+            "ref": {
+              "path": "$.token"
+            },
+            "currency": {
+              "path": "$.currency"
+            },
+            "lines": {
+              "path": "$.items[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.key"
+                  },
+                  "productId": {
+                    "path": "$.product_id"
+                  },
+                  "title": {
+                    "path": "$.name"
+                  },
+                  "quantity": {
+                    "path": "$.quantity"
+                  },
+                  "unitPrice": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.unit_price",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  },
+                  "lineTotal": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.line_total",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "subtotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.subtotal",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "discountTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.discount",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "shippingTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.shipping",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "taxTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.tax",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "discounts": {
+              "path": "$.coupons[*]",
+              "items": {
+                "fields": {
+                  "code": {
+                    "path": "$.code"
+                  },
+                  "amount": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.discount",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "buyer": {
+              "path": "$.customer",
+              "fields": {
+                "fullName": {
+                  "path": "$.name"
+                },
+                "email": {
+                  "path": "$.email"
+                },
+                "phone": {
+                  "path": "$.phone"
+                },
+                "personalId": {
+                  "path": "$.personal_id"
+                }
+              }
+            },
+            "shippingAddress": {
+              "path": "$.shipping_address",
+              "fields": {
+                "line1": {
+                  "path": "$.address1"
+                },
+                "line2": {
+                  "path": "$.address2"
+                },
+                "city": {
+                  "path": "$.city"
+                },
+                "countryCode": {
+                  "path": "$.country"
+                },
+                "fullName": {
+                  "path": "$.name"
+                },
+                "phone": {
+                  "path": "$.phone"
+                },
+                "region": {
+                  "path": "$.state"
+                },
+                "district": {
+                  "path": "$.district"
+                },
+                "postalCode": {
+                  "path": "$.postcode"
+                },
+                "landmark": {
+                  "path": "$.landmark"
+                }
+              }
+            },
+            "selectedFulfillmentOptionId": {
+              "path": "$.shipping_method"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "body": "{ \"method_id\": {{ input.optionId | object.to_json }} }"
+      },
+      "cart.applyDiscountCodes": {
+        "method": "POST",
+        "path": "/carts/{{ input.cartRef }}/coupons",
+        "response": {
+          "fields": {
+            "ref": {
+              "path": "$.token"
+            },
+            "currency": {
+              "path": "$.currency"
+            },
+            "lines": {
+              "path": "$.items[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.key"
+                  },
+                  "productId": {
+                    "path": "$.product_id"
+                  },
+                  "title": {
+                    "path": "$.name"
+                  },
+                  "quantity": {
+                    "path": "$.quantity"
+                  },
+                  "unitPrice": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.unit_price",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  },
+                  "lineTotal": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.line_total",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "subtotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.subtotal",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "discountTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.discount",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "shippingTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.shipping",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "taxTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.tax",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "discounts": {
+              "path": "$.coupons[*]",
+              "items": {
+                "fields": {
+                  "code": {
+                    "path": "$.code"
+                  },
+                  "amount": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.discount",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "template": "{{ root.currency }}"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "buyer": {
+              "path": "$.customer",
+              "fields": {
+                "fullName": {
+                  "path": "$.name"
+                },
+                "email": {
+                  "path": "$.email"
+                },
+                "phone": {
+                  "path": "$.phone"
+                },
+                "personalId": {
+                  "path": "$.personal_id"
+                }
+              }
+            },
+            "shippingAddress": {
+              "path": "$.shipping_address",
+              "fields": {
+                "line1": {
+                  "path": "$.address1"
+                },
+                "line2": {
+                  "path": "$.address2"
+                },
+                "city": {
+                  "path": "$.city"
+                },
+                "countryCode": {
+                  "path": "$.country"
+                },
+                "fullName": {
+                  "path": "$.name"
+                },
+                "phone": {
+                  "path": "$.phone"
+                },
+                "region": {
+                  "path": "$.state"
+                },
+                "district": {
+                  "path": "$.district"
+                },
+                "postalCode": {
+                  "path": "$.postcode"
+                },
+                "landmark": {
+                  "path": "$.landmark"
+                }
+              }
+            },
+            "selectedFulfillmentOptionId": {
+              "path": "$.shipping_method"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "body": "{ \"codes\": {{ input.codes | object.to_json }} }"
+      },
+      "order.placePending": {
+        "method": "POST",
+        "path": "/orders",
+        "response": {
+          "fields": {
+            "ref": {
+              "path": "$.id"
+            },
+            "status": {
+              "path": "$.status",
+              "template": "{{ case value }}{{ when \"on-hold\" }}onHold{{ when \"processing\" }}paid{{ else }}{{ value }}{{ end }}"
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.total",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "number": {
+              "path": "$.number"
+            },
+            "customerRef": {
+              "path": "$.customer_id"
+            },
+            "createdAt": {
+              "path": "$.created_at"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "body": "{ \"cart_token\": {{ input.cartRef | object.to_json }} }"
+      },
+      "order.get": {
+        "method": "GET",
+        "path": "/orders/{{ input.orderRef }}",
+        "response": {
+          "fields": {
+            "ref": {
+              "path": "$.id"
+            },
+            "status": {
+              "path": "$.status",
+              "template": "{{ case value }}{{ when \"on-hold\" }}onHold{{ when \"processing\" }}paid{{ else }}{{ value }}{{ end }}"
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.total",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "number": {
+              "path": "$.number"
+            },
+            "customerRef": {
+              "path": "$.customer_id"
+            },
+            "createdAt": {
+              "path": "$.created_at"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "order.cancel": {
+        "method": "POST",
+        "path": "/orders/{{ input.orderRef }}/cancel",
+        "response": {
+          "fields": {
+            "ref": {
+              "path": "$.id"
+            },
+            "status": {
+              "path": "$.status",
+              "template": "{{ case value }}{{ when \"on-hold\" }}onHold{{ when \"processing\" }}paid{{ else }}{{ value }}{{ end }}"
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.total",
+                  "template": "{{ value * 100 | math.round }}"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "number": {
+              "path": "$.number"
+            },
+            "customerRef": {
+              "path": "$.customer_id"
+            },
+            "createdAt": {
+              "path": "$.created_at"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "order.listForCustomer": {
+        "method": "GET",
+        "path": "/customers/{{ input.customerRef }}/orders",
+        "response": {
+          "fields": {
+            "items": {
+              "path": "$.data[*]",
+              "items": {
+                "fields": {
+                  "ref": {
+                    "path": "$.id"
+                  },
+                  "status": {
+                    "path": "$.status",
+                    "template": "{{ case value }}{{ when \"on-hold\" }}onHold{{ when \"processing\" }}paid{{ else }}{{ value }}{{ end }}"
+                  },
+                  "total": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.total",
+                        "template": "{{ value * 100 | math.round }}"
+                      },
+                      "currency": {
+                        "path": "$.currency"
+                      }
+                    }
+                  },
+                  "number": {
+                    "path": "$.number"
+                  },
+                  "customerRef": {
+                    "path": "$.customer_id"
+                  },
+                  "createdAt": {
+                    "path": "$.created_at"
+                  }
+                }
+              }
+            },
+            "nextCursor": {
+              "template": "{{ if root.meta.page < root.meta.total_pages }}{{ root.meta.page + 1 }}{{ end }}"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "query": {
+          "page": "{{ input.cursor ?? 1 }}",
+          "per_page": "{{ input.pageSize }}"
+        }
+      },
+      "payment.pay": {
+        "method": "POST",
+        "path": "/orders/{{ input.orderRef }}/payments",
+        "response": {
+          "fields": {
+            "status": {
+              "path": "$.result",
+              "template": "{{ case value }}{{ when \"redirect\" }}redirect{{ when \"failure\" }}failed{{ else }}{{ if root.order_status == \"on-hold\" }}deferred{{ else }}paid{{ end }}{{ end }}"
+            },
+            "redirectUrl": {
+              "path": "$.redirect_url"
+            },
+            "paymentRef": {
+              "path": "$.transaction_id"
+            },
+            "failureReason": {
+              "path": "$.message"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "body": "{ \"method\": \"{{ case input.instrument.type }}{{ when \"cashOnDelivery\" }}cod{{ when \"walletToken\" }}wallet{{ else }}card{{ end }}\", \"token\": {{ input.instrument.token | object.to_json }}, \"return_url\": {{ input.returnUrl | object.to_json }} }"
+      },
+      "payment.payWithSavedToken": {
+        "method": "POST",
+        "path": "/orders/{{ input.orderRef }}/payments/saved",
+        "response": {
+          "fields": {
+            "status": {
+              "path": "$.result",
+              "template": "{{ case value }}{{ when \"redirect\" }}redirect{{ when \"failure\" }}failed{{ else }}{{ if root.order_status == \"on-hold\" }}deferred{{ else }}paid{{ end }}{{ end }}"
+            },
+            "redirectUrl": {
+              "path": "$.redirect_url"
+            },
+            "paymentRef": {
+              "path": "$.transaction_id"
+            },
+            "failureReason": {
+              "path": "$.message"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "body": "{ \"token_id\": {{ input.tokenRef | object.to_json }} }"
+      },
+      "customer.findByPhone": {
+        "method": "GET",
+        "path": "/customers",
+        "response": {
+          "path": "$.data[0]",
+          "fields": {
+            "ref": {
+              "path": "$.id"
+            },
+            "phone": {
+              "path": "$.phone"
+            },
+            "fullName": {
+              "path": "$.name"
+            },
+            "email": {
+              "path": "$.email"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "200",
+            "when": {
+              "path": "$.data[*]",
+              "operator": "missing"
+            },
+            "code": "notFound",
+            "message": "No customer has that phone number."
+          },
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "query": {
+          "phone": "{{ input.phone }}"
+        }
+      },
+      "customer.getAddresses": {
+        "method": "GET",
+        "path": "/customers/{{ input.customerRef }}/addresses",
+        "response": {
+          "fields": {
+            "addresses": {
+              "path": "$.addresses[*]",
+              "items": {
+                "fields": {
+                  "line1": {
+                    "path": "$.address1"
+                  },
+                  "line2": {
+                    "path": "$.address2"
+                  },
+                  "city": {
+                    "path": "$.city"
+                  },
+                  "countryCode": {
+                    "path": "$.country"
+                  },
+                  "fullName": {
+                    "path": "$.name"
+                  },
+                  "phone": {
+                    "path": "$.phone"
+                  },
+                  "region": {
+                    "path": "$.state"
+                  },
+                  "district": {
+                    "path": "$.district"
+                  },
+                  "postalCode": {
+                    "path": "$.postcode"
+                  },
+                  "landmark": {
+                    "path": "$.landmark"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "customer.listSavedPaymentTokens": {
+        "method": "GET",
+        "path": "/customers/{{ input.customerRef }}/payment-tokens",
+        "response": {
+          "fields": {
+            "tokens": {
+              "path": "$.tokens[*]",
+              "items": {
+                "fields": {
+                  "ref": {
+                    "path": "$.id"
+                  },
+                  "brand": {
+                    "path": "$.brand"
+                  },
+                  "last4": {
+                    "path": "$.last4"
+                  },
+                  "expiryMonth": {
+                    "path": "$.exp_month"
+                  },
+                  "expiryYear": {
+                    "path": "$.exp_year"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "orderEvents.pollChangedSince": {
+        "method": "GET",
+        "path": "/orders/changes",
+        "response": {
+          "fields": {
+            "changes": {
+              "path": "$.changes[*]",
+              "items": {
+                "fields": {
+                  "orderRef": {
+                    "path": "$.order_id"
+                  },
+                  "status": {
+                    "path": "$.status",
+                    "template": "{{ case value }}{{ when \"on-hold\" }}onHold{{ when \"processing\" }}paid{{ else }}{{ value }}{{ end }}"
+                  },
+                  "changedAt": {
+                    "path": "$.changed_at"
+                  }
+                }
+              }
+            },
+            "nextCursor": {
+              "path": "$.next_since"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "insufficient_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "422",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "query": {
+          "since": "{{ input.cursor ?? 0 }}"
+        }
+      }
+    },
+    "timeoutSeconds": 10
+  }
+}

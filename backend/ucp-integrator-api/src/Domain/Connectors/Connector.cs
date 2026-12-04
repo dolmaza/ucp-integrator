@@ -22,6 +22,13 @@ public sealed class Connector : AggregateRoot<ConnectorId>
         CreatedAt = now;
     }
 
+    /// <summary>For EF Core materialization.</summary>
+    private Connector()
+        : base(default)
+    {
+        Name = string.Empty;
+    }
+
     public string Name { get; private set; }
 
     /// <summary>Optimistic concurrency token: bumps on every change, so concurrent editors cannot overwrite each other.</summary>

@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using UcpIntegrator.Api.Middleware;
 using UcpIntegrator.Api.OpenApi;
@@ -11,6 +13,7 @@ public static class PresentationExtensions
     public static IServiceCollection AddPresentation(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddProblemDetails();
+        services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddOpenApi(o =>
         {

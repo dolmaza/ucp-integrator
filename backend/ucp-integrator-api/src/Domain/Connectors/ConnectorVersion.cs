@@ -16,6 +16,13 @@ public sealed class ConnectorVersion : Entity<Guid>
         UpdatedAt = now;
     }
 
+    /// <summary>For EF Core materialization.</summary>
+    private ConnectorVersion()
+        : base(Guid.Empty)
+    {
+        Definition = ConnectorDefinition.Empty;
+    }
+
     public int Number { get; }
 
     public ConnectorVersionStatus Status { get; private set; }

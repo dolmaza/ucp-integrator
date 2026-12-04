@@ -7,4 +7,7 @@ public static class AuthorizationPolicies
     /// needed to perform that change use it; everything else requires a fully authenticated admin.
     /// </summary>
     public const string AllowPendingPasswordChange = nameof(AllowPendingPasswordChange);
+
+    /// <summary>Change how the gateway talks to the store: the connector, its tests and publishing, and credentials.</summary>
+    public const string ManageIntegration = nameof(ManageIntegration);
 }
