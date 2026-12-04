@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
 import { ChangePasswordPage, redirectSearchSchema, resolveSession, SignInPage } from '@/features/auth'
+import { ConnectorPage, connectorSearchSchema } from '@/features/connector'
 import { OverviewPage } from '@/features/overview'
 import { onSessionLost } from '@/shared/session/sessionEvents'
 import { queryClient } from './queryClient'
@@ -58,8 +59,21 @@ const overviewRoute = createRoute({
   component: OverviewPage,
 })
 
+const connectorRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/connector',
+  validateSearch: connectorSearchSchema,
+  component: function ConnectorRoute() {
+    return <ConnectorPage search={connectorRoute.useSearch()} />
+  },
+})
+
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([signInRoute, changePasswordRoute, shellRoute.addChildren([overviewRoute])]),
+  routeTree: rootRoute.addChildren([
+    signInRoute,
+    changePasswordRoute,
+    shellRoute.addChildren([overviewRoute, connectorRoute]),
+  ]),
   context: { queryClient },
   defaultPreload: 'intent',
 })

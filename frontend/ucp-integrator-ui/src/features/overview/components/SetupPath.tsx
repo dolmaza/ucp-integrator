@@ -1,4 +1,8 @@
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+
+/** The phase the console is built to; steps delivered by it link to their area instead of a promise. */
+const builtPhase = 2
 
 const steps = [
   { key: 'connect', area: 'connector', phase: 2 },
@@ -45,7 +49,16 @@ export function SetupPath() {
               <td className="px-2 pt-3.5 font-semibold sm:py-3.5">{t(`overview.path.steps.${step.key}`)}</td>
               <td className="px-2 pt-1 text-ink-muted sm:py-3.5">{t(`nav.areas.${step.area}`)}</td>
               <td className="px-2 pt-1 pb-3.5 text-ink-muted tabular-nums sm:px-6 sm:py-3.5 sm:text-right">
-                {t('nav.arrivesIn', { phase: step.phase })}
+                {step.phase <= builtPhase ? (
+                  <Link
+                    to="/connector"
+                    className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-rule hover:decoration-ink sm:min-h-0"
+                  >
+                    {t('overview.path.open')}
+                  </Link>
+                ) : (
+                  t('nav.arrivesIn', { phase: step.phase })
+                )}
               </td>
             </tr>
           ))}
