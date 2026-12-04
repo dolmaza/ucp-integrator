@@ -39,7 +39,7 @@ payment** (ADR-0003, ADR-0005).
 |---|---|---|
 | UCP version | `2026-08-25` only (negotiation layer ready for more) | older/newer versions |
 | Transports | REST, MCP | A2A, Embedded |
-| Capabilities | `catalog.search`, `catalog.lookup`, `cart`, `checkout`, `fulfillment`, `discount`, `order`, `common.identity_linking`, `common.payment.ap2_mandate`, vendor `ge.example.buyer_identity` | loyalty, split payments, buyer consent |
+| Capabilities | `catalog.search`, `catalog.lookup`, `cart`, `checkout`, `fulfillment`, `discount`, `order`, `common.identity_linking`, `common.payment.ap2_mandate`, vendor `com.ucpintegration.shopping.buyer_identity`, `com.ucpintegration.shopping.address_details` | loyalty, split payments, buyer consent |
 | Payment paths | (a) hosted-page escalation · (b) wallet token · (c) COD · (d) saved-card HNP — each advertised only if the connector supports it | direct PSP adapters in integrator, refunds via UCP |
 | Connectors | WooCommerce (declarative + small C# adapter + PHP companion plugin), Generic custom REST (pure declarative) | CS-Cart, OpenCart, couriers (Trackings.ge, GPost) |
 | Admin auth | Local accounts, JWT, roles Admin / Integrator / Viewer | OIDC SSO |
@@ -128,7 +128,7 @@ LinkedIdentityId?, timestamps }` — **no prices, lines or stock**.
 3. **Re-read platform cart** and compare with the mandate's checkout (id, lines,
    totals, currency). Mismatch → `mandate_scope_mismatch` + freshly signed
    checkout (ADR-0004).
-4. Required vendor fields present (`ge.example.buyer_identity` per deployment
+4. Required vendor fields present (`com.ucpintegration.shopping.buyer_identity` / `address_details` per deployment
    config) else `requires_buyer_input`.
 5. `IOrderPort.PlacePendingOrder` (stock held by platform; ADR-0005).
 6. Payment by **platform** via `IPaymentPort`:
@@ -140,10 +140,10 @@ LinkedIdentityId?, timestamps }` — **no prices, lines or stock**.
 ### 3.4 Payment paths (ADR-0005)
 | Path | UCP handler | Requires connector support |
 |---|---|---|
-| (a) hosted page | vendor handler `ge.example.hosted_page` | `Pay` returns `Redirect` |
+| (a) hosted page | vendor handler `com.ucpintegration.payment.hosted_page` | `Pay` returns `Redirect` |
 | (b) wallet token | `com.google.pay` (+ Apple Pay when available) | platform accepts external token |
-| (c) cash on delivery | `ge.example.cod` | platform COD method |
-| (d) saved card, human-not-present | AP2 open mandate + `ge.example.saved_token` | `ListSavedPaymentTokens` + `PayWithSavedToken` |
+| (c) cash on delivery | `com.ucpintegration.payment.cash_on_delivery` | platform COD method |
+| (d) saved card, human-not-present | AP2 open mandate + `com.ucpintegration.payment.saved_token` | `ListSavedPaymentTokens` + `PayWithSavedToken` |
 
 Path (d) guardrails (ADR-0006): off by default; Admin enables + accepts
 liability terms; requires linked identity; token is a **platform** payment
@@ -180,7 +180,7 @@ UI: flat rate per city/region, free-over-threshold, pickup. Fees are itemized
 ### 3.7 Identity linking (ADR-0008)
 Integrator hosts an **OAuth 2.0 authorization server** (Authorization Code + PKCE
 S256, RFC 8414/9728 metadata, scopes `dev.ucp.shopping.*`). Shopper login is an
-**SMS OTP** to their phone (`ISmsSender`, Georgian gateway adapter), then
+**SMS OTP** to their phone (`ISmsSender`; first adapter **Brevo** transactional SMS), then
 `ICustomerPort.FindByPhone` links the platform customer. Off by default per
 deployment; guest checkout always works.
 
@@ -216,7 +216,7 @@ script needs a font with full Mkhedruli coverage).
 | `fulfillment` | fallback shipping rules |
 | `agents` | registry (approve/deny), per-agent rate limits, API keys |
 | `security` | signing keys (rotate, retire), vault-held credentials (write-only), webhook signing |
-| `identity` | identity linking on/off, SMS gateway config, OTP policy |
+| `identity` | identity linking on/off, SMS (Brevo) config — API key, sender name, test send, OTP policy |
 | `monitoring` | load/latency/error charts, checkout funnel, upstream health, webhook delivery queue & dead letters |
 | `audit` | searchable request log, masked payloads, audited "reveal" |
 | `settings` | store profile, locales, buyer-identity field requirements, data retention, users & roles |
@@ -269,7 +269,7 @@ shop. Skills named per step are the ones to invoke.
 3. Version & capability negotiation (intersection, extension pruning, error codes).
 4. Catalog search/lookup (Redis cache-aside, short TTL — `hybrid-persistence`).
 5. Cart + checkout sessions (thin session record, EF Core), fulfillment with
-   fallback rules, discount, vendor `ge.example.buyer_identity`.
+   fallback rules, discount, vendor extensions `com.ucpintegration.shopping.buyer_identity` + `address_details` (schemas published under `https://ucpintegration.com/ucp/`).
 6. `Idempotency-Key`, `Request-Id`, UCP error envelope/messages.
 7. CI job running the **official UCP conformance suite** against api + mock shop.
 8. UI (`impeccable`): fulfillment rules, buyer-field requirements, store settings.
@@ -303,7 +303,7 @@ shop. Skills named per step are the ones to invoke.
 
 ### Phase 7 — Identity linking
 1. OAuth AS (Auth Code + PKCE, metadata, scopes, token issuance/revocation).
-2. `ISmsSender` + Georgian SMS gateway adapter; OTP throttling & lockout.
+2. `ISmsSender` + **Brevo** transactional SMS adapter (API key in `IKeyVault`; verify Georgian (+995) delivery and sender-ID registration first); OTP throttling & lockout.
 3. `ICustomerPort` usage: link by phone; saved addresses; saved payment tokens
    (path d).
 4. Hosted login/consent pages (en/ka) — `impeccable`.
@@ -368,7 +368,7 @@ shop. Skills named per step are the ones to invoke.
 | PII exposure | Field encryption, masking, retention purge, audited reveal |
 
 ## 8. Open items (non-blocking)
-- Final vendor namespace (placeholder `ge.example.*`) — user to decide.
-- Choice of Georgian SMS gateway for the first adapter (research in Phase 7).
-- Confirm in Phase 9 research which Georgian Woo payment plugins support
-  external tokens / saved tokens.
+- Vendor namespace: **`com.ucpintegration.*`** (domain `ucpintegration.com`, working choice 2026-12-04; to be finalized before first public release — renaming breaks agents that negotiated it). Kept in one constant + config so a rename is a one-line change.
+- ~~SMS gateway~~ → **Brevo** (decided 2026-12-04, ADR-0008).
+- Which Georgian Woo payment plugins support external tokens / saved tokens — user will provide; until then (b)/(d) stay connector-gated and
+  are verified in Phase 9 research. Not blocking: (a) + (c) work regardless.
