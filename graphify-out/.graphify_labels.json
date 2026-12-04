@@ -1,12 +1,10 @@
 {
-  "1": "Result and Error Types",
   "2": "CI and Telemetry Pipeline",
   "4": "Domain Building Blocks",
   "5": "Frontend Tooling Config",
   "6": "Frontend Dev Dependencies",
   "7": "TS App Compiler Options",
   "8": "Clean Architecture Layers",
-  "9": "UI App Shell and Router",
   "10": "TS Node Compiler Options",
   "12": "Auth and State Layers",
   "13": "Solution and Domain Projects",
