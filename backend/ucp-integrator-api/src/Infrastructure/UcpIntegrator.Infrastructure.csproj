@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="UcpIntegrator.Infrastructure.IntegrationTests" />
+    <InternalsVisibleTo Include="UcpIntegrator.Api.EndToEndTests" />
   </ItemGroup>
 
   <ItemGroup>

@@ -9,6 +9,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "MockShop", "MockShop", "{7B
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UcpIntegrator.MockShop", "src\MockShop\UcpIntegrator.MockShop.csproj", "{C2EDD351-0B63-438B-9B30-C196F7374349}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "MockShop.Tests", "MockShop.Tests", "{39970AFC-9761-5AD4-DF8B-C0BDEC64FA2F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UcpIntegrator.MockShop.Tests", "tests\MockShop.Tests\UcpIntegrator.MockShop.Tests.csproj", "{8CC02E66-9270-4255-812A-149553026C22}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -31,6 +37,18 @@ Global
 		{C2EDD351-0B63-438B-9B30-C196F7374349}.Release|x64.Build.0 = Release|Any CPU
 		{C2EDD351-0B63-438B-9B30-C196F7374349}.Release|x86.ActiveCfg = Release|Any CPU
 		{C2EDD351-0B63-438B-9B30-C196F7374349}.Release|x86.Build.0 = Release|Any CPU
+		{8CC02E66-9270-4255-812A-149553026C22}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8CC02E66-9270-4255-812A-149553026C22}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8CC02E66-9270-4255-812A-149553026C22}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{8CC02E66-9270-4255-812A-149553026C22}.Debug|x64.Build.0 = Debug|Any CPU
+		{8CC02E66-9270-4255-812A-149553026C22}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{8CC02E66-9270-4255-812A-149553026C22}.Debug|x86.Build.0 = Debug|Any CPU
+		{8CC02E66-9270-4255-812A-149553026C22}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8CC02E66-9270-4255-812A-149553026C22}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8CC02E66-9270-4255-812A-149553026C22}.Release|x64.ActiveCfg = Release|Any CPU
+		{8CC02E66-9270-4255-812A-149553026C22}.Release|x64.Build.0 = Release|Any CPU
+		{8CC02E66-9270-4255-812A-149553026C22}.Release|x86.ActiveCfg = Release|Any CPU
+		{8CC02E66-9270-4255-812A-149553026C22}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -38,5 +56,7 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{7BCA2EB2-05CC-966F-8A5E-BC0BB99D564B} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{C2EDD351-0B63-438B-9B30-C196F7374349} = {7BCA2EB2-05CC-966F-8A5E-BC0BB99D564B}
+		{39970AFC-9761-5AD4-DF8B-C0BDEC64FA2F} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{8CC02E66-9270-4255-812A-149553026C22} = {39970AFC-9761-5AD4-DF8B-C0BDEC64FA2F}
 	EndGlobalSection
 EndGlobal

@@ -37,13 +37,14 @@ public static partial class CanonicalJson
     {
         try
         {
+            // Explicit: an Error is also an object, so a bare conditional would wrap it as a success value.
             return node.Deserialize(type, Options) is { } value
-                ? value
-                : Error.Validation(ContractViolationCode, "Expected an object but the mapping produced nothing.");
+                ? Result.Success(value)
+                : Result.Failure<object>(Error.Validation(ContractViolationCode, "Expected an object but the mapping produced nothing."));
         }
         catch (JsonException exception)
         {
-            return Error.Validation(ContractViolationCode, Describe(exception));
+            return Result.Failure<object>(Error.Validation(ContractViolationCode, Describe(exception)));
         }
     }
 

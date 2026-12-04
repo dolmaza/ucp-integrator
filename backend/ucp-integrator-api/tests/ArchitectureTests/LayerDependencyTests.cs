@@ -35,6 +35,10 @@ public sealed class LayerDependencyTests
         AssertNoDependency(ApplicationAssembly, "Microsoft.EntityFrameworkCore");
 
     [Fact]
+    public void Application_KeepsTheConnectorEngineLibrariesInInfrastructure() =>
+        AssertNoDependency(ApplicationAssembly, "Scriban", "Json.Path", "Dapper", "Npgsql");
+
+    [Fact]
     public void Domain_AssemblyReferencesOnlyBuildingBlocks()
     {
         var projectReferences = DomainAssembly.GetReferencedAssemblies()

@@ -15,12 +15,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18.1").Build();
 
+    /// <summary>Stands in for the store: replays a full test run recorded against the mock shop.</summary>
+    public RecordedShop Shop { get; } = new();
+
     public async Task InitializeAsync() => await _postgres.StartAsync();
 
     public new async Task DisposeAsync()
     {
         await base.DisposeAsync();
         await _postgres.DisposeAsync();
+        Shop.Dispose();
     }
 
     /// <summary>A client whose cookie container sends the Secure refresh cookie (it requires an https base address).</summary>
@@ -37,6 +41,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Bootstrap:Admin:Password", BootstrapAdminPassword);
         builder.UseSetting("RateLimiting:Auth:PermitLimit", "10000");
         builder.UseSetting("Otel:Endpoint", string.Empty);
+        builder.UseSetting("KeyVault:MasterKey", Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
+        builder.UseSetting("Connectors:Outbound:AllowPrivateNetworks", "true");
+        builder.UseSetting("Connectors:Templates:MockShopBaseUrl", Shop.Url);
         builder.ConfigureTestServices(services => services.AddTransient<IEndpointGroup, ProbeEndpoints>());
     }
 }
