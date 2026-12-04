@@ -24,7 +24,7 @@ internal sealed class RequestBuilder(ScribanSandbox templates)
             return Fail($"{at}/path", path.Error.Message);
         }
 
-        var url = new StringBuilder(Uri.TryCreate(path.Value.Trim(), UriKind.Absolute, out _)
+        var url = new StringBuilder(IsWebUrl(path.Value.Trim())
             ? path.Value.Trim()
             : $"{definition.BaseUrl.TrimEnd('/')}/{path.Value.Trim().TrimStart('/')}");
 
@@ -100,4 +100,11 @@ internal sealed class RequestBuilder(ScribanSandbox templates)
 
     private static Result<PreparedRequest> Fail(string at, string message) =>
         Result.Failure<PreparedRequest>(Error.Validation(ErrorCode, $"At {at}: {message}"));
+
+    /// <summary>
+    /// A path that is itself a full http(s) URL replaces the base URL. Checked by scheme because on Linux
+    /// "/products" also parses as an absolute (file://) URI.
+    /// </summary>
+    internal static bool IsWebUrl(string path) =>
+        Uri.TryCreate(path, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
 }
