@@ -4,3 +4,6 @@ playwright-report
 test-results
 src/shared/api/generated
 package-lock.json
+# Written by Impeccable tooling; reformatting them fights the tool's own output.
+.impeccable
+DESIGN.md
