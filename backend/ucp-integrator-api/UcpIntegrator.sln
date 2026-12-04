@@ -27,6 +27,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UcpIntegrator.Domain.UnitTe
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UcpIntegrator.Infrastructure.IntegrationTests", "tests\Infrastructure.IntegrationTests\UcpIntegrator.Infrastructure.IntegrationTests.csproj", "{4D5B27D5-8DE4-498B-9F2B-6D34F37A4962}"
 EndProject
+Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "..\..\docker-compose.dcproj", "{443B1FDF-4BAA-4AFA-BD63-ABBE19D17552}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -157,6 +159,12 @@ Global
 		{4D5B27D5-8DE4-498B-9F2B-6D34F37A4962}.Release|x64.Build.0 = Release|Any CPU
 		{4D5B27D5-8DE4-498B-9F2B-6D34F37A4962}.Release|x86.ActiveCfg = Release|Any CPU
 		{4D5B27D5-8DE4-498B-9F2B-6D34F37A4962}.Release|x86.Build.0 = Release|Any CPU
+		{443B1FDF-4BAA-4AFA-BD63-ABBE19D17552}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{443B1FDF-4BAA-4AFA-BD63-ABBE19D17552}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{443B1FDF-4BAA-4AFA-BD63-ABBE19D17552}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{443B1FDF-4BAA-4AFA-BD63-ABBE19D17552}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{443B1FDF-4BAA-4AFA-BD63-ABBE19D17552}.Release|x64.ActiveCfg = Release|Any CPU
+		{443B1FDF-4BAA-4AFA-BD63-ABBE19D17552}.Release|x86.ActiveCfg = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,0 +1,72 @@
+name: ucp-integrator
+
+services:
+  api:
+    build: { context: ./backend/ucp-integrator-api, dockerfile: src/Api/Dockerfile }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Cors__AllowedOrigins__0: http://localhost:5173
+      # The Grafana stack is opt-in (--profile observability); without it the exporters drop data silently.
+      Otel__Endpoint: http://otel-collector:4317
+    ports: ["8080:8080"]
+
+  frontend:
+    build: { context: ./frontend/ucp-integrator-ui, target: dev }
+    environment:
+      # Browser-reachable: the request is made by the browser on the host, which cannot resolve `api`.
+      VITE_API_URL: http://localhost:8080
+    ports: ["5173:5173"]
+    volumes:
+      - ./frontend/ucp-integrator-ui:/app
+      - /app/node_modules
+    depends_on: { api: { condition: service_started } }
+
+  otel-collector:
+    profiles: [observability]
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes: ["./deploy/otel-collector.yaml:/etc/otelcol/config.yaml:ro"]
+    ports: ["4317:4317", "4318:4318"]
+    depends_on: [tempo, loki, prometheus]
+
+  tempo:
+    profiles: [observability]
+    image: grafana/tempo:2.10.10
+    command: ["-config.file=/etc/tempo.yaml"]
+    # Local only: the named volume is root-owned and Tempo runs as uid 10001 by default.
+    user: "0"
+    volumes:
+      - ./deploy/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo:/var/tempo
+
+  loki:
+    profiles: [observability]
+    image: grafana/loki:3.7.11
+    volumes: ["loki:/loki"]
+
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v3.16.0
+    command: ["--web.enable-remote-write-receiver", "--config.file=/etc/prometheus/prometheus.yml"]
+    ports: ["9090:9090"]
+    volumes: ["prometheus:/prometheus"]
+
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:13.3.2
+    environment:
+      # Local only: anonymous admin, no login.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    ports: ["3000:3000"]
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana:/var/lib/grafana
+    depends_on: [tempo, loki, prometheus]
+
+volumes:
+  tempo: {}
+  loki: {}
+  prometheus: {}
+  grafana: {}
