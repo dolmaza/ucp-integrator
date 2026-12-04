@@ -1,7 +1,8 @@
 import { http, HttpResponse } from 'msw'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { env } from '@/shared/config/env'
+import { onSessionLost } from '@/shared/session/sessionEvents'
 import { useSessionStore } from '@/shared/session/sessionStore'
 import { server } from '@/shared/test/server'
 import { apiRequest, isApiError, refreshAccessToken } from './httpClient'
@@ -18,7 +19,10 @@ const refreshed = {
   },
 }
 
-afterEach(() => useSessionStore.getState().end())
+afterEach(() => {
+  useSessionStore.getState().end()
+  vi.unstubAllGlobals()
+})
 
 describe('refreshAccessToken', () => {
   it('shares one rotation between concurrent callers', async () => {
@@ -36,6 +40,15 @@ describe('refreshAccessToken', () => {
     expect(results).toEqual([true, true, true])
     expect(calls).toBe(1)
     expect(useSessionStore.getState().accessToken).toBe('fresh')
+  })
+
+  it('takes the browser-wide lock so tabs never rotate the same cookie at once', async () => {
+    const request = vi.fn((_name: string, rotate: () => Promise<unknown>) => rotate())
+    vi.stubGlobal('navigator', { ...navigator, locks: { request } })
+    server.use(http.post(url('/admin/auth/refresh'), () => HttpResponse.json(refreshed)))
+
+    expect(await refreshAccessToken()).toBe(true)
+    expect(request).toHaveBeenCalledWith('ucp-admin.refresh-session', expect.any(Function))
   })
 
   it('ends the session when the cookie is rejected', async () => {
@@ -80,5 +93,36 @@ describe('apiRequest', () => {
 
     expect(isApiError(error, 401)).toBe(true)
     expect(refreshes).toBe(0)
+  })
+
+  it('reports a lost session when a mutation cannot renew it', async () => {
+    useSessionStore.getState().start('expired', '2026-12-04T12:00:00+00:00')
+    const lost = vi.fn()
+    const unsubscribe = onSessionLost(lost)
+    server.use(
+      http.post(url('/admin/auth/refresh'), () => new HttpResponse(null, { status: 401 })),
+      http.post(url('/admin/auth/change-password'), () => new HttpResponse(null, { status: 401 })),
+    )
+
+    const error = await apiRequest('/admin/auth/change-password', { method: 'POST', body: {} }).catch((e: unknown) => e)
+    unsubscribe()
+
+    expect(isApiError(error, 401)).toBe(true)
+    expect(lost).toHaveBeenCalledOnce()
+    expect(useSessionStore.getState().accessToken).toBeNull()
+  })
+
+  it('does not report a lost session when there was none to lose', async () => {
+    const lost = vi.fn()
+    const unsubscribe = onSessionLost(lost)
+    server.use(
+      http.post(url('/admin/auth/refresh'), () => new HttpResponse(null, { status: 401 })),
+      http.get(url('/admin/auth/me'), () => new HttpResponse(null, { status: 401 })),
+    )
+
+    await apiRequest('/admin/auth/me').catch(() => undefined)
+    unsubscribe()
+
+    expect(lost).not.toHaveBeenCalled()
   })
 })
