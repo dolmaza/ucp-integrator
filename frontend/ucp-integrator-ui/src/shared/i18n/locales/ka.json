@@ -1,0 +1,11 @@
+{
+  "app": { "name": "UCP ინტეგრატორი" },
+  "overview": {
+    "apiStatus": {
+      "label": "API",
+      "checking": "მოწმდება…",
+      "reachable": "ხელმისაწვდომია",
+      "unreachable": "მიუწვდომელია"
+    }
+  }
+}
