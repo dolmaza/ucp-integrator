@@ -23,3 +23,6 @@ dotnet_diagnostic.CA1716.severity = none
 # xUnit test names use underscores; tests need no ConfigureAwait.
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA2007.severity = none
+
+[src/Infrastructure/Persistence/Migrations/**.cs]
+generated_code = true

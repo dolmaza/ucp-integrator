@@ -1,10 +1,48 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using UcpIntegrator.Application.Abstractions.Messaging;
+using UcpIntegrator.Application.Auth;
+using UcpIntegrator.Application.Behaviors;
 
 namespace UcpIntegrator.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddApplication(this IServiceCollection services) =>
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
+        services.AddScoped<SessionIssuer>();
+
+        return services
+            .AddHandlers(typeof(ICommandHandler<>), typeof(ValidatingCommandHandler<>))
+            .AddHandlers(typeof(ICommandHandler<,>), typeof(ValidatingCommandHandler<,>))
+            .AddHandlers(typeof(IQueryHandler<,>), decorator: null);
+    }
+
+    private static IServiceCollection AddHandlers(this IServiceCollection services, Type handlerInterface, Type? decorator)
+    {
+        var registrations =
+            from type in typeof(DependencyInjection).Assembly.DefinedTypes
+            where type is { IsAbstract: false, IsInterface: false, IsGenericTypeDefinition: false }
+                  && (decorator is null || !type.IsGenericType || type.GetGenericTypeDefinition() != decorator)
+            from contract in type.ImplementedInterfaces
+            where contract.IsGenericType && contract.GetGenericTypeDefinition() == handlerInterface
+            select (Contract: contract, Implementation: type.AsType());
+
+        foreach (var (contract, implementation) in registrations)
+        {
+            if (decorator is null)
+            {
+                services.AddScoped(contract, implementation);
+                continue;
+            }
+
+            var decoratorType = decorator.MakeGenericType(contract.GenericTypeArguments);
+            services.AddScoped(implementation);
+            services.AddScoped(contract, sp => ActivatorUtilities.CreateInstance(
+                sp, decoratorType, sp.GetRequiredService(implementation)));
+        }
+
+        return services;
+    }
 }

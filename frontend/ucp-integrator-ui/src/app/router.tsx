@@ -1,15 +1,72 @@
-import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router'
+import type { QueryClient } from '@tanstack/react-query'
+import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
+import { ChangePasswordPage, redirectSearchSchema, resolveSession, SignInPage } from '@/features/auth'
 import { OverviewPage } from '@/features/overview'
+import { onSessionLost } from '@/shared/session/sessionEvents'
+import { queryClient } from './queryClient'
+import { AppShell } from './shell/AppShell'
+import { StatusPage } from './shell/StatusPage'
 
-const rootRoute = createRootRoute({ component: Outlet })
+const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  component: Outlet,
+  notFoundComponent: () => <StatusPage kind="notFound" />,
+  errorComponent: () => <StatusPage kind="crash" />,
+})
+
+const signInRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/login',
+  validateSearch: redirectSearchSchema,
+  beforeLoad: async ({ context, search }) => {
+    if (search.reason === 'expired') return
+    const admin = await resolveSession(context.queryClient)
+    if (admin) throw redirect({ href: admin.mustChangePassword ? '/change-password' : (search.redirect ?? '/') })
+  },
+  component: function SignInRoute() {
+    return <SignInPage search={signInRoute.useSearch()} />
+  },
+})
+
+const changePasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/change-password',
+  beforeLoad: async ({ context, location }) => {
+    if (!(await resolveSession(context.queryClient))) {
+      throw redirect({ to: '/login', search: { redirect: location.href } })
+    }
+  },
+  component: ChangePasswordPage,
+})
+
+const shellRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'console',
+  beforeLoad: async ({ context, location }) => {
+    const admin = await resolveSession(context.queryClient)
+    if (!admin) throw redirect({ to: '/login', search: { redirect: location.href } })
+    if (admin.mustChangePassword) throw redirect({ to: '/change-password' })
+    return { admin }
+  },
+  component: function ConsoleRoute() {
+    return <AppShell admin={shellRoute.useRouteContext().admin} />
+  },
+})
 
 const overviewRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => shellRoute,
   path: '/',
   component: OverviewPage,
 })
 
-export const router = createRouter({ routeTree: rootRoute.addChildren([overviewRoute]) })
+export const router = createRouter({
+  routeTree: rootRoute.addChildren([signInRoute, changePasswordRoute, shellRoute.addChildren([overviewRoute])]),
+  context: { queryClient },
+  defaultPreload: 'intent',
+})
+
+onSessionLost(() => {
+  void router.navigate({ to: '/login', search: { redirect: router.state.location.href, reason: 'expired' } })
+})
 
 declare module '@tanstack/react-router' {
   interface Register {

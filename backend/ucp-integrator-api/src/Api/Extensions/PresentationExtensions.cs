@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using UcpIntegrator.Api.Middleware;
+using UcpIntegrator.Api.OpenApi;
 
 namespace UcpIntegrator.Api.Extensions;
 
@@ -11,7 +12,11 @@ public static class PresentationExtensions
     {
         services.AddProblemDetails();
         services.AddExceptionHandler<GlobalExceptionHandler>();
-        services.AddOpenApi();
+        services.AddOpenApi(o =>
+        {
+            o.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+            o.AddOperationTransformer<BearerSecuritySchemeTransformer>();
+        });
 
         services.AddHealthChecks()
             .AddCheck("self", () => HealthCheckResult.Healthy(), tags: [EndpointExtensions.LivenessTag]);
@@ -19,21 +24,24 @@ public static class PresentationExtensions
         var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
         services.AddCors(o => o.AddPolicy(AdminUiCorsPolicy, p => p
             .WithOrigins(allowedOrigins)
-            .AllowAnyHeader()
-            .AllowAnyMethod()
+            .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
+            .WithHeaders("Authorization", "Content-Type", "Accept-Language", "Idempotency-Key")
             .AllowCredentials()));
 
-        return services.AddEndpointGroups();
+        return services
+            .AddAdminAuthorization(configuration)
+            .AddEndpointGroups();
     }
 
     public static WebApplication UsePresentationPipeline(this WebApplication app)
     {
         app.UseExceptionHandler();
         app.UseStatusCodePages();
+        app.UseMiddleware<SecurityHeadersMiddleware>();
 
         if (app.Environment.IsDevelopment())
         {
-            app.MapOpenApi();
+            app.MapOpenApi().AllowAnonymous();
             app.UseSwaggerUI(o =>
             {
                 o.SwaggerEndpoint("/openapi/v1.json", "UCP Integrator API v1");
@@ -46,6 +54,9 @@ public static class PresentationExtensions
         }
 
         app.UseCors(AdminUiCorsPolicy);
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.UseRateLimiter();
         return app;
     }
 }

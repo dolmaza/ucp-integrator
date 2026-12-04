@@ -22,6 +22,8 @@ public static class EndpointExtensions
     {
         app.MapHealthChecks("/alive", new HealthCheckOptions { Predicate = r => r.Tags.Contains(LivenessTag) })
             .AllowAnonymous();
+        app.MapHealthChecks("/health")
+            .AllowAnonymous();
 
         foreach (var group in app.Services.GetServices<IEndpointGroup>())
         {

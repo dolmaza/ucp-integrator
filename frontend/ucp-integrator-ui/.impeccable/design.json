@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "title": "Design System: UCP Integrator Console",
+  "extensions": {
+    "colorMeta": {
+      "navy-900": { "role": "primary", "displayName": "Post Navy", "canonical": "#1d2b4f", "tonalRamp": ["#141f3a", "#1d2b4f", "#283a66", "#3a4c79", "#6b7898", "#aeb7cc", "#cdd3e1", "#eef0f5"] },
+      "navy-950": { "role": "primary", "displayName": "Pressed Navy", "canonical": "#141f3a", "tonalRamp": ["#141f3a", "#1d2b4f", "#283a66", "#3a4c79", "#6b7898", "#aeb7cc", "#cdd3e1", "#eef0f5"] },
+      "navy-800": { "role": "primary", "displayName": "Hover Navy", "canonical": "#283a66", "tonalRamp": ["#141f3a", "#1d2b4f", "#283a66", "#3a4c79", "#6b7898", "#aeb7cc", "#cdd3e1", "#eef0f5"] },
+      "navy-700": { "role": "primary", "displayName": "Rail Divider Navy", "canonical": "#3a4c79", "tonalRamp": ["#141f3a", "#1d2b4f", "#283a66", "#3a4c79", "#6b7898", "#aeb7cc", "#cdd3e1", "#eef0f5"] },
+      "navy-300": { "role": "primary", "displayName": "Muted Field Text", "canonical": "#aeb7cc", "tonalRamp": ["#141f3a", "#1d2b4f", "#283a66", "#3a4c79", "#6b7898", "#aeb7cc", "#cdd3e1", "#eef0f5"] },
+      "navy-200": { "role": "primary", "displayName": "Field Text", "canonical": "#cdd3e1", "tonalRamp": ["#141f3a", "#1d2b4f", "#283a66", "#3a4c79", "#6b7898", "#aeb7cc", "#cdd3e1", "#eef0f5"] },
+      "paper": { "role": "neutral", "displayName": "Cool Paper", "canonical": "#f3f4f1", "tonalRamp": ["#2a2c28", "#45473f", "#666960", "#8c8f86", "#b3b6ad", "#d6d8d1", "#f3f4f1", "#fafbf9"] },
+      "sheet": { "role": "neutral", "displayName": "Sheet White", "canonical": "#ffffff" },
+      "rule": { "role": "neutral", "displayName": "Rule", "canonical": "#c9cdd6", "tonalRamp": ["#262a33", "#3f4552", "#5e6575", "#80879a", "#a5abbb", "#c9cdd6", "#e3e5e9", "#f4f5f7"] },
+      "rule-soft": { "role": "neutral", "displayName": "Soft Rule", "canonical": "#e3e5e9" },
+      "ink": { "role": "neutral", "displayName": "Navy Ink", "canonical": "#1d2b4f" },
+      "ink-muted": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#4f5a70" },
+      "cleared": { "role": "state", "displayName": "Cleared Green", "canonical": "#2e6b4f", "tonalRamp": ["#13301f", "#1f4a35", "#2e6b4f", "#468a6a", "#6fa98b", "#a1c8b1", "#cfe2d6", "#e5efe8"] },
+      "cleared-wash": { "role": "state", "displayName": "Cleared Wash", "canonical": "#e5efe8" },
+      "pending": { "role": "state", "displayName": "Pending Violet", "canonical": "#5b3fa0", "tonalRamp": ["#251846", "#3b2970", "#5b3fa0", "#7860b8", "#9a88cc", "#bfb3de", "#ddd6ee", "#ece8f5"] },
+      "pending-wash": { "role": "state", "displayName": "Pending Wash", "canonical": "#ece8f5" },
+      "refused": { "role": "state", "displayName": "Refused Red", "canonical": "#b3261e", "tonalRamp": ["#4a0f0b", "#7a1914", "#b3261e", "#cc4a40", "#de7a72", "#ebaaa4", "#f4d0cc", "#f8e6e4"] },
+      "refused-wash": { "role": "state", "displayName": "Refused Wash", "canonical": "#f8e6e4" },
+      "void": { "role": "state", "displayName": "Void Slate", "canonical": "#4f5a70", "tonalRamp": ["#1f242e", "#353d4d", "#4f5a70", "#6b758a", "#8f97a8", "#b4bac6", "#d6d9e0", "#eceef1"] },
+      "void-wash": { "role": "state", "displayName": "Void Wash", "canonical": "#eceef1" }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Page titles and form sheet titles, at 85% width (Latin only)." },
+      "title": { "displayName": "Title", "purpose": "Sheet section headings above a perforation." },
+      "lede": { "displayName": "Lede", "purpose": "One line of muted context under a page title, max 70ch." },
+      "body": { "displayName": "Body", "purpose": "Table cells, detail text, menu items." },
+      "label": { "displayName": "Label", "purpose": "Field labels, buttons, nav items." },
+      "caption": { "displayName": "Caption", "purpose": "Hints, column headers, phase markers, stage names." },
+      "stamp": { "displayName": "Stamp", "purpose": "State stamps only; uppercase with the caps hook so Georgian stays caseless." },
+      "code": { "displayName": "Code", "purpose": "Protocol version, codes and identifiers only." }
+    },
+    "shadows": [
+      { "name": "overlay", "value": "0 12px 32px -8px rgb(20 31 58 / 0.28)", "purpose": "Popover menus only. Nothing at rest carries a shadow." },
+      { "name": "drawer-scrim", "value": "rgb(20 31 58 / 0.6)", "purpose": "Backdrop behind the mobile navigation dialog." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Easing for the stamp press and drawer." },
+      { "name": "stamp-press", "value": "scale 1.18 to 1, 220ms ease-out-expo", "purpose": "A stamp re-presses only when its tone or wording changes; never on first render." },
+      { "name": "drawer-in", "value": "translate -100% to 0, 200ms ease-out-expo", "purpose": "Mobile navigation drawer entry." },
+      { "name": "control-colors", "value": "color/background/border 150ms", "purpose": "Hover and active colour changes on buttons, fields and nav items." },
+      { "name": "reduced-motion", "value": "animation and transition durations 1ms", "purpose": "Applied globally under prefers-reduced-motion: reduce." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one committed action on a sheet.",
+      "html": "<button class=\"ds-btn-primary\">Sign in</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 0; border-radius: 0; background: var(--color-navy-900, #1d2b4f); color: #fff; font: 600 0.875rem/1.25rem 'Noto Sans Variable', system-ui, sans-serif; transition: background-color 150ms; cursor: pointer; } .ds-btn-primary:hover { background: var(--color-navy-800, #283a66); } .ds-btn-primary:active { background: var(--color-navy-950, #141f3a); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-navy-900, #1d2b4f); outline-offset: 2px; } .ds-btn-primary:disabled { background: var(--color-navy-700, #3a4c79); color: var(--color-navy-200, #cdd3e1); cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Bordered alternative action on sheet white.",
+      "html": "<button class=\"ds-btn-secondary\">Back to overview</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--color-navy-900, #1d2b4f); border-radius: 0; background: var(--color-sheet, #fff); color: var(--color-ink, #1d2b4f); font: 600 0.875rem/1.25rem 'Noto Sans Variable', system-ui, sans-serif; transition: background-color 150ms; cursor: pointer; } .ds-btn-secondary:hover { background: var(--color-paper, #f3f4f1); } .ds-btn-secondary:active { background: var(--color-rule-soft, #e3e5e9); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-navy-900, #1d2b4f); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Labelled 44px field on sheet white; error state in refused red.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-email\">Email</label><div class=\"ds-field-box\"><input id=\"ds-email\" class=\"ds-field-input\" type=\"email\" placeholder=\"admin@store.ge\"></div><p class=\"ds-field-hint\">Use the address you were invited with.</p></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; font-family: 'Noto Sans Variable', system-ui, sans-serif; } .ds-field-label { font-size: 0.875rem; font-weight: 600; color: var(--color-ink, #1d2b4f); } .ds-field-box { display: flex; min-height: 44px; border: 1px solid var(--color-rule, #c9cdd6); background: var(--color-sheet, #fff); transition: border-color 150ms; } .ds-field-box:hover { border-color: var(--color-navy-700, #3a4c79); } .ds-field-box:focus-within { border-color: var(--color-navy-900, #1d2b4f); outline: 2px solid var(--color-navy-900, #1d2b4f); outline-offset: 2px; } .ds-field-input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0 12px; font: 400 1rem/1.5rem inherit; color: var(--color-ink, #1d2b4f); caret-color: var(--color-pending, #5b3fa0); outline: none; } .ds-field-input::placeholder { color: var(--color-ink-muted, #4f5a70); } .ds-field-hint { margin: 0; font-size: 0.75rem; color: var(--color-ink-muted, #4f5a70); }"
+    },
+    {
+      "name": "Stamp",
+      "kind": "custom",
+      "refersTo": "stamp-cleared",
+      "description": "Signature state mark: condensed caps in an inked box rotated -4deg, four tones.",
+      "html": "<span class=\"ds-stamp ds-stamp-cleared\">Online</span> <span class=\"ds-stamp ds-stamp-pending\">Checking</span> <span class=\"ds-stamp ds-stamp-refused\">Unreachable</span> <span class=\"ds-stamp ds-stamp-void\">Not connected</span>",
+      "css": ".ds-stamp { display: inline-block; transform: rotate(-4deg); border: 2px solid currentColor; padding: 4px 10px; font: 800 0.875rem/1 'Noto Sans Variable', system-ui, sans-serif; font-stretch: 75%; letter-spacing: 0.08em; text-transform: uppercase; margin: 6px; } .ds-stamp-cleared { color: var(--color-cleared, #2e6b4f); background: var(--color-cleared-wash, #e5efe8); } .ds-stamp-pending { color: var(--color-pending, #5b3fa0); background: var(--color-pending-wash, #ece8f5); } .ds-stamp-refused { color: var(--color-refused, #b3261e); background: var(--color-refused-wash, #f8e6e4); } .ds-stamp-void { color: var(--color-void, #4f5a70); background: var(--color-void-wash, #eceef1); } :lang(ka) .ds-stamp { text-transform: none; letter-spacing: 0; }"
+    },
+    {
+      "name": "Form Sheet",
+      "kind": "card",
+      "refersTo": "form-sheet",
+      "description": "White ruled sheet: heading block, dashed perforation, body.",
+      "html": "<section class=\"ds-sheet\"><div class=\"ds-sheet-head\"><h1 class=\"ds-sheet-title\">Sign in</h1><p class=\"ds-sheet-intro\">Admin access to the gateway console.</p></div><div class=\"ds-sheet-perf\"></div><div class=\"ds-sheet-body\">Fields go here.</div></section>",
+      "css": ".ds-sheet { max-width: 28rem; border: 1px solid var(--color-rule, #c9cdd6); background: var(--color-sheet, #fff); color: var(--color-ink, #1d2b4f); font-family: 'Noto Sans Variable', system-ui, sans-serif; } .ds-sheet-head { padding: 28px 24px 24px; } .ds-sheet-title { margin: 0; font-size: 1.75rem; line-height: 2.125rem; font-weight: 800; font-stretch: 85%; } .ds-sheet-intro { margin: 8px 0 0; font-size: 0.875rem; color: var(--color-ink-muted, #4f5a70); } .ds-sheet-perf { border-top: 2px dashed var(--color-rule, #c9cdd6); } .ds-sheet-body { padding: 24px 24px 28px; font-size: 0.875rem; }"
+    },
+    {
+      "name": "Navigation Rail",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Navy rail; active item cut out in paper; future areas muted with their phase.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-item ds-rail-active\" href=\"#\">Overview</a><a class=\"ds-rail-item\" href=\"#\">Connector</a><span class=\"ds-rail-item ds-rail-future\"><span>Payments</span><span class=\"ds-rail-phase\">Phase 5</span></span><span class=\"ds-rail-item ds-rail-future\"><span>Monitoring</span><span class=\"ds-rail-phase\">Phase 10</span></span></nav>",
+      "css": ".ds-rail { display: flex; flex-direction: column; gap: 2px; width: 248px; padding: 8px 0; background: var(--color-navy-900, #1d2b4f); font-family: 'Noto Sans Variable', system-ui, sans-serif; } .ds-rail-item { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 20px; font-size: 0.875rem; font-weight: 600; color: var(--color-navy-200, #cdd3e1); text-decoration: none; transition: background-color 150ms, color 150ms; } a.ds-rail-item:hover { background: var(--color-navy-800, #283a66); color: #fff; } a.ds-rail-item:focus-visible { outline: 2px solid #fff; outline-offset: 2px; } .ds-rail-active, .ds-rail-active:hover { background: var(--color-paper, #f3f4f1) !important; color: var(--color-navy-900, #1d2b4f) !important; } .ds-rail-future { font-weight: 400; color: var(--color-navy-300, #aeb7cc); } .ds-rail-phase { font-size: 0.75rem; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Language Switch",
+      "kind": "chip",
+      "refersTo": "button-primary",
+      "description": "Bordered two-segment toggle, 44px segments; active segment filled navy.",
+      "html": "<div class=\"ds-lang\" role=\"group\"><button class=\"ds-lang-seg ds-lang-on\" aria-pressed=\"true\">EN</button><button class=\"ds-lang-seg\" lang=\"ka\" aria-pressed=\"false\">ქა</button></div>",
+      "css": ".ds-lang { display: inline-flex; border: 1px solid var(--color-navy-900, #1d2b4f); } .ds-lang-seg { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 0; background: transparent; color: var(--color-ink, #1d2b4f); font: 700 0.875rem 'Noto Sans Variable', 'Noto Sans Georgian Variable', system-ui, sans-serif; cursor: pointer; transition: background-color 150ms; } .ds-lang-seg:hover { background: var(--color-paper, #f3f4f1); } .ds-lang-seg:focus-visible { outline: 2px solid var(--color-navy-900, #1d2b4f); outline-offset: 2px; } .ds-lang-on, .ds-lang-on:hover { background: var(--color-navy-900, #1d2b4f); color: #fff; }"
+    },
+    {
+      "name": "Stage Strip",
+      "kind": "custom",
+      "refersTo": "stamp-void",
+      "description": "Fixed three-step connector lifecycle; unreached steps are dashed void outlines.",
+      "html": "<ol class=\"ds-stages\"><li><span class=\"ds-stage-bar\"></span><span class=\"ds-stage-name\">Draft</span></li><li><span class=\"ds-stage-bar\"></span><span class=\"ds-stage-name\">Tested</span></li><li><span class=\"ds-stage-bar\"></span><span class=\"ds-stage-name\">Published</span></li></ol>",
+      "css": ".ds-stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; width: 320px; font-family: 'Noto Sans Variable', system-ui, sans-serif; } .ds-stages li { display: flex; flex-direction: column; gap: 6px; } .ds-stage-bar { height: 6px; border: 1px dashed var(--color-void, #4f5a70); } .ds-stage-name { font-size: 0.75rem; color: var(--color-ink-muted, #4f5a70); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Checkpoint",
+    "overview": "The console is the border post between AI agents and the store. Every screen is official paperwork: a solid navy field holds the post (navigation rail, sign-in panel, mobile bars), and the work happens on white form sheets laid on pale cool paper, ruled in hairlines and divided by dashed perforations. State is never a colored pill; it is an inked rubber stamp, condensed caps in a bordered box, slightly rotated, in the ink of its verdict.\n\nThe world is flat and committed. Colour fields are solid, corners are square, there are no gradients and no resting shadows. Density is operational rather than sparse: 44px rows, labelled fields, ruled tables, and a navigation that shows the whole product with not-yet-built areas marked by the phase that delivers them. It reads the same in English and Georgian, and on a phone as on a desk.\n\nThe system rejects the category default of rounded cards floating on slate with a blue accent, and the dark-terminal costume.",
+    "keyCharacteristics": [
+      "Navy field for the post, white ruled sheets on paper for the work.",
+      "State carried only by four stamp inks (cleared, pending, refused, void).",
+      "Square corners everywhere; hairline rules and 2px dashed perforations as the only dividers.",
+      "Noto Sans with condensed widths for headings, stamps and figures; mono only for codes and versions.",
+      "Bilingual (en, ka) with Georgian-aware casing."
+    ],
+    "rules": [
+      { "name": "The Ink Is Verdict Rule", "body": "Cleared, pending, refused and void are spent only on state: stamps, errors, the stage strip. Violet never decorates; the caret is the one non-state use.", "section": "colors" },
+      { "name": "The One Navy Rule", "body": "Navy is the only identity colour. There is no secondary brand accent and no blue link colour; links are ink with a rule-coloured underline.", "section": "colors" },
+      { "name": "The Mkhedruli Has No Case Rule", "body": "Anything uppercased carries the `caps` hook, which removes uppercase and tracking under `:lang(ka)`. Uppercasing Georgian switches it to Mtavruli, which is reserved for titles.", "section": "typography" },
+      { "name": "The Tabular Figures Rule", "body": "Phase numbers, step numerals and anything counted are set in tabular numerals; column figures align right.", "section": "typography" },
+      { "name": "The Overlays Only Rule", "body": "A shadow means \"this floats above the page and will go away\". Sheets, tables, buttons and stamps never carry one.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** keep corners square (0px) on every surface, control and overlay.",
+      "**Do** carry state with a Stamp in one of the four inks, and press it only when the state changes from a visible prior state.",
+      "**Do** separate a sheet's heading from its body with the 2px dashed rule perforation.",
+      "**Do** use a 2px navy-900 focus ring at 2px offset on light surfaces and a white ring inside any `on-navy` surface.",
+      "**Do** add the `caps` hook to every uppercased string so Georgian renders without case.",
+      "**Do** set counted figures in tabular numerals and right-align numeric columns.",
+      "**Do** keep every interactive target at least 44px.",
+      "**Do** show not-yet-built areas in place, muted and marked with their phase, rather than hiding them."
+    ],
+    "donts": [
+      "**Don't** use rounded cards, gradients, or shadows on anything that is not an overlay.",
+      "**Don't** use the pending violet or any state ink for decoration, links or emphasis.",
+      "**Don't** introduce a second brand accent or a blue link colour.",
+      "**Don't** uppercase Georgian text or translate the brand name.",
+      "**Don't** use Noto Sans Mono for prose; it is for codes, versions and identifiers.",
+      "**Don't** animate a stamp on first render or on every re-render."
+    ]
+  }
+}

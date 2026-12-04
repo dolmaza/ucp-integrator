@@ -1,5 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/noto-sans/wdth.css'
+import '@fontsource-variable/noto-sans-georgian/standard.css'
+import '@fontsource-variable/noto-sans-mono/index.css'
 import { App } from '@/app/App'
 import '@/shared/i18n/i18n'
 import './index.css'

@@ -38,20 +38,43 @@ debugger attaches to the API and Swagger opens.
 |---|---|
 | Admin UI | http://localhost:5173 |
 | Swagger UI (Development only) | http://localhost:8080/swagger |
-| Liveness probe | http://localhost:8080/alive |
+| Liveness / readiness probes | http://localhost:8080/alive · http://localhost:8080/health |
+| Postgres (`ucp` / `ucp`, db `ucp_integrator`) | localhost:5433 |
 | Grafana: logs (Loki), traces (Tempo), metrics (`observability` profile, no login) | http://localhost:3000 |
 | Prometheus (`observability` profile) | http://localhost:9090 |
 | OTLP gRPC / HTTP (`observability` profile) | localhost:4317 / 4318 |
 
-No database and no seeded users yet: Postgres and the admin accounts arrive in
-Phase 1 together with the code that uses them (on-demand rule, backend §0.1).
+### Admin accounts
+
+In Development the API seeds these accounts on start-up (password `Dev!Passw0rd` for all):
+
+| Email | Role | Notes |
+|---|---|---|
+| `admin@local.dev` | Admin | |
+| `integrator@local.dev` | Integrator | |
+| `viewer@local.dev` | Viewer | |
+| `firstrun@local.dev` | Admin | must change its password at first sign-in |
+
+Swagger loop: `POST /admin/auth/login` → copy `accessToken` → **Authorize** → call
+any secured endpoint. The refresh token never appears in a response body; it is an
+HttpOnly cookie scoped to `/admin/auth`.
+
+Outside Development nothing is seeded except one bootstrap Admin, created only while
+no admin exists, which must change its password at first sign-in. Required settings:
+
+| Setting | Purpose |
+|---|---|
+| `ConnectionStrings__Database` | Postgres connection string |
+| `Jwt__SigningKeyPem` | ES256 private key (`openssl ecparam -name prime256v1 -genkey -noout \| openssl pkcs8 -topk8 -nocrypt`). Development falls back to an ephemeral key (sessions end on restart). |
+| `Bootstrap__Admin__Email` / `Bootstrap__Admin__Password` | the first Admin (first run only) |
 
 ## Develop without containers
 
 ```bash
 # backend
 cd backend/ucp-integrator-api
-dotnet build && dotnet test
+dotnet build && dotnet test                  # integration/E2E tests start Postgres via Testcontainers (Docker)
+docker compose up -d postgres                # database for an IDE-run API
 dotnet run --project src/Api                 # http://localhost:8080/swagger
 
 # frontend
@@ -59,4 +82,9 @@ cd frontend/ucp-integrator-ui
 npm ci
 npm run dev                                  # http://localhost:5173
 npm run typecheck && npm run lint && npm test && npm run e2e
+npm run api:generate                         # regenerate Zod contract schemas from the running API's OpenAPI doc
 ```
+
+The UI keeps the access token in memory only; the refresh token is an HttpOnly cookie scoped to `/admin/auth`,
+so a reload restores the session through `POST /admin/auth/refresh`. Point the UI at another API with
+`VITE_API_URL` (and add that UI origin to the API's `Cors:AllowedOrigins`).

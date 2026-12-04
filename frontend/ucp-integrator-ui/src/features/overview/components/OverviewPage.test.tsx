@@ -6,23 +6,34 @@ import { renderWithProviders } from '@/shared/test/renderWithProviders'
 import { server } from '@/shared/test/server'
 import { OverviewPage } from './OverviewPage'
 
-const aliveUrl = new URL('/alive', env.VITE_API_URL).toString()
+const healthUrl = new URL('/health', env.VITE_API_URL).toString()
 
 describe('OverviewPage', () => {
-  it('reports the API as reachable when the liveness probe is healthy', async () => {
-    server.use(http.get(aliveUrl, () => HttpResponse.text('Healthy')))
+  it('stamps the gateway online when the readiness check is healthy', async () => {
+    server.use(http.get(healthUrl, () => HttpResponse.text('Healthy')))
 
     renderWithProviders(<OverviewPage />)
 
-    expect(screen.getByRole('heading', { name: 'UCP Integrator' })).toBeInTheDocument()
-    expect(await screen.findByText('API: reachable')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument()
+    expect(await screen.findByText('Online')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('database reachable')
   })
 
-  it('reports the API as unreachable when the liveness probe fails', async () => {
-    server.use(http.get(aliveUrl, () => new HttpResponse(null, { status: 503 })))
+  it('stamps the gateway unreachable when the readiness check fails', async () => {
+    server.use(http.get(healthUrl, () => new HttpResponse('Unhealthy', { status: 503 })))
 
     renderWithProviders(<OverviewPage />)
 
-    expect(await screen.findByText('API: unreachable')).toBeInTheDocument()
+    expect(await screen.findByText('Unreachable')).toBeInTheDocument()
+  })
+
+  it('shows nothing connected yet and the path to the first agent order', () => {
+    server.use(http.get(healthUrl, () => HttpResponse.text('Healthy')))
+
+    renderWithProviders(<OverviewPage />)
+
+    expect(screen.getByText('Not connected')).toBeInTheDocument()
+    expect(screen.getByRole('table')).toHaveTextContent('Connect the store platform')
+    expect(screen.getAllByRole('row')).toHaveLength(6)
   })
 })
