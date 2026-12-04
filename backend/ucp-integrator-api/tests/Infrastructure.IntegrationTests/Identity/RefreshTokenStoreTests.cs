@@ -34,7 +34,7 @@ public sealed class RefreshTokenStoreTests : IAsyncLifetime
 
         var stored = await db.RefreshTokens.AsNoTracking().SingleAsync();
         stored.TokenHash.Should().HaveCount(32);
-        System.Text.Encoding.UTF8.GetString(stored.TokenHash).Should().NotContain(issued.Value);
+        System.Text.Encoding.UTF8.GetString(stored.TokenHash).Should().NotContain(issued!.Value);
     }
 
     [Fact]
@@ -45,8 +45,8 @@ public sealed class RefreshTokenStoreTests : IAsyncLifetime
         var familyId = Guid.NewGuid();
         var issued = await store.IssueAsync(_userId, familyId, CancellationToken.None);
 
-        var first = await store.RedeemAsync(issued.Value, CancellationToken.None);
-        var second = await store.RedeemAsync(issued.Value, CancellationToken.None);
+        var first = await store.RedeemAsync(issued!.Value, CancellationToken.None);
+        var second = await store.RedeemAsync(issued!.Value, CancellationToken.None);
 
         first.Should().Be(new RefreshTokenRedemption.Redeemed(_userId, familyId));
         second.Should().Be(new RefreshTokenRedemption.Reused(_userId, familyId));
@@ -58,7 +58,7 @@ public sealed class RefreshTokenStoreTests : IAsyncLifetime
         string raw;
         await using (var db = CreateDb())
         {
-            raw = (await CreateStore(db).IssueAsync(_userId, Guid.NewGuid(), CancellationToken.None)).Value;
+            raw = (await CreateStore(db).IssueAsync(_userId, Guid.NewGuid(), CancellationToken.None))!.Value;
         }
 
         var outcomes = await Task.WhenAll(Enumerable.Range(0, 8).Select(async _ =>
@@ -78,9 +78,40 @@ public sealed class RefreshTokenStoreTests : IAsyncLifetime
         var familyId = Guid.NewGuid();
         var issued = await store.IssueAsync(_userId, familyId, CancellationToken.None);
 
-        await store.RevokeFamilyOfAsync(issued.Value, CancellationToken.None);
+        await store.RevokeFamilyOfAsync(issued!.Value, CancellationToken.None);
 
-        (await store.RedeemAsync(issued.Value, CancellationToken.None)).Should().BeOfType<RefreshTokenRedemption.Rejected>();
+        (await store.RedeemAsync(issued!.Value, CancellationToken.None)).Should().BeOfType<RefreshTokenRedemption.Rejected>();
+    }
+
+    [Fact]
+    public async Task Issue_IntoRevokedFamily_IsRefused()
+    {
+        await using var db = CreateDb();
+        var store = CreateStore(db);
+        var familyId = Guid.NewGuid();
+        await store.IssueAsync(_userId, familyId, CancellationToken.None);
+        await store.RevokeFamilyAsync(familyId, CancellationToken.None);
+
+        (await store.IssueAsync(_userId, familyId, CancellationToken.None)).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task ReplayRevokingBeforeTheWinnerIssues_LeavesNoLiveSuccessor()
+    {
+        // The interleaving of a replay racing a legitimate rotation: both redeem the same token, the loser
+        // revokes the family, and only then does the winner try to mint its successor.
+        await using var db = CreateDb();
+        var store = CreateStore(db);
+        var familyId = Guid.NewGuid();
+        var raw = (await store.IssueAsync(_userId, familyId, CancellationToken.None))!.Value;
+
+        (await store.RedeemAsync(raw, CancellationToken.None)).Should().BeOfType<RefreshTokenRedemption.Redeemed>();
+        (await store.RedeemAsync(raw, CancellationToken.None)).Should().BeOfType<RefreshTokenRedemption.Reused>();
+        await store.RevokeFamilyAsync(familyId, CancellationToken.None);
+        var successor = await store.IssueAsync(_userId, familyId, CancellationToken.None);
+
+        successor.Should().BeNull();
+        (await db.RefreshTokens.AnyAsync(t => t.FamilyId == familyId && t.RevokedAt == null)).Should().BeFalse();
     }
 
     [Fact]
@@ -93,7 +124,7 @@ public sealed class RefreshTokenStoreTests : IAsyncLifetime
 
         clock.Advance(TimeSpan.FromDays(8));
 
-        (await store.RedeemAsync(issued.Value, CancellationToken.None)).Should().BeOfType<RefreshTokenRedemption.Rejected>();
+        (await store.RedeemAsync(issued!.Value, CancellationToken.None)).Should().BeOfType<RefreshTokenRedemption.Rejected>();
     }
 
     [Fact]
