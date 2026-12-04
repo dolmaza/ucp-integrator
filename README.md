@@ -82,4 +82,9 @@ cd frontend/ucp-integrator-ui
 npm ci
 npm run dev                                  # http://localhost:5173
 npm run typecheck && npm run lint && npm test && npm run e2e
+npm run api:generate                         # regenerate Zod contract schemas from the running API's OpenAPI doc
 ```
+
+The UI keeps the access token in memory only; the refresh token is an HttpOnly cookie scoped to `/admin/auth`,
+so a reload restores the session through `POST /admin/auth/refresh`. Point the UI at another API with
+`VITE_API_URL` (and add that UI origin to the API's `Cors:AllowedOrigins`).

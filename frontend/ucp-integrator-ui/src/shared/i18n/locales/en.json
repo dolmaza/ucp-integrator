@@ -1,11 +1,137 @@
 {
-  "app": { "name": "UCP Integrator" },
-  "overview": {
-    "apiStatus": {
-      "label": "API",
-      "checking": "checking…",
-      "reachable": "reachable",
-      "unreachable": "unreachable"
+  "app": {
+    "name": "UCP Integrator",
+    "tagline": "Gateway for AI shopping agents",
+    "protocol": "UCP 2026-08-25"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ka": "Georgian"
+  },
+  "roles": {
+    "Admin": "Admin",
+    "Integrator": "Integrator",
+    "Viewer": "Viewer"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "phase": "Phase {{phase}}",
+    "arrivesIn": "Arrives in phase {{phase}}",
+    "areas": {
+      "overview": "Overview",
+      "connector": "Connector",
+      "payments": "Payments",
+      "fulfillment": "Fulfillment",
+      "agents": "Agents",
+      "security": "Security",
+      "identity": "Identity",
+      "monitoring": "Monitoring",
+      "audit": "Audit",
+      "settings": "Settings"
     }
+  },
+  "account": {
+    "menu": "Account",
+    "changePassword": "Change password",
+    "signOut": "Sign out"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Sign in",
+      "intro": "Admin console for this store's AI agent gateway.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…"
+    },
+    "password": {
+      "show": "Show password",
+      "hide": "Hide password"
+    },
+    "changePassword": {
+      "forcedTitle": "Set your own password",
+      "forcedIntro": "This account was created with a temporary password. Choose a new one to continue.",
+      "forcedStamp": "Change required",
+      "title": "Change password",
+      "intro": "Changing your password signs you out on every other device.",
+      "current": "Current password",
+      "new": "New password",
+      "newHint": "At least 12 characters. A short phrase is easier to remember than a jumble.",
+      "confirm": "Repeat new password",
+      "submit": "Save password",
+      "submitting": "Saving…",
+      "cancel": "Cancel",
+      "signOutInstead": "Sign out instead"
+    },
+    "errors": {
+      "invalidCredentials": "The email or password is incorrect.",
+      "incorrectCurrentPassword": "The current password is incorrect.",
+      "weakPassword": "Choose a stronger password.",
+      "tooManyAttempts": "Too many attempts. Wait a minute, then try again.",
+      "unreachable": "Can't reach the gateway. Check your connection and try again.",
+      "unexpected": "Something went wrong on the gateway. Try again.",
+      "sessionExpired": "Your session ended. Sign in again.",
+      "emailRequired": "Enter your email address.",
+      "emailInvalid": "Enter an email address like name@example.com.",
+      "passwordRequired": "Enter your password.",
+      "currentRequired": "Enter your current password.",
+      "tooShort": "Use at least 12 characters.",
+      "mismatch": "The passwords don't match.",
+      "sameAsCurrent": "Choose a password different from the current one."
+    }
+  },
+  "overview": {
+    "title": "Overview",
+    "lede": "The gateway is running. Agents can't shop here until a store platform is connected and a connector version is published.",
+    "status": {
+      "title": "Gateway status",
+      "gateway": "Gateway API",
+      "gatewayOnline": "Accepting requests; database reachable.",
+      "gatewayChecking": "Checking the gateway…",
+      "gatewayOffline": "Not responding. Check the API container and its database.",
+      "store": "Store platform",
+      "storeDetail": "You connect it in Connector, which arrives in phase 2.",
+      "connector": "Published connector",
+      "connectorDetail": "No version published, so agents see no capabilities."
+    },
+    "stamps": {
+      "online": "Online",
+      "checking": "Checking",
+      "unreachable": "Unreachable",
+      "notConnected": "Not connected",
+      "none": "None"
+    },
+    "path": {
+      "title": "Path to the first agent order",
+      "step": "Step",
+      "what": "What",
+      "where": "Where",
+      "when": "Available",
+      "steps": {
+        "connect": "Connect the store platform",
+        "map": "Map and test operations against the live store",
+        "publish": "Publish a connector version",
+        "agents": "Approve the agents allowed to shop",
+        "payments": "Choose how agents may pay"
+      }
+    },
+    "stages": {
+      "label": "Connector lifecycle",
+      "draft": "Draft",
+      "tested": "Tested",
+      "published": "Published",
+      "notReached": "not reached"
+    }
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This address doesn't match any page in the console.",
+    "crashTitle": "This page failed to load",
+    "crashBody": "Reload the page. If it keeps failing, the gateway logs will show why.",
+    "home": "Go to overview",
+    "reload": "Reload"
   }
 }
