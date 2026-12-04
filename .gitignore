@@ -1,0 +1,76 @@
+# =============================================================================
+# New Room — repository ignore rules
+# =============================================================================
+
+# --- Secrets & local environment (NEVER commit) ------------------------------
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+*.pfx
+*.p12
+*.pem
+*.key
+.certs/
+
+# --- .NET build output -------------------------------------------------------
+[Bb]in/
+[Oo]bj/
+artifacts/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.binlog
+
+# --- Test & coverage results -------------------------------------------------
+[Tt]est[Rr]esults/
+*.trx
+coverage*.json
+coverage*.xml
+coverage*.info
+coverage/
+
+# --- IDE / editor ------------------------------------------------------------
+.vs/
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# --- OS ----------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Node / frontend (arrives with the frontend scaffolding) -----------------
+node_modules/
+dist/
+.vite/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+.eslintcache
+playwright-report/
+test-results/
+*.generated.py
+# Impeccable working files: decision sketches and review screenshots
+.impeccable/mocks/
+.impeccable/review/
+
+# graphify run-time state: per-session hook notes, dated snapshots, in-progress labels
+graphify-out/cache/hook_sessions/
+graphify-out/20*/
+graphify-out/.graphify_labels.pending.json
+graphify-out/.graphify_labels.json.sig
+# Scratch files a rebuild leaves behind when it runs into a watcher's lock
+graphify-out/.graph.tmp.json
+graphify-out/.graph.html.stale
+graphify-out/cache/.gfy-*.tmp
+deploy/digitalocean/.provisioned/
+
+# Impeccable build scratch: comp measurements, crops and plate sources (15 MB)
+.impeccable/build/

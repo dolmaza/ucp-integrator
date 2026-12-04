@@ -1,0 +1,60 @@
+using System.Reflection;
+using NetArchTest.Rules;
+
+namespace UcpIntegrator.ArchitectureTests;
+
+public sealed class LayerDependencyTests
+{
+    private const string Domain = "UcpIntegrator.Domain";
+    private const string Application = "UcpIntegrator.Application";
+    private const string Infrastructure = "UcpIntegrator.Infrastructure";
+    private const string Api = "UcpIntegrator.Api";
+
+    private static readonly Assembly DomainAssembly = Assembly.Load(Domain);
+    private static readonly Assembly ApplicationAssembly = typeof(Application.DependencyInjection).Assembly;
+    private static readonly Assembly BuildingBlocksAssembly = typeof(BuildingBlocks.Results.Result).Assembly;
+
+    [Fact]
+    public void BuildingBlocks_DependsOnNoOtherLayer() =>
+        AssertNoDependency(BuildingBlocksAssembly, Domain, Application, Infrastructure, Api);
+
+    [Fact]
+    public void Domain_DependsOnlyOnBuildingBlocks() =>
+        AssertNoDependency(DomainAssembly, Application, Infrastructure, Api);
+
+    [Fact]
+    public void Domain_HasNoFrameworkDependencies() =>
+        AssertNoDependency(DomainAssembly, "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore", "MediatR", "FluentValidation");
+
+    [Fact]
+    public void Application_DoesNotDependOnInfrastructureOrApi() =>
+        AssertNoDependency(ApplicationAssembly, Infrastructure, Api);
+
+    [Fact]
+    public void Application_DoesNotReferenceEfCore() =>
+        AssertNoDependency(ApplicationAssembly, "Microsoft.EntityFrameworkCore");
+
+    [Fact]
+    public void Domain_AssemblyReferencesOnlyBuildingBlocks()
+    {
+        var projectReferences = DomainAssembly.GetReferencedAssemblies()
+            .Select(a => a.Name)
+            .Where(n => n?.StartsWith("UcpIntegrator.", StringComparison.Ordinal) == true);
+
+        projectReferences.Should().BeSubsetOf(["UcpIntegrator.BuildingBlocks"]);
+    }
+
+    private static void AssertNoDependency(Assembly assembly, params string[] forbidden)
+    {
+        var result = Types.InAssembly(assembly)
+            .ShouldNot()
+            .HaveDependencyOnAny(forbidden)
+            .GetResult();
+
+        result.IsSuccessful.Should().BeTrue(
+            "{0} must not depend on {1}, but these types do: {2}",
+            assembly.GetName().Name,
+            string.Join(", ", forbidden),
+            string.Join(", ", result.FailingTypeNames ?? []));
+    }
+}
