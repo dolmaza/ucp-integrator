@@ -60,7 +60,14 @@ public sealed class McpTests(UcpApiFactory factory)
         var complete = tools.Single(t => t["name"].Str() == "complete_checkout");
         complete["inputSchema"]!["required"]!.AsArray().Select(r => r.Str()).Should().Equal("meta", "id", "checkout");
         complete["inputSchema"]!["properties"]!["meta"]!["required"]!.AsArray().Select(r => r.Str()).Should().Equal("ucp-agent", "idempotency-key");
-        tools.Single(t => t["name"].Str() == "get_order")["annotations"]!["readOnlyHint"]!.GetValue<bool>().Should().BeTrue();
+        bool Hint(string tool, string hint) => tools.Single(t => t["name"].Str() == tool)["annotations"]![hint]!.GetValue<bool>();
+        Hint("get_order", "readOnlyHint").Should().BeTrue();
+        Hint("update_checkout", "destructiveHint").Should().BeTrue("an update replaces the checkout whole");
+        Hint("cancel_cart", "destructiveHint").Should().BeTrue();
+        Hint("create_cart", "destructiveHint").Should().BeFalse();
+        Hint("create_checkout", "idempotentHint").Should().BeFalse("a retry without the same key creates another checkout");
+        Hint("complete_checkout", "idempotentHint").Should().BeFalse();
+        Hint("update_cart", "idempotentHint").Should().BeTrue();
     }
 
     [Fact]

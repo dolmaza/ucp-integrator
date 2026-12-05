@@ -53,6 +53,17 @@ internal sealed record UcpTool(
 {
     public bool ReadOnly => !Route.Idempotent;
 
+    /// <summary>
+    /// Updates replace the resource whole and cancels end it, so either can remove what was there (MCP <c>destructiveHint</c>).
+    /// </summary>
+    public bool Destructive => Name.StartsWith("update_", StringComparison.Ordinal) || Name.StartsWith("cancel_", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Repeating the same call has no further effect (MCP <c>idempotentHint</c>): reads, full replacements and cancels.
+    /// Creates and complete are not: without the same <c>idempotency-key</c> a repeat makes another resource or attempt.
+    /// </summary>
+    public bool Idempotent => ReadOnly || Destructive;
+
     /// <summary>The tool's entry in <c>tools/list</c>.</summary>
     public JsonObject Definition()
     {
@@ -119,8 +130,8 @@ internal sealed record UcpTool(
             ["annotations"] = new JsonObject
             {
                 ["readOnlyHint"] = ReadOnly,
-                ["destructiveHint"] = Name.StartsWith("cancel_", StringComparison.Ordinal),
-                ["idempotentHint"] = ReadOnly || Route.Idempotent,
+                ["destructiveHint"] = Destructive,
+                ["idempotentHint"] = Idempotent,
                 ["openWorldHint"] = false,
             },
         };
