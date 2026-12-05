@@ -44,10 +44,9 @@ internal sealed class SavedCardGuard(ILinkedIdentityResolver identities, IChecko
             return Refuse(CompletionRefusals.Limit("This order is above what the store lets a saved card pay without the buyer."));
         }
 
-        var spent = await sessions.SumChargedAsync(buyer.Id, PaymentPath.SavedToken, clock.GetUtcNow().AddDays(-1), cancellationToken);
-        if (spent + amount > settings.SavedCardMaxPerDayMinor)
+        if (await OverDailyLimitAsync(buyer, state.Session.Id, amount, settings, cancellationToken))
         {
-            return Refuse(CompletionRefusals.Limit("This order would take the buyer's saved-card payments today above the store's daily limit."));
+            return Refuse(DailyLimit);
         }
 
         if (settings.SavedCardCategories.Length > 0)
@@ -67,6 +66,25 @@ internal sealed class SavedCardGuard(ILinkedIdentityResolver identities, IChecko
         }
 
         return (buyer, (UcpMessage?)null);
+    }
+
+    /// <summary>
+    /// Checks the daily limit again once this session has reserved its charge (and saved it). A completion for the same
+    /// buyer running at the same moment has then either reserved its own charge, which this sum counts, or not yet
+    /// checked, and its check will count this one: the limit can refuse both, but never pass both over it.
+    /// </summary>
+    public async Task<UcpMessage?> ConfirmReservationAsync(
+        LinkedIdentity buyer, CheckoutSessionId session, long amountMinor, PaymentSettings settings, CancellationToken cancellationToken) =>
+        await OverDailyLimitAsync(buyer, session, amountMinor, settings, cancellationToken) ? DailyLimit : null;
+
+    private static readonly UcpMessage DailyLimit =
+        CompletionRefusals.Limit("This order would take the buyer's saved-card payments today above the store's daily limit.");
+
+    private async Task<bool> OverDailyLimitAsync(
+        LinkedIdentity buyer, CheckoutSessionId session, long amountMinor, PaymentSettings settings, CancellationToken cancellationToken)
+    {
+        var spent = await sessions.SumChargedAsync(buyer.Id, PaymentPath.SavedToken, clock.GetUtcNow().AddDays(-1), session, cancellationToken);
+        return spent + amountMinor > settings.SavedCardMaxPerDayMinor;
     }
 
     private static Result<(LinkedIdentity? Buyer, UcpMessage? Refusal)> Refuse(UcpMessage message) => (null, message);

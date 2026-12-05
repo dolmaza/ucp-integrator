@@ -19,6 +19,9 @@ public static class CheckoutErrors
     public static readonly Error OrderPlaced =
         Error.Conflict("Checkout.OrderPlaced", "The order is placed and waits for payment; only paying or canceling it remains.");
 
+    public static readonly Error PaymentPending =
+        Error.Conflict("Checkout.PaymentPending", "The buyer was sent to the store's payment page; that payment must finish or the checkout be canceled first.");
+
     public static readonly Error NotReadyForCompletion =
         Error.Conflict("Checkout.NotReadyForCompletion", "The checkout is not ready to complete.");
 

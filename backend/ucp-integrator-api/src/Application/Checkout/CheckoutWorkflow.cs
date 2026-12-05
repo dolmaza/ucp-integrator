@@ -268,6 +268,10 @@ internal sealed partial class CheckoutWorkflow(
                     ? UcpMessage.Error(
                         UcpErrorCodes.InvalidState, "The order is placed and waits for payment; complete or cancel this checkout.", UcpSeverity.Recoverable,
                         CheckoutPaths.Status)
+                    : error == CheckoutErrors.PaymentPending
+                        ? UcpMessage.Error(
+                            UcpErrorCodes.PaymentPending, "The buyer was sent to the store's payment page; it must finish, or the checkout be canceled, first.",
+                            UcpSeverity.RequiresBuyerReview, "$.payment")
                     : error == CheckoutErrors.NotReadyForCompletion
                         ? UcpMessage.Error(UcpErrorCodes.InvalidState, "This checkout is not ready to complete.", UcpSeverity.Recoverable, CheckoutPaths.Status)
                         : UcpMessage.Error(UcpErrorCodes.InvalidState, "The order is being placed; this checkout cannot change now.", UcpSeverity.Recoverable, CheckoutPaths.Status);

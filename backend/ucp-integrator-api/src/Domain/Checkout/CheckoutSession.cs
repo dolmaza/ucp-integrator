@@ -232,8 +232,9 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
     }
 
     /// <summary>
-    /// Takes the session into <c>complete_in_progress</c> for one Complete Checkout: from <c>ready_for_complete</c>,
-    /// from a placed order that still waits for payment (to pay another way), or over a completion whose lease ran out.
+    /// Takes the session into <c>complete_in_progress</c> for one Complete Checkout: from <c>ready_for_complete</c>
+    /// (a placed order whose payment failed included), or over a completion whose lease ran out. Not while the buyer
+    /// may still be paying on the platform's page: a second payment could settle beside it.
     /// </summary>
     public Result BeginCompletion(DateTimeOffset now)
     {
@@ -245,8 +246,9 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
                 return Result.Failure(CheckoutErrors.AlreadyCompleted);
             case CheckoutStatus.CompleteInProgress when !CompletionLeaseExpired(now):
                 return Result.Failure(CheckoutErrors.CompleteInProgress);
-            case CheckoutStatus.ReadyForComplete:
             case CheckoutStatus.RequiresEscalation when HasOrder:
+                return Result.Failure(CheckoutErrors.PaymentPending);
+            case CheckoutStatus.ReadyForComplete:
             case CheckoutStatus.CompleteInProgress:
                 Status = CheckoutStatus.CompleteInProgress;
                 CompletionStartedAt = now;
@@ -257,16 +259,38 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
         }
     }
 
-    /// <summary>The completion ended before the order was placed; the session's status is assessed from the cart again.</summary>
+    /// <summary>
+    /// Holds what this completion is about to charge to a linked buyer's saved card, so the buyer's daily limit counts it
+    /// while it is in flight: two completions for one buyer then see each other's charge, and neither passes the limit unseen.
+    /// </summary>
+    public Result ReserveCharge(PaymentPath path, string linkedIdentityId, long amountMinor, DateTimeOffset now)
+    {
+        if (Status != CheckoutStatus.CompleteInProgress)
+        {
+            return Result.Failure(CheckoutErrors.NotCompleting);
+        }
+
+        PaymentPath = path;
+        LinkedIdentityId = linkedIdentityId;
+        ChargedAmountMinor = amountMinor;
+        Touch(now);
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// The completion ended without paying: before the order was placed the status is assessed from the cart again;
+    /// after, the order waits in <c>ready_for_complete</c> to be paid another way. A reserved charge is released.
+    /// </summary>
     public Result AbandonCompletion(DateTimeOffset now)
     {
-        if (Status != CheckoutStatus.CompleteInProgress || HasOrder)
+        if (Status != CheckoutStatus.CompleteInProgress)
         {
             return Result.Failure(CheckoutErrors.NotCompleting);
         }
 
         Status = CheckoutStatus.ReadyForComplete;
         CompletionStartedAt = null;
+        ReleaseCharge();
         Touch(now);
         return Result.Success();
     }
@@ -311,7 +335,10 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
             ? Complete(PaymentPath ?? Connectors.Definitions.PaymentPath.HostedPage, PaymentHandlerId ?? string.Empty, amountMinor, LinkedIdentityId, now)
             : Result.Failure(CheckoutErrors.NotCompleting);
 
-    /// <summary>The buyer must pay on the platform's page (<c>requires_escalation</c>, its address the <c>continue_url</c>).</summary>
+    /// <summary>
+    /// The buyer must pay on the platform's page (<c>requires_escalation</c>, its address the <c>continue_url</c>). A
+    /// saved-card charge keeps its buyer and amount, so it counts toward the buyer's limit once the platform confirms it.
+    /// </summary>
     public Result AwaitPayment(PaymentPath path, string handlerId, string paymentUrl, DateTimeOffset now)
     {
         if (Status != CheckoutStatus.CompleteInProgress || !HasOrder)
@@ -337,8 +364,17 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
 
         Status = CheckoutStatus.ReadyForComplete;
         PaymentUrl = null;
+        ReleaseCharge();
         Touch(now);
         return Result.Success();
+    }
+
+    private void ReleaseCharge()
+    {
+        PaymentPath = null;
+        PaymentHandlerId = null;
+        LinkedIdentityId = null;
+        ChargedAmountMinor = null;
     }
 
     private bool CompletionLeaseExpired(DateTimeOffset now) => CompletionStartedAt is not { } started || now - started >= CompletionLease;

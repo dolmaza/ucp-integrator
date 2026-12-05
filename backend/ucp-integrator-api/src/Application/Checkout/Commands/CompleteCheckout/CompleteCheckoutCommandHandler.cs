@@ -78,6 +78,13 @@ internal sealed partial class CompleteCheckoutCommandHandler(
                 cancellationToken);
         }
 
+        // The buyer may still be paying on the platform's page: answer that escalation again rather than start a second
+        // payment beside it. The checkout completes once the platform confirms it, or is canceled to pay another way.
+        if (session.IsAwaitingPayment)
+        {
+            return await AnswerAsync(ucp, state, [CompletionRefusals.PaymentPending()], cancellationToken);
+        }
+
         if (ucp.Has(C.Ap2Mandate) && string.IsNullOrWhiteSpace(command.Request.Ap2?.CheckoutMandate))
         {
             return await AnswerAsync(ucp, state, [CompletionRefusals.MandateRequired], cancellationToken);
@@ -138,11 +145,24 @@ internal sealed partial class CompleteCheckoutCommandHandler(
             return await AnswerAsync(ucp, state, [CheckoutWorkflow.StateRefusal(begun.Error)], cancellationToken);
         }
 
+        if (buyer is not null)
+        {
+            session.ReserveCharge(handler.Path, buyer.Id, state.Cart.Total.AmountMinor, workflow.Now);
+        }
+
         // Claim the session before touching the platform: a concurrent completion fails here, not after a second order.
         var claimed = await workflow.SaveAsync(cancellationToken);
         if (claimed.IsFailure)
         {
             return claimed.Error;
+        }
+
+        if (buyer is not null
+            && await savedCards.ConfirmReservationAsync(buyer, session.Id, state.Cart.Total.AmountMinor, settings, cancellationToken) is { } overLimit)
+        {
+            session.AbandonCompletion(workflow.Now);
+            var released = await workflow.SaveAsync(cancellationToken);
+            return released.IsFailure ? released.Error : await AnswerAsync(ucp, state, [overLimit], cancellationToken);
         }
 
         if (!session.HasOrder)

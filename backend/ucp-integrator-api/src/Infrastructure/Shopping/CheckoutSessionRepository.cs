@@ -18,9 +18,13 @@ internal sealed class CheckoutSessionRepository(UcpIntegratorDbContext db) : ICh
         db.CheckoutSessions
             .SingleOrDefaultAsync(s => s.OpenCartId == cartId, cancellationToken);
 
-    public async Task<long> SumChargedAsync(string linkedIdentityId, PaymentPath path, DateTimeOffset since, CancellationToken cancellationToken) =>
+    public async Task<long> SumChargedAsync(
+        string linkedIdentityId, PaymentPath path, DateTimeOffset since, CheckoutSessionId? excluding, CancellationToken cancellationToken) =>
         await db.CheckoutSessions
-            .Where(s => s.LinkedIdentityId == linkedIdentityId && s.PaymentPath == path && s.Status == CheckoutStatus.Completed && s.CompletedAt >= since)
+            .Where(s => s.LinkedIdentityId == linkedIdentityId && s.PaymentPath == path && (excluding == null || s.Id != excluding))
+            .Where(s => (s.Status == CheckoutStatus.Completed && s.CompletedAt >= since)
+                        || (s.Status == CheckoutStatus.CompleteInProgress && s.CompletionStartedAt >= since)
+                        || s.Status == CheckoutStatus.RequiresEscalation)
             .SumAsync(s => s.ChargedAmountMinor ?? 0, cancellationToken);
 
     public void Add(CheckoutSession session) => db.CheckoutSessions.Add(session);

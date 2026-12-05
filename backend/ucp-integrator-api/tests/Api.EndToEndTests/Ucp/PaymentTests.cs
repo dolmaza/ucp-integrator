@@ -106,6 +106,12 @@ public sealed class PaymentTests(UcpApiFactory factory)
         Uri.UnescapeDataString(continueUrl.Query).Should().Contain($"https://agents.shop.test/payments/return/{id}");
         escalated["messages"]!.AsArray().Should().Contain(m => m!["severity"].Str() == "requires_buyer_review");
 
+        // Completing again while the payment page is live answers the same escalation; no second payment starts.
+        var (_, again) = await agent.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("cash_on_delivery", "cash_on_delivery"), Key());
+        again["status"].Str().Should().Be("requires_escalation");
+        again["continue_url"].Str().Should().Be(escalated["continue_url"].Str());
+        again["messages"]!.AsArray().Should().Contain(m => m!["code"].Str() == "payment_pending");
+
         // The buyer pays on the shop's page, which sends them back to the gateway.
         using var shop = factory.CreateMockShopClient();
         using var paid = await shop.PostAsync(continueUrl.AbsolutePath, new FormUrlEncodedContent(new Dictionary<string, string> { ["outcome"] = "approve" }));
@@ -263,6 +269,40 @@ public sealed class PaymentTests(UcpApiFactory factory)
             using var shop = factory.CreateMockShopClient();
             var order = await shop.GetFromJsonAsync<JsonObject>($"/api/v1/orders/{completed["order"]!["id"].Str()}");
             order!["payment_method"].Str().Should().Be("saved_card");
+        }
+        finally
+        {
+            factory.LinkedIdentities.Identity = null;
+        }
+    }
+
+    [Fact]
+    public async Task SavedCard_CompletionsRacingForOneBuyer_NeverPassTheDailyLimitTogether()
+    {
+        await EnablePaymentsAsync();
+        using var issuer = new MandateIssuer("platform_ap2_6");
+        using var agent = Ap2Agent("ap2-saved-card-race", issuer);
+        factory.LinkedIdentities.ProfileUrl = factory.Agents.UrlOf("ap2-saved-card-race");
+        factory.LinkedIdentities.Identity = new LinkedIdentity("link_race", "501");
+        try
+        {
+            // Four orders of 13 × 6.50 + 5.00 = 89.50 GEL, each under the 100 GEL order limit; the day allows 300.
+            var buyer = new { email = "nino@example.ge", phone_number = "+995555123456" };
+            List<(string Id, string Mandate)> ready = [];
+            for (var i = 0; i < 4; i++)
+            {
+                var id = await ReadyCheckoutAsync(agent, quantity: 13, buyer: buyer);
+                var (_, checkout) = await agent.GetJsonAsync($"{Checkouts}/{id}");
+                ready.Add((id, issuer.Autonomous(MandateIssuer.CheckoutJwt(checkout, Jcs.Canonicalize))));
+            }
+
+            var answers = await Task.WhenAll(ready.Select(r =>
+                agent.PostJsonAsync($"{Checkouts}/{r.Id}/complete", Pay("saved_card", "card", id: "pm_visa_4242", mandate: r.Mandate), Key())));
+
+            var completed = answers.Count(a => a.Body["status"].Str() == "completed");
+            completed.Should().BeLessThanOrEqualTo(3, "3 × 89.50 fits in 300 GEL a day, a fourth does not");
+            answers.Where(a => a.Body["status"].Str() != "completed")
+                .Should().OnlyContain(a => a.Body["messages"]!.AsArray().Any(m => m!["code"].Str() == "payment_limit_exceeded"));
         }
         finally
         {
