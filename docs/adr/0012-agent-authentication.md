@@ -23,7 +23,7 @@ ADR-0007 chose RFC 9421 signatures, an agent registry with approval and per-agen
 **PII at rest.**
 - `PiiProtector` seals fields with AES-256-GCM. The key is HKDF-derived from the vault master key, and the field's purpose is bound as associated data. Connector test-run results are sealed, since they hold raw platform payloads.
 - The migration deletes existing test runs. The product is pre-release, so nothing is lost.
-- **Retention purge:** a background service, hourly, deletes connector test runs, and checkout and cart sessions that ended (completed, canceled or expired) longer ago than the policy's retention. It runs in the API until the Worker exists (Phase 6).
+- **Retention purge:** a background service, hourly, deletes connector test runs, and checkout and cart sessions that ended (completed, canceled or expired) longer ago than the policy's retention. It runs in the API until the Worker exists (Phase 6). *Amended by ADR-0014: it now runs in the Worker and also purges orders, finished webhook deliveries and published outbox rows.*
 
 **Admin.**
 - `/admin/agents/*` writes need ManageIntegration (Admin, Integrator).

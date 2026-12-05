@@ -28,7 +28,7 @@ Prerequisite: Docker. Nothing else needs installing.
 ```bash
 docker compose up -d --build                                # api + admin UI + mock shop
 docker compose --profile observability up -d --build        # + OTel Collector, Tempo, Loki, Prometheus, Grafana
-docker compose up -d --scale api=0 --scale frontend=0       # deps only (run api/UI from the IDE)
+docker compose up -d --scale api=0 --scale worker=0 --scale frontend=0   # deps only (run api/worker/UI from the IDE)
 docker compose logs -f api                                  # structured JSON logs
 docker compose --profile observability down -v              # stop and reset all data
 ```
@@ -42,6 +42,8 @@ debugger attaches to the API and Swagger opens.
 | Mock shop (API key `mock-shop-dev-key`, API under `/api/v1`) | http://localhost:5080 |
 | Swagger UI (Development only) | http://localhost:8080/swagger |
 | Liveness / readiness probes | http://localhost:8080/alive · http://localhost:8080/health |
+| Worker probes (outbox relay, order webhooks, polling, purge) | http://localhost:8090/alive · http://localhost:8090/health |
+| RabbitMQ management (`ucp` / `ucp`) | http://localhost:15672 |
 | Postgres (`ucp` / `ucp`, db `ucp_integrator`) | localhost:5433 |
 | Grafana: logs (Loki), traces (Tempo), metrics (`observability` profile, no login) | http://localhost:3000 |
 | Prometheus (`observability` profile) | http://localhost:9090 |
@@ -89,6 +91,8 @@ cd backend/ucp-integrator-api
 dotnet build && dotnet test                  # integration/E2E tests start Postgres via Testcontainers (Docker)
 docker compose up -d postgres                # database for an IDE-run API
 dotnet run --project src/Api                 # http://localhost:8080/swagger
+docker compose up -d rabbitmq                # message bus for an IDE-run Worker
+dotnet run --project src/Worker              # http://localhost:8090/health
 
 # frontend
 cd frontend/ucp-integrator-ui
