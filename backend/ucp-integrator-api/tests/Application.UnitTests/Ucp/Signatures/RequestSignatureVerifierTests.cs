@@ -76,6 +76,34 @@ public sealed class RequestSignatureVerifierTests : IDisposable
     }
 
     [Fact]
+    public async Task ASignatureWithoutCreated_IsRefused_SinceItWouldNeverGoStale()
+    {
+        var signed = _signer.Sign(Post(), FullCoverage, p => p.Remove("created"));
+
+        var result = await _verifier.VerifyAsync(signed, ProfileUrl, default);
+
+        result.Error!.Code.Should().Be(UcpErrorCodes.SignatureInvalid);
+        result.Error.Message.Should().Contain("created");
+    }
+
+    [Fact]
+    public async Task WebBotAuth_NeedsSignatureAgent_CoveredByItsOwnMember()
+    {
+        static void Wba(OrderedDictionary<string, object> p)
+        {
+            p["expires"] = DateTimeOffset.UtcNow.AddMinutes(5).ToUnixTimeSeconds();
+            p["tag"] = "web-bot-auth";
+        }
+
+        var withAgent = Post(("Signature-Agent", "sig1=\"https://agent.example/.well-known/ucp\";type=jwks_uri"));
+
+        (await _verifier.VerifyAsync(_signer.Sign(Post(), FullCoverage, Wba), ProfileUrl, default))
+            .Error!.Message.Should().Contain("signature-agent", "a Web Bot Auth request must name its agent");
+        (await _verifier.VerifyAsync(_signer.Sign(withAgent, [.. FullCoverage, "signature-agent"], Wba), ProfileUrl, default))
+            .Error!.Message.Should().Contain("key=\"sig1\"", "the whole header is not the member this signature vouches for");
+    }
+
+    [Fact]
     public async Task AnUnknownKid_RefreshesTheProfileOnce_ThenFails()
     {
         using var stranger = new TestSigner("not-published");

@@ -146,7 +146,13 @@ public sealed class RequestSignatureVerifier(
         var skew = options.Value.SignatureClockSkew;
         var created = input.IntegerParameter("created") is { } createdAt ? DateTimeOffset.FromUnixTimeSeconds(createdAt) : (DateTimeOffset?)null;
         var expires = input.IntegerParameter("expires") is { } expiresAt ? DateTimeOffset.FromUnixTimeSeconds(expiresAt) : (DateTimeOffset?)null;
-        if (webBotAuth && (created is null || expires is null))
+        // Without created a signature never goes stale, and a captured request could be replayed for ever.
+        if (created is null)
+        {
+            return InputCheck.Invalid($"Signature-Input {label} must carry created.");
+        }
+
+        if (webBotAuth && expires is null)
         {
             return InputCheck.Invalid($"Web Bot Auth signature {label} must carry created and expires.");
         }
@@ -166,7 +172,7 @@ public sealed class RequestSignatureVerifier(
             return InputCheck.Invalid($"Signature {label} has expired.");
         }
 
-        if (MissingCoverage(request, label, components) is { } missing)
+        if (MissingCoverage(request, label, components, webBotAuth) is { } missing)
         {
             return InputCheck.Invalid($"Signature {label} must cover {missing}.");
         }
@@ -175,7 +181,7 @@ public sealed class RequestSignatureVerifier(
     }
 
     /// <summary>The coverage gate (signatures.md, REST Request Signing; IRA step 5): the target, the body and the identity headers.</summary>
-    private static string? MissingCoverage(HttpMessageView request, string label, IReadOnlyList<SfItem> components)
+    private static string? MissingCoverage(HttpMessageView request, string label, IReadOnlyList<SfItem> components, bool webBotAuth)
     {
         bool Covers(string name) => components.Any(c => c.Text == name && c.Parameters.Count == 0);
 
@@ -204,10 +210,18 @@ public sealed class RequestSignatureVerifier(
             return missing;
         }
 
-        var agentHeader = request.Header(SignatureAgentHeader);
-        var coversAgent = components.Any(c => c.Text == "signature-agent"
-                                              && (c.Parameters.Count == 0 || (c.Parameters.Count == 1 && c.Parameters.GetValueOrDefault("key") as string == label)));
-        return agentHeader is not null && !coversAgent ? $"\"signature-agent\";key=\"{label}\"" : null;
+        // Web Bot Auth names its agent in Signature-Agent and must sign the member for this label (ADR-0012).
+        // Other signatures that send the header may cover it whole or by that member.
+        var keyedAgent = $"\"signature-agent\";key=\"{label}\"";
+        bool CoversKeyed(SfItem c) =>
+            c.Text == "signature-agent" && c.Parameters.Count == 1 && c.Parameters.GetValueOrDefault("key") as string == label;
+        if (webBotAuth)
+        {
+            return request.Header(SignatureAgentHeader) is not null && components.Any(CoversKeyed) ? null : keyedAgent;
+        }
+
+        var coversAgent = components.Any(c => CoversKeyed(c) || (c.Text == "signature-agent" && c.Parameters.Count == 0));
+        return request.Header(SignatureAgentHeader) is not null && !coversAgent ? keyedAgent : null;
     }
 
     private static Error? CheckKey(JsonObject key, SfItem input, InputCheck check)

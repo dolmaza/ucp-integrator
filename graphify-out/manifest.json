@@ -6108,9 +6108,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/Signatures/RequestSignatureVerifier.cs": {
-    "mtime": 1796467135.7040243,
-    "seen": 1796469883.4376755,
-    "ast_hash": "1f84678ef3a4dfab4dcf39363ae628a3",
+    "mtime": 1796470744.9741979,
+    "seen": 1796471406.9928055,
+    "ast_hash": "17bc059a9cb6bdb2b7616a86b894a764",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/Signatures/ResponseSigner.cs": {
@@ -6402,9 +6402,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Ucp/Signatures/RequestSignatureVerifierTests.cs": {
-    "mtime": 1796468298.3199842,
-    "seen": 1796469883.4678576,
-    "ast_hash": "2c6f584349f5a41626b92f2f5aaab80d",
+    "mtime": 1796470755.5364172,
+    "seen": 1796471407.0588639,
+    "ast_hash": "f645a39efbc42b7781be77b61befe3f4",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Ucp/Signatures/SignatureBaseTests.cs": {
@@ -6630,9 +6630,9 @@
     "semantic_hash": ""
   },
   "docs/adr/0012-agent-authentication.md": {
-    "mtime": 1796469768.749639,
-    "seen": 1796469883.5208607,
-    "ast_hash": "b6416922bb03b25af13364ebdc8aa9c9",
+    "mtime": 1796471377.4258666,
+    "seen": 1796471407.131869,
+    "ast_hash": "ad55b66ee6613f6d22ccbb0d52f599ed",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/.impeccable/surfaces/src-features-agents.md": {
