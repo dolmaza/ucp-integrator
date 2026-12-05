@@ -58,6 +58,7 @@ def main():
     token = session["accessToken"]
 
     open_to_unsigned_agents(token)
+    enable_wallet(token)
 
     status, connector = call("GET", "/admin/connector", token=token)
     if status == 200 and connector.get("activeVersion"):
@@ -93,6 +94,34 @@ def open_to_unsigned_agents(token):
     if status != 200:
         sys.exit(f"Opening the gateway to unsigned agents failed: {status} {body}")
     print("Opened the gateway to unsigned, auto-allowed agents.")
+
+
+def enable_wallet(token):
+    """The suite pays with a card token (test_data/payment_instruments.csv, handler `wallet`); the mock shop
+    declines `tok_declined` and takes any other token (ADR-0013)."""
+    status, settings = call("GET", "/admin/payments", token=token)
+    if status != 200:
+        sys.exit(f"Reading the payment settings failed: {status} {settings}")
+    if any(p["path"] == "walletToken" and p["enabled"] for p in settings["paths"]):
+        return
+    status, body = call("PUT", "/admin/payments", {
+        "revision": settings["revision"],
+        "hostedPageEnabled": True,
+        "cashOnDeliveryEnabled": True,
+        "walletEnabled": True,
+        "wallet": {
+            "name": "com.google.pay",
+            "version": "2026-01-11",
+            "specUrl": "https://pay.google.com/gp/p/ucp/2026-01-11/",
+            "schemaUrl": "https://pay.google.com/gp/p/ucp/2026-01-11/schemas/config.json",
+            "configJson": json.dumps({"api_version": 2, "merchant_info": {"merchant_name": "Mock shop"}}),
+        },
+        "savedCard": {"enabled": False, "maxPerOrderMinor": 0, "maxPerDayMinor": 0, "categories": []},
+        "acceptLiability": False,
+    }, token)
+    if status != 200:
+        sys.exit(f"Enabling the wallet failed: {status} {body}")
+    print("Enabled the wallet payment path.")
 
 
 if __name__ == "__main__":

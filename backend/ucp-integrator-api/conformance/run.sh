@@ -22,6 +22,7 @@ log="$(mktemp)"
   --agent_profile_url="$agent_profile_url" \
   --conformance_input="$here/conformance_input.json" \
   --fixture_config="$here/test_fixtures.json" \
+  --test_data_dir="$here/test_data" \
   --suite="${SUITE:-core,shopping}" \
   "$@") 2>&1 | tee "$log" || true
 

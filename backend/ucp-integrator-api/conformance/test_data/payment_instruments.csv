@@ -1,0 +1,4 @@
+id,type,brand,last_digits,token,handler_id
+instr_1,card,Visa,4242,tok_visa_ok,wallet
+instr_2,card,Mastercard,5454,tok_mastercard_ok,wallet
+instr_fail,card,Visa,0002,tok_declined,wallet
