@@ -7,6 +7,390 @@
 import * as zod from 'zod';
 
 /**
+ * @summary Secret names and when they last changed; never their values.
+ */
+export const listSecretsResponseItem = zod.object({
+  "name": zod.string(),
+  "updatedAt": zod.iso.datetime({"offset":true})
+})
+export const listSecretsResponse = zod.array(listSecretsResponseItem)
+
+
+/**
+ * @summary Store or replace a secret.
+ */
+export const setSecretParams = zod.object({
+  "name": zod.string()
+})
+
+export const setSecretBody = zod.object({
+  "value": zod.string()
+})
+
+
+/**
+ * @summary Delete a secret.
+ */
+export const deleteSecretParams = zod.object({
+  "name": zod.string()
+})
+
+
+/**
+ * @summary The connector, its versions and what the live version can do.
+ */
+export const getConnectorResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "activeVersion": zod.number().nullable(),
+  "openDraftVersion": zod.number().nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "versions": zod.array(zod.object({
+  "number": zod.number(),
+  "status": zod.enum(['draft', 'tested', 'published']),
+  "isActive": zod.boolean(),
+  "basedOn": zod.number().nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "testedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "publishedAt": zod.iso.datetime({"offset":true}).nullable()
+})),
+  "activeManifest": zod.union([zod.literal(null).nullable(),zod.object({
+  "ports": zod.array(zod.object({
+  "port": zod.enum(['catalog', 'cart', 'fulfillment', 'order', 'payment', 'customer', 'orderEvents']),
+  "required": zod.boolean(),
+  "level": zod.enum(['none', 'partial', 'full']),
+  "operations": zod.array(zod.string()),
+  "missingOperations": zod.array(zod.string())
+})),
+  "paymentPaths": zod.array(zod.enum(['hostedPage', 'walletToken', 'cashOnDelivery', 'savedToken'])),
+  "unsupportedPaymentPaths": zod.array(zod.enum(['hostedPage', 'walletToken', 'cashOnDelivery', 'savedToken'])),
+  "missingRequiredOperations": zod.array(zod.string()),
+  "isComplete": zod.boolean().optional()
+})])
+})
+
+
+/**
+ * @summary Set up the connector, optionally from a template; its first version is a draft.
+ */
+export const createConnectorBody = zod.object({
+  "name": zod.string(),
+  "templateKey": zod.string().nullable()
+})
+
+
+/**
+ * @summary Ready-made definitions a connector can start from.
+ */
+export const listConnectorTemplatesResponseItem = zod.object({
+  "key": zod.string(),
+  "name": zod.string(),
+  "description": zod.string()
+})
+export const listConnectorTemplatesResponse = zod.array(listConnectorTemplatesResponseItem)
+
+
+/**
+ * @summary The canonical contract: every operation with the JSON Schema of its input and output.
+ */
+export const getOperationContractsResponseItem = zod.object({
+  "key": zod.string(),
+  "port": zod.enum(['catalog', 'cart', 'fulfillment', 'order', 'payment', 'customer', 'orderEvents']),
+  "required": zod.boolean(),
+  "changesPlatformState": zod.boolean(),
+  "resultName": zod.string(),
+  "inputSchema": zod.any(),
+  "outputSchema": zod.any(),
+  "defaultSampleInput": zod.string()
+})
+export const getOperationContractsResponse = zod.array(getOperationContractsResponseItem)
+
+
+/**
+ * @summary Open a draft copied from a version (by default the live one).
+ */
+export const startDraftBody = zod.object({
+  "fromVersion": zod.number().nullable()
+})
+
+
+/**
+ * @summary A version's definition with its problems, manifest and missing secrets.
+ */
+export const getConnectorVersionParams = zod.object({
+  "number": zod.number()
+})
+
+export const getConnectorVersionResponse = zod.object({
+  "number": zod.number(),
+  "status": zod.enum(['draft', 'tested', 'published']),
+  "isActive": zod.boolean(),
+  "basedOn": zod.number().nullable(),
+  "definitionRevision": zod.number(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "testedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "publishedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "definition": zod.object({
+  "baseUrl": zod.string(),
+  "allowedUrls": zod.array(zod.string()).optional(),
+  "auth": zod.object({
+  "scheme": zod.enum(['none', 'apiKey', 'basic', 'oAuth2ClientCredentials', 'hmac']).optional(),
+  "secretRef": zod.string().nullish(),
+  "headerName": zod.string().nullish(),
+  "queryParameter": zod.string().nullish(),
+  "username": zod.string().nullish(),
+  "clientId": zod.string().nullish(),
+  "tokenUrl": zod.string().nullish(),
+  "scope": zod.string().nullish(),
+  "timestampHeader": zod.string().nullish(),
+  "payloadTemplate": zod.string().nullish(),
+  "encoding": zod.enum(['hex', 'base64']).optional()
+}).optional(),
+  "headers": zod.record(zod.string(), zod.string()).optional(),
+  "variables": zod.record(zod.string(), zod.string()).optional(),
+  "paymentPaths": zod.array(zod.enum(['hostedPage', 'walletToken', 'cashOnDelivery', 'savedToken'])).optional(),
+  "operations": zod.record(zod.string(), zod.object({
+  "method": zod.string().optional(),
+  "path": zod.string(),
+  "query": zod.record(zod.string(), zod.string()).optional(),
+  "headers": zod.record(zod.string(), zod.string()).optional(),
+  "body": zod.string().nullish(),
+  "response": zod.object({
+  "path": zod.string().nullish(),
+  "template": zod.string().nullish(),
+  "fields": zod.record(zod.string(), zod.any()).nullish(),
+  "items": zod.union([zod.literal(null).nullable(),zod.any()]).optional()
+}),
+  "errors": zod.array(zod.object({
+  "status": zod.string(),
+  "when": zod.union([zod.literal(null).nullable(),zod.object({
+  "path": zod.string(),
+  "operator": zod.enum(['exists', 'missing', 'equalTo', 'notEqualTo']).optional(),
+  "value": zod.string().nullish()
+})]).optional(),
+  "code": zod.enum(['notFound', 'invalidInput', 'outOfStock', 'discountInvalid', 'paymentDeclined', 'conflict', 'unauthorized', 'rateLimited', 'unavailable', 'unknown']).optional(),
+  "message": zod.string().nullish()
+})).optional(),
+  "timeoutSeconds": zod.number().nullish()
+})).optional(),
+  "sampleInputs": zod.record(zod.string(), zod.string()).optional(),
+  "timeoutSeconds": zod.number().optional()
+}),
+  "problems": zod.array(zod.object({
+  "location": zod.string(),
+  "message": zod.string()
+})),
+  "manifest": zod.object({
+  "ports": zod.array(zod.object({
+  "port": zod.enum(['catalog', 'cart', 'fulfillment', 'order', 'payment', 'customer', 'orderEvents']),
+  "required": zod.boolean(),
+  "level": zod.enum(['none', 'partial', 'full']),
+  "operations": zod.array(zod.string()),
+  "missingOperations": zod.array(zod.string())
+})),
+  "paymentPaths": zod.array(zod.enum(['hostedPage', 'walletToken', 'cashOnDelivery', 'savedToken'])),
+  "unsupportedPaymentPaths": zod.array(zod.enum(['hostedPage', 'walletToken', 'cashOnDelivery', 'savedToken'])),
+  "missingRequiredOperations": zod.array(zod.string()),
+  "isComplete": zod.boolean().optional()
+}),
+  "missingSecrets": zod.array(zod.string())
+})
+
+
+/**
+ * @summary Throw a draft away.
+ */
+export const discardDraftParams = zod.object({
+  "number": zod.number()
+})
+
+
+/**
+ * @summary Replace a draft's definition. A tested draft goes back to draft.
+ */
+export const saveDraftParams = zod.object({
+  "number": zod.number()
+})
+
+export const saveDraftBody = zod.object({
+  "definitionRevision": zod.number(),
+  "definition": zod.object({
+  "baseUrl": zod.string(),
+  "allowedUrls": zod.array(zod.string()).optional(),
+  "auth": zod.object({
+  "scheme": zod.enum(['none', 'apiKey', 'basic', 'oAuth2ClientCredentials', 'hmac']).optional(),
+  "secretRef": zod.string().nullish(),
+  "headerName": zod.string().nullish(),
+  "queryParameter": zod.string().nullish(),
+  "username": zod.string().nullish(),
+  "clientId": zod.string().nullish(),
+  "tokenUrl": zod.string().nullish(),
+  "scope": zod.string().nullish(),
+  "timestampHeader": zod.string().nullish(),
+  "payloadTemplate": zod.string().nullish(),
+  "encoding": zod.enum(['hex', 'base64']).optional()
+}).optional(),
+  "headers": zod.record(zod.string(), zod.string()).optional(),
+  "variables": zod.record(zod.string(), zod.string()).optional(),
+  "paymentPaths": zod.array(zod.enum(['hostedPage', 'walletToken', 'cashOnDelivery', 'savedToken'])).optional(),
+  "operations": zod.record(zod.string(), zod.object({
+  "method": zod.string().optional(),
+  "path": zod.string(),
+  "query": zod.record(zod.string(), zod.string()).optional(),
+  "headers": zod.record(zod.string(), zod.string()).optional(),
+  "body": zod.string().nullish(),
+  "response": zod.object({
+  "path": zod.string().nullish(),
+  "template": zod.string().nullish(),
+  "fields": zod.record(zod.string(), zod.any()).nullish(),
+  "items": zod.union([zod.literal(null).nullable(),zod.any()]).optional()
+}),
+  "errors": zod.array(zod.object({
+  "status": zod.string(),
+  "when": zod.union([zod.literal(null).nullable(),zod.object({
+  "path": zod.string(),
+  "operator": zod.enum(['exists', 'missing', 'equalTo', 'notEqualTo']).optional(),
+  "value": zod.string().nullish()
+})]).optional(),
+  "code": zod.enum(['notFound', 'invalidInput', 'outOfStock', 'discountInvalid', 'paymentDeclined', 'conflict', 'unauthorized', 'rateLimited', 'unavailable', 'unknown']).optional(),
+  "message": zod.string().nullish()
+})).optional(),
+  "timeoutSeconds": zod.number().nullish()
+})).optional(),
+  "sampleInputs": zod.record(zod.string(), zod.string()).optional(),
+  "timeoutSeconds": zod.number().optional()
+})
+})
+
+export const saveDraftResponse = zod.object({
+  "number": zod.number(),
+  "definitionRevision": zod.number(),
+  "status": zod.enum(['draft', 'tested', 'published'])
+})
+
+
+/**
+ * @summary Run one operation, or all of them, against the live platform. A passing full run marks a draft Tested.
+ */
+export const runConnectorTestParams = zod.object({
+  "number": zod.number()
+})
+
+export const runConnectorTestBody = zod.object({
+  "operationKey": zod.string().nullable()
+})
+
+export const runConnectorTestResponse = zod.object({
+  "run": zod.object({
+  "id": zod.uuid(),
+  "versionId": zod.uuid(),
+  "versionNumber": zod.number(),
+  "definitionRevision": zod.number(),
+  "kind": zod.enum(['full', 'operation']),
+  "passed": zod.boolean(),
+  "startedAt": zod.iso.datetime({"offset":true}),
+  "finishedAt": zod.iso.datetime({"offset":true}),
+  "results": zod.array(zod.object({
+  "operationKey": zod.string(),
+  "passed": zod.boolean(),
+  "input": zod.union([zod.literal(null).nullable(),zod.any()]),
+  "output": zod.union([zod.literal(null).nullable(),zod.any()]),
+  "failure": zod.union([zod.literal(null).nullable(),zod.object({
+  "stage": zod.enum(['configuration', 'input', 'request', 'transport', 'platform', 'mapping', 'contract']),
+  "code": zod.string(),
+  "message": zod.string()
+})]),
+  "exchange": zod.union([zod.literal(null).nullable(),zod.object({
+  "request": zod.object({
+  "method": zod.string(),
+  "url": zod.string(),
+  "headers": zod.record(zod.string(), zod.string()),
+  "body": zod.string().nullable()
+}),
+  "response": zod.union([zod.literal(null).nullable(),zod.object({
+  "status": zod.number(),
+  "headers": zod.record(zod.string(), zod.string()),
+  "body": zod.string().nullable(),
+  "bodyTruncated": zod.boolean()
+})])
+})]),
+  "durationMs": zod.number()
+}))
+}),
+  "versionStatus": zod.enum(['draft', 'tested', 'published'])
+})
+
+
+/**
+ * @summary Recent test runs of a version, newest first.
+ */
+export const listConnectorTestRunsParams = zod.object({
+  "number": zod.number()
+})
+
+export const listConnectorTestRunsQueryParams = zod.object({
+  "operationKey": zod.string().optional(),
+  "limit": zod.number().optional()
+})
+
+export const listConnectorTestRunsResponseItem = zod.object({
+  "id": zod.uuid(),
+  "versionId": zod.uuid(),
+  "versionNumber": zod.number(),
+  "definitionRevision": zod.number(),
+  "kind": zod.enum(['full', 'operation']),
+  "passed": zod.boolean(),
+  "startedAt": zod.iso.datetime({"offset":true}),
+  "finishedAt": zod.iso.datetime({"offset":true}),
+  "results": zod.array(zod.object({
+  "operationKey": zod.string(),
+  "passed": zod.boolean(),
+  "input": zod.union([zod.literal(null).nullable(),zod.any()]),
+  "output": zod.union([zod.literal(null).nullable(),zod.any()]),
+  "failure": zod.union([zod.literal(null).nullable(),zod.object({
+  "stage": zod.enum(['configuration', 'input', 'request', 'transport', 'platform', 'mapping', 'contract']),
+  "code": zod.string(),
+  "message": zod.string()
+})]),
+  "exchange": zod.union([zod.literal(null).nullable(),zod.object({
+  "request": zod.object({
+  "method": zod.string(),
+  "url": zod.string(),
+  "headers": zod.record(zod.string(), zod.string()),
+  "body": zod.string().nullable()
+}),
+  "response": zod.union([zod.literal(null).nullable(),zod.object({
+  "status": zod.number(),
+  "headers": zod.record(zod.string(), zod.string()),
+  "body": zod.string().nullable(),
+  "bodyTruncated": zod.boolean()
+})])
+})]),
+  "durationMs": zod.number()
+}))
+})
+export const listConnectorTestRunsResponse = zod.array(listConnectorTestRunsResponseItem)
+
+
+/**
+ * @summary Make a tested version the live one. It can never change again.
+ */
+export const publishVersionParams = zod.object({
+  "number": zod.number()
+})
+
+
+/**
+ * @summary Make an earlier published version the live one again.
+ */
+export const rollBackToVersionParams = zod.object({
+  "number": zod.number()
+})
+
+
+/**
  * @summary Sign in with email and password; sets the refresh cookie.
  */
 export const loginBody = zod.object({

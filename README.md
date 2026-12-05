@@ -8,11 +8,13 @@ cart, prices, stock, orders and payment.
 - Plan: [`docs/PLAN.md`](docs/PLAN.md) · Decisions: [`docs/adr/`](docs/adr/)
 - Rules: [backend](docs/backend/ARCHITECTURE.md) · [frontend](docs/frontend/ARCHITECTURE.md) constitutions
 - How we work: [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)
+- Connecting a store: [`docs/connectors/MAPPING.md`](docs/connectors/MAPPING.md)
 
 ## Repository layout
 
 ```
 backend/ucp-integrator-api/   .NET 10 API (Clean Architecture: Domain, Application, Infrastructure, Api, BuildingBlocks)
+backend/ucp-integrator-mock-shop/  reference store platform (REST, API key, payments, webhooks) for the connector
 frontend/ucp-integrator-ui/   React 19 admin UI (en + ka)
 deploy/                       local observability configs (OTel Collector, Tempo, Grafana)
 docs/                         plan, ADRs, constitutions
@@ -24,7 +26,7 @@ docker-compose.yml            the whole system locally
 Prerequisite: Docker. Nothing else needs installing.
 
 ```bash
-docker compose up -d --build                                # api + admin UI
+docker compose up -d --build                                # api + admin UI + mock shop
 docker compose --profile observability up -d --build        # + OTel Collector, Tempo, Loki, Prometheus, Grafana
 docker compose up -d --scale api=0 --scale frontend=0       # deps only (run api/UI from the IDE)
 docker compose logs -f api                                  # structured JSON logs
@@ -37,12 +39,22 @@ debugger attaches to the API and Swagger opens.
 | What | URL / port |
 |---|---|
 | Admin UI | http://localhost:5173 |
+| Mock shop (API key `mock-shop-dev-key`, API under `/api/v1`) | http://localhost:5080 |
 | Swagger UI (Development only) | http://localhost:8080/swagger |
 | Liveness / readiness probes | http://localhost:8080/alive · http://localhost:8080/health |
 | Postgres (`ucp` / `ucp`, db `ucp_integrator`) | localhost:5433 |
 | Grafana: logs (Loki), traces (Tempo), metrics (`observability` profile, no login) | http://localhost:3000 |
 | Prometheus (`observability` profile) | http://localhost:9090 |
 | OTLP gRPC / HTTP (`observability` profile) | localhost:4317 / 4318 |
+
+### Connect the mock shop
+
+1. Sign in as `admin@local.dev` and open **Connector**.
+2. Name it, keep the **Mock shop (Generic REST)** template, and create the first draft.
+3. Under **Connection → Credentials**, store `mock-shop-api-key` with the value `mock-shop-dev-key`.
+4. **Test all operations** (it places and cancels a real order in the mock shop), then **Publish**.
+
+See [`docs/connectors/MAPPING.md`](docs/connectors/MAPPING.md) for mapping your own platform.
 
 ### Admin accounts
 
@@ -67,6 +79,7 @@ no admin exists, which must change its password at first sign-in. Required setti
 | `ConnectionStrings__Database` | Postgres connection string |
 | `Jwt__SigningKeyPem` | ES256 private key (`openssl ecparam -name prime256v1 -genkey -noout \| openssl pkcs8 -topk8 -nocrypt`). Development falls back to an ephemeral key (sessions end on restart). |
 | `Bootstrap__Admin__Email` / `Bootstrap__Admin__Password` | the first Admin (first run only) |
+| `KeyVault__MasterKey` | base64 of 32 random bytes (`openssl rand -base64 32`) encrypting stored credentials |
 
 ## Develop without containers
 
@@ -83,6 +96,10 @@ npm ci
 npm run dev                                  # http://localhost:5173
 npm run typecheck && npm run lint && npm test && npm run e2e
 npm run api:generate                         # regenerate Zod contract schemas from the running API's OpenAPI doc
+
+# mock shop
+cd backend/ucp-integrator-mock-shop
+dotnet test && dotnet run --project src/MockShop   # http://localhost:5080
 ```
 
 The UI keeps the access token in memory only; the refresh token is an HttpOnly cookie scoped to `/admin/auth`,

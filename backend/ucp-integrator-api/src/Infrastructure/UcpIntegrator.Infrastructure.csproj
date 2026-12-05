@@ -5,7 +5,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Dapper" />
     <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="JsonPath.Net" />
+    <PackageReference Include="Scriban" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
@@ -13,7 +16,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Connectors\Templates\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="UcpIntegrator.Infrastructure.IntegrationTests" />
+    <InternalsVisibleTo Include="UcpIntegrator.Api.EndToEndTests" />
   </ItemGroup>
 
   <ItemGroup>

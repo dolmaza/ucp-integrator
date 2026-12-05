@@ -2,17 +2,25 @@ import { screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { env } from '@/shared/config/env'
-import { renderWithProviders } from '@/shared/test/renderWithProviders'
+import { renderWithRouter } from '@/shared/test/renderWithRouter'
 import { server } from '@/shared/test/server'
 import { OverviewPage } from './OverviewPage'
 
 const healthUrl = new URL('/health', env.VITE_API_URL).toString()
+const connectorUrl = new URL('/admin/connector', env.VITE_API_URL).toString()
+
+const noConnector = http.get(connectorUrl, () =>
+  HttpResponse.json({ title: 'No connector', code: 'Connector.NotFound' }, { status: 404 }),
+)
 
 describe('OverviewPage', () => {
   it('stamps the gateway online when the readiness check is healthy', async () => {
-    server.use(http.get(healthUrl, () => HttpResponse.text('Healthy')))
+    server.use(
+      http.get(healthUrl, () => HttpResponse.text('Healthy')),
+      noConnector,
+    )
 
-    renderWithProviders(<OverviewPage />)
+    await renderWithRouter(OverviewPage)
 
     expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument()
     expect(await screen.findByText('Online')).toBeInTheDocument()
@@ -20,20 +28,56 @@ describe('OverviewPage', () => {
   })
 
   it('stamps the gateway unreachable when the readiness check fails', async () => {
-    server.use(http.get(healthUrl, () => new HttpResponse('Unhealthy', { status: 503 })))
+    server.use(
+      http.get(healthUrl, () => new HttpResponse('Unhealthy', { status: 503 })),
+      noConnector,
+    )
 
-    renderWithProviders(<OverviewPage />)
+    await renderWithRouter(OverviewPage)
 
     expect(await screen.findByText('Unreachable')).toBeInTheDocument()
   })
 
-  it('shows nothing connected yet and the path to the first agent order', () => {
-    server.use(http.get(healthUrl, () => HttpResponse.text('Healthy')))
+  it('shows nothing connected yet and the path to the first agent order', async () => {
+    server.use(
+      http.get(healthUrl, () => HttpResponse.text('Healthy')),
+      noConnector,
+    )
 
-    renderWithProviders(<OverviewPage />)
+    await renderWithRouter(OverviewPage)
 
-    expect(screen.getByText('Not connected')).toBeInTheDocument()
+    expect(await screen.findByText('Not connected')).toBeInTheDocument()
     expect(screen.getByRole('table')).toHaveTextContent('Connect the store platform')
     expect(screen.getAllByRole('row')).toHaveLength(6)
+    expect(screen.getAllByRole('link', { name: 'Open Connector' })).toHaveLength(3)
+  })
+
+  it('shows the live connector version once one is published', async () => {
+    server.use(
+      http.get(healthUrl, () => HttpResponse.text('Healthy')),
+      http.get(connectorUrl, () =>
+        HttpResponse.json({
+          id: '01a242e0-1d91-785d-82e9-c43edacc4b6d',
+          name: 'Mock shop',
+          activeVersion: 3,
+          openDraftVersion: null,
+          createdAt: '2026-12-05T09:00:00+00:00',
+          versions: [],
+          activeManifest: {
+            ports: [],
+            paymentPaths: [],
+            unsupportedPaymentPaths: [],
+            missingRequiredOperations: [],
+            isComplete: true,
+          },
+        }),
+      ),
+    )
+
+    await renderWithRouter(OverviewPage)
+
+    expect(await screen.findByText('v3 live')).toBeInTheDocument()
+    expect(screen.getByText('Connected')).toBeInTheDocument()
+    expect(screen.getByText('Agents reach it through Mock shop.')).toBeInTheDocument()
   })
 })

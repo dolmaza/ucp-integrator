@@ -33,6 +33,9 @@ export async function mockGateway(page: Page, profile = admin) {
     current = { ...current, mustChangePassword: false }
     return route.fulfill({ json: session(current) })
   })
+  await page.route('**/admin/connector', (route) =>
+    route.fulfill({ status: 404, json: { title: 'No connector has been set up yet.', code: 'Connector.NotFound' } }),
+  )
   await page.route('**/admin/auth/logout', (route) => {
     signedIn = false
     return route.fulfill({ status: 204 })

@@ -21,6 +21,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\Infrastructure.IntegrationTests\Connectors\Fixtures\mock-shop-exchanges.json" Link="Connectors\Fixtures\mock-shop-exchanges.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\Infrastructure\Connectors\Templates\mock-shop.json" Link="Connectors\Fixtures\mock-shop.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Application\UcpIntegrator.Application.csproj" />
   </ItemGroup>
 

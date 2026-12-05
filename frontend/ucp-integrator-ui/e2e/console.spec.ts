@@ -57,6 +57,7 @@ test('navigation lists every area and marks the ones still to come', async ({ pa
   const nav = page.getByRole('navigation', { name: 'Main navigation' }).last()
 
   await expect(nav.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
-  await expect(nav).toContainText('Arrives in phase 2')
-  await expect(nav.getByRole('link')).toHaveCount(1)
+  await expect(nav.getByRole('link', { name: 'Connector' })).toBeVisible()
+  await expect(nav).toContainText('Arrives in phase 3')
+  await expect(nav.getByRole('link')).toHaveCount(2)
 })

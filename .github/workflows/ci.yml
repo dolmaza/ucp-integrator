@@ -33,6 +33,20 @@ jobs:
           path: backend/ucp-integrator-api/TestResults
           if-no-files-found: ignore
 
+  mock-shop:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/ucp-integrator-mock-shop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore UcpIntegrator.MockShop.sln
+      - run: dotnet build UcpIntegrator.MockShop.sln --no-restore -c Release
+      - run: dotnet test UcpIntegrator.MockShop.sln --no-build -c Release
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -59,7 +73,7 @@ jobs:
           path: frontend/ucp-integrator-ui/playwright-report
 
   images:
-    needs: [backend, frontend]
+    needs: [backend, mock-shop, frontend]
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -67,6 +81,9 @@ jobs:
           - name: api
             context: backend/ucp-integrator-api
             file: backend/ucp-integrator-api/src/Api/Dockerfile
+          - name: mock-shop
+            context: backend/ucp-integrator-mock-shop
+            file: backend/ucp-integrator-mock-shop/src/MockShop/Dockerfile
           - name: ui
             context: frontend/ucp-integrator-ui
             file: frontend/ucp-integrator-ui/Dockerfile

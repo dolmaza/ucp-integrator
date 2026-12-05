@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="UcpIntegrator.Application.UnitTests" />
+    <InternalsVisibleTo Include="UcpIntegrator.Infrastructure.IntegrationTests" />
     <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 

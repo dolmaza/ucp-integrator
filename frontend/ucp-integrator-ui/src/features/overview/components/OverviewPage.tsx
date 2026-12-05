@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { ConnectorStatus } from './ConnectorStatus'
 import { GatewayStatus } from './GatewayStatus'
 import { SetupPath } from './SetupPath'
-import { StageStrip } from './StageStrip'
-import { StatusField } from './StatusField'
 
 export function OverviewPage() {
   const { t } = useTranslation()
@@ -20,20 +19,7 @@ export function OverviewPage() {
         </h2>
         <dl className="grid divide-y divide-rule-soft md:grid-cols-3 md:divide-x md:divide-y-0">
           <GatewayStatus />
-          <StatusField
-            label={t('overview.status.store')}
-            tone="void"
-            stamp={t('overview.stamps.notConnected')}
-            detail={t('overview.status.storeDetail')}
-          />
-          <StatusField
-            label={t('overview.status.connector')}
-            tone="void"
-            stamp={t('overview.stamps.none')}
-            detail={t('overview.status.connectorDetail')}
-          >
-            <StageStrip />
-          </StatusField>
+          <ConnectorStatus />
         </dl>
       </section>
 

@@ -1,0 +1,94 @@
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
+using UcpIntegrator.Application.Abstractions.Security;
+using UcpIntegrator.BuildingBlocks.Results;
+using UcpIntegrator.Domain.Connectors.Definitions;
+using UcpIntegrator.Infrastructure.Connectors.Declarative.Requests;
+using UcpIntegrator.Infrastructure.Connectors.Declarative.Templating;
+
+namespace UcpIntegrator.Infrastructure.Connectors.Declarative.Auth;
+
+/// <summary>Adds the platform credentials to a request, reading them from the vault at call time.</summary>
+internal sealed class RequestAuthenticator(IKeyVault vault, OAuth2TokenCache oauth, ScribanSandbox templates, TimeProvider clock)
+{
+    public const string MissingSecretCode = "Auth.SecretMissing";
+    public const string UnknownSchemeCode = "Auth.UnknownScheme";
+
+    public async Task<Result> ApplyAsync(
+        HttpRequestMessage request, PreparedRequest prepared, ConnectorDefinition definition, SecretRedactor redactor, CancellationToken cancellationToken)
+    {
+        var auth = definition.Auth;
+        if (auth.Scheme == AuthScheme.None)
+        {
+            return Result.Success();
+        }
+
+        if (await vault.GetSecretAsync(auth.SecretRef ?? string.Empty, cancellationToken) is not { } secret)
+        {
+            return Result.Failure(Error.Validation(MissingSecretCode, $"The vault has no secret named '{auth.SecretRef}'. Add it under credentials."));
+        }
+
+        redactor.Add(secret);
+        switch (auth.Scheme)
+        {
+            case AuthScheme.ApiKey when auth.HeaderName is { Length: > 0 } header:
+                request.Headers.TryAddWithoutValidation(header, secret);
+                break;
+            case AuthScheme.ApiKey:
+                var separator = request.RequestUri!.Query.Length > 0 ? '&' : '?';
+                request.RequestUri = new Uri($"{request.RequestUri}{separator}{Uri.EscapeDataString(auth.QueryParameter!)}={Uri.EscapeDataString(secret)}");
+                break;
+            case AuthScheme.Basic:
+                var basic = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{auth.Username}:{secret}"));
+                redactor.Add(basic);
+                request.Headers.Authorization = new AuthenticationHeaderValue("Basic", basic);
+                break;
+            case AuthScheme.OAuth2ClientCredentials:
+                var token = await oauth.GetTokenAsync(definition, secret, cancellationToken);
+                if (token.IsFailure)
+                {
+                    return token;
+                }
+
+                redactor.Add(token.Value);
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token.Value);
+                break;
+            case AuthScheme.Hmac:
+                return Sign(request, prepared, auth, secret, redactor, cancellationToken);
+            default:
+                // Fail closed: a scheme this engine doesn't know must never become an unauthenticated request.
+                return Result.Failure(Error.Validation(UnknownSchemeCode, $"'{auth.Scheme}' is not an authentication scheme."));
+        }
+
+        return Result.Success();
+    }
+
+    private Result Sign(
+        HttpRequestMessage request, PreparedRequest prepared, ConnectorAuth auth, string secret, SecretRedactor redactor, CancellationToken cancellationToken)
+    {
+        var timestamp = clock.GetUtcNow().ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var scope = TemplateScope.Empty
+            .With("method", prepared.Method.Method)
+            .With("path", prepared.Url.AbsolutePath)
+            .With("query", prepared.Url.Query.TrimStart('?'))
+            .With("body", prepared.Body ?? string.Empty)
+            .With("timestamp", timestamp);
+        var payload = templates.Render(auth.PayloadTemplate!, scope.ToGlobals(), cancellationToken);
+        if (payload.IsFailure)
+        {
+            return payload;
+        }
+
+        var mac = HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes(payload.Value));
+        var signature = auth.Encoding == HmacEncoding.Base64 ? Convert.ToBase64String(mac) : Convert.ToHexStringLower(mac);
+        redactor.Add(signature);
+        request.Headers.TryAddWithoutValidation(auth.HeaderName!, signature);
+        if (auth.TimestampHeader is { Length: > 0 } timestampHeader)
+        {
+            request.Headers.TryAddWithoutValidation(timestampHeader, timestamp);
+        }
+
+        return Result.Success();
+    }
+}

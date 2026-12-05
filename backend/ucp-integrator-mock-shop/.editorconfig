@@ -1,0 +1,28 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{csproj,props,targets,json,yml,yaml}]
+indent_size = 2
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_prefer_primary_constructors = true:suggestion
+dotnet_style_prefer_collection_expression = when_types_loosely_match:suggestion
+
+# The codebase is C#-only; the shared-kernel type `Error` is mandated by the architecture.
+dotnet_diagnostic.CA1716.severity = none
+
+[tests/**.cs]
+# xUnit test names use underscores; tests need no ConfigureAwait.
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA2007.severity = none
+
+[src/Infrastructure/Persistence/Migrations/**.cs]
+generated_code = true

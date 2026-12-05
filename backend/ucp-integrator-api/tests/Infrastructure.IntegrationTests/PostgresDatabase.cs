@@ -1,0 +1,47 @@
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using Testcontainers.PostgreSql;
+using UcpIntegrator.Infrastructure.Persistence;
+using UcpIntegrator.Infrastructure.ReadServices;
+
+namespace UcpIntegrator.Infrastructure.IntegrationTests;
+
+/// <summary>One migrated Postgres per test collection; each test resets the tables it uses.</summary>
+public sealed class PostgresDatabase : IAsyncLifetime
+{
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18.1").Build();
+
+    public NpgsqlDataSource DataSource { get; private set; } = null!;
+
+    public async Task InitializeAsync()
+    {
+        await _postgres.StartAsync();
+        DapperConventions.Apply();
+        DataSource = NpgsqlDataSource.Create(_postgres.GetConnectionString());
+        await using var db = CreateDb();
+        await db.Database.MigrateAsync();
+    }
+
+    public async Task DisposeAsync()
+    {
+        await DataSource.DisposeAsync();
+        await _postgres.DisposeAsync();
+    }
+
+    internal UcpIntegratorDbContext CreateDb() => new(new DbContextOptionsBuilder<UcpIntegratorDbContext>()
+        .UseNpgsql(_postgres.GetConnectionString())
+        .UseSnakeCaseNamingConvention()
+        .Options);
+
+    public async Task ResetAsync()
+    {
+        await using var db = CreateDb();
+        await db.Database.ExecuteSqlRawAsync("delete from connectors; delete from vault_secrets;");
+    }
+}
+
+[CollectionDefinition(Name)]
+public sealed class PostgresTestGroup : ICollectionFixture<PostgresDatabase>
+{
+    public const string Name = "Postgres";
+}

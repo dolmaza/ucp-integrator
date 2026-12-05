@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using UcpIntegrator.Domain.Connectors;
+using UcpIntegrator.Infrastructure.Connectors.Persistence;
 using UcpIntegrator.Infrastructure.Identity;
 using UcpIntegrator.Infrastructure.Identity.RefreshTokens;
 using UcpIntegrator.Infrastructure.Persistence.Configurations;
+using UcpIntegrator.Infrastructure.Security.KeyVault;
 
 namespace UcpIntegrator.Infrastructure.Persistence;
 
@@ -11,6 +14,12 @@ public sealed class UcpIntegratorDbContext(DbContextOptions<UcpIntegratorDbConte
     : IdentityDbContext<AdminUser, IdentityRole<Guid>, Guid>(options)
 {
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    public DbSet<Connector> Connectors => Set<Connector>();
+
+    internal DbSet<StoredTestRun> TestRuns => Set<StoredTestRun>();
+
+    internal DbSet<VaultSecret> VaultSecrets => Set<VaultSecret>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

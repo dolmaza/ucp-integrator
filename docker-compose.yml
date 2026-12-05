@@ -9,8 +9,19 @@ services:
       Cors__AllowedOrigins__0: http://localhost:5173
       # The Grafana stack is opt-in (--profile observability); without it the exporters drop data silently.
       Otel__Endpoint: http://otel-collector:4317
+      # The mock shop is on the compose network, a private address the connector would otherwise refuse.
+      Connectors__Outbound__AllowPrivateNetworks: "true"
+      Connectors__Templates__MockShopBaseUrl: http://mock-shop:8080
     ports: ["8080:8080"]
     depends_on: { postgres: { condition: service_healthy } }
+
+  # Reference store for building and testing connectors. API key: mock-shop-dev-key.
+  mock-shop:
+    build: { context: ./backend/ucp-integrator-mock-shop, dockerfile: src/MockShop/Dockerfile }
+    environment:
+      # Browser-reachable, for the hosted payment page links it hands out.
+      MockShop__PublicBaseUrl: http://localhost:5080
+    ports: ["5080:8080"]
 
   postgres:
     image: postgres:18.1

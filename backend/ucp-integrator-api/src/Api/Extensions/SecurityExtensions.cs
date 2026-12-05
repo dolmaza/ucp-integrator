@@ -17,7 +17,10 @@ public static class SecurityExtensions
         services.AddAuthorizationBuilder()
             .SetDefaultPolicy(fullyAuthenticated)
             .SetFallbackPolicy(fullyAuthenticated)
-            .AddPolicy(AuthorizationPolicies.AllowPendingPasswordChange, p => p.RequireAuthenticatedUser());
+            .AddPolicy(AuthorizationPolicies.AllowPendingPasswordChange, p => p.RequireAuthenticatedUser())
+            .AddPolicy(AuthorizationPolicies.ManageIntegration, p => p
+                .Combine(fullyAuthenticated)
+                .RequireRole(AdminRoles.Admin, AdminRoles.Integrator));
 
         var limits = configuration.GetSection(AuthRateLimitOptions.SectionName).Get<AuthRateLimitOptions>() ?? new();
         services.AddRateLimiter(o =>

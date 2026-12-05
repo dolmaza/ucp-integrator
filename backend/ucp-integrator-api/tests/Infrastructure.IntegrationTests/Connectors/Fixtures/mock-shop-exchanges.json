@@ -1,0 +1,1568 @@
+{
+  "recordedWith": "mock-shop template, full test run against backend/ucp-integrator-mock-shop",
+  "baseUrl": "http://localhost:5080/api/v1",
+  "exchanges": [
+    {
+      "operationKey": "catalog.search",
+      "input": {
+        "query": "",
+        "pageSize": 5
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/products",
+        "query": "page=1&per_page=5",
+        "body": null,
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": 101,
+              "sku": "SAP-2021",
+              "name": "Saperavi 2021",
+              "description": "Dry red from Kakheti, aged in qvevri.",
+              "price": 34.5,
+              "regular_price": 39.0,
+              "currency": "GEL",
+              "stock": 22,
+              "in_stock": true,
+              "category": "wine",
+              "images": [
+                "http://localhost:5080/images/sap-2021.jpg"
+              ],
+              "permalink": "http://localhost:5080/product/101"
+            },
+            {
+              "id": 102,
+              "sku": "KIN-2022",
+              "name": "Kindzmarauli",
+              "description": "Naturally semi-sweet red.",
+              "price": 29.9,
+              "regular_price": null,
+              "currency": "GEL",
+              "stock": 18,
+              "in_stock": true,
+              "category": "wine",
+              "images": [
+                "http://localhost:5080/images/kin-2022.jpg"
+              ],
+              "permalink": "http://localhost:5080/product/102"
+            },
+            {
+              "id": 103,
+              "sku": "CHU-WAL",
+              "name": "Churchkhela with walnuts",
+              "description": "Walnuts threaded and dipped in thickened grape must.",
+              "price": 6.5,
+              "regular_price": null,
+              "currency": "GEL",
+              "stock": 120,
+              "in_stock": true,
+              "category": "sweets",
+              "images": [
+                "http://localhost:5080/images/chu-wal.jpg"
+              ],
+              "permalink": "http://localhost:5080/product/103"
+            },
+            {
+              "id": 104,
+              "sku": "SVA-250",
+              "name": "Svanetian salt 250 g",
+              "description": "Salt ground with blue fenugreek, coriander and garlic.",
+              "price": 8.0,
+              "regular_price": null,
+              "currency": "GEL",
+              "stock": 60,
+              "in_stock": true,
+              "category": "spices",
+              "images": [
+                "http://localhost:5080/images/sva-250.jpg"
+              ],
+              "permalink": "http://localhost:5080/product/104"
+            },
+            {
+              "id": 105,
+              "sku": "SUL-1KG",
+              "name": "Sulguni 1 kg",
+              "description": "Brined Megrelian cheese.",
+              "price": 22.0,
+              "regular_price": null,
+              "currency": "GEL",
+              "stock": 0,
+              "in_stock": false,
+              "category": "dairy",
+              "images": [
+                "http://localhost:5080/images/sul-1kg.jpg"
+              ],
+              "permalink": "http://localhost:5080/product/105"
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "per_page": 5,
+            "total": 6,
+            "total_pages": 2
+          }
+        }
+      },
+      "output": {
+        "items": [
+          {
+            "id": 101,
+            "sku": "SAP-2021",
+            "url": "http://localhost:5080/product/101",
+            "price": {
+              "currency": "GEL",
+              "amountMinor": 3450
+            },
+            "title": "Saperavi 2021",
+            "category": "wine",
+            "available": true,
+            "imageUrls": [
+              "http://localhost:5080/images/sap-2021.jpg"
+            ],
+            "description": "Dry red from Kakheti, aged in qvevri.",
+            "stockQuantity": 22,
+            "compareAtPrice": {
+              "currency": "GEL",
+              "amountMinor": 3900
+            }
+          },
+          {
+            "id": 102,
+            "sku": "KIN-2022",
+            "url": "http://localhost:5080/product/102",
+            "price": {
+              "currency": "GEL",
+              "amountMinor": 2990
+            },
+            "title": "Kindzmarauli",
+            "category": "wine",
+            "available": true,
+            "imageUrls": [
+              "http://localhost:5080/images/kin-2022.jpg"
+            ],
+            "description": "Naturally semi-sweet red.",
+            "stockQuantity": 18
+          },
+          {
+            "id": 103,
+            "sku": "CHU-WAL",
+            "url": "http://localhost:5080/product/103",
+            "price": {
+              "currency": "GEL",
+              "amountMinor": 650
+            },
+            "title": "Churchkhela with walnuts",
+            "category": "sweets",
+            "available": true,
+            "imageUrls": [
+              "http://localhost:5080/images/chu-wal.jpg"
+            ],
+            "description": "Walnuts threaded and dipped in thickened grape must.",
+            "stockQuantity": 120
+          },
+          {
+            "id": 104,
+            "sku": "SVA-250",
+            "url": "http://localhost:5080/product/104",
+            "price": {
+              "currency": "GEL",
+              "amountMinor": 800
+            },
+            "title": "Svanetian salt 250 g",
+            "category": "spices",
+            "available": true,
+            "imageUrls": [
+              "http://localhost:5080/images/sva-250.jpg"
+            ],
+            "description": "Salt ground with blue fenugreek, coriander and garlic.",
+            "stockQuantity": 60
+          },
+          {
+            "id": 105,
+            "sku": "SUL-1KG",
+            "url": "http://localhost:5080/product/105",
+            "price": {
+              "currency": "GEL",
+              "amountMinor": 2200
+            },
+            "title": "Sulguni 1 kg",
+            "category": "dairy",
+            "available": false,
+            "imageUrls": [
+              "http://localhost:5080/images/sul-1kg.jpg"
+            ],
+            "description": "Brined Megrelian cheese.",
+            "stockQuantity": 0
+          }
+        ],
+        "nextCursor": 2
+      }
+    },
+    {
+      "operationKey": "catalog.lookup",
+      "input": {
+        "ids": [
+          101
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/products/batch",
+        "query": "ids=101",
+        "body": null,
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": 101,
+              "sku": "SAP-2021",
+              "name": "Saperavi 2021",
+              "description": "Dry red from Kakheti, aged in qvevri.",
+              "price": 34.5,
+              "regular_price": 39.0,
+              "currency": "GEL",
+              "stock": 22,
+              "in_stock": true,
+              "category": "wine",
+              "images": [
+                "http://localhost:5080/images/sap-2021.jpg"
+              ],
+              "permalink": "http://localhost:5080/product/101"
+            }
+          ]
+        }
+      },
+      "output": {
+        "items": [
+          {
+            "id": 101,
+            "sku": "SAP-2021",
+            "url": "http://localhost:5080/product/101",
+            "price": {
+              "currency": "GEL",
+              "amountMinor": 3450
+            },
+            "title": "Saperavi 2021",
+            "category": "wine",
+            "available": true,
+            "imageUrls": [
+              "http://localhost:5080/images/sap-2021.jpg"
+            ],
+            "description": "Dry red from Kakheti, aged in qvevri.",
+            "stockQuantity": 22,
+            "compareAtPrice": {
+              "currency": "GEL",
+              "amountMinor": 3900
+            }
+          }
+        ]
+      }
+    },
+    {
+      "operationKey": "cart.create",
+      "input": {
+        "currency": "GEL"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/carts",
+        "query": "",
+        "body": {
+          "currency": "GEL"
+        },
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "c_4069fdfd17df4ddca4ae36c0e711111d",
+          "currency": "GEL",
+          "items": [],
+          "coupons": [],
+          "totals": {
+            "subtotal": 0,
+            "discount": 0,
+            "shipping": 0,
+            "tax": 0,
+            "total": 0
+          },
+          "customer": null,
+          "shipping_address": null,
+          "shipping_method": null
+        }
+      },
+      "output": {
+        "ref": "c_4069fdfd17df4ddca4ae36c0e711111d",
+        "lines": [],
+        "total": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "currency": "GEL",
+        "subtotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "taxTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "discounts": [],
+        "discountTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "shippingTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        }
+      }
+    },
+    {
+      "operationKey": "cart.setLines",
+      "input": {
+        "cartRef": "c_4069fdfd17df4ddca4ae36c0e711111d",
+        "lines": [
+          {
+            "productId": 101,
+            "quantity": 1
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/carts/c_4069fdfd17df4ddca4ae36c0e711111d/items",
+        "query": "",
+        "body": {
+          "items": [
+            {
+              "product_id": 101,
+              "quantity": 1
+            }
+          ]
+        },
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "c_4069fdfd17df4ddca4ae36c0e711111d",
+          "currency": "GEL",
+          "items": [
+            {
+              "key": "1",
+              "product_id": 101,
+              "name": "Saperavi 2021",
+              "quantity": 1,
+              "unit_price": 34.5,
+              "line_total": 34.5
+            }
+          ],
+          "coupons": [],
+          "totals": {
+            "subtotal": 34.5,
+            "discount": 0,
+            "shipping": 0,
+            "tax": 0,
+            "total": 34.5
+          },
+          "customer": null,
+          "shipping_address": null,
+          "shipping_method": null
+        }
+      },
+      "output": {
+        "ref": "c_4069fdfd17df4ddca4ae36c0e711111d",
+        "lines": [
+          {
+            "id": "1",
+            "title": "Saperavi 2021",
+            "quantity": 1,
+            "lineTotal": {
+              "currency": "GEL",
+              "amountMinor": 3450
+            },
+            "productId": 101,
+            "unitPrice": {
+              "currency": "GEL",
+              "amountMinor": 3450
+            }
+          }
+        ],
+        "total": {
+          "currency": "GEL",
+          "amountMinor": 3450
+        },
+        "currency": "GEL",
+        "subtotal": {
+          "currency": "GEL",
+          "amountMinor": 3450
+        },
+        "taxTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "discounts": [],
+        "discountTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "shippingTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        }
+      }
+    },
+    {
+      "operationKey": "cart.setBuyer",
+      "input": {
+        "cartRef": "c_4069fdfd17df4ddca4ae36c0e711111d",
+        "buyer": {
+          "fullName": "Nino Beridze",
+          "email": "nino@example.ge",
+          "phone": "+995555123456"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/carts/c_4069fdfd17df4ddca4ae36c0e711111d/customer",
+        "query": "",
+        "body": {
+          "name": "Nino Beridze",
+          "email": "nino@example.ge",
+          "phone": "+995555123456",
+          "personal_id": null
+        },
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "c_4069fdfd17df4ddca4ae36c0e711111d",
+          "currency": "GEL",
+          "items": [
+            {
+              "key": "1",
+              "product_id": 101,
+              "name": "Saperavi 2021",
+              "quantity": 1,
+              "unit_price": 34.5,
+              "line_total": 34.5
+            }
+          ],
+          "coupons": [],
+          "totals": {
+            "subtotal": 34.5,
+            "discount": 0,
+            "shipping": 0,
+            "tax": 0,
+            "total": 34.5
+          },
+          "customer": {
+            "name": "Nino Beridze",
+            "email": "nino@example.ge",
+            "phone": "+995555123456",
+            "personal_id": null
+          },
+          "shipping_address": null,
+          "shipping_method": null
+        }
+      },
+      "output": {
+        "ref": "c_4069fdfd17df4ddca4ae36c0e711111d",
+        "buyer": {
+          "email": "nino@example.ge",
+          "phone": "+995555123456",
+          "fullName": "Nino Beridze"
+        },
+        "lines": [
+          {
+            "id": "1",
+            "title": "Saperavi 2021",
+            "quantity": 1,
+            "lineTotal": {
+              "currency": "GEL",
+              "amountMinor": 3450
+            },
+            "productId": 101,
+            "unitPrice": {
+              "currency": "GEL",
+              "amountMinor": 3450
+            }
+          }
+        ],
+        "total": {
+          "currency": "GEL",
+          "amountMinor": 3450
+        },
+        "currency": "GEL",
+        "subtotal": {
+          "currency": "GEL",
+          "amountMinor": 3450
+        },
+        "taxTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "discounts": [],
+        "discountTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "shippingTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        }
+      }
+    },
+    {
+      "operationKey": "cart.setShippingAddress",
+      "input": {
+        "cartRef": "c_4069fdfd17df4ddca4ae36c0e711111d",
+        "address": {
+          "fullName": "Nino Beridze",
+          "phone": "+995555123456",
+          "line1": "12 Rustaveli Ave",
+          "city": "Tbilisi",
+          "district": "Mtatsminda",
+          "countryCode": "GE"
+        }
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/carts/c_4069fdfd17df4ddca4ae36c0e711111d/shipping-address",
+        "query": "",
+        "body": {
+          "address1": "12 Rustaveli Ave",
+          "address2": null,
+          "city": "Tbilisi",
+          "country": "GE",
+          "phone": "+995555123456",
+          "state": null,
+          "district": "Mtatsminda",
+          "postcode": null,
+          "landmark": null,
+          "name": "Nino Beridze"
+        },
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "c_4069fdfd17df4ddca4ae36c0e711111d",
+          "currency": "GEL",
+          "items": [
+            {
+              "key": "1",
+              "product_id": 101,
+              "name": "Saperavi 2021",
+              "quantity": 1,
+              "unit_price": 34.5,
+              "line_total": 34.5
+            }
+          ],
+          "coupons": [],
+          "totals": {
+            "subtotal": 34.5,
+            "discount": 0,
+            "shipping": 0,
+            "tax": 0,
+            "total": 34.5
+          },
+          "customer": {
+            "name": "Nino Beridze",
+            "email": "nino@example.ge",
+            "phone": "+995555123456",
+            "personal_id": null
+          },
+          "shipping_address": {
+            "name": "Nino Beridze",
+            "address1": "12 Rustaveli Ave",
+            "city": "Tbilisi",
+            "country": "GE",
+            "phone": "+995555123456",
+            "address2": null,
+            "state": null,
+            "district": "Mtatsminda",
+            "postcode": null,
+            "landmark": null
+          },
+          "shipping_method": null
+        }
+      },
+      "output": {
+        "ref": "c_4069fdfd17df4ddca4ae36c0e711111d",
+        "buyer": {
+          "email": "nino@example.ge",
+          "phone": "+995555123456",
+          "fullName": "Nino Beridze"
+        },
+        "lines": [
+          {
+            "id": "1",
+            "title": "Saperavi 2021",
+            "quantity": 1,
+            "lineTotal": {
+              "currency": "GEL",
+              "amountMinor": 3450
+            },
+            "productId": 101,
+            "unitPrice": {
+              "currency": "GEL",
+              "amountMinor": 3450
+            }
+          }
+        ],
+        "total": {
+          "currency": "GEL",
+          "amountMinor": 3450
+        },
+        "currency": "GEL",
+        "subtotal": {
+          "currency": "GEL",
+          "amountMinor": 3450
+        },
+        "taxTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "discounts": [],
+        "discountTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "shippingTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "shippingAddress": {
+          "city": "Tbilisi",
+          "line1": "12 Rustaveli Ave",
+          "phone": "+995555123456",
+          "district": "Mtatsminda",
+          "fullName": "Nino Beridze",
+          "countryCode": "GE"
+        }
+      }
+    },
+    {
+      "operationKey": "fulfillment.getOptions",
+      "input": {
+        "cartRef": "c_4069fdfd17df4ddca4ae36c0e711111d"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/carts/c_4069fdfd17df4ddca4ae36c0e711111d/shipping-methods",
+        "query": "",
+        "body": null,
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "methods": [
+            {
+              "id": "courier-tbilisi",
+              "name": "Courier, Tbilisi",
+              "type": "delivery",
+              "cost": 5.0,
+              "eta": "same or next day"
+            },
+            {
+              "id": "pickup-vake",
+              "name": "Pick up in Vake",
+              "type": "pickup",
+              "cost": 0,
+              "eta": "from tomorrow"
+            }
+          ]
+        }
+      },
+      "output": {
+        "options": [
+          {
+            "id": "courier-tbilisi",
+            "kind": "shipping",
+            "price": {
+              "currency": "GEL",
+              "amountMinor": 500
+            },
+            "title": "Courier, Tbilisi",
+            "estimate": "same or next day"
+          },
+          {
+            "id": "pickup-vake",
+            "kind": "pickup",
+            "price": {
+              "currency": "GEL",
+              "amountMinor": 0
+            },
+            "title": "Pick up in Vake",
+            "estimate": "from tomorrow"
+          }
+        ]
+      }
+    },
+    {
+      "operationKey": "cart.selectFulfillmentOption",
+      "input": {
+        "cartRef": "c_4069fdfd17df4ddca4ae36c0e711111d",
+        "optionId": "courier-tbilisi"
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/carts/c_4069fdfd17df4ddca4ae36c0e711111d/shipping-method",
+        "query": "",
+        "body": {
+          "method_id": "courier-tbilisi"
+        },
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "c_4069fdfd17df4ddca4ae36c0e711111d",
+          "currency": "GEL",
+          "items": [
+            {
+              "key": "1",
+              "product_id": 101,
+              "name": "Saperavi 2021",
+              "quantity": 1,
+              "unit_price": 34.5,
+              "line_total": 34.5
+            }
+          ],
+          "coupons": [],
+          "totals": {
+            "subtotal": 34.5,
+            "discount": 0,
+            "shipping": 5.0,
+            "tax": 0,
+            "total": 39.5
+          },
+          "customer": {
+            "name": "Nino Beridze",
+            "email": "nino@example.ge",
+            "phone": "+995555123456",
+            "personal_id": null
+          },
+          "shipping_address": {
+            "name": "Nino Beridze",
+            "address1": "12 Rustaveli Ave",
+            "city": "Tbilisi",
+            "country": "GE",
+            "phone": "+995555123456",
+            "address2": null,
+            "state": null,
+            "district": "Mtatsminda",
+            "postcode": null,
+            "landmark": null
+          },
+          "shipping_method": "courier-tbilisi"
+        }
+      },
+      "output": {
+        "ref": "c_4069fdfd17df4ddca4ae36c0e711111d",
+        "buyer": {
+          "email": "nino@example.ge",
+          "phone": "+995555123456",
+          "fullName": "Nino Beridze"
+        },
+        "lines": [
+          {
+            "id": "1",
+            "title": "Saperavi 2021",
+            "quantity": 1,
+            "lineTotal": {
+              "currency": "GEL",
+              "amountMinor": 3450
+            },
+            "productId": 101,
+            "unitPrice": {
+              "currency": "GEL",
+              "amountMinor": 3450
+            }
+          }
+        ],
+        "total": {
+          "currency": "GEL",
+          "amountMinor": 3950
+        },
+        "currency": "GEL",
+        "subtotal": {
+          "currency": "GEL",
+          "amountMinor": 3450
+        },
+        "taxTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "discounts": [],
+        "discountTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "shippingTotal": {
+          "currency": "GEL",
+          "amountMinor": 500
+        },
+        "shippingAddress": {
+          "city": "Tbilisi",
+          "line1": "12 Rustaveli Ave",
+          "phone": "+995555123456",
+          "district": "Mtatsminda",
+          "fullName": "Nino Beridze",
+          "countryCode": "GE"
+        },
+        "selectedFulfillmentOptionId": "courier-tbilisi"
+      }
+    },
+    {
+      "operationKey": "cart.applyDiscountCodes",
+      "input": {
+        "cartRef": "c_4069fdfd17df4ddca4ae36c0e711111d",
+        "codes": [
+          "WELCOME10"
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/carts/c_4069fdfd17df4ddca4ae36c0e711111d/coupons",
+        "query": "",
+        "body": {
+          "codes": [
+            "WELCOME10"
+          ]
+        },
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "c_4069fdfd17df4ddca4ae36c0e711111d",
+          "currency": "GEL",
+          "items": [
+            {
+              "key": "1",
+              "product_id": 101,
+              "name": "Saperavi 2021",
+              "quantity": 1,
+              "unit_price": 34.5,
+              "line_total": 34.5
+            }
+          ],
+          "coupons": [
+            {
+              "code": "WELCOME10",
+              "discount": 3.45
+            }
+          ],
+          "totals": {
+            "subtotal": 34.5,
+            "discount": 3.45,
+            "shipping": 5.0,
+            "tax": 0,
+            "total": 36.05
+          },
+          "customer": {
+            "name": "Nino Beridze",
+            "email": "nino@example.ge",
+            "phone": "+995555123456",
+            "personal_id": null
+          },
+          "shipping_address": {
+            "name": "Nino Beridze",
+            "address1": "12 Rustaveli Ave",
+            "city": "Tbilisi",
+            "country": "GE",
+            "phone": "+995555123456",
+            "address2": null,
+            "state": null,
+            "district": "Mtatsminda",
+            "postcode": null,
+            "landmark": null
+          },
+          "shipping_method": "courier-tbilisi"
+        }
+      },
+      "output": {
+        "ref": "c_4069fdfd17df4ddca4ae36c0e711111d",
+        "buyer": {
+          "email": "nino@example.ge",
+          "phone": "+995555123456",
+          "fullName": "Nino Beridze"
+        },
+        "lines": [
+          {
+            "id": "1",
+            "title": "Saperavi 2021",
+            "quantity": 1,
+            "lineTotal": {
+              "currency": "GEL",
+              "amountMinor": 3450
+            },
+            "productId": 101,
+            "unitPrice": {
+              "currency": "GEL",
+              "amountMinor": 3450
+            }
+          }
+        ],
+        "total": {
+          "currency": "GEL",
+          "amountMinor": 3605
+        },
+        "currency": "GEL",
+        "subtotal": {
+          "currency": "GEL",
+          "amountMinor": 3450
+        },
+        "taxTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "discounts": [
+          {
+            "code": "WELCOME10",
+            "amount": {
+              "currency": "GEL",
+              "amountMinor": 345
+            }
+          }
+        ],
+        "discountTotal": {
+          "currency": "GEL",
+          "amountMinor": 345
+        },
+        "shippingTotal": {
+          "currency": "GEL",
+          "amountMinor": 500
+        },
+        "shippingAddress": {
+          "city": "Tbilisi",
+          "line1": "12 Rustaveli Ave",
+          "phone": "+995555123456",
+          "district": "Mtatsminda",
+          "fullName": "Nino Beridze",
+          "countryCode": "GE"
+        },
+        "selectedFulfillmentOptionId": "courier-tbilisi"
+      }
+    },
+    {
+      "operationKey": "cart.get",
+      "input": {
+        "cartRef": "c_4069fdfd17df4ddca4ae36c0e711111d"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/carts/c_4069fdfd17df4ddca4ae36c0e711111d",
+        "query": "",
+        "body": null,
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "c_4069fdfd17df4ddca4ae36c0e711111d",
+          "currency": "GEL",
+          "items": [
+            {
+              "key": "1",
+              "product_id": 101,
+              "name": "Saperavi 2021",
+              "quantity": 1,
+              "unit_price": 34.5,
+              "line_total": 34.5
+            }
+          ],
+          "coupons": [
+            {
+              "code": "WELCOME10",
+              "discount": 3.45
+            }
+          ],
+          "totals": {
+            "subtotal": 34.5,
+            "discount": 3.45,
+            "shipping": 5.0,
+            "tax": 0,
+            "total": 36.05
+          },
+          "customer": {
+            "name": "Nino Beridze",
+            "email": "nino@example.ge",
+            "phone": "+995555123456",
+            "personal_id": null
+          },
+          "shipping_address": {
+            "name": "Nino Beridze",
+            "address1": "12 Rustaveli Ave",
+            "city": "Tbilisi",
+            "country": "GE",
+            "phone": "+995555123456",
+            "address2": null,
+            "state": null,
+            "district": "Mtatsminda",
+            "postcode": null,
+            "landmark": null
+          },
+          "shipping_method": "courier-tbilisi"
+        }
+      },
+      "output": {
+        "ref": "c_4069fdfd17df4ddca4ae36c0e711111d",
+        "buyer": {
+          "email": "nino@example.ge",
+          "phone": "+995555123456",
+          "fullName": "Nino Beridze"
+        },
+        "lines": [
+          {
+            "id": "1",
+            "title": "Saperavi 2021",
+            "quantity": 1,
+            "lineTotal": {
+              "currency": "GEL",
+              "amountMinor": 3450
+            },
+            "productId": 101,
+            "unitPrice": {
+              "currency": "GEL",
+              "amountMinor": 3450
+            }
+          }
+        ],
+        "total": {
+          "currency": "GEL",
+          "amountMinor": 3605
+        },
+        "currency": "GEL",
+        "subtotal": {
+          "currency": "GEL",
+          "amountMinor": 3450
+        },
+        "taxTotal": {
+          "currency": "GEL",
+          "amountMinor": 0
+        },
+        "discounts": [
+          {
+            "code": "WELCOME10",
+            "amount": {
+              "currency": "GEL",
+              "amountMinor": 345
+            }
+          }
+        ],
+        "discountTotal": {
+          "currency": "GEL",
+          "amountMinor": 345
+        },
+        "shippingTotal": {
+          "currency": "GEL",
+          "amountMinor": 500
+        },
+        "shippingAddress": {
+          "city": "Tbilisi",
+          "line1": "12 Rustaveli Ave",
+          "phone": "+995555123456",
+          "district": "Mtatsminda",
+          "fullName": "Nino Beridze",
+          "countryCode": "GE"
+        },
+        "selectedFulfillmentOptionId": "courier-tbilisi"
+      }
+    },
+    {
+      "operationKey": "order.placePending",
+      "input": {
+        "cartRef": "c_4069fdfd17df4ddca4ae36c0e711111d"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/orders",
+        "query": "",
+        "body": {
+          "cart_token": "c_4069fdfd17df4ddca4ae36c0e711111d"
+        },
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": 1002,
+          "number": "GE-1002",
+          "status": "pending",
+          "currency": "GEL",
+          "total": 36.05,
+          "customer_id": 501,
+          "created_at": "2026-12-04T21:05:14.4933586+00:00",
+          "payment_method": null,
+          "transaction_id": null,
+          "items": [
+            {
+              "product_id": 101,
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      "output": {
+        "ref": 1002,
+        "total": {
+          "currency": "GEL",
+          "amountMinor": 3605
+        },
+        "number": "GE-1002",
+        "status": "pending",
+        "createdAt": "2026-12-04T21:05:14.4933586+00:00",
+        "customerRef": 501
+      }
+    },
+    {
+      "operationKey": "payment.pay",
+      "input": {
+        "orderRef": 1002,
+        "instrument": {
+          "type": "cashOnDelivery"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/orders/1002/payments",
+        "query": "",
+        "body": {
+          "method": "cod",
+          "token": null,
+          "return_url": null
+        },
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "result": "success",
+          "order_id": 1002,
+          "order_status": "on-hold",
+          "transaction_id": null,
+          "message": null,
+          "redirect_url": null
+        }
+      },
+      "output": {
+        "status": "deferred"
+      }
+    },
+    {
+      "operationKey": "customer.findByPhone",
+      "input": {
+        "phone": "+995555123456"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/customers",
+        "query": "phone=%2B995555123456",
+        "body": null,
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": 501,
+              "name": "Nino Beridze",
+              "email": "nino@example.ge",
+              "phone": "+995555123456"
+            }
+          ]
+        }
+      },
+      "output": {
+        "ref": 501,
+        "email": "nino@example.ge",
+        "phone": "+995555123456",
+        "fullName": "Nino Beridze"
+      }
+    },
+    {
+      "operationKey": "customer.getAddresses",
+      "input": {
+        "customerRef": 501
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/customers/501/addresses",
+        "query": "",
+        "body": null,
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "addresses": [
+            {
+              "name": "Nino Beridze",
+              "address1": "12 Rustaveli Ave",
+              "city": "Tbilisi",
+              "country": "GE",
+              "phone": "+995555123456",
+              "address2": null,
+              "state": null,
+              "district": "Mtatsminda",
+              "postcode": "0108",
+              "landmark": "Opposite the Opera House"
+            }
+          ]
+        }
+      },
+      "output": {
+        "addresses": [
+          {
+            "city": "Tbilisi",
+            "line1": "12 Rustaveli Ave",
+            "phone": "+995555123456",
+            "district": "Mtatsminda",
+            "fullName": "Nino Beridze",
+            "landmark": "Opposite the Opera House",
+            "postalCode": "0108",
+            "countryCode": "GE"
+          }
+        ]
+      }
+    },
+    {
+      "operationKey": "customer.listSavedPaymentTokens",
+      "input": {
+        "customerRef": 501
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/customers/501/payment-tokens",
+        "query": "",
+        "body": null,
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "tokens": [
+            {
+              "id": "pm_visa_4242",
+              "brand": "visa",
+              "last4": "4242",
+              "exp_month": 12,
+              "exp_year": 2029
+            }
+          ]
+        }
+      },
+      "output": {
+        "tokens": [
+          {
+            "ref": "pm_visa_4242",
+            "brand": "visa",
+            "last4": "4242",
+            "expiryYear": 2029,
+            "expiryMonth": 12
+          }
+        ]
+      }
+    },
+    {
+      "operationKey": "payment.payWithSavedToken",
+      "input": {
+        "orderRef": 1002,
+        "tokenRef": "pm_visa_4242"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/orders/1002/payments/saved",
+        "query": "",
+        "body": {
+          "token_id": "pm_visa_4242"
+        },
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "result": "success",
+          "order_id": 1002,
+          "order_status": "processing",
+          "transaction_id": "tx_687c791f0a2",
+          "message": null,
+          "redirect_url": null
+        }
+      },
+      "output": {
+        "status": "paid",
+        "paymentRef": "tx_687c791f0a2"
+      }
+    },
+    {
+      "operationKey": "order.get",
+      "input": {
+        "orderRef": 1002
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/orders/1002",
+        "query": "",
+        "body": null,
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": 1002,
+          "number": "GE-1002",
+          "status": "processing",
+          "currency": "GEL",
+          "total": 36.05,
+          "customer_id": 501,
+          "created_at": "2026-12-04T21:05:14.4933586+00:00",
+          "payment_method": "saved_card",
+          "transaction_id": "tx_687c791f0a2",
+          "items": [
+            {
+              "product_id": 101,
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      "output": {
+        "ref": 1002,
+        "total": {
+          "currency": "GEL",
+          "amountMinor": 3605
+        },
+        "number": "GE-1002",
+        "status": "paid",
+        "createdAt": "2026-12-04T21:05:14.4933586+00:00",
+        "customerRef": 501
+      }
+    },
+    {
+      "operationKey": "order.listForCustomer",
+      "input": {
+        "customerRef": 501,
+        "pageSize": 5
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/customers/501/orders",
+        "query": "page=1&per_page=5",
+        "body": null,
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "id": 1002,
+              "number": "GE-1002",
+              "status": "processing",
+              "currency": "GEL",
+              "total": 36.05,
+              "customer_id": 501,
+              "created_at": "2026-12-04T21:05:14.4933586+00:00",
+              "payment_method": "saved_card",
+              "transaction_id": "tx_687c791f0a2",
+              "items": [
+                {
+                  "product_id": 101,
+                  "quantity": 1
+                }
+              ]
+            },
+            {
+              "id": 1001,
+              "number": "GE-1001",
+              "status": "processing",
+              "currency": "GEL",
+              "total": 67.1,
+              "customer_id": 501,
+              "created_at": "2026-12-04T21:02:34.0279428+00:00",
+              "payment_method": "saved_card",
+              "transaction_id": "tx_83fc724ebcc",
+              "items": [
+                {
+                  "product_id": 101,
+                  "quantity": 2
+                }
+              ]
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "per_page": 5,
+            "total": 2,
+            "total_pages": 1
+          }
+        }
+      },
+      "output": {
+        "items": [
+          {
+            "ref": 1002,
+            "total": {
+              "currency": "GEL",
+              "amountMinor": 3605
+            },
+            "number": "GE-1002",
+            "status": "paid",
+            "createdAt": "2026-12-04T21:05:14.4933586+00:00",
+            "customerRef": 501
+          },
+          {
+            "ref": 1001,
+            "total": {
+              "currency": "GEL",
+              "amountMinor": 6710
+            },
+            "number": "GE-1001",
+            "status": "paid",
+            "createdAt": "2026-12-04T21:02:34.0279428+00:00",
+            "customerRef": 501
+          }
+        ]
+      }
+    },
+    {
+      "operationKey": "orderEvents.pollChangedSince",
+      "input": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/orders/changes",
+        "query": "since=0",
+        "body": null,
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "changes": [
+            {
+              "order_id": 1001,
+              "status": "pending",
+              "changed_at": "2026-12-04T21:02:34.0282173+00:00",
+              "seq": 1
+            },
+            {
+              "order_id": 1001,
+              "status": "processing",
+              "changed_at": "2026-12-04T21:02:34.1801232+00:00",
+              "seq": 2
+            },
+            {
+              "order_id": 1002,
+              "status": "pending",
+              "changed_at": "2026-12-04T21:05:14.4933606+00:00",
+              "seq": 3
+            },
+            {
+              "order_id": 1002,
+              "status": "on-hold",
+              "changed_at": "2026-12-04T21:05:14.5139104+00:00",
+              "seq": 4
+            },
+            {
+              "order_id": 1002,
+              "status": "processing",
+              "changed_at": "2026-12-04T21:05:14.5466524+00:00",
+              "seq": 5
+            }
+          ],
+          "next_since": 5
+        }
+      },
+      "output": {
+        "changes": [
+          {
+            "status": "pending",
+            "orderRef": 1001,
+            "changedAt": "2026-12-04T21:02:34.0282173+00:00"
+          },
+          {
+            "status": "paid",
+            "orderRef": 1001,
+            "changedAt": "2026-12-04T21:02:34.1801232+00:00"
+          },
+          {
+            "status": "pending",
+            "orderRef": 1002,
+            "changedAt": "2026-12-04T21:05:14.4933606+00:00"
+          },
+          {
+            "status": "onHold",
+            "orderRef": 1002,
+            "changedAt": "2026-12-04T21:05:14.5139104+00:00"
+          },
+          {
+            "status": "paid",
+            "orderRef": 1002,
+            "changedAt": "2026-12-04T21:05:14.5466524+00:00"
+          }
+        ],
+        "nextCursor": 5
+      }
+    },
+    {
+      "operationKey": "order.cancel",
+      "input": {
+        "orderRef": 1002
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/orders/1002/cancel",
+        "query": "",
+        "body": null,
+        "apiKey": "••••"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": 1002,
+          "number": "GE-1002",
+          "status": "cancelled",
+          "currency": "GEL",
+          "total": 36.05,
+          "customer_id": 501,
+          "created_at": "2026-12-04T21:05:14.4933586+00:00",
+          "payment_method": "saved_card",
+          "transaction_id": "tx_687c791f0a2",
+          "items": [
+            {
+              "product_id": 101,
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      "output": {
+        "ref": 1002,
+        "total": {
+          "currency": "GEL",
+          "amountMinor": 3605
+        },
+        "number": "GE-1002",
+        "status": "cancelled",
+        "createdAt": "2026-12-04T21:05:14.4933586+00:00",
+        "customerRef": 501
+      }
+    }
+  ]
+}

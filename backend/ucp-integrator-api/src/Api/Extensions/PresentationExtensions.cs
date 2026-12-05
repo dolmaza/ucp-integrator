@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using UcpIntegrator.Api.Middleware;
 using UcpIntegrator.Api.OpenApi;
@@ -11,9 +13,17 @@ public static class PresentationExtensions
     public static IServiceCollection AddPresentation(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddProblemDetails();
+        services.ConfigureHttpJsonOptions(o =>
+        {
+            o.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
+            // The web default also reads numbers from strings, which the OpenAPI document then types as "integer or string".
+            o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+        });
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddOpenApi(o =>
         {
+            // 3.0 spells nullability as `nullable: true`; the client generator misreads 3.1's ["null", "string"] type arrays.
+            o.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
             o.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
             o.AddOperationTransformer<BearerSecuritySchemeTransformer>();
         });
