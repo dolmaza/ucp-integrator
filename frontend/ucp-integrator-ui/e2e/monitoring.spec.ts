@@ -23,6 +23,20 @@ const delivery = (overrides: Record<string, unknown>) => ({
   ...overrides,
 })
 
+const unreachable = delivery({
+  orderRef: '1027',
+  orderRevision: 1,
+  agentName: null,
+  agentProfileUrl: 'https://old-agent.example/ucp',
+  url: 'https://old-agent.example/ucp/orders',
+  status: 'dead_lettered',
+  attempts: 11,
+  lastStatusCode: null,
+  lastError: 'The endpoint could not be reached: Connection refused (old-agent.example:443)',
+  deliveredAt: null,
+  occurredAt: minutesAgo(2900),
+})
+
 const deadLetters = [
   delivery({
     orderRef: '1039',
@@ -37,19 +51,7 @@ const deadLetters = [
     deliveredAt: null,
     occurredAt: minutesAgo(1500),
   }),
-  delivery({
-    orderRef: '1027',
-    orderRevision: 1,
-    agentName: null,
-    agentProfileUrl: 'https://old-agent.example/ucp',
-    url: 'https://old-agent.example/ucp/orders',
-    status: 'dead_lettered',
-    attempts: 11,
-    lastStatusCode: null,
-    lastError: 'The endpoint could not be reached: Connection refused (old-agent.example:443)',
-    deliveredAt: null,
-    occurredAt: minutesAgo(2900),
-  }),
+  unreachable,
 ]
 
 const ledger = [
@@ -105,7 +107,7 @@ test('monitoring puts the dead letters before the ledger', async ({ page }, info
 test("a dead letter's record shows its last attempt", async ({ page }, info) => {
   await mockGateway(page)
   await mockDeliveries(page)
-  await page.goto(`/monitoring/webhooks/${deadLetters[1]!.id as string}`)
+  await page.goto(`/monitoring/webhooks/${unreachable.id}`)
   await signIn(page)
 
   await expect(page.getByRole('heading', { name: 'Order 1027 · created', level: 1 })).toBeVisible()
