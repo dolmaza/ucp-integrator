@@ -21,7 +21,7 @@
         },
         "body": [
           {
-            "id": 38,
+            "id": 18,
             "name": "Sulguni 1 kg",
             "slug": "sulguni-1-kg",
             "parent": 0,
@@ -93,7 +93,7 @@
             "_links": {
               "self": [
                 {
-                  "href": "http://localhost:8095/wp-json/wc/store/v1/products/38",
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products/18",
                   "targetHints": {
                     "allow": [
                       "GET"
@@ -109,7 +109,7 @@
               "related": [
                 {
                   "embeddable": true,
-                  "href": "http://localhost:8095/wp-json/wc/store/v1/products?related=38&per_page=10"
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products?related=18&per_page=10"
                 }
               ]
             }
@@ -233,7 +233,7 @@
                     },
                     "regular_price": null,
                     "in_stock": true,
-                    "stock_quantity": 7
+                    "stock_quantity": 10
                   },
                   {
                     "id": "15",
@@ -315,7 +315,7 @@
             "is_on_backorder": false,
             "low_stock_remaining": null,
             "stock_availability": {
-              "text": "188 in stock",
+              "text": "199 in stock",
               "class": "in-stock"
             },
             "sold_individually": false,
@@ -333,7 +333,7 @@
               "url": "/wp-json/wc/store/v1/products?page=1&#038;per_page=5&#038;add-to-cart=12",
               "single_text": "Add to cart",
               "minimum": 1,
-              "maximum": 185,
+              "maximum": 194,
               "multiple_of": 1
             },
             "is_password_protected": false,
@@ -377,7 +377,7 @@
             "variation": "",
             "permalink": "http://localhost:8095/product/georgian-honey-500g/",
             "sku": "HONEY-500",
-            "short_description": "<p>Honey</p>",
+            "short_description": "",
             "description": "<p>Mountain honey from Kakheti.</p>",
             "on_sale": false,
             "prices": {
@@ -409,7 +409,7 @@
             "is_on_backorder": false,
             "low_stock_remaining": null,
             "stock_availability": {
-              "text": "45 in stock",
+              "text": "50 in stock",
               "class": "in-stock"
             },
             "sold_individually": false,
@@ -427,14 +427,14 @@
               "url": "/wp-json/wc/store/v1/products?page=1&#038;per_page=5&#038;add-to-cart=11",
               "single_text": "Add to cart",
               "minimum": 1,
-              "maximum": 44,
+              "maximum": 50,
               "multiple_of": 1
             },
             "is_password_protected": false,
             "extensions": {
               "ucp-integrator": {
                 "title": "Georgian Honey 500g",
-                "description": "Honey",
+                "description": "Mountain honey from Kakheti.",
                 "variations": null
               }
             },
@@ -467,7 +467,7 @@
       "output": {
         "items": [
           {
-            "id": "38",
+            "id": "18",
             "title": "Sulguni 1 kg",
             "price": {
               "amountMinor": 1800,
@@ -534,7 +534,7 @@
               "currency": "GEL"
             },
             "available": true,
-            "description": "Honey",
+            "description": "Mountain honey from Kakheti.",
             "url": "http://localhost:8095/product/georgian-honey-500g/",
             "imageUrls": [],
             "sku": "HONEY-500",
@@ -547,13 +547,13 @@
       "operationKey": "catalog.lookup",
       "input": {
         "ids": [
-          "38"
+          "18"
         ]
       },
       "request": {
         "method": "GET",
         "path": "/wp-json/wc/store/v1/products",
-        "query": "include=38&per_page=100",
+        "query": "include=18&per_page=100",
         "body": null
       },
       "response": {
@@ -563,7 +563,7 @@
         },
         "body": [
           {
-            "id": 38,
+            "id": 18,
             "name": "Sulguni 1 kg",
             "slug": "sulguni-1-kg",
             "parent": 0,
@@ -635,7 +635,7 @@
             "_links": {
               "self": [
                 {
-                  "href": "http://localhost:8095/wp-json/wc/store/v1/products/38",
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products/18",
                   "targetHints": {
                     "allow": [
                       "GET"
@@ -651,7 +651,7 @@
               "related": [
                 {
                   "embeddable": true,
-                  "href": "http://localhost:8095/wp-json/wc/store/v1/products?related=38&per_page=10"
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products?related=18&per_page=10"
                 }
               ]
             }
@@ -661,7 +661,7 @@
       "output": {
         "items": [
           {
-            "id": "38",
+            "id": "18",
             "title": "Sulguni 1 kg",
             "price": {
               "amountMinor": 1800,
@@ -690,7 +690,7 @@
       "response": {
         "status": 200,
         "headers": {
-          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ"
+          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k"
         },
         "body": {
           "items": [],
@@ -769,7 +769,7 @@
         }
       },
       "output": {
-        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k",
         "currency": "GEL",
         "lines": [],
         "subtotal": {
@@ -798,7 +798,7 @@
     {
       "operationKey": "cart.setLines",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k",
         "lines": [
           {
             "productId": "13",
@@ -842,11 +842,11 @@
               "body": [],
               "status": 200,
               "headers": {
-                "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796505588,
+                "Nonce": "63396a5d21",
+                "Nonce-Timestamp": 1796508320,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMjAsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMyMH0.PxsYlUgv2NoFWddBViYpzRCAcsfvUmQqnWltZP337_A",
                 "Cart-Hash": "",
                 "Allow": "GET, POST, DELETE"
               }
@@ -862,7 +862,7 @@
                     "quantity": 1,
                     "quantity_limits": {
                       "minimum": 1,
-                      "maximum": 7,
+                      "maximum": 10,
                       "multiple_of": 1,
                       "editable": true
                     },
@@ -1071,11 +1071,11 @@
               },
               "status": 201,
               "headers": {
-                "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796505588,
+                "Nonce": "63396a5d21",
+                "Nonce-Timestamp": 1796508320,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMjAsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMyMH0.PxsYlUgv2NoFWddBViYpzRCAcsfvUmQqnWltZP337_A",
                 "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
                 "Allow": "POST"
               }
@@ -1091,7 +1091,7 @@
                     "quantity": 1,
                     "quantity_limits": {
                       "minimum": 1,
-                      "maximum": 7,
+                      "maximum": 10,
                       "multiple_of": 1,
                       "editable": true
                     },
@@ -1300,11 +1300,11 @@
               },
               "status": 200,
               "headers": {
-                "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796505588,
+                "Nonce": "63396a5d21",
+                "Nonce-Timestamp": 1796508320,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMjAsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMyMH0.PxsYlUgv2NoFWddBViYpzRCAcsfvUmQqnWltZP337_A",
                 "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
                 "Allow": "POST"
               }
@@ -1313,7 +1313,7 @@
         }
       },
       "output": {
-        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k",
         "currency": "GEL",
         "lines": [
           {
@@ -1359,7 +1359,7 @@
     {
       "operationKey": "cart.setBuyer",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k",
         "buyer": {
           "fullName": "Nino Beridze",
           "email": "nino@example.ge",
@@ -1414,7 +1414,7 @@
                     "quantity": 1,
                     "quantity_limits": {
                       "minimum": 1,
-                      "maximum": 7,
+                      "maximum": 10,
                       "multiple_of": 1,
                       "editable": true
                     },
@@ -1623,11 +1623,11 @@
               },
               "status": 200,
               "headers": {
-                "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796505589,
+                "Nonce": "63396a5d21",
+                "Nonce-Timestamp": 1796508320,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMjAsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMyMH0.PxsYlUgv2NoFWddBViYpzRCAcsfvUmQqnWltZP337_A",
                 "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
                 "Allow": "POST"
               }
@@ -1643,7 +1643,7 @@
                     "quantity": 1,
                     "quantity_limits": {
                       "minimum": 1,
-                      "maximum": 7,
+                      "maximum": 10,
                       "multiple_of": 1,
                       "editable": true
                     },
@@ -1852,11 +1852,11 @@
               },
               "status": 200,
               "headers": {
-                "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796505589,
+                "Nonce": "63396a5d21",
+                "Nonce-Timestamp": 1796508320,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMjAsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMyMH0.PxsYlUgv2NoFWddBViYpzRCAcsfvUmQqnWltZP337_A",
                 "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
                 "Allow": "POST"
               }
@@ -1865,7 +1865,7 @@
         }
       },
       "output": {
-        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k",
         "currency": "GEL",
         "lines": [
           {
@@ -1918,7 +1918,7 @@
     {
       "operationKey": "cart.setShippingAddress",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k",
         "address": {
           "fullName": "Nino Beridze",
           "phone": "+995555123456",
@@ -1989,7 +1989,7 @@
                     "quantity": 1,
                     "quantity_limits": {
                       "minimum": 1,
-                      "maximum": 7,
+                      "maximum": 10,
                       "multiple_of": 1,
                       "editable": true
                     },
@@ -2198,11 +2198,11 @@
               },
               "status": 200,
               "headers": {
-                "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796505589,
+                "Nonce": "63396a5d21",
+                "Nonce-Timestamp": 1796508320,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMjAsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMyMH0.PxsYlUgv2NoFWddBViYpzRCAcsfvUmQqnWltZP337_A",
                 "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
                 "Allow": "POST"
               }
@@ -2218,7 +2218,7 @@
                     "quantity": 1,
                     "quantity_limits": {
                       "minimum": 1,
-                      "maximum": 7,
+                      "maximum": 10,
                       "multiple_of": 1,
                       "editable": true
                     },
@@ -2427,11 +2427,11 @@
               },
               "status": 200,
               "headers": {
-                "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796505589,
+                "Nonce": "63396a5d21",
+                "Nonce-Timestamp": 1796508320,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMjAsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMyMH0.PxsYlUgv2NoFWddBViYpzRCAcsfvUmQqnWltZP337_A",
                 "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
                 "Allow": "POST"
               }
@@ -2440,7 +2440,7 @@
         }
       },
       "output": {
-        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k",
         "currency": "GEL",
         "lines": [
           {
@@ -2505,7 +2505,7 @@
     {
       "operationKey": "fulfillment.getOptions",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ"
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k"
       },
       "request": {
         "method": "GET",
@@ -2516,7 +2516,7 @@
       "response": {
         "status": 200,
         "headers": {
-          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs"
+          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMjAsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMyMH0.PxsYlUgv2NoFWddBViYpzRCAcsfvUmQqnWltZP337_A"
         },
         "body": {
           "items": [
@@ -2528,7 +2528,7 @@
               "quantity": 1,
               "quantity_limits": {
                 "minimum": 1,
-                "maximum": 7,
+                "maximum": 10,
                 "multiple_of": 1,
                 "editable": true
               },
@@ -2762,7 +2762,7 @@
     {
       "operationKey": "cart.selectFulfillmentOption",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k",
         "optionId": "flat_rate:1"
       },
       "request": {
@@ -2777,7 +2777,7 @@
       "response": {
         "status": 200,
         "headers": {
-          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs"
+          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMjAsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMyMH0.PxsYlUgv2NoFWddBViYpzRCAcsfvUmQqnWltZP337_A"
         },
         "body": {
           "items": [
@@ -2789,7 +2789,7 @@
               "quantity": 1,
               "quantity_limits": {
                 "minimum": 1,
-                "maximum": 7,
+                "maximum": 10,
                 "multiple_of": 1,
                 "editable": true
               },
@@ -2998,7 +2998,7 @@
         }
       },
       "output": {
-        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k",
         "currency": "GEL",
         "lines": [
           {
@@ -3063,7 +3063,7 @@
     {
       "operationKey": "cart.applyDiscountCodes",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k",
         "codes": [
           "WELCOME10"
         ]
@@ -3114,11 +3114,11 @@
               "body": [],
               "status": 200,
               "headers": {
-                "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796505589,
+                "Nonce": "63396a5d21",
+                "Nonce-Timestamp": 1796508320,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMjAsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMyMH0.PxsYlUgv2NoFWddBViYpzRCAcsfvUmQqnWltZP337_A",
                 "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
                 "Allow": "GET, POST, DELETE"
               }
@@ -3159,11 +3159,11 @@
               },
               "status": 201,
               "headers": {
-                "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796505589,
+                "Nonce": "63396a5d21",
+                "Nonce-Timestamp": 1796508320,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMjAsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMyMH0.PxsYlUgv2NoFWddBViYpzRCAcsfvUmQqnWltZP337_A",
                 "Cart-Hash": "51b3ecc04bdf96d74ddfbc7227458ff5",
                 "Allow": "GET, POST, DELETE"
               }
@@ -3179,7 +3179,7 @@
                     "quantity": 1,
                     "quantity_limits": {
                       "minimum": 1,
-                      "maximum": 7,
+                      "maximum": 10,
                       "multiple_of": 1,
                       "editable": true
                     },
@@ -3406,11 +3406,11 @@
               },
               "status": 200,
               "headers": {
-                "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796505589,
+                "Nonce": "63396a5d21",
+                "Nonce-Timestamp": 1796508320,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMjAsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMyMH0.PxsYlUgv2NoFWddBViYpzRCAcsfvUmQqnWltZP337_A",
                 "Cart-Hash": "51b3ecc04bdf96d74ddfbc7227458ff5",
                 "Allow": "POST"
               }
@@ -3426,7 +3426,7 @@
                     "quantity": 1,
                     "quantity_limits": {
                       "minimum": 1,
-                      "maximum": 7,
+                      "maximum": 10,
                       "multiple_of": 1,
                       "editable": true
                     },
@@ -3653,11 +3653,11 @@
               },
               "status": 200,
               "headers": {
-                "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796505589,
+                "Nonce": "63396a5d21",
+                "Nonce-Timestamp": 1796508320,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMjAsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMyMH0.PxsYlUgv2NoFWddBViYpzRCAcsfvUmQqnWltZP337_A",
                 "Cart-Hash": "51b3ecc04bdf96d74ddfbc7227458ff5",
                 "Allow": "POST"
               }
@@ -3666,7 +3666,7 @@
         }
       },
       "output": {
-        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k",
         "currency": "GEL",
         "lines": [
           {
@@ -3739,7 +3739,7 @@
     {
       "operationKey": "cart.get",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ"
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k"
       },
       "request": {
         "method": "GET",
@@ -3750,7 +3750,7 @@
       "response": {
         "status": 200,
         "headers": {
-          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs"
+          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMjAsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMyMH0.PxsYlUgv2NoFWddBViYpzRCAcsfvUmQqnWltZP337_A"
         },
         "body": {
           "items": [
@@ -3762,7 +3762,7 @@
               "quantity": 1,
               "quantity_limits": {
                 "minimum": 1,
-                "maximum": 7,
+                "maximum": 10,
                 "multiple_of": 1,
                 "editable": true
               },
@@ -3989,7 +3989,7 @@
         }
       },
       "output": {
-        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k",
         "currency": "GEL",
         "lines": [
           {
@@ -4062,7 +4062,7 @@
     {
       "operationKey": "order.placePending",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ"
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF85OGI5ODIyYTQ3MTIwMGNjZDRiZDc3NGRjMGEyYzkiLCJleHAiOjE3OTY2ODExMTksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwODMxOX0.YPYGrafenqwFMd4LL2XoeX1XYn-5jUr6Pbz9ABlHP_k"
       },
       "request": {
         "method": "POST",
@@ -4074,8 +4074,8 @@
         "status": 201,
         "headers": {},
         "body": {
-          "id": "72",
-          "number": "72",
+          "id": "26",
+          "number": "26",
           "status": "pending",
           "paid": false,
           "payment_method": "",
@@ -4085,36 +4085,36 @@
             "currency": "GEL"
           },
           "customer_id": null,
-          "created_at": "2026-12-05T21:19:49+00:00",
-          "modified_at": "2026-12-05T21:19:49+00:00",
-          "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk",
-          "payment_url": "http://localhost:8095/checkout/order-pay/72/?pay_for_order=true&key=wc_order_r2xC28T05fSCk",
+          "created_at": "2026-12-05T22:05:21+00:00",
+          "modified_at": "2026-12-05T22:05:21+00:00",
+          "url": "http://localhost:8095/checkout/order-received/26/?key=wc_order_JAx3WhUouben9",
+          "payment_url": "http://localhost:8095/checkout/order-pay/26/?pay_for_order=true&key=wc_order_JAx3WhUouben9",
           "shipment": null
         }
       },
       "output": {
-        "ref": "72",
+        "ref": "26",
         "status": "pending",
         "total": {
           "amountMinor": 4550,
           "currency": "GEL"
         },
-        "number": "72",
-        "createdAt": "2026-12-05T21:19:49+00:00",
-        "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk"
+        "number": "26",
+        "createdAt": "2026-12-05T22:05:21+00:00",
+        "url": "http://localhost:8095/checkout/order-received/26/?key=wc_order_JAx3WhUouben9"
       }
     },
     {
       "operationKey": "payment.pay",
       "input": {
-        "orderRef": "72",
+        "orderRef": "26",
         "instrument": {
           "type": "cashOnDelivery"
         }
       },
       "request": {
         "method": "POST",
-        "path": "/wp-json/ucp-integrator/v1/orders/72/pay",
+        "path": "/wp-json/ucp-integrator/v1/orders/26/pay",
         "query": "",
         "body": {
           "type": "cashOnDelivery",
@@ -4132,8 +4132,8 @@
           "message": null,
           "transaction_id": null,
           "order": {
-            "id": "72",
-            "number": "72",
+            "id": "26",
+            "number": "26",
             "status": "processing",
             "paid": false,
             "payment_method": "cod",
@@ -4143,9 +4143,9 @@
               "currency": "GEL"
             },
             "customer_id": null,
-            "created_at": "2026-12-05T21:19:49+00:00",
-            "modified_at": "2026-12-05T21:19:50+00:00",
-            "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk",
+            "created_at": "2026-12-05T22:05:21+00:00",
+            "modified_at": "2026-12-05T22:05:21+00:00",
+            "url": "http://localhost:8095/checkout/order-received/26/?key=wc_order_JAx3WhUouben9",
             "payment_url": null,
             "shipment": null
           }
@@ -4248,12 +4248,12 @@
     {
       "operationKey": "payment.payWithSavedToken",
       "input": {
-        "orderRef": "72",
+        "orderRef": "26",
         "tokenRef": "1"
       },
       "request": {
         "method": "POST",
-        "path": "/wp-json/ucp-integrator/v1/orders/72/pay-with-token",
+        "path": "/wp-json/ucp-integrator/v1/orders/26/pay-with-token",
         "query": "",
         "body": {
           "token_id": "1"
@@ -4268,8 +4268,8 @@
           "message": null,
           "transaction_id": null,
           "order": {
-            "id": "72",
-            "number": "72",
+            "id": "26",
+            "number": "26",
             "status": "processing",
             "paid": false,
             "payment_method": "cod",
@@ -4279,9 +4279,9 @@
               "currency": "GEL"
             },
             "customer_id": null,
-            "created_at": "2026-12-05T21:19:49+00:00",
-            "modified_at": "2026-12-05T21:19:50+00:00",
-            "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk",
+            "created_at": "2026-12-05T22:05:21+00:00",
+            "modified_at": "2026-12-05T22:05:21+00:00",
+            "url": "http://localhost:8095/checkout/order-received/26/?key=wc_order_JAx3WhUouben9",
             "payment_url": null,
             "shipment": null
           }
@@ -4294,11 +4294,11 @@
     {
       "operationKey": "order.get",
       "input": {
-        "orderRef": "72"
+        "orderRef": "26"
       },
       "request": {
         "method": "GET",
-        "path": "/wp-json/ucp-integrator/v1/orders/72",
+        "path": "/wp-json/ucp-integrator/v1/orders/26",
         "query": "",
         "body": null
       },
@@ -4306,8 +4306,8 @@
         "status": 200,
         "headers": {},
         "body": {
-          "id": "72",
-          "number": "72",
+          "id": "26",
+          "number": "26",
           "status": "processing",
           "paid": false,
           "payment_method": "cod",
@@ -4317,23 +4317,23 @@
             "currency": "GEL"
           },
           "customer_id": null,
-          "created_at": "2026-12-05T21:19:49+00:00",
-          "modified_at": "2026-12-05T21:19:50+00:00",
-          "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk",
+          "created_at": "2026-12-05T22:05:21+00:00",
+          "modified_at": "2026-12-05T22:05:21+00:00",
+          "url": "http://localhost:8095/checkout/order-received/26/?key=wc_order_JAx3WhUouben9",
           "payment_url": null,
           "shipment": null
         }
       },
       "output": {
-        "ref": "72",
+        "ref": "26",
         "status": "processing",
         "total": {
           "amountMinor": 4550,
           "currency": "GEL"
         },
-        "number": "72",
-        "createdAt": "2026-12-05T21:19:49+00:00",
-        "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk"
+        "number": "26",
+        "createdAt": "2026-12-05T22:05:21+00:00",
+        "url": "http://localhost:8095/checkout/order-received/26/?key=wc_order_JAx3WhUouben9"
       }
     },
     {
@@ -4352,74 +4352,12 @@
         "status": 200,
         "headers": {},
         "body": {
-          "orders": [
-            {
-              "id": "25",
-              "number": "25",
-              "status": "processing",
-              "paid": true,
-              "payment_method": "ucp_test_card",
-              "transaction_id": "test_HdeAG13WUu",
-              "total": {
-                "amount_minor": 1100,
-                "currency": "GEL"
-              },
-              "customer_id": "2",
-              "created_at": "2026-12-05T20:46:58+00:00",
-              "modified_at": "2026-12-05T20:46:58+00:00",
-              "url": "http://localhost:8095/checkout/order-received/25/?key=wc_order_YbIqvAvOcl2YH",
-              "payment_url": null,
-              "shipment": null
-            },
-            {
-              "id": "21",
-              "number": "21",
-              "status": "processing",
-              "paid": true,
-              "payment_method": "ucp_test_card",
-              "transaction_id": "test_VPzfaTDfpe",
-              "total": {
-                "amount_minor": 1100,
-                "currency": "GEL"
-              },
-              "customer_id": "2",
-              "created_at": "2026-12-05T20:46:39+00:00",
-              "modified_at": "2026-12-05T20:46:39+00:00",
-              "url": "http://localhost:8095/checkout/order-received/21/?key=wc_order_SbokRUJjN8sB1",
-              "payment_url": null,
-              "shipment": null
-            }
-          ],
+          "orders": [],
           "next_page": null
         }
       },
       "output": {
-        "items": [
-          {
-            "ref": "25",
-            "status": "paid",
-            "total": {
-              "amountMinor": 1100,
-              "currency": "GEL"
-            },
-            "number": "25",
-            "customerRef": "2",
-            "createdAt": "2026-12-05T20:46:58+00:00",
-            "url": "http://localhost:8095/checkout/order-received/25/?key=wc_order_YbIqvAvOcl2YH"
-          },
-          {
-            "ref": "21",
-            "status": "paid",
-            "total": {
-              "amountMinor": 1100,
-              "currency": "GEL"
-            },
-            "number": "21",
-            "customerRef": "2",
-            "createdAt": "2026-12-05T20:46:39+00:00",
-            "url": "http://localhost:8095/checkout/order-received/21/?key=wc_order_SbokRUJjN8sB1"
-          }
-        ]
+        "items": []
       }
     },
     {
@@ -4437,303 +4375,103 @@
         "body": {
           "changes": [
             {
-              "order_id": "19",
-              "status": "processing",
-              "changed_at": "2026-12-05T20:45:19+00:00"
-            },
-            {
               "order_id": "20",
-              "status": "processing",
-              "changed_at": "2026-12-05T20:46:37+00:00"
+              "status": "pending",
+              "changed_at": "2026-12-05T10:00:00+00:00"
             },
             {
               "order_id": "21",
-              "status": "processing",
-              "changed_at": "2026-12-05T20:46:39+00:00"
+              "status": "pending",
+              "changed_at": "2026-12-05T10:00:00+00:00"
             },
             {
               "order_id": "22",
-              "status": "processing",
-              "changed_at": "2026-12-05T20:46:40+00:00"
+              "status": "pending",
+              "changed_at": "2026-12-05T10:00:00+00:00"
             },
             {
               "order_id": "23",
+              "status": "pending",
+              "changed_at": "2026-12-05T10:00:00+00:00"
+            },
+            {
+              "order_id": "19",
               "status": "cancelled",
-              "changed_at": "2026-12-05T20:46:41+00:00"
+              "changed_at": "2026-12-05T22:04:23+00:00"
             },
             {
               "order_id": "24",
-              "status": "processing",
-              "changed_at": "2026-12-05T20:46:56+00:00"
+              "status": "pending",
+              "changed_at": "2026-12-05T22:05:17+00:00"
             },
             {
               "order_id": "25",
               "status": "processing",
-              "changed_at": "2026-12-05T20:46:58+00:00"
-            },
-            {
-              "order_id": "27",
-              "status": "cancelled",
-              "changed_at": "2026-12-05T20:47:00+00:00"
+              "changed_at": "2026-12-05T22:05:19+00:00"
             },
             {
               "order_id": "26",
               "status": "processing",
-              "changed_at": "2026-12-05T20:47:00+00:00"
-            },
-            {
-              "order_id": "28",
-              "status": "cancelled",
-              "changed_at": "2026-12-05T20:53:26+00:00"
-            },
-            {
-              "order_id": "29",
-              "status": "cancelled",
-              "changed_at": "2026-12-05T20:53:48+00:00"
-            },
-            {
-              "order_id": "30",
-              "status": "cancelled",
-              "changed_at": "2026-12-05T20:54:08+00:00"
-            },
-            {
-              "order_id": "31",
-              "status": "pending",
-              "changed_at": "2026-12-05T20:54:28+00:00"
-            },
-            {
-              "order_id": "32",
-              "status": "processing",
-              "changed_at": "2026-12-05T20:54:30+00:00"
-            },
-            {
-              "order_id": "33",
-              "status": "cancelled",
-              "changed_at": "2026-12-05T20:54:35+00:00"
-            },
-            {
-              "order_id": "34",
-              "status": "pending",
-              "changed_at": "2026-12-05T20:54:37+00:00"
-            },
-            {
-              "order_id": "35",
-              "status": "cancelled",
-              "changed_at": "2026-12-05T20:54:39+00:00"
-            },
-            {
-              "order_id": "36",
-              "status": "cancelled",
-              "changed_at": "2026-12-05T20:54:51+00:00"
-            },
-            {
-              "order_id": "39",
-              "status": "cancelled",
-              "changed_at": "2026-12-05T21:10:30+00:00"
-            },
-            {
-              "order_id": "63",
-              "status": "pending",
-              "changed_at": "2026-12-05T21:16:52+00:00"
-            },
-            {
-              "order_id": "65",
-              "status": "processing",
-              "changed_at": "2026-12-05T21:17:49+00:00"
-            },
-            {
-              "order_id": "66",
-              "status": "processing",
-              "changed_at": "2026-12-05T21:18:00+00:00"
-            },
-            {
-              "order_id": "67",
-              "status": "processing",
-              "changed_at": "2026-12-05T21:18:04+00:00"
-            },
-            {
-              "order_id": "68",
-              "status": "processing",
-              "changed_at": "2026-12-05T21:18:08+00:00"
-            },
-            {
-              "order_id": "69",
-              "status": "processing",
-              "changed_at": "2026-12-05T21:18:18+00:00"
-            },
-            {
-              "order_id": "70",
-              "status": "pending",
-              "changed_at": "2026-12-05T21:19:47+00:00"
-            },
-            {
-              "order_id": "71",
-              "status": "processing",
-              "changed_at": "2026-12-05T21:19:48+00:00"
-            },
-            {
-              "order_id": "72",
-              "status": "processing",
-              "changed_at": "2026-12-05T21:19:50+00:00"
+              "changed_at": "2026-12-05T22:05:21+00:00"
             }
           ],
-          "next_cursor": "1796505590"
+          "next_cursor": "1796508321:26"
         }
       },
       "output": {
         "changes": [
           {
-            "orderRef": "19",
-            "status": "processing",
-            "changedAt": "2026-12-05T20:45:19+00:00"
-          },
-          {
             "orderRef": "20",
-            "status": "processing",
-            "changedAt": "2026-12-05T20:46:37+00:00"
+            "status": "pending",
+            "changedAt": "2026-12-05T10:00:00+00:00"
           },
           {
             "orderRef": "21",
-            "status": "processing",
-            "changedAt": "2026-12-05T20:46:39+00:00"
+            "status": "pending",
+            "changedAt": "2026-12-05T10:00:00+00:00"
           },
           {
             "orderRef": "22",
-            "status": "processing",
-            "changedAt": "2026-12-05T20:46:40+00:00"
+            "status": "pending",
+            "changedAt": "2026-12-05T10:00:00+00:00"
           },
           {
             "orderRef": "23",
+            "status": "pending",
+            "changedAt": "2026-12-05T10:00:00+00:00"
+          },
+          {
+            "orderRef": "19",
             "status": "cancelled",
-            "changedAt": "2026-12-05T20:46:41+00:00"
+            "changedAt": "2026-12-05T22:04:23+00:00"
           },
           {
             "orderRef": "24",
-            "status": "processing",
-            "changedAt": "2026-12-05T20:46:56+00:00"
+            "status": "pending",
+            "changedAt": "2026-12-05T22:05:17+00:00"
           },
           {
             "orderRef": "25",
             "status": "processing",
-            "changedAt": "2026-12-05T20:46:58+00:00"
-          },
-          {
-            "orderRef": "27",
-            "status": "cancelled",
-            "changedAt": "2026-12-05T20:47:00+00:00"
+            "changedAt": "2026-12-05T22:05:19+00:00"
           },
           {
             "orderRef": "26",
             "status": "processing",
-            "changedAt": "2026-12-05T20:47:00+00:00"
-          },
-          {
-            "orderRef": "28",
-            "status": "cancelled",
-            "changedAt": "2026-12-05T20:53:26+00:00"
-          },
-          {
-            "orderRef": "29",
-            "status": "cancelled",
-            "changedAt": "2026-12-05T20:53:48+00:00"
-          },
-          {
-            "orderRef": "30",
-            "status": "cancelled",
-            "changedAt": "2026-12-05T20:54:08+00:00"
-          },
-          {
-            "orderRef": "31",
-            "status": "pending",
-            "changedAt": "2026-12-05T20:54:28+00:00"
-          },
-          {
-            "orderRef": "32",
-            "status": "processing",
-            "changedAt": "2026-12-05T20:54:30+00:00"
-          },
-          {
-            "orderRef": "33",
-            "status": "cancelled",
-            "changedAt": "2026-12-05T20:54:35+00:00"
-          },
-          {
-            "orderRef": "34",
-            "status": "pending",
-            "changedAt": "2026-12-05T20:54:37+00:00"
-          },
-          {
-            "orderRef": "35",
-            "status": "cancelled",
-            "changedAt": "2026-12-05T20:54:39+00:00"
-          },
-          {
-            "orderRef": "36",
-            "status": "cancelled",
-            "changedAt": "2026-12-05T20:54:51+00:00"
-          },
-          {
-            "orderRef": "39",
-            "status": "cancelled",
-            "changedAt": "2026-12-05T21:10:30+00:00"
-          },
-          {
-            "orderRef": "63",
-            "status": "pending",
-            "changedAt": "2026-12-05T21:16:52+00:00"
-          },
-          {
-            "orderRef": "65",
-            "status": "processing",
-            "changedAt": "2026-12-05T21:17:49+00:00"
-          },
-          {
-            "orderRef": "66",
-            "status": "processing",
-            "changedAt": "2026-12-05T21:18:00+00:00"
-          },
-          {
-            "orderRef": "67",
-            "status": "processing",
-            "changedAt": "2026-12-05T21:18:04+00:00"
-          },
-          {
-            "orderRef": "68",
-            "status": "processing",
-            "changedAt": "2026-12-05T21:18:08+00:00"
-          },
-          {
-            "orderRef": "69",
-            "status": "processing",
-            "changedAt": "2026-12-05T21:18:18+00:00"
-          },
-          {
-            "orderRef": "70",
-            "status": "pending",
-            "changedAt": "2026-12-05T21:19:47+00:00"
-          },
-          {
-            "orderRef": "71",
-            "status": "processing",
-            "changedAt": "2026-12-05T21:19:48+00:00"
-          },
-          {
-            "orderRef": "72",
-            "status": "processing",
-            "changedAt": "2026-12-05T21:19:50+00:00"
+            "changedAt": "2026-12-05T22:05:21+00:00"
           }
         ],
-        "nextCursor": "1796505590"
+        "nextCursor": "1796508321:26"
       }
     },
     {
       "operationKey": "order.cancel",
       "input": {
-        "orderRef": "72"
+        "orderRef": "26"
       },
       "request": {
         "method": "POST",
-        "path": "/wp-json/ucp-integrator/v1/orders/72/cancel",
+        "path": "/wp-json/ucp-integrator/v1/orders/26/cancel",
         "query": "",
         "body": {}
       },
@@ -4741,8 +4479,8 @@
         "status": 200,
         "headers": {},
         "body": {
-          "id": "72",
-          "number": "72",
+          "id": "26",
+          "number": "26",
           "status": "cancelled",
           "paid": false,
           "payment_method": "cod",
@@ -4752,23 +4490,23 @@
             "currency": "GEL"
           },
           "customer_id": null,
-          "created_at": "2026-12-05T21:19:49+00:00",
-          "modified_at": "2026-12-05T21:19:51+00:00",
-          "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk",
+          "created_at": "2026-12-05T22:05:21+00:00",
+          "modified_at": "2026-12-05T22:05:23+00:00",
+          "url": "http://localhost:8095/checkout/order-received/26/?key=wc_order_JAx3WhUouben9",
           "payment_url": null,
           "shipment": null
         }
       },
       "output": {
-        "ref": "72",
+        "ref": "26",
         "status": "cancelled",
         "total": {
           "amountMinor": 4550,
           "currency": "GEL"
         },
-        "number": "72",
-        "createdAt": "2026-12-05T21:19:49+00:00",
-        "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk"
+        "number": "26",
+        "createdAt": "2026-12-05T22:05:21+00:00",
+        "url": "http://localhost:8095/checkout/order-received/26/?key=wc_order_JAx3WhUouben9"
       }
     }
   ]
