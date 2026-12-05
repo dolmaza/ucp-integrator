@@ -27,5 +27,17 @@ internal sealed class CheckoutSessionRepository(UcpIntegratorDbContext db) : ICh
                         || s.Status == CheckoutStatus.RequiresEscalation)
             .SumAsync(s => s.ChargedAmountMinor ?? 0, cancellationToken);
 
+    public async Task<CheckoutSession?> FindByPlatformOrderRefAsync(string platformOrderRef, CancellationToken cancellationToken) =>
+        db.CheckoutSessions.Local.FirstOrDefault(s => s.PlatformOrderRef == platformOrderRef)
+        ?? await db.CheckoutSessions.FirstOrDefaultAsync(s => s.PlatformOrderRef == platformOrderRef, cancellationToken);
+
+    public async Task<IReadOnlyList<CheckoutSession>> ListStalePendingAsync(DateTimeOffset cutoff, int limit, CancellationToken cancellationToken) =>
+        await db.CheckoutSessions
+            .Where(s => s.PlatformOrderRef != null && s.UpdatedAt < cutoff
+                        && (s.Status == CheckoutStatus.RequiresEscalation || s.Status == CheckoutStatus.ReadyForComplete))
+            .OrderBy(s => s.UpdatedAt)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+
     public void Add(CheckoutSession session) => db.CheckoutSessions.Add(session);
 }

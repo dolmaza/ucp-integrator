@@ -3,6 +3,7 @@ import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect
 import { AgentPage, AgentsPage } from '@/features/agents'
 import { ChangePasswordPage, redirectSearchSchema, resolveSession, SignInPage } from '@/features/auth'
 import { ConnectorPage, connectorSearchSchema } from '@/features/connector'
+import { DeliveryPage, MonitoringPage } from '@/features/monitoring'
 import { OverviewPage } from '@/features/overview'
 import { PaymentsPage } from '@/features/payments'
 import { SecurityPage } from '@/features/security'
@@ -104,6 +105,20 @@ const securityRoute = createRoute({
   component: SecurityPage,
 })
 
+const monitoringRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/monitoring',
+  component: MonitoringPage,
+})
+
+const deliveryRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/monitoring/webhooks/$deliveryId',
+  component: function DeliveryRoute() {
+    return <DeliveryPage deliveryId={deliveryRoute.useParams().deliveryId} />
+  },
+})
+
 const settingsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/settings',
@@ -122,6 +137,8 @@ export const router = createRouter({
       agentsRoute,
       agentRoute,
       securityRoute,
+      monitoringRoute,
+      deliveryRoute,
       settingsRoute,
     ]),
   ]),

@@ -9,7 +9,7 @@ public sealed class OpenApiExposureTests(ApiFactory factory)
 {
     [Theory]
     [InlineData("Development", HttpStatusCode.OK)]
-    [InlineData("Production", HttpStatusCode.Unauthorized)]
+    [InlineData("Production", HttpStatusCode.NotFound)]
     public async Task OpenApiDocument_IsServedOnlyInDevelopment(string environment, HttpStatusCode expected)
     {
         await using var host = factory.WithWebHostBuilder(b => b.UseEnvironment(environment));

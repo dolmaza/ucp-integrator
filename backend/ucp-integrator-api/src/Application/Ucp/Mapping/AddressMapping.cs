@@ -43,6 +43,25 @@ public static class AddressMapping
             Landmark: withDetails ? Blank(address.Landmark) : null), []);
     }
 
+    public static UcpPostalAddress ToPostalAddress(CanonicalAddress address, bool withDetails)
+    {
+        var (first, last) = BuyerMapping.SplitName(address.FullName);
+        return new UcpPostalAddress
+        {
+            StreetAddress = address.Line1,
+            ExtendedAddress = address.Line2,
+            AddressLocality = address.City,
+            AddressRegion = address.Region,
+            AddressCountry = address.CountryCode,
+            PostalCode = address.PostalCode,
+            FirstName = first,
+            LastName = last,
+            PhoneNumber = address.Phone,
+            District = withDetails ? address.District : null,
+            Landmark = withDetails ? address.Landmark : null,
+        };
+    }
+
     public static FulfillmentDestination ToShippingDestination(string id, CanonicalAddress address, bool withDetails)
     {
         var (first, last) = BuyerMapping.SplitName(address.FullName);

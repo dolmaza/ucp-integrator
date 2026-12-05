@@ -107,11 +107,18 @@ With `dev.ucp.common.payment.ap2_mandate` negotiated:
 - Every checkout carries `ap2.merchant_authorization`, a detached ES256 JWS over the JCS checkout without `ap2`.
 - `/complete` requires a verified SD-JWT checkout mandate whose `checkout_jwt` matches the current terms; otherwise it answers `mandate_required` or `mandate_scope_mismatch`.
 
+## Orders and order webhooks
+
+`dev.ucp.shopping.order` is advertised (ADR-0014).
+- `GET /orders/{id}` returns the full order entity: lines from the checkout snapshot, the expectation for the chosen delivery, `shipped` and `delivered` events with tracking, and `cancellation` and `refund` adjustments. It reads the platform first, so it is current without a Worker. Only the agent that placed the order can read it; any other agent gets `not_found`.
+- Every change is pushed to the agent's `config.webhook_url` as the full order entity. Each delivery is signed with RFC 9421 over the event identity, carries `Webhook-Id` and `Webhook-Timestamp` that stay the same across retries, is retried with backoff for about a day, and is then dead-lettered for replay from the console.
+- Changes reach the gateway through HMAC-signed platform webhooks, with polling as the fallback.
+- `PUT /orders/{id}` and `/testing/simulate-shipping` are not offered: they answer 405 and 404.
+
 ## Not yet
 
-- Order webhooks and the Worker: Phase 6.
 - Identity linking, and with it known-customer stored addresses: Phase 7.
 
 ## Conformance
 
-The CI job `conformance` runs the official suite (core and shopping, pinned commit) against compose. Its gate is `conformance/expected_failures.txt`, which today lists only `test_version_negotiation`, since Phase 5 passes the nine `/complete` tests. That test sends the literal `profile="..."`, and the gateway rightly refuses it. See `conformance/README.md`.
+The CI job `conformance` runs the official suite (core and shopping, pinned commit) against compose. Its gate is `conformance/expected_failures.txt`, which today lists only `test_version_negotiation`: Phase 5 passes the nine `/complete` tests, and Phase 6 the order and webhook tests. That test sends the literal `profile="..."`, and the gateway rightly refuses it. See `conformance/README.md`.

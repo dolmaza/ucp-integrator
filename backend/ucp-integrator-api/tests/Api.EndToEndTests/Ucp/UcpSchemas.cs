@@ -12,6 +12,7 @@ public static class UcpSchemas
     public const string CheckoutWithFulfillment = "https://ucp.dev/schemas/shopping/fulfillment.json#/$defs/dev.ucp.shopping.checkout";
     public const string CheckoutWithDiscount = "https://ucp.dev/schemas/shopping/discount.json#/$defs/dev.ucp.shopping.checkout";
     public const string Cart = "https://ucp.dev/schemas/shopping/cart.json";
+    public const string Order = "https://ucp.dev/schemas/shopping/order.json";
     public const string ErrorResponse = "https://ucp.dev/schemas/common/types/error_response.json";
     public const string SearchResponse = "https://ucp.dev/schemas/shopping/catalog_search.json#/$defs/search_response";
     public const string LookupResponse = "https://ucp.dev/schemas/shopping/catalog_lookup.json#/$defs/lookup_response";

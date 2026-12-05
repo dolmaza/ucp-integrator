@@ -88,6 +88,8 @@ public class UcpApiFactory : ApiFactory
         builder.UseSetting("Connectors:Templates:MockShopBaseUrl", MockShopBaseUrl);
         builder.UseSetting("Ucp:AllowInsecureProfileUrls", "true");
         builder.UseSetting("Ucp:PublicBaseUrl", "https://agents.shop.test");
+        builder.UseSetting("PlatformWebhooks:Enabled", "true");
+        builder.UseSetting("PlatformWebhooks:SignaturePrefix", "sha256=");
         builder.ConfigureTestServices(services =>
         {
             services.AddHttpClient(ConnectorHttp.ClientName).ConfigurePrimaryHttpMessageHandler(() => _mockShop.Server.CreateHandler());

@@ -1,7 +1,9 @@
 # UCP conformance
 
 The `conformance` CI job runs the official [UCP conformance suite](https://github.com/Universal-Commerce-Protocol/conformance)
-(core and shopping) against the api with the mock-shop connector published, all from `docker-compose.yml`.
+(core and shopping) against the api and the Worker with the mock-shop connector published, all from
+`docker-compose.yml`. The Worker sends the order webhooks to the suite's mock receiver on the host
+(`--webhook_base_url`, default `http://host.docker.internal:8284`).
 
 | File | What it is |
 | --- | --- |
@@ -16,13 +18,19 @@ The `conformance` CI job runs the official [UCP conformance suite](https://githu
 Locally, with the compose stack up and a checkout of the suite:
 
 ```bash
-docker compose up -d --build postgres redis mock-shop api
+docker compose up -d --build postgres redis rabbitmq mock-shop api worker
 CONFORMANCE_DIR=../conformance bash backend/ucp-integrator-api/conformance/run.sh
 ```
 
-Tests the suite skips by itself: those for capabilities the gateway does not advertise yet (order, buyer consent,
-payment; PLAN Phases 5 to 7), and those whose triggers are not declared (known customers with stored addresses need
-identity linking, Phase 7; free-shipping thresholds and fixed-amount codes, which the mock shop does not have).
+Tests the suite skips by itself: those for capabilities the gateway does not advertise yet (buyer consent, PLAN
+Phase 7), those whose triggers are not declared (known customers with stored addresses need identity linking,
+Phase 7; free-shipping thresholds and fixed-amount codes, which the mock shop does not have), and those that need
+endpoints no UCP release defines: `PUT /orders/{id}` and the `/testing/simulate-shipping` hook. The gateway answers
+those 405 and 404, which the suite reads as "not offered". Order updates after shipping are covered instead by the
+api's end-to-end tests, which ship through the mock shop.
+
+The mock shop keeps its stock and orders in memory: restart it (`docker compose restart mock-shop`) before running the
+suite again locally, or its items run out of stock.
 
 When a phase lands a capability, delete its entries from `expected_failures.txt`; the gate fails until you do.
 

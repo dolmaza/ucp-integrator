@@ -23,6 +23,7 @@ public static class UcpProtocol
         public const string CatalogLookup = "dev.ucp.shopping.catalog.lookup";
         public const string Fulfillment = "dev.ucp.shopping.fulfillment";
         public const string Discount = "dev.ucp.shopping.discount";
+        public const string Order = "dev.ucp.shopping.order";
         public const string BuyerIdentity = VendorNamespace + ".shopping.buyer_identity";
         public const string AddressDetails = VendorNamespace + ".shopping.address_details";
 

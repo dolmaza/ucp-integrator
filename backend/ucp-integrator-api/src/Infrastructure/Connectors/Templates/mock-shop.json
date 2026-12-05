@@ -2205,6 +2205,20 @@
             },
             "createdAt": {
               "path": "$.created_at"
+            },
+            "shipment": {
+              "path": "$.shipment",
+              "fields": {
+                "carrier": {
+                  "path": "$.carrier"
+                },
+                "trackingNumber": {
+                  "path": "$.tracking_number"
+                },
+                "trackingUrl": {
+                  "path": "$.tracking_url"
+                }
+              }
             }
           }
         },

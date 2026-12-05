@@ -28,8 +28,17 @@ internal static class OrderEndpoints
         api.MapPost("/orders/{id:int}/cancel", (ShopStore store, IOptions<ShopOptions> options, int id) =>
             store.Cancel(id).ToResult(o => Views.OrderView(o, options.Value.PublicBaseUrl)));
 
+        // Fulfilment, as a merchant would mark it in the store's back office; each change sends the order webhook.
+        api.MapPost("/orders/{id:int}/ship", (ShopStore store, IOptions<ShopOptions> options, int id, ShipOrder? request) =>
+            store.Ship(id, request?.Carrier ?? "DHL", request?.TrackingNumber).ToResult(o => Views.OrderView(o, options.Value.PublicBaseUrl)));
+
+        api.MapPost("/orders/{id:int}/complete", (ShopStore store, IOptions<ShopOptions> options, int id) =>
+            store.Complete(id).ToResult(o => Views.OrderView(o, options.Value.PublicBaseUrl)));
+
         return api;
     }
 
     internal sealed record NewOrder(string CartToken);
+
+    internal sealed record ShipOrder(string? Carrier, string? TrackingNumber);
 }

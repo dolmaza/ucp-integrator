@@ -4,8 +4,13 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using UcpIntegrator.Application.Abstractions.Identity;
+using UcpIntegrator.Application.Abstractions.Messaging;
 using UcpIntegrator.Application.Ap2;
+using UcpIntegrator.Application.Orders.Commands.CancelStalePendingOrders;
 
 namespace UcpIntegrator.Api.EndToEndTests.Ucp;
 
@@ -123,6 +128,78 @@ public sealed class PaymentTests(UcpApiFactory factory)
         var (_, completed) = await agent.GetJsonAsync($"{Checkouts}/{id}");
         completed["status"].Str().Should().Be("completed");
         completed["order"]!["permalink_url"].Str().Should().Be(back.Headers.Location!.ToString());
+    }
+
+    [Fact]
+    public async Task HostedPage_PayingLater_CompletesTheCheckout_AsCashOnDeliveryDoes()
+    {
+        using var agent = factory.CreateAgentClient();
+        var id = await ReadyCheckoutAsync(agent);
+        var (_, escalated) = await agent.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("hosted_page", "offsite"), Key());
+
+        // The buyer chooses a bank transfer: the shop puts the order on hold until the money arrives.
+        using var shop = factory.CreateMockShopClient();
+        using var later = await shop.PostAsync(
+            new Uri(escalated["continue_url"].Str()).AbsolutePath, new FormUrlEncodedContent(new Dictionary<string, string> { ["outcome"] = "later" }));
+        later.EnsureSuccessStatusCode();
+
+        var (_, completed) = await agent.GetJsonAsync($"{Checkouts}/{id}");
+        completed["status"].Str().Should().Be("completed", completed.ToJsonString());
+    }
+
+    [Fact]
+    public async Task TheStaleOrderSweep_CompletesAnOrderOnHold_RatherThanReselectingIt()
+    {
+        using var agent = factory.CreateAgentClient();
+        var id = await ReadyCheckoutAsync(agent);
+        var (_, escalated) = await agent.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("hosted_page", "offsite"), Key());
+        using var shop = factory.CreateMockShopClient();
+        (await shop.PostAsync(
+            new Uri(escalated["continue_url"].Str()).AbsolutePath, new FormUrlEncodedContent(new Dictionary<string, string> { ["outcome"] = "later" })))
+            .EnsureSuccessStatusCode();
+        await BackdateAsync(id, TimeSpan.FromHours(2));
+
+        await SweepStaleOrdersAsync();
+
+        var (_, settled) = await agent.GetJsonAsync($"{Checkouts}/{id}");
+        settled["status"].Str().Should().Be("completed", "an order on hold stands; only an unpaid pending one is canceled");
+        var orderId = new Uri(escalated["continue_url"].Str()).AbsolutePath.Split('/')[^1];
+        (await shop.GetFromJsonAsync<JsonObject>($"/api/v1/orders/{orderId}"))!["status"].Str().Should().Be("on-hold");
+    }
+
+    [Fact]
+    public async Task TheStaleOrderSweep_CancelsAnOrderLeftUnpaid()
+    {
+        using var agent = factory.CreateAgentClient();
+        var id = await ReadyCheckoutAsync(agent);
+        var (_, escalated) = await agent.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("hosted_page", "offsite"), Key());
+        await BackdateAsync(id, TimeSpan.FromHours(2));
+
+        await SweepStaleOrdersAsync();
+
+        var (_, settled) = await agent.GetJsonAsync($"{Checkouts}/{id}");
+        settled["status"].Str().Should().Be("canceled");
+        using var shop = factory.CreateMockShopClient();
+        var orderId = new Uri(escalated["continue_url"].Str()).AbsolutePath.Split('/')[^1];
+        (await shop.GetFromJsonAsync<JsonObject>($"/api/v1/orders/{orderId}"))!["status"].Str().Should().Be("cancelled");
+    }
+
+    private async Task BackdateAsync(string checkoutId, TimeSpan age)
+    {
+        await using var connection = new NpgsqlConnection(factory.Services.GetRequiredService<IConfiguration>().GetConnectionString("Database"));
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand("update checkout_sessions set updated_at = now() - @age where id = @id", connection);
+        command.Parameters.AddWithValue("age", age);
+        command.Parameters.AddWithValue("id", checkoutId);
+        (await command.ExecuteNonQueryAsync()).Should().Be(1);
+    }
+
+    private async Task SweepStaleOrdersAsync()
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var swept = await scope.ServiceProvider.GetRequiredService<ICommandHandler<CancelStalePendingOrdersCommand, int>>()
+            .HandleAsync(new CancelStalePendingOrdersCommand(), default);
+        swept.IsSuccess.Should().BeTrue();
     }
 
     [Fact]

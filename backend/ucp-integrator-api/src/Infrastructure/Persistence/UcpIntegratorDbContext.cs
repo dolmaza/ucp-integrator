@@ -5,6 +5,8 @@ using UcpIntegrator.Domain.Agents;
 using UcpIntegrator.Domain.Carts;
 using UcpIntegrator.Domain.Checkout;
 using UcpIntegrator.Domain.Connectors;
+using UcpIntegrator.Domain.Orders;
+using UcpIntegrator.Domain.Webhooks;
 using UcpIntegrator.Domain.Payments;
 using UcpIntegrator.Domain.Security;
 using UcpIntegrator.Domain.Shipping;
@@ -13,9 +15,12 @@ using UcpIntegrator.Domain.Store;
 using UcpIntegrator.Infrastructure.Connectors.Persistence;
 using UcpIntegrator.Infrastructure.Identity;
 using UcpIntegrator.Infrastructure.Identity.RefreshTokens;
+using UcpIntegrator.Infrastructure.Messaging;
+using UcpIntegrator.Infrastructure.Orders;
 using UcpIntegrator.Infrastructure.Persistence.Configurations;
 using UcpIntegrator.Infrastructure.Security.KeyVault;
 using UcpIntegrator.Infrastructure.Shopping;
+using UcpIntegrator.Infrastructure.Webhooks;
 
 namespace UcpIntegrator.Infrastructure.Persistence;
 
@@ -47,6 +52,16 @@ public sealed class UcpIntegratorDbContext(DbContextOptions<UcpIntegratorDbConte
     internal DbSet<StoredOrderSnapshot> OrderSnapshots => Set<StoredOrderSnapshot>();
 
     internal DbSet<VaultSecret> VaultSecrets => Set<VaultSecret>();
+
+    public DbSet<Order> Orders => Set<Order>();
+
+    public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
+
+    internal DbSet<StoredWebhookPayload> WebhookPayloads => Set<StoredWebhookPayload>();
+
+    internal DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
+    internal DbSet<OrderPollCursor> OrderPollCursors => Set<OrderPollCursor>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
