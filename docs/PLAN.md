@@ -329,6 +329,9 @@ shop. Skills named per step are the ones to invoke.
    payment result interpretation).
 4. Integration tests against a dockerized WordPress + WooCommerce + plugin.
 5. Conformance suite run against the Woo setup.
+   *Delivered without a C# adapter: catalog and cart use the Store API, and the plugin covers orders, payment,
+   customers and order changes, so every operation is declarative; see ADR-0017. The research is in
+   `docs/research/woocommerce/REPORT.md`.*
 
 ### Phase 10 — Monitoring & audit
 1. Business metrics (`observability-stack`), Admin API aggregates, optional

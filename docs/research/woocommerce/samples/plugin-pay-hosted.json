@@ -1,0 +1,24 @@
+{
+  "status": "redirect",
+  "redirect_url": "http://localhost:8095/checkout/order-pay/25/?pay_for_order=true&key=wc_order_YbIqvAvOcl2YH",
+  "message": null,
+  "transaction_id": null,
+  "order": {
+    "id": "25",
+    "number": "25",
+    "status": "pending",
+    "paid": false,
+    "payment_method": "",
+    "transaction_id": null,
+    "total": {
+      "amount_minor": 1100,
+      "currency": "GEL"
+    },
+    "customer_id": null,
+    "created_at": "2026-12-05T20:46:58+00:00",
+    "modified_at": "2026-12-05T20:46:58+00:00",
+    "url": "http://localhost:8095/checkout/order-received/25/?key=wc_order_YbIqvAvOcl2YH",
+    "payment_url": "http://localhost:8095/checkout/order-pay/25/?pay_for_order=true&key=wc_order_YbIqvAvOcl2YH",
+    "shipment": null
+  }
+}

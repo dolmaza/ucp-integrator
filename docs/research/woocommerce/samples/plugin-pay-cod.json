@@ -1,0 +1,24 @@
+{
+  "status": "deferred",
+  "redirect_url": null,
+  "message": null,
+  "transaction_id": null,
+  "order": {
+    "id": "24",
+    "number": "24",
+    "status": "processing",
+    "paid": false,
+    "payment_method": "cod",
+    "transaction_id": null,
+    "total": {
+      "amount_minor": 5630,
+      "currency": "GEL"
+    },
+    "customer_id": null,
+    "created_at": "2026-12-05T20:46:55+00:00",
+    "modified_at": "2026-12-05T20:46:56+00:00",
+    "url": "http://localhost:8095/checkout/order-received/24/?key=wc_order_3Xx7805iVzTsV",
+    "payment_url": null,
+    "shipment": null
+  }
+}

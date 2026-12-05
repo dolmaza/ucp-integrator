@@ -58,6 +58,7 @@ reflection access; time and size are capped). Available names:
 | `input` | the canonical call (its JSON Schema is on `GET /admin/connector/operations`) |
 | `vars` | the definition's `variables` |
 | `root` | the whole response body (mappings and error rules) |
+| `headers` | the response headers by lower-case name: `headers['cart-token']`, `headers['x-wp-totalpages']` (mappings and error rules) |
 | `value` | what the field's `path` selected (mappings) |
 | `cart_create`, `order_get`, … | earlier results, by result name (test inputs only) |
 
@@ -137,6 +138,24 @@ HTTP exchange. The vault's master key is `KeyVault__MasterKey` (base64 of 32 ran
 Requests only reach the `baseUrl` host and `allowedUrls` (http or https), and never private or
 loopback addresses. Development (and the compose stack, for the mock shop) lifts the address rule with
 `Connectors__Outbound__AllowPrivateNetworks=true`. Responses are capped in size and time.
+
+## WooCommerce
+
+The **WooCommerce (Store API + companion plugin)** template maps a WooCommerce shop that runs the
+[UCP Integrator Connector](../../backend/ucp-integrator-woocommerce-plugin/README.md) plugin: the public Store API for
+catalog and cart (the cart ref is its `Cart-Token` header), the plugin's HMAC-signed API for orders, payments,
+customers and order changes. To use it:
+
+1. Install and activate the plugin; copy its shared secret from WooCommerce › UCP Integrator.
+2. Store the secret under Secrets as `woocommerce-connector-secret` (the connector's HMAC key) and as
+   `platform-webhook-secret`, and point the plugin's webhook URL at `/platform/webhooks/orders`. The gateway reads
+   the plugin's webhooks with `PlatformWebhooks__SignatureHeader=X-UCP-Signature` and
+   `PlatformWebhooks__SignaturePrefix=sha256=` (the order is at the default `$.order_id`).
+3. Start a draft from the template, set `baseUrl` to `https://<your shop>/wp-json`, run the full test and publish.
+
+The template offers the hosted-page and cash-on-delivery paths, which every shop can carry. Add `walletToken` or
+`savedToken` to `paymentPaths` only when the plugin's `GET /wp-json/ucp-integrator/v1/capabilities` reports the
+shop's gateways can carry them. Research and edge cases: [`docs/research/woocommerce/REPORT.md`](../research/woocommerce/REPORT.md).
 
 ## The mock shop
 

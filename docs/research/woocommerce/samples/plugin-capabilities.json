@@ -1,0 +1,28 @@
+{
+  "plugin_version": "0.1.0",
+  "currency": "GEL",
+  "currency_decimals": 2,
+  "gateways": [
+    {
+      "id": "cheque",
+      "title": "Check payments",
+      "tokenization": false
+    },
+    {
+      "id": "cod",
+      "title": "Cash on delivery",
+      "tokenization": false
+    },
+    {
+      "id": "ucp_test_card",
+      "title": "Test card",
+      "tokenization": true
+    }
+  ],
+  "payment_paths": {
+    "hosted_page": true,
+    "cash_on_delivery": true,
+    "wallet_token": true,
+    "saved_token": true
+  }
+}
