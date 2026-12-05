@@ -11,7 +11,9 @@ import { UserMenu } from './UserMenu'
 export function AppShell({ admin }: { admin: AdminProfile }) {
   const { t } = useTranslation()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const area = navAreas.find((a) => 'to' in a && a.to === pathname)
+  const area = navAreas.find(
+    (a) => 'to' in a && (a.to === pathname || (a.to !== '/' && pathname.startsWith(`${a.to}/`))),
+  )
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15.5rem_1fr]">

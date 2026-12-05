@@ -405,6 +405,190 @@ export const updatePaymentSettingsResponse = zod.object({
 
 
 /**
+ * @summary Traffic, latency and errors by operation, transport and agent, the checkout funnel and upstream health over 1h, 24h or 7d.
+ */
+export const getMonitoringSummaryQueryParams = zod.object({
+  "window": zod.string().optional()
+})
+
+export const getMonitoringSummaryResponse = zod.object({
+  "window": zod.string(),
+  "from": zod.iso.datetime({"offset":true}),
+  "to": zod.iso.datetime({"offset":true}),
+  "bucketSeconds": zod.number(),
+  "totals": zod.object({
+  "requests": zod.number(),
+  "refused": zod.number(),
+  "rejected": zod.number(),
+  "failed": zod.number(),
+  "p50Ms": zod.number().nullable(),
+  "p95Ms": zod.number().nullable()
+}),
+  "series": zod.array(zod.object({
+  "start": zod.iso.datetime({"offset":true}),
+  "requests": zod.number(),
+  "rejected": zod.number(),
+  "failed": zod.number(),
+  "p95Ms": zod.number().nullable()
+})),
+  "byOperation": zod.array(zod.object({
+  "key": zod.string(),
+  "requests": zod.number(),
+  "refused": zod.number(),
+  "rejected": zod.number(),
+  "failed": zod.number(),
+  "p95Ms": zod.number().nullable()
+})),
+  "byTransport": zod.array(zod.object({
+  "key": zod.string(),
+  "requests": zod.number(),
+  "refused": zod.number(),
+  "rejected": zod.number(),
+  "failed": zod.number(),
+  "p95Ms": zod.number().nullable()
+})),
+  "byAgent": zod.array(zod.object({
+  "profileUrl": zod.string(),
+  "name": zod.string().nullable(),
+  "requests": zod.number(),
+  "rejected": zod.number(),
+  "failed": zod.number(),
+  "p95Ms": zod.number().nullable()
+})),
+  "funnel": zod.object({
+  "created": zod.number(),
+  "ready": zod.number(),
+  "attempted": zod.number(),
+  "escalated": zod.number(),
+  "completed": zod.number(),
+  "failed": zod.number(),
+  "canceled": zod.number()
+}),
+  "mandateRejections": zod.array(zod.object({
+  "reason": zod.string(),
+  "count": zod.number()
+})),
+  "upstream": zod.array(zod.object({
+  "operation": zod.string(),
+  "calls": zod.number(),
+  "platformErrors": zod.number(),
+  "failures": zod.number(),
+  "averageMs": zod.number().nullable(),
+  "maxMs": zod.number().nullable()
+})),
+  "upstreamSeries": zod.array(zod.object({
+  "start": zod.iso.datetime({"offset":true}),
+  "calls": zod.number(),
+  "failures": zod.number(),
+  "averageMs": zod.number().nullable()
+}))
+})
+
+
+/**
+ * @summary What needs attention now: gateway errors, upstream failures, dead-lettered webhooks and slow responses over the last 15 minutes.
+ */
+export const getMonitoringAlertsResponse = zod.object({
+  "alerts": zod.array(zod.object({
+  "code": zod.string(),
+  "severity": zod.string(),
+  "value": zod.number(),
+  "threshold": zod.number()
+})),
+  "windowMinutes": zod.number(),
+  "checkedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
+ * @summary Agent calls, newest first, with personal data masked. q matches a Request-Id, resource id or error code; before is the previous page's nextCursor.
+ */
+export const searchAuditLogQueryParams = zod.object({
+  "from": zod.iso.datetime({"offset":true}).optional(),
+  "to": zod.iso.datetime({"offset":true}).optional(),
+  "operation": zod.string().optional(),
+  "outcome": zod.string().optional(),
+  "transport": zod.string().optional(),
+  "agent": zod.string().optional(),
+  "q": zod.string().optional(),
+  "before": zod.string().optional(),
+  "limit": zod.number().optional()
+})
+
+export const searchAuditLogResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.uuid(),
+  "occurredAt": zod.iso.datetime({"offset":true}),
+  "requestId": zod.string(),
+  "transport": zod.string(),
+  "operation": zod.string(),
+  "capability": zod.string(),
+  "agentProfileUrl": zod.string().nullable(),
+  "agentName": zod.string().nullable(),
+  "buyerLinked": zod.boolean(),
+  "statusCode": zod.number(),
+  "outcome": zod.string(),
+  "errorCode": zod.string().nullable(),
+  "resourceId": zod.string().nullable(),
+  "resourceStatus": zod.string().nullable(),
+  "durationMs": zod.number()
+})),
+  "nextCursor": zod.string().nullable()
+})
+
+
+/**
+ * @summary One agent call with its masked request and response, and who has revealed it.
+ */
+export const getAuditEntryParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const getAuditEntryResponse = zod.object({
+  "entry": zod.object({
+  "id": zod.uuid(),
+  "occurredAt": zod.iso.datetime({"offset":true}),
+  "requestId": zod.string(),
+  "transport": zod.string(),
+  "operation": zod.string(),
+  "capability": zod.string(),
+  "agentProfileUrl": zod.string().nullable(),
+  "agentName": zod.string().nullable(),
+  "buyerLinked": zod.boolean(),
+  "statusCode": zod.number(),
+  "outcome": zod.string(),
+  "errorCode": zod.string().nullable(),
+  "resourceId": zod.string().nullable(),
+  "resourceStatus": zod.string().nullable(),
+  "durationMs": zod.number()
+}),
+  "requestMasked": zod.string().nullable(),
+  "responseMasked": zod.string().nullable(),
+  "truncated": zod.boolean(),
+  "revealable": zod.boolean(),
+  "reveals": zod.array(zod.object({
+  "adminEmail": zod.string(),
+  "revealedAt": zod.iso.datetime({"offset":true})
+}))
+})
+
+
+/**
+ * @summary The call's request and response unmasked. Admins only; the reveal is recorded before anything is shown.
+ */
+export const revealAuditEntryParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const revealAuditEntryResponse = zod.object({
+  "id": zod.uuid(),
+  "request": zod.string().nullable(),
+  "response": zod.string().nullable(),
+  "revealedAt": zod.iso.datetime({"offset":true})
+})
+
+
+/**
  * @summary Identity linking settings and whether agents are offered it now.
  */
 export const getIdentityLinkingSettingsResponse = zod.object({

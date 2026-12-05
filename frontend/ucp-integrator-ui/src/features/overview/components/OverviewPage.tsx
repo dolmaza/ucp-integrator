@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { AlertsSheet } from './AlertsSheet'
 import { ConnectorStatus } from './ConnectorStatus'
 import { GatewayStatus } from './GatewayStatus'
 import { SetupPath } from './SetupPath'
@@ -22,6 +23,8 @@ export function OverviewPage() {
           <ConnectorStatus />
         </dl>
       </section>
+
+      <AlertsSheet />
 
       <SetupPath />
     </div>

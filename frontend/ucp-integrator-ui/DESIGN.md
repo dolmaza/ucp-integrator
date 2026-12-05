@@ -192,7 +192,7 @@ A single navy carries identity; four state inks carry verdicts; everything else 
 - **Void Slate** (void / void-wash): a state that does not exist yet (not connected, none, unreached stages).
 
 ### Named Rules
-**The Ink Is Verdict Rule.** Cleared, pending, refused and void are spent only on state: stamps, errors, the stage strip. Violet never decorates; the caret is the one non-state use.
+**The Ink Is Verdict Rule.** Cleared, pending, refused and void are spent only on state: stamps, errors, the stage strip. Violet never decorates; the caret is the one non-state use. In a chart, refused red marks only gateway failures, which are themselves a verdict; volume is navy, and agent rejections are navy with the `hatch` texture.
 
 **The One Navy Rule.** Navy is the only identity colour. There is no secondary brand accent and no blue link colour; links are ink with a rule-coloured underline.
 
@@ -277,6 +277,12 @@ The connector lifecycle as a fixed three-step scale: draft, tested, published. E
 
 ### Ruled Table
 A sheet with a perforated heading, caption-size muted column headers, soft-rule row dividers, a condensed 800-weight step numeral, and the last column right-aligned in tabular figures.
+
+### Ledger Chart
+Monitoring's traffic, drawn by hand (no chart library). Stacked columns in a ledger: answered navy-800, rejected the `hatch` utility (a 45° navy-700 hairline on navy-200, so the series is told apart by pattern as well as tone), failed refused red, a 1px sheet gap between stacked fills. Latency is its own small plot below, never a second axis on the same chart. One crosshair spans both; the plot is a keyboard slider whose readout line above names the interval in bold tabular figures. A legend always sits below, and a "Show the figures as a table" disclosure carries every value. Funnels are ruled 12px navy bars on paper, each with its count and share.
+
+### Totals Line
+A window's tally as one ruled ledger line, not a row of tiles: on phones label left and figure right, one row each; wider up, six right-aligned columns divided by soft rules. Figures are condensed 800-weight tabular numerals; shares follow in muted text at one decimal.
 
 ### Alert
 A refused-red 1px box on refused-wash with a leading alert icon and the message in refused red; announced as an alert. Used for form-level errors and session notices.

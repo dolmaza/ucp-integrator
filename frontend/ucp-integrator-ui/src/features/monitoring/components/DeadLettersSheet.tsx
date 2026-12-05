@@ -30,6 +30,7 @@ export function DeadLettersSheet({ deliveries, total, canReplay, onReplayed }: D
 
   return (
     <Sheet
+      id="dead-letters"
       title={t('monitoring.deadLetters.title')}
       intro={total === 0 ? t('monitoring.deadLetters.introEmpty') : t('monitoring.deadLetters.intro', { count: total })}
       actions={

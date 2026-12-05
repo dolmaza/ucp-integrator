@@ -19,6 +19,7 @@ const destinations = [
   '/agents',
   '/security',
   '/monitoring',
+  '/audit',
   '/settings',
 ] as const
 

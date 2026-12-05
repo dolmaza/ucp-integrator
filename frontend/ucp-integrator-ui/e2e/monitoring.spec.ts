@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { mockGateway, signIn } from './fixtures.js'
+import { summary } from './trafficData.js'
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
 
@@ -86,6 +87,7 @@ async function mockDeliveries(page: Page) {
     const total = status ? (counts[status as keyof typeof counts] ?? 0) : 141
     return route.fulfill({ json: { items, total, page: 1, pageSize: 25, counts } })
   })
+  await page.route('**/admin/monitoring/summary?*', (route) => route.fulfill({ json: summary }))
   await page.route(/\/admin\/webhooks\/deliveries\/[0-9a-f-]+$/, (route) => {
     const id = route.request().url().split('/').pop()
     return route.fulfill({ json: ledger.find((d) => d.id === id) })

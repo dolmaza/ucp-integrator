@@ -1,9 +1,10 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { renderWithRouter } from '@/shared/test/renderWithRouter'
 import { server } from '@/shared/test/server'
+import { withSummary } from '../test/trafficFixtures'
 import { api, deadLetter, delivery, page, signedInAs } from '../test/webhookFixtures'
 import { MonitoringPage } from './MonitoringPage'
 
@@ -12,6 +13,8 @@ const sent = delivery({ orderRef: '1043' })
 const counts = { pending: 0, delivered: 1, dead_lettered: 1 }
 
 describe('MonitoringPage', () => {
+  beforeEach(() => server.use(withSummary()))
+
   it('puts the dead letters first and replays one in place', async () => {
     let dead = [lost]
     let replayed: string | undefined

@@ -143,6 +143,41 @@
       "published": "Published",
       "notReached": "not reached",
       "reached": "reached"
+    },
+    "alerts": {
+      "title": "Needs attention",
+      "window": "Judged on the last {{minutes}} minutes",
+      "checking": "Checking…",
+      "unavailable": "The alerts could not be checked. The monitoring page still has the figures.",
+      "none": "Nothing needs attention: calls are answered, the store's platform responds and every order event was delivered.",
+      "clear": "Clear",
+      "critical": "Critical",
+      "warning": "Warning",
+      "follow": {
+        "audit": "See the failed calls",
+        "platform": "Open the platform table",
+        "deadLetters": "Open dead letters",
+        "traffic": "Open agent traffic"
+      },
+      "codes": {
+        "gateway_errors": {
+          "title": "Agent calls are failing",
+          "detail": "{{value}} of calls failed with a gateway error, above {{threshold}}."
+        },
+        "upstream_failures": {
+          "title": "The store's platform is failing",
+          "detail": "{{value}} of connector calls failed, above {{threshold}}."
+        },
+        "dead_letters": {
+          "title": "Order events need replaying",
+          "detail_one": "1 order event ran out of retries.",
+          "detail_other": "{{value}} order events ran out of retries."
+        },
+        "slow_responses": {
+          "title": "Agents are waiting",
+          "detail": "Calls took {{value}} ms at the 95th percentile, above {{threshold}} ms."
+        }
+      }
     }
   },
   "errors": {
@@ -989,7 +1024,7 @@
   },
   "monitoring": {
     "title": "Monitoring",
-    "lede": "Order events the gateway sends to agent platforms: the ones that gave up first, then every event and where it stands.",
+    "lede": "Whether agents are being served: order events waiting on a replay, the calls agents make and how the store's platform answers them.",
     "loading": "Loading order events…",
     "readOnly": "Your role can read the queue. Replaying an event needs an admin or integrator.",
     "status": {
@@ -1072,7 +1107,99 @@
       "unexpected": "Something went wrong on the gateway. Try again in a moment.",
       "Webhook_NotFound": "This delivery no longer exists. Old events are purged after the retention period.",
       "Webhook_NotDeadLettered": "This event is no longer a dead letter: it was delivered or is already being retried.",
-      "Webhook_ChangedConcurrently": "The delivery changed while you replayed it. Reload and try again."
+      "Webhook_ChangedConcurrently": "The delivery changed while you replayed it. Reload and try again.",
+      "loadSummary": "The traffic figures could not be loaded. Try again in a moment."
+    },
+    "dashboard": {
+      "title": "Traffic",
+      "window": "Time window",
+      "windows": {
+        "1h": "1 hour",
+        "24h": "24 hours",
+        "7d": "7 days"
+      },
+      "loading": "Loading traffic…"
+    },
+    "traffic": {
+      "title": "Agent calls",
+      "intro": "Every UCP call agents made over REST and MCP. Refused means the store said no (out of stock, a mandate refused); rejected is a bad request (4xx); failed is the gateway's fault (5xx).",
+      "empty": "No agent has called the gateway in this window.",
+      "calls_one": "call",
+      "calls_other": "calls",
+      "plotLabel": "Calls per interval, and the 95th-percentile response time. Use the arrow keys to step through intervals.",
+      "legend": "Legend",
+      "table": "Show the figures as a table",
+      "totals": {
+        "calls": "Calls",
+        "refused": "Refused",
+        "rejected": "Rejected",
+        "failed": "Failed",
+        "p50": "Median time",
+        "p95": "p95 time"
+      },
+      "series": {
+        "rejected": "rejected",
+        "failed": "failed"
+      },
+      "columns": {
+        "from": "From"
+      },
+      "legendKeys": {
+        "served": "Answered",
+        "rejected": "Rejected",
+        "failed": "Failed",
+        "p95": "p95 response time"
+      }
+    },
+    "checkout": {
+      "title": "Checkouts",
+      "intro": "Checkout sessions agents started in this window and how far each got. Shares are of the sessions created.",
+      "empty": "No checkout was started in this window.",
+      "stages": {
+        "created": "Created",
+        "ready": "Ready to complete",
+        "attempted": "Completion attempted",
+        "completed": "Completed"
+      },
+      "branches": {
+        "escalated": "Sent to pay",
+        "failed": "Failed",
+        "canceled": "Canceled"
+      },
+      "mandates": {
+        "title": "Mandates refused",
+        "empty": "No payment mandate was refused in this window."
+      }
+    },
+    "breakdown": {
+      "title": "Where the calls went",
+      "intro": "Each row opens the audit log at those calls.",
+      "by": "Break down by",
+      "views": {
+        "operation": "Operation",
+        "agent": "Agent",
+        "transport": "Transport"
+      },
+      "transports": {
+        "rest": "REST",
+        "mcp": "MCP"
+      },
+      "empty": "Nothing to break down in this window.",
+      "rejectedShort_one": "{{value}} rejected",
+      "rejectedShort_other": "{{value}} rejected"
+    },
+    "platform": {
+      "title": "Store platform",
+      "intro": "How the store's platform answered the connector, operation by operation. Platform errors are business answers (a 4xx the connector mapped); failures are timeouts, 5xx and answers that would not map.",
+      "empty": "The connector made no live calls in this window.",
+      "failing": "Failing",
+      "answering": "Answering",
+      "columns": {
+        "calls": "Calls",
+        "platformErrors": "Errors",
+        "failures": "Failures",
+        "time": "Avg / max"
+      }
     }
   },
   "identity": {
@@ -1257,6 +1384,106 @@
       "Sms_NotConfigured": "Store the Brevo API key first.",
       "Sms_Rejected": "Brevo refused the text. Check the sender and the number.",
       "Sms_Unavailable": "Brevo could not be reached or is out of credit. Try again later."
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "lede": "Every call an agent made, with what it sent and what the gateway answered. Personal data is masked; an admin can reveal one call, and the reveal is recorded.",
+    "loading": "Loading calls…",
+    "noAgent": "No agent profile",
+    "ms": "{{value}} ms",
+    "outcomes": {
+      "success": "Success",
+      "refused": "Refused",
+      "rejected": "Rejected",
+      "failed": "Failed"
+    },
+    "transports": {
+      "rest": "REST",
+      "mcp": "MCP"
+    },
+    "filters": {
+      "q": "Find a call",
+      "qHint": "Paste a Request-Id, a checkout, cart or order id, or an error code. It matches exactly.",
+      "find": "Find",
+      "operation": "Operation",
+      "anyOperation": "Every operation",
+      "transport": "Transport",
+      "anyTransport": "REST and MCP",
+      "agent": "Agent",
+      "clearAgent": "Every agent",
+      "outcome": "Show calls",
+      "outcomes": {
+        "all": "All",
+        "success": "Success",
+        "refused": "Refused",
+        "rejected": "Rejected",
+        "failed": "Failed"
+      }
+    },
+    "register": {
+      "title": "Calls",
+      "intro": "Newest first. Kept for the retention period set in the store's settings.",
+      "empty": "No agent has called the gateway yet.",
+      "emptyFiltered": "No call matches. Try a wider filter.",
+      "pages": "Call pages",
+      "newest": "Newest",
+      "older": "Older"
+    },
+    "columns": {
+      "call": "Call",
+      "outcome": "Outcome",
+      "status": "HTTP",
+      "duration": "Time",
+      "when": "When"
+    },
+    "entry": {
+      "back": "All calls",
+      "call": "The call",
+      "meaning": {
+        "success": "The gateway did what the agent asked.",
+        "refused": "The gateway answered, but the store said no: the reason is in the response.",
+        "rejected": "The gateway turned the request away before it reached the store (a 4xx): a missing capability, bad input or authorization.",
+        "failed": "The gateway failed to answer (a 5xx). The response says what the agent was told."
+      },
+      "facts": {
+        "when": "When",
+        "requestId": "Request-Id",
+        "agent": "Agent",
+        "transport": "Transport",
+        "buyer": "Buyer",
+        "status": "Answer",
+        "duration": "Time",
+        "errorCode": "Error code",
+        "resource": "Resource"
+      },
+      "buyerLinked": "Signed in through identity linking",
+      "buyerGuest": "Guest",
+      "request": "Request (masked)",
+      "response": "Response (masked)",
+      "requestFull": "Request",
+      "responseFull": "Response",
+      "noPayload": "No body.",
+      "truncated": "This call's payloads were longer than 64 KiB, so only their start was kept.",
+      "reveals": "Reveals",
+      "revealsIntro": "Who has read this call unmasked.",
+      "noReveals": "Nobody has revealed this call."
+    },
+    "reveal": {
+      "action": "Reveal personal data",
+      "revealing": "Revealing…",
+      "question": "Reveal this call unmasked?",
+      "confirm": "Reveal and record",
+      "detail": "Names, addresses, phone numbers and emails are shown in full. Your email and the time are recorded on this call before anything is shown.",
+      "shown": "Shown unmasked. Your reveal was recorded at {{when}}; leaving this page masks it again."
+    },
+    "errors": {
+      "network": "The gateway could not be reached. Check your connection and try again.",
+      "forbidden": "Your role cannot do this. Revealing personal data needs an admin.",
+      "Audit_NotFound": "There is no such call. It may have outlived the retention period.",
+      "Audit_NotRevealable": "This call kept no sealed copy, so there is nothing to reveal.",
+      "Audit_InvalidCursor": "That page is no longer available. Start again from the newest.",
+      "unexpected": "Something went wrong. Try again in a moment."
     }
   }
 }

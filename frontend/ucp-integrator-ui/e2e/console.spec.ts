@@ -9,7 +9,7 @@ test('an admin signs in, sees the overview and signs out', async ({ page }) => {
   await signIn(page)
 
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
-  await expect(page.getByRole('status')).toContainText('Online')
+  await expect(page.getByRole('status').filter({ hasText: 'Gateway API' })).toContainText('Online')
   await expect(page.getByRole('table')).toContainText('Connect the store platform')
 
   await page.getByRole('button', { name: /Account/ }).click()
@@ -47,7 +47,7 @@ test('the console switches to Georgian and remembers it', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'ka')
 })
 
-test('navigation lists every area and marks the ones still to come', async ({ page, isMobile }) => {
+test('navigation lists every area, each one built', async ({ page, isMobile }) => {
   await mockGateway(page)
   await page.goto('/login')
   await signIn(page)
@@ -64,7 +64,8 @@ test('navigation lists every area and marks the ones still to come', async ({ pa
   await expect(nav.getByRole('link', { name: 'Security' })).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Identity' })).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Monitoring' })).toBeVisible()
+  await expect(nav.getByRole('link', { name: 'Audit' })).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Settings' })).toBeVisible()
-  await expect(nav).toContainText('Arrives in phase 10')
-  await expect(nav.getByRole('link')).toHaveCount(9)
+  await expect(nav).not.toContainText('Arrives in phase')
+  await expect(nav.getByRole('link')).toHaveCount(10)
 })
