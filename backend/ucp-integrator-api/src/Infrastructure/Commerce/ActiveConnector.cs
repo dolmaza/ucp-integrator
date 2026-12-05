@@ -3,6 +3,7 @@ using Dapper;
 using Npgsql;
 using UcpIntegrator.Application.Abstractions.Commerce;
 using UcpIntegrator.Application.Abstractions.Connectors;
+using UcpIntegrator.Application.Abstractions.Monitoring;
 using UcpIntegrator.Domain.Connectors.Definitions;
 using UcpIntegrator.Domain.Connectors.Operations;
 using UcpIntegrator.Infrastructure.Connectors.Declarative;
@@ -11,7 +12,7 @@ using UcpIntegrator.Infrastructure.Connectors.Persistence;
 namespace UcpIntegrator.Infrastructure.Commerce;
 
 /// <summary>Resolves the published connector version once per request and serves it through the canonical ports.</summary>
-internal sealed class ActiveConnector(NpgsqlDataSource dataSource, ActiveDefinitionCache definitions, IOperationExecutor executor) : IActiveConnector
+internal sealed class ActiveConnector(NpgsqlDataSource dataSource, ActiveDefinitionCache definitions, IOperationExecutor executor, IUpstreamCallRecorder upstream) : IActiveConnector
 {
     private CommercePorts? _ports;
     private bool _resolved;
@@ -42,7 +43,7 @@ internal sealed class ActiveConnector(NpgsqlDataSource dataSource, ActiveDefinit
 
         var (definition, manifest) = definitions.GetOrParse(
             active.Id, () => JsonSerializer.Deserialize<ConnectorDefinition>(active.Definition, ConnectorJson.Options)!);
-        var connector = new DeclarativeConnector(definition, executor);
+        var connector = new DeclarativeConnector(definition, executor, upstream);
         _ports = new CommercePorts(
             active.Number,
             manifest,

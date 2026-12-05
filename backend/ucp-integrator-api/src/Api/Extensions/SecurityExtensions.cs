@@ -29,6 +29,9 @@ public static class SecurityExtensions
                 .RequireRole(AdminRoles.Admin))
             .AddPolicy(AuthorizationPolicies.ManageIdentityLinking, p => p
                 .Combine(fullyAuthenticated)
+                .RequireRole(AdminRoles.Admin))
+            .AddPolicy(AuthorizationPolicies.RevealPersonalData, p => p
+                .Combine(fullyAuthenticated)
                 .RequireRole(AdminRoles.Admin));
 
         var limits = configuration.GetSection(AuthRateLimitOptions.SectionName).Get<AuthRateLimitOptions>() ?? new();

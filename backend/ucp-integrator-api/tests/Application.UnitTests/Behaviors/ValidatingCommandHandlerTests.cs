@@ -1,3 +1,4 @@
+using UcpIntegrator.Application.Abstractions.Monitoring;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -113,6 +114,9 @@ public sealed class ValidatingCommandHandlerTests
         .AddSingleton(Mock.Of<IOutbox>())
         .AddSingleton(Mock.Of<IWebhookDeliveryRepository>())
         .AddSingleton(Mock.Of<IWebhookPayloadStore>())
+        .AddSingleton(Mock.Of<IMonitoringReadService>())
+        .AddSingleton(Mock.Of<IAuditReadService>())
+        .AddSingleton(Mock.Of<IAuditRevealer>())
         .AddSingleton(Mock.Of<IWebhookDeliveryReadService>())
         .AddSingleton(Mock.Of<IWebhookSender>())
         .AddSingleton(Mock.Of<IIdentityLinkingSettingsRepository>())

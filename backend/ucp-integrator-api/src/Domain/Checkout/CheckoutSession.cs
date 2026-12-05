@@ -91,7 +91,13 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
     /// <summary>The linked buyer identity the session was completed for, if any (identity linking, ADR-0008).</summary>
     public string? LinkedIdentityId { get; private set; }
 
+    /// <summary>When the session first reached <c>ready_for_complete</c>; the checkout funnel's second step (ADR-0018).</summary>
+    public DateTimeOffset? ReadyAt { get; private set; }
+
     public DateTimeOffset? CompletionStartedAt { get; private set; }
+
+    /// <summary>When the buyer was first sent to the platform's payment page; the funnel's escalated branch (ADR-0018).</summary>
+    public DateTimeOffset? EscalatedAt { get; private set; }
 
     public DateTimeOffset? CompletedAt { get; private set; }
 
@@ -212,6 +218,11 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
         {
             Status = status;
             Touch(now);
+        }
+
+        if (status == CheckoutStatus.ReadyForComplete)
+        {
+            ReadyAt ??= now;
         }
 
         return Result.Success();
@@ -360,6 +371,7 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
         PaymentPath = path;
         PaymentHandlerId = handlerId;
         PaymentUrl = paymentUrl;
+        EscalatedAt ??= now;
         Touch(now);
         return Result.Success();
     }

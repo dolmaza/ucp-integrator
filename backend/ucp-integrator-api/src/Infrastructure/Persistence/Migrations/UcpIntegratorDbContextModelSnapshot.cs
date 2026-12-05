@@ -403,6 +403,10 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(3)")
                         .HasColumnName("currency");
 
+                    b.Property<DateTimeOffset?>("EscalatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("escalated_at");
+
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
@@ -459,6 +463,10 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(512)")
                         .HasColumnName("platform_order_ref");
 
+                    b.Property<DateTimeOffset?>("ReadyAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ready_at");
+
                     b.Property<int>("Revision")
                         .IsConcurrencyToken()
                         .HasColumnType("integer")
@@ -485,6 +493,9 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CartId")
                         .HasDatabaseName("ix_checkout_sessions_cart_id");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_checkout_sessions_created_at");
 
                     b.HasIndex("ExpiresAt")
                         .HasDatabaseName("ix_checkout_sessions_expires_at");
@@ -1756,6 +1767,193 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_outbox_messages_published_at");
 
                     b.ToTable("outbox_messages", (string)null);
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Infrastructure.Monitoring.AuditEntryRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AgentProfileUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("agent_profile_url");
+
+                    b.Property<bool>("BuyerLinked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("buyer_linked");
+
+                    b.Property<string>("Capability")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("capability");
+
+                    b.Property<int>("DurationMs")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_ms");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("error_code");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("operation");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("outcome");
+
+                    b.Property<string>("RequestId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("request_id");
+
+                    b.Property<string>("RequestMasked")
+                        .HasColumnType("text")
+                        .HasColumnName("request_masked");
+
+                    b.Property<string>("RequestSealed")
+                        .HasColumnType("text")
+                        .HasColumnName("request_sealed");
+
+                    b.Property<string>("ResourceId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("resource_id");
+
+                    b.Property<string>("ResourceStatus")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("resource_status");
+
+                    b.Property<string>("ResponseMasked")
+                        .HasColumnType("text")
+                        .HasColumnName("response_masked");
+
+                    b.Property<string>("ResponseSealed")
+                        .HasColumnType("text")
+                        .HasColumnName("response_sealed");
+
+                    b.Property<int>("StatusCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("status_code");
+
+                    b.Property<string>("Transport")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("transport");
+
+                    b.Property<bool>("Truncated")
+                        .HasColumnType("boolean")
+                        .HasColumnName("truncated");
+
+                    b.HasKey("Id")
+                        .HasName("pk_audit_entries");
+
+                    b.HasIndex("RequestId")
+                        .HasDatabaseName("ix_audit_entries_request_id");
+
+                    b.HasIndex("ResourceId")
+                        .HasDatabaseName("ix_audit_entries_resource_id");
+
+                    b.HasIndex("AgentProfileUrl", "OccurredAt")
+                        .HasDatabaseName("ix_audit_entries_agent_profile_url_occurred_at");
+
+                    b.HasIndex("OccurredAt", "Id")
+                        .IsDescending()
+                        .HasDatabaseName("ix_audit_entries_occurred_at_id");
+
+                    b.HasIndex("Operation", "OccurredAt")
+                        .HasDatabaseName("ix_audit_entries_operation_occurred_at");
+
+                    b.ToTable("audit_entries", (string)null);
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Infrastructure.Monitoring.AuditRevealRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AdminId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("admin_id");
+
+                    b.Property<Guid>("EntryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entry_id");
+
+                    b.Property<DateTimeOffset>("RevealedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revealed_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_audit_reveals");
+
+                    b.HasIndex("EntryId")
+                        .HasDatabaseName("ix_audit_reveals_entry_id");
+
+                    b.HasIndex("RevealedAt")
+                        .HasDatabaseName("ix_audit_reveals_revealed_at");
+
+                    b.ToTable("audit_reveals", (string)null);
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Infrastructure.Monitoring.UpstreamCallStatRow", b =>
+                {
+                    b.Property<DateTimeOffset>("BucketStart")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("bucket_start");
+
+                    b.Property<string>("Operation")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("operation");
+
+                    b.Property<int>("Calls")
+                        .HasColumnType("integer")
+                        .HasColumnName("calls");
+
+                    b.Property<int>("MappingErrors")
+                        .HasColumnType("integer")
+                        .HasColumnName("mapping_errors");
+
+                    b.Property<int>("MaxMs")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_ms");
+
+                    b.Property<int>("PlatformErrors")
+                        .HasColumnType("integer")
+                        .HasColumnName("platform_errors");
+
+                    b.Property<long>("TotalMs")
+                        .HasColumnType("bigint")
+                        .HasColumnName("total_ms");
+
+                    b.Property<int>("TransportErrors")
+                        .HasColumnType("integer")
+                        .HasColumnName("transport_errors");
+
+                    b.HasKey("BucketStart", "Operation")
+                        .HasName("pk_upstream_call_stats");
+
+                    b.ToTable("upstream_call_stats", (string)null);
                 });
 
             modelBuilder.Entity("UcpIntegrator.Infrastructure.Orders.OrderPollCursor", b =>

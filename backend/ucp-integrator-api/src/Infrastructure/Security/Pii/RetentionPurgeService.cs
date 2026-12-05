@@ -10,7 +10,7 @@ namespace UcpIntegrator.Infrastructure.Security.Pii;
 /// <summary>
 /// Deletes what has outlived the policy's retention period (ADR-0007, default 90 days): connector test runs, which
 /// hold platform payloads that may carry customer data, ended checkout and cart sessions, orders untouched since, and
-/// webhook events that are done with (their bodies carry addresses), and revoked identity links. Finished sign-ins,
+/// webhook events that are done with (their bodies carry addresses), revoked identity links, and audit entries. Finished sign-ins,
 /// phone throttle events and dead tokens go after a day. Published outbox messages go after a week.
 /// Runs in the Worker. Several instances purging at once only delete the same rows.
 /// </summary>
@@ -19,6 +19,9 @@ internal sealed partial class RetentionPurgeService(
     : BackgroundService
 {
     private static readonly TimeSpan PublishedOutboxRetention = TimeSpan.FromDays(7);
+
+    /// <summary>Reveals of audit entries are kept at least this long, whatever the retention period.</summary>
+    public const int MinRevealRetentionDays = 365;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -75,18 +78,29 @@ internal sealed partial class RetentionPurgeService(
         var links = await connection.ExecuteAsync(new CommandDefinition(
             "delete from identity_links where revoked_at < @cutoff", new { cutoff }, cancellationToken: cancellationToken));
 
-        var total = runs + checkouts + carts + orders + webhooks + signIns + links;
+        // Monitoring (ADR-0018): audit entries and upstream buckets with the rest; the record of who revealed an entry
+        // holds no personal data and is kept at least a year, so the account of who looked outlives what they saw.
+        var audit = await connection.ExecuteAsync(new CommandDefinition(
+            "delete from audit_entries where occurred_at < @cutoff", new { cutoff }, cancellationToken: cancellationToken));
+        await connection.ExecuteAsync(new CommandDefinition(
+            "delete from upstream_call_stats where bucket_start < @cutoff", new { cutoff }, cancellationToken: cancellationToken));
+        var revealCutoff = clock.GetUtcNow() - TimeSpan.FromDays(Math.Max(policy.DataRetentionDays, MinRevealRetentionDays));
+        await connection.ExecuteAsync(new CommandDefinition(
+            "delete from audit_reveals where revealed_at < @revealCutoff", new { revealCutoff }, cancellationToken: cancellationToken));
+
+        var total = runs + checkouts + carts + orders + webhooks + signIns + links + audit;
         if (total > 0)
         {
-            LogPurged(logger, runs, checkouts, carts, orders, webhooks, signIns, links, policy.DataRetentionDays);
+            LogPurged(logger, runs, checkouts, carts, orders, webhooks, signIns, links, audit, policy.DataRetentionDays);
         }
 
         return total;
     }
 
     [LoggerMessage(Level = LogLevel.Information,
-        Message = "Retention purge removed {TestRuns} test runs, {Checkouts} checkout sessions, {Carts} carts, {Orders} orders, {Webhooks} webhook events, {SignIns} sign-ins and {Links} revoked links older than {Days} days")]
-    private static partial void LogPurged(ILogger logger, int testRuns, int checkouts, int carts, int orders, int webhooks, int signIns, int links, int days);
+        Message = "Retention purge removed {TestRuns} test runs, {Checkouts} checkout sessions, {Carts} carts, {Orders} orders, {Webhooks} webhook events, {SignIns} sign-ins, {Links} revoked links and {Audit} audit entries older than {Days} days")]
+    private static partial void LogPurged(
+        ILogger logger, int testRuns, int checkouts, int carts, int orders, int webhooks, int signIns, int links, int audit, int days);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Retention purge failed; it runs again next interval: {Detail}")]
     private static partial void LogFailed(ILogger logger, string detail);
