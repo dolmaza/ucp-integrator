@@ -29,6 +29,16 @@ public sealed class AgentProfiles : IDisposable
         Serve(OldVersion, "2025-01-01", "dev.ucp.shopping.checkout");
     }
 
+    /// <summary>
+    /// Serves a profile named <paramref name="name"/> that negotiates AP2 mandates along with checkout, and publishes
+    /// <paramref name="keys"/>, the platform keys its mandates are signed with.
+    /// </summary>
+    public void ServeAp2(string name, params JsonObject[] keys) => Serve(
+        name,
+        Version,
+        new JsonArray([.. keys.Select(k => (JsonNode)k.DeepClone())]),
+        "dev.ucp.shopping.checkout", "dev.ucp.shopping.fulfillment", "dev.ucp.common.payment.ap2_mandate");
+
     public string UrlOf(string profile) => $"{_server.Url}/profiles/{profile}.json";
 
     /// <summary>Serves a full-capability profile named <paramref name="name"/> that publishes <paramref name="keys"/>.</summary>
@@ -53,12 +63,18 @@ public sealed class AgentProfiles : IDisposable
         {
             // A platform declaration needs spec and schema, the schema hosted under the namespace's own authority.
             var host = capability.StartsWith("dev.ucp.", StringComparison.Ordinal) ? "https://ucp.dev" : "https://ucpintegration.com/ucp";
-            declared[capability] = new JsonArray(new JsonObject
+            var declaration = new JsonObject
             {
                 ["version"] = Version,
                 ["spec"] = $"{host}/{Version}/specification/{capability}/",
                 ["schema"] = $"{host}/{Version}/schemas/{capability}.json",
-            });
+            };
+            if (capability == "dev.ucp.common.payment.ap2_mandate")
+            {
+                declaration["extends"] = "dev.ucp.shopping.checkout";
+            }
+
+            declared[capability] = new JsonArray(declaration);
         }
 
         var profile = new JsonObject

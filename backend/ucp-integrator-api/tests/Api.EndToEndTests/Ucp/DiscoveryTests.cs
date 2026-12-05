@@ -25,7 +25,11 @@ public sealed class DiscoveryTests(UcpApiFactory factory)
         ucp["capabilities"]!.AsObject().Select(c => c.Key).Should().BeEquivalentTo(
             "dev.ucp.shopping.checkout", "dev.ucp.shopping.cart", "dev.ucp.shopping.catalog.search", "dev.ucp.shopping.catalog.lookup",
             "dev.ucp.shopping.fulfillment", "dev.ucp.shopping.discount",
-            "com.ucpintegration.shopping.buyer_identity", "com.ucpintegration.shopping.address_details");
+            "com.ucpintegration.shopping.buyer_identity", "com.ucpintegration.shopping.address_details", "dev.ucp.common.payment.ap2_mandate");
+        ucp["capabilities"]!["dev.ucp.common.payment.ap2_mandate"]![0]!["config"]!["vp_formats_supported"]!["dc+sd-jwt"].Should().NotBeNull();
+        // Payment tests may switch more paths on; these two are on by default.
+        ucp["payment_handlers"]!.AsObject().Select(h => h.Key).Should().Contain(
+            ["com.ucpintegration.payment.hosted_page", "com.ucpintegration.payment.cash_on_delivery"]);
         ucp["capabilities"]!["dev.ucp.shopping.discount"]![0]!["extends"]!.AsArray().Select(e => e.Str())
             .Should().Equal("dev.ucp.shopping.checkout", "dev.ucp.shopping.cart");
         ucp["capabilities"]!["com.ucpintegration.shopping.buyer_identity"]![0]!["schema"].Str()
