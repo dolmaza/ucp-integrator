@@ -6,7 +6,8 @@ namespace UcpIntegrator.Api.Ucp;
 
 /// <summary>
 /// A serialized UCP answer: what is written to the wire and what an idempotency replay writes again. It is signed
-/// as it is written (signatures.md, REST Response Signing), so a replay carries a fresh signature.
+/// as it is written (signatures.md, REST Response Signing), so a replay carries a fresh signature. The MCP binding
+/// writes its JSON-RPC answers through it too, so they are signed the same way.
 /// </summary>
 internal sealed record UcpHttpResponse(int StatusCode, byte[] Body, string? Location = null, TimeSpan? RetryAfter = null) : IResult
 {
