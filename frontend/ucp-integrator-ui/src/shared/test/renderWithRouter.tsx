@@ -10,7 +10,16 @@ import {
 import { render, screen } from '@testing-library/react'
 import type { FunctionComponent } from 'react'
 
-const destinations = ['/', '/login', '/change-password', '/connector', '/fulfillment', '/settings'] as const
+const destinations = [
+  '/',
+  '/login',
+  '/change-password',
+  '/connector',
+  '/fulfillment',
+  '/agents',
+  '/security',
+  '/settings',
+] as const
 
 /**
  * Renders a page at `path` inside a real router. Every other app path renders a marker

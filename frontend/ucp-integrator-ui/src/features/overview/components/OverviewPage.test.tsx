@@ -50,6 +50,7 @@ describe('OverviewPage', () => {
     expect(screen.getByRole('table')).toHaveTextContent('Connect the store platform')
     expect(screen.getAllByRole('row')).toHaveLength(8)
     expect(screen.getAllByRole('link', { name: 'Open Connector' })).toHaveLength(3)
+    expect(screen.getByRole('link', { name: 'Open Agents' })).toHaveAttribute('href', '/agents')
     expect(screen.getByRole('link', { name: 'Open Settings' })).toHaveAttribute('href', '/settings')
     expect(screen.getByRole('link', { name: 'Open Fulfillment' })).toHaveAttribute('href', '/fulfillment')
   })

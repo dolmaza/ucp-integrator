@@ -132,7 +132,8 @@
       "open": {
         "connector": "Open Connector",
         "settings": "Open Settings",
-        "fulfillment": "Open Fulfillment"
+        "fulfillment": "Open Fulfillment",
+        "agents": "Open Agents"
       }
     },
     "stages": {
@@ -670,6 +671,218 @@
         "tooLong": "At most 200 characters.",
         "tooManyAreas": "At most 100 areas."
       }
+    }
+  },
+  "common": {
+    "cancel": "Cancel"
+  },
+  "agents": {
+    "title": "Agents",
+    "lede": "Every AI agent that wants to shop here passes this gate. Clear the ones you trust, turn away the rest, and give each its own limits and keys.",
+    "loading": "Loading agents…",
+    "readOnly": "You can see the agents, but only admins and integrators can approve, deny or change them.",
+    "status": {
+      "allowed": "Allowed",
+      "pendingApproval": "Waiting",
+      "denied": "Denied"
+    },
+    "auth": {
+      "signature": "signed its requests",
+      "apiKey": "used an API key",
+      "none": "sent unsigned requests",
+      "unknown": "no requests yet"
+    },
+    "actions": {
+      "approve": "Approve",
+      "approving": "Approving…",
+      "deny": "Deny",
+      "approveNamed": "Approve {{name}}",
+      "denyNamed": "Deny {{name}}"
+    },
+    "waiting": {
+      "title": "Waiting at the gate",
+      "intro_one": "{{count}} agent is asking to shop here. Its requests are refused until you decide.",
+      "intro_other": "{{count}} agents are asking to shop here. Their requests are refused until you decide.",
+      "introEmpty": "Agents the security policy holds for approval land here.",
+      "empty": "No one is waiting.",
+      "arrived": "Arrived {{when}}",
+      "approved": "{{name}} is allowed. Its next request goes through.",
+      "denied": "{{name}} is denied. Its requests are refused from now on."
+    },
+    "registry": {
+      "title": "Registry",
+      "intro": "Every agent you have cleared or turned away, and every partner platform you registered.",
+      "empty": "No agent has been cleared or turned away yet.",
+      "columns": {
+        "agent": "Agent",
+        "status": "Status",
+        "limit": "Rate limit",
+        "keys": "API keys",
+        "seen": "Last seen"
+      },
+      "limit": "{{limit}} / min",
+      "policyLimit": "Policy default",
+      "never": "Never"
+    },
+    "register": {
+      "open": "Register agent",
+      "title": "Register an agent",
+      "profileUrl": "Profile URL",
+      "profileUrlHint": "The address the agent sends in its UCP-Agent header. A registered agent is allowed at once.",
+      "urlInvalid": "Enter the full https:// address of the agent's profile.",
+      "name": "Name (optional)",
+      "nameHint": "Leave blank to use the profile's host.",
+      "save": "Register",
+      "saving": "Registering…"
+    },
+    "record": {
+      "back": "All agents",
+      "origin": "Joined",
+      "registered": "Registered by an admin",
+      "discovered": "Met at the gate",
+      "lastSeen": "Last seen",
+      "authMethod": "Last request",
+      "denyQuestion": "Deny {{name}}? Its requests are refused at once.",
+      "approveQuestion": "Approve {{name}}? Its next request goes through.",
+      "title": "Record",
+      "intro": "What the console calls this agent, and how many requests a minute it may send before it is told to slow down.",
+      "name": "Name",
+      "nameRequired": "Give the agent a name.",
+      "rateLimit": "Rate limit",
+      "rateLimitHint": "Leave blank to follow the security policy's default.",
+      "rateLimitPlaceholder": "Default",
+      "rateLimitInvalid": "Enter a whole number from 1 to {{max}}, or leave it blank.",
+      "perMinute": "per minute",
+      "save": "Save record",
+      "saving": "Saving…",
+      "reload": "Load the latest record",
+      "auth": {
+        "signature": "Signed request",
+        "apiKey": "API key",
+        "none": "Unsigned request",
+        "unknown": "None yet"
+      }
+    },
+    "keys": {
+      "title": "API keys",
+      "intro": "For platforms that cannot sign their requests. A key is accepted only with this agent's own profile in UCP-Agent; revoking it refuses the next request.",
+      "count": "{{active}} of {{max}} active",
+      "empty": "No keys issued.",
+      "unlabelled": "Unlabelled key",
+      "issuedOn": "issued {{when}}",
+      "revokedOn": "revoked {{when}}",
+      "revoked": "Revoked",
+      "revoke": "Revoke",
+      "revokeQuestion": "Revoke {{label}}? Requests using it are refused at once.",
+      "revokedNotice": "Revoked {{label}}.",
+      "label": "Label",
+      "labelHint": "Where the key will live, so you know which to revoke later.",
+      "issue": "Issue key",
+      "issuing": "Issuing…",
+      "full": "This agent has {{max}} active keys. Revoke one to issue another.",
+      "slip": {
+        "title": "Your new key: {{label}}",
+        "once": "Copy it now and store it with the agent's platform. This is the only time it is shown; the console keeps only its fingerprint.",
+        "secret": "API key secret",
+        "copy": "Copy key",
+        "copied": "Copied",
+        "howTo": "The agent sends it in the header",
+        "done": "I stored it"
+      }
+    },
+    "errors": {
+      "load": "The agents could not be loaded. Refresh the page to try again.",
+      "network": "The gateway could not be reached. Check your connection and try again.",
+      "forbidden": "Your role cannot change agents. Ask an admin.",
+      "unexpected": "Something went wrong on the gateway. Try again in a moment.",
+      "stale": "Someone else changed this agent since you opened it. Load their version, then make your change again.",
+      "Agent_AlreadyRegistered": "An agent with that profile URL is already in the registry.",
+      "Agent_ApiKeyLabelInvalid": "Keep the label to 100 characters.",
+      "Agent_ApiKeyNotFound": "That key no longer exists.",
+      "Agent_ChangedConcurrently": "Someone else changed this agent at the same moment. Load their version, then try again.",
+      "Agent_NameInvalid": "Give the agent a name of up to 100 characters.",
+      "Agent_NotFound": "This agent is not in the registry.",
+      "Agent_ProfileUrlInvalid": "The profile URL must be a full https:// address without a fragment or credentials.",
+      "Agent_RateLimitInvalid": "The rate limit must be a whole number from 1 to 100,000.",
+      "Agent_TooManyApiKeys": "This agent already has 5 active keys. Revoke one first."
+    }
+  },
+  "security": {
+    "title": "Security",
+    "lede": "The standing orders at the gate: which agents may enter and how, what the gateway keeps, and the keys it signs its answers with.",
+    "loading": "Loading…",
+    "readOnly": "Only admins can change the security policy or the signing keys.",
+    "policy": {
+      "title": "Entry rules",
+      "intro": "Applies to every UCP request from the next one on.",
+      "defaults": "Defaults",
+      "savedAt": "Saved {{when}}",
+      "signed": {
+        "legend": "Request signatures",
+        "required": "Signed requests only",
+        "requiredDetail": "Agents sign with a key from their profile, or send an API key you issued. Anything else is refused.",
+        "optional": "Also accept unsigned requests",
+        "optionalDetail": "Anyone can claim to be an agent. Use only while testing, or behind another gate."
+      },
+      "newAgents": {
+        "legend": "An agent seen for the first time",
+        "pendingApproval": "Waits for approval",
+        "pendingApprovalDetail": "Refused until someone approves it on the Agents page.",
+        "allowed": "Is allowed at once",
+        "allowedDetail": "Shops straight away. You can deny it later.",
+        "denied": "Is denied",
+        "deniedDetail": "Only agents you register yourself get in."
+      },
+      "rateLimit": "Default rate limit",
+      "rateLimitHint": "Requests a minute for each agent without its own limit.",
+      "rateLimitInvalid": "Enter a whole number from {{min}} to {{max}}.",
+      "perMinute": "per minute",
+      "retention": "Keep finished sessions for",
+      "retentionHint": "Completed, canceled and expired checkouts and carts, and connector test runs, are deleted after this.",
+      "retentionInvalid": "Enter a whole number of days from {{min}} to {{max}}.",
+      "days": "days",
+      "save": "Save rules",
+      "saving": "Saving…",
+      "revert": "Discard changes",
+      "reload": "Load the latest rules"
+    },
+    "keys": {
+      "title": "Signing keys",
+      "intro": "The gateway signs every UCP response with its active key; agents check the signature against the keys in your business profile. A retired key stays published for a week so answers signed just before a rotation still check out.",
+      "empty": "No signing key yet. One is created when the gateway starts.",
+      "status": {
+        "active": "Active",
+        "retired": "Retiring",
+        "revoked": "Revoked"
+      },
+      "created": "Created {{when}}",
+      "signing": "signs every response",
+      "publishedUntil": "published until {{when}}",
+      "withdrawnAt": "withdrawn {{when}}",
+      "revokedAt": "revoked {{when}}",
+      "rotate": "Rotate key",
+      "rotateQuestion": "Make a new active key? The current one retires and stays published for a week.",
+      "rotateConfirm": "Rotate",
+      "rotated": "New active key {{keyId}}.",
+      "revoke": "Withdraw now",
+      "revokeQuestion": "Withdraw this key from the profile now? Agents can no longer check answers it signed.",
+      "revoked": "Withdrew {{keyId}}."
+    },
+    "errors": {
+      "load": "The security policy could not be loaded. Refresh the page to try again.",
+      "loadKeys": "The signing keys could not be loaded.",
+      "network": "The gateway could not be reached. Check your connection and try again.",
+      "forbidden": "Only admins can change security settings.",
+      "unexpected": "Something went wrong on the gateway. Try again in a moment.",
+      "stale": "Someone else saved the rules since you opened them. Load their version, then make your change again.",
+      "SecurityPolicy_NewAgentStatusInvalid": "Choose what happens to a new agent.",
+      "SecurityPolicy_RateLimitInvalid": "The default rate limit must be a whole number from 1 to 100,000.",
+      "SecurityPolicy_RetentionInvalid": "Keep sessions for 1 to 3,650 days.",
+      "SecurityPolicy_StaleRevision": "Someone else saved the rules since you opened them. Load their version, then make your change again.",
+      "SigningKey_ActiveCannotBeRevoked": "The active key cannot be withdrawn. Rotate first, then withdraw the retired key.",
+      "SigningKey_ChangedConcurrently": "The keys changed at the same moment. Refresh and try again.",
+      "SigningKey_NotActive": "Only the active key can be retired.",
+      "SigningKey_NotFound": "That key no longer exists."
     }
   }
 }

@@ -122,6 +122,83 @@ export const saveShippingRulesResponse = zod.object({
 
 
 /**
+ * @summary Whether requests must be signed, what new agents get, the default rate limit and data retention.
+ */
+export const getSecurityPolicyResponse = zod.object({
+  "requireSignedRequests": zod.boolean(),
+  "newAgentStatus": zod.enum(['pendingApproval', 'allowed', 'denied']),
+  "defaultRateLimitPerMinute": zod.number(),
+  "dataRetentionDays": zod.number(),
+  "revision": zod.number(),
+  "updatedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+
+
+/**
+ * @summary Save the security policy.
+ */
+export const updateSecurityPolicyBody = zod.object({
+  "revision": zod.number(),
+  "requireSignedRequests": zod.boolean(),
+  "newAgentStatus": zod.enum(['pendingApproval', 'allowed', 'denied']),
+  "defaultRateLimitPerMinute": zod.number(),
+  "dataRetentionDays": zod.number()
+})
+
+export const updateSecurityPolicyResponse = zod.object({
+  "requireSignedRequests": zod.boolean(),
+  "newAgentStatus": zod.enum(['pendingApproval', 'allowed', 'denied']),
+  "defaultRateLimitPerMinute": zod.number(),
+  "dataRetentionDays": zod.number(),
+  "revision": zod.number(),
+  "updatedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+
+
+/**
+ * @summary The gateway's signing keys, newest first; public halves only.
+ */
+export const listSigningKeysResponseItem = zod.object({
+  "keyId": zod.string(),
+  "algorithm": zod.string(),
+  "curve": zod.string(),
+  "x": zod.string(),
+  "y": zod.string(),
+  "status": zod.enum(['active', 'retired', 'revoked']),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "retiredAt": zod.iso.datetime({"offset":true}).nullable(),
+  "publishedUntil": zod.iso.datetime({"offset":true}).nullable(),
+  "revokedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+export const listSigningKeysResponse = zod.array(listSigningKeysResponseItem)
+
+
+/**
+ * @summary Generate a new active key; the current one stays published through its grace period.
+ */
+export const rotateSigningKeyResponse = zod.object({
+  "keyId": zod.string(),
+  "algorithm": zod.string(),
+  "curve": zod.string(),
+  "x": zod.string(),
+  "y": zod.string(),
+  "status": zod.enum(['active', 'retired', 'revoked']),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "retiredAt": zod.iso.datetime({"offset":true}).nullable(),
+  "publishedUntil": zod.iso.datetime({"offset":true}).nullable(),
+  "revokedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+
+
+/**
+ * @summary Withdraw a retired key from the profile at once.
+ */
+export const revokeSigningKeyParams = zod.object({
+  "keyId": zod.string()
+})
+
+
+/**
  * @summary Secret names and when they last changed; never their values.
  */
 export const listSecretsResponseItem = zod.object({
@@ -568,4 +645,212 @@ export const getCurrentAdminResponse = zod.object({
   "email": zod.string(),
   "roles": zod.array(zod.string()),
   "mustChangePassword": zod.boolean()
+})
+
+
+/**
+ * @summary Every agent in the registry, those awaiting approval first.
+ */
+export const listAgentsResponseItem = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "profileUrl": zod.string(),
+  "status": zod.enum(['pendingApproval', 'allowed', 'denied']),
+  "registeredByAdmin": zod.boolean(),
+  "rateLimitPerMinute": zod.number().nullable(),
+  "activeApiKeys": zod.number(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "statusChangedAt": zod.iso.datetime({"offset":true}),
+  "lastSeenAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lastAuthMethod": zod.union([zod.literal(null).nullable(),zod.union([zod.literal('none'),zod.literal('signature'),zod.literal('apiKey'),zod.literal(null)])]),
+  "revision": zod.number()
+})
+export const listAgentsResponse = zod.array(listAgentsResponseItem)
+
+
+/**
+ * @summary Add a partner platform by its profile URL, allowed from the start.
+ */
+export const registerAgentBody = zod.object({
+  "profileUrl": zod.string(),
+  "name": zod.string().nullable()
+})
+
+
+/**
+ * @summary One agent with its API keys (prefixes only).
+ */
+export const getAgentParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const getAgentResponse = zod.object({
+  "agent": zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "profileUrl": zod.string(),
+  "status": zod.enum(['pendingApproval', 'allowed', 'denied']),
+  "registeredByAdmin": zod.boolean(),
+  "rateLimitPerMinute": zod.number().nullable(),
+  "activeApiKeys": zod.number(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "statusChangedAt": zod.iso.datetime({"offset":true}),
+  "lastSeenAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lastAuthMethod": zod.union([zod.literal(null).nullable(),zod.union([zod.literal('none'),zod.literal('signature'),zod.literal('apiKey'),zod.literal(null)])]),
+  "revision": zod.number()
+}),
+  "apiKeys": zod.array(zod.object({
+  "id": zod.uuid(),
+  "prefix": zod.string(),
+  "label": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "revokedAt": zod.iso.datetime({"offset":true}).nullable()
+}))
+})
+
+
+/**
+ * @summary Rename an agent or set its own rate limit.
+ */
+export const updateAgentParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateAgentBody = zod.object({
+  "revision": zod.number(),
+  "name": zod.string().nullable(),
+  "rateLimitPerMinute": zod.number().nullable()
+})
+
+export const updateAgentResponse = zod.object({
+  "agent": zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "profileUrl": zod.string(),
+  "status": zod.enum(['pendingApproval', 'allowed', 'denied']),
+  "registeredByAdmin": zod.boolean(),
+  "rateLimitPerMinute": zod.number().nullable(),
+  "activeApiKeys": zod.number(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "statusChangedAt": zod.iso.datetime({"offset":true}),
+  "lastSeenAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lastAuthMethod": zod.union([zod.literal(null).nullable(),zod.union([zod.literal('none'),zod.literal('signature'),zod.literal('apiKey'),zod.literal(null)])]),
+  "revision": zod.number()
+}),
+  "apiKeys": zod.array(zod.object({
+  "id": zod.uuid(),
+  "prefix": zod.string(),
+  "label": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "revokedAt": zod.iso.datetime({"offset":true}).nullable()
+}))
+})
+
+
+/**
+ * @summary Let the agent shop here.
+ */
+export const approveAgentParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const approveAgentResponse = zod.object({
+  "agent": zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "profileUrl": zod.string(),
+  "status": zod.enum(['pendingApproval', 'allowed', 'denied']),
+  "registeredByAdmin": zod.boolean(),
+  "rateLimitPerMinute": zod.number().nullable(),
+  "activeApiKeys": zod.number(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "statusChangedAt": zod.iso.datetime({"offset":true}),
+  "lastSeenAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lastAuthMethod": zod.union([zod.literal(null).nullable(),zod.union([zod.literal('none'),zod.literal('signature'),zod.literal('apiKey'),zod.literal(null)])]),
+  "revision": zod.number()
+}),
+  "apiKeys": zod.array(zod.object({
+  "id": zod.uuid(),
+  "prefix": zod.string(),
+  "label": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "revokedAt": zod.iso.datetime({"offset":true}).nullable()
+}))
+})
+
+
+/**
+ * @summary Refuse the agent's requests from now on.
+ */
+export const denyAgentParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const denyAgentResponse = zod.object({
+  "agent": zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "profileUrl": zod.string(),
+  "status": zod.enum(['pendingApproval', 'allowed', 'denied']),
+  "registeredByAdmin": zod.boolean(),
+  "rateLimitPerMinute": zod.number().nullable(),
+  "activeApiKeys": zod.number(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "statusChangedAt": zod.iso.datetime({"offset":true}),
+  "lastSeenAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lastAuthMethod": zod.union([zod.literal(null).nullable(),zod.union([zod.literal('none'),zod.literal('signature'),zod.literal('apiKey'),zod.literal(null)])]),
+  "revision": zod.number()
+}),
+  "apiKeys": zod.array(zod.object({
+  "id": zod.uuid(),
+  "prefix": zod.string(),
+  "label": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "revokedAt": zod.iso.datetime({"offset":true}).nullable()
+}))
+})
+
+
+/**
+ * @summary Issue an API key. The secret is in this response only; it cannot be shown again.
+ */
+export const issueAgentApiKeyParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const issueAgentApiKeyBody = zod.object({
+  "label": zod.string().nullable()
+})
+
+
+/**
+ * @summary Revoke an API key at once.
+ */
+export const revokeAgentApiKeyParams = zod.object({
+  "id": zod.uuid(),
+  "keyId": zod.uuid()
+})
+
+export const revokeAgentApiKeyResponse = zod.object({
+  "agent": zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "profileUrl": zod.string(),
+  "status": zod.enum(['pendingApproval', 'allowed', 'denied']),
+  "registeredByAdmin": zod.boolean(),
+  "rateLimitPerMinute": zod.number().nullable(),
+  "activeApiKeys": zod.number(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "statusChangedAt": zod.iso.datetime({"offset":true}),
+  "lastSeenAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lastAuthMethod": zod.union([zod.literal(null).nullable(),zod.union([zod.literal('none'),zod.literal('signature'),zod.literal('apiKey'),zod.literal(null)])]),
+  "revision": zod.number()
+}),
+  "apiKeys": zod.array(zod.object({
+  "id": zod.uuid(),
+  "prefix": zod.string(),
+  "label": zod.string(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "revokedAt": zod.iso.datetime({"offset":true}).nullable()
+}))
 })

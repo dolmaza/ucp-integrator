@@ -1,8 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
+import { AgentPage, AgentsPage } from '@/features/agents'
 import { ChangePasswordPage, redirectSearchSchema, resolveSession, SignInPage } from '@/features/auth'
 import { ConnectorPage, connectorSearchSchema } from '@/features/connector'
 import { OverviewPage } from '@/features/overview'
+import { SecurityPage } from '@/features/security'
 import { FulfillmentPage, StoreSettingsPage } from '@/features/store'
 import { onSessionLost } from '@/shared/session/sessionEvents'
 import { queryClient } from './queryClient'
@@ -75,6 +77,26 @@ const fulfillmentRoute = createRoute({
   component: FulfillmentPage,
 })
 
+const agentsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/agents',
+  component: AgentsPage,
+})
+
+const agentRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/agents/$agentId',
+  component: function AgentRoute() {
+    return <AgentPage agentId={agentRoute.useParams().agentId} />
+  },
+})
+
+const securityRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/security',
+  component: SecurityPage,
+})
+
 const settingsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/settings',
@@ -85,7 +107,15 @@ export const router = createRouter({
   routeTree: rootRoute.addChildren([
     signInRoute,
     changePasswordRoute,
-    shellRoute.addChildren([overviewRoute, connectorRoute, fulfillmentRoute, settingsRoute]),
+    shellRoute.addChildren([
+      overviewRoute,
+      connectorRoute,
+      fulfillmentRoute,
+      agentsRoute,
+      agentRoute,
+      securityRoute,
+      settingsRoute,
+    ]),
   ]),
   context: { queryClient },
   defaultPreload: 'intent',

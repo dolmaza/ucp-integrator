@@ -2,9 +2,14 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 /** The phase the console is built to; steps delivered by it link to their area instead of a promise. */
-const builtPhase = 3
+const builtPhase = 4
 
-const routes = { connector: '/connector', settings: '/settings', fulfillment: '/fulfillment' } as const
+const routes = {
+  connector: '/connector',
+  settings: '/settings',
+  fulfillment: '/fulfillment',
+  agents: '/agents',
+} as const
 
 const steps = [
   { key: 'connect', area: 'connector', phase: 2 },
