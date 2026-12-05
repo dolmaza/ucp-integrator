@@ -1,0 +1,56 @@
+apiVersion: 1
+# The overview alerts of the in-app dashboard (ADR-0018), as Grafana alert rules for deployments that run the stack.
+groups:
+  - orgId: 1
+    name: ucp-integrator
+    folder: UCP Integrator
+    interval: 1m
+    rules:
+      - uid: ucp-gateway-errors
+        title: Gateway error rate over 5%
+        condition: C
+        for: 5m
+        labels: { severity: critical }
+        annotations: { summary: More than 5% of agent calls ended in a 5xx over the last 15 minutes. }
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 900, to: 0 }
+            model:
+              expr: (sum(increase(ucp_requests_total{ucp_outcome="failed"}[15m])) / clamp_min(sum(increase(ucp_requests_total[15m])), 1)) and sum(increase(ucp_requests_total[15m])) >= 20
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model: { type: threshold, expression: A, refId: C, conditions: [{ evaluator: { type: gt, params: [0.05] } }] }
+      - uid: ucp-upstream-failures
+        title: Platform failure rate over 10%
+        condition: C
+        for: 5m
+        labels: { severity: critical }
+        annotations: { summary: More than 10% of connector calls got no usable answer from the platform over the last 15 minutes. }
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 900, to: 0 }
+            model:
+              expr: (sum(increase(ucp_upstream_calls_total{ucp_outcome=~"transport_error|mapping_error"}[15m])) / clamp_min(sum(increase(ucp_upstream_calls_total[15m])), 1)) and sum(increase(ucp_upstream_calls_total[15m])) >= 10
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model: { type: threshold, expression: A, refId: C, conditions: [{ evaluator: { type: gt, params: [0.10] } }] }
+      - uid: ucp-slow-responses
+        title: Agent call p95 over 2 seconds
+        condition: C
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: The 95th-percentile duration of agent calls is over 2 seconds. }
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 900, to: 0 }
+            model:
+              expr: histogram_quantile(0.95, sum by (le) (rate(ucp_request_duration_seconds_bucket[15m])))
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model: { type: threshold, expression: A, refId: C, conditions: [{ evaluator: { type: gt, params: [2] } }] }
