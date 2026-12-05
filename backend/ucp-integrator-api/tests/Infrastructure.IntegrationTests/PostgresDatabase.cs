@@ -36,7 +36,7 @@ public sealed class PostgresDatabase : IAsyncLifetime
     public async Task ResetAsync()
     {
         await using var db = CreateDb();
-        await db.Database.ExecuteSqlRawAsync("delete from connectors; delete from vault_secrets; delete from checkout_sessions; delete from cart_sessions; delete from agents; delete from signing_keys; delete from security_policies;");
+        await db.Database.ExecuteSqlRawAsync("delete from outbox_messages; delete from orders; delete from connectors; delete from vault_secrets; delete from checkout_sessions; delete from cart_sessions; delete from agents; delete from signing_keys; delete from security_policies;");
     }
 }
 

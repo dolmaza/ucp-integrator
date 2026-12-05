@@ -57,6 +57,18 @@ public sealed class CheckoutCompletionTests
     }
 
     [Fact]
+    public void Complete_AnnouncesTheOrderToFollow()
+    {
+        var session = Placed();
+        session.DequeueDomainEvents();
+
+        session.Complete(PaymentPath.CashOnDelivery, "cash_on_delivery", 3450, null, Now);
+
+        session.DequeueDomainEvents().OfType<CheckoutCompleted>().Should().ContainSingle().Which.Should().Be(new CheckoutCompleted(
+            session.Id, "101", "https://agent.example/profile", "GEL", 3450, "GE-101", "https://shop.test/orders/101", Now));
+    }
+
+    [Fact]
     public void AwaitPayment_EscalatesUntilThePlatformConfirmsIt()
     {
         var session = Placed();
