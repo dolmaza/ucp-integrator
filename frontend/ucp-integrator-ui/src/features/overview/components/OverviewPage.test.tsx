@@ -48,8 +48,10 @@ describe('OverviewPage', () => {
 
     expect(await screen.findByText('Not connected')).toBeInTheDocument()
     expect(screen.getByRole('table')).toHaveTextContent('Connect the store platform')
-    expect(screen.getAllByRole('row')).toHaveLength(6)
+    expect(screen.getAllByRole('row')).toHaveLength(8)
     expect(screen.getAllByRole('link', { name: 'Open Connector' })).toHaveLength(3)
+    expect(screen.getByRole('link', { name: 'Open Settings' })).toHaveAttribute('href', '/settings')
+    expect(screen.getByRole('link', { name: 'Open Fulfillment' })).toHaveAttribute('href', '/fulfillment')
   })
 
   it('shows the live connector version once one is published', async () => {

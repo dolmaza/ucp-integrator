@@ -124,7 +124,7 @@ export function KeyValueEditor({ label, hint, value, onChange, readOnly, keyLabe
     <fieldset className="flex min-w-0 flex-col gap-1.5">
       <legend className="mb-1.5 text-sm font-semibold">{label}</legend>
       {hint && <p className="-mt-1.5 mb-1 text-xs text-pretty text-ink-muted">{hint}</p>}
-      {rows.length === 0 && <p className="text-sm text-ink-muted">{t('connector.common.none')}</p>}
+      {rows.length === 0 && <p className="text-sm text-ink-muted">{t('fields.none')}</p>}
       {rows.map(([key, text], index) => (
         <div key={index} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] gap-1.5">
           <input
@@ -146,7 +146,7 @@ export function KeyValueEditor({ label, hint, value, onChange, readOnly, keyLabe
           {!readOnly && (
             <button
               type="button"
-              aria-label={t('connector.common.removeRow', { name: key || index + 1 })}
+              aria-label={t('fields.removeRow', { name: key || index + 1 })}
               onClick={() => commit(rows.filter((_, at) => at !== index))}
               className="grid size-11 place-items-center text-ink-muted hover:bg-paper hover:text-ink"
             >
@@ -162,7 +162,7 @@ export function KeyValueEditor({ label, hint, value, onChange, readOnly, keyLabe
           className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold underline decoration-rule hover:decoration-ink"
         >
           <Plus aria-hidden className="size-4" strokeWidth={2} />
-          {t('connector.common.addRow')}
+          {t('fields.addRow')}
         </button>
       )}
     </fieldset>

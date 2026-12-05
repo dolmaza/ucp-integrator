@@ -7,7 +7,7 @@ import { TextField } from '@/components/TextField'
 import { useDeleteSecret, useSecrets, useSetSecret } from '../../api/connectorQueries'
 import { actionErrorKey } from '../../model/errors'
 import { ConfirmButton } from '../parts/ConfirmButton'
-import { Sheet } from '../parts/Sheet'
+import { Sheet } from '@/components/Sheet'
 import { useWorkspace } from '../workspace'
 
 const secretName = /^[a-z0-9][a-z0-9._-]{0,63}$/

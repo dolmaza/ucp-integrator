@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/Button'
-import { Sheet } from '../parts/Sheet'
+import { Sheet } from '@/components/Sheet'
 import { useWorkspace } from '../workspace'
 import { VersionDiff } from './VersionDiff'
 

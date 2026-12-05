@@ -12,7 +12,7 @@ import {
   type SchemaNode,
 } from '../../model/mapping'
 import { JsonTree } from '../parts/JsonTree'
-import { Sheet } from '../parts/Sheet'
+import { Sheet } from '@/components/Sheet'
 import { sectionId } from './sections'
 
 type MappingEditorProps = {
