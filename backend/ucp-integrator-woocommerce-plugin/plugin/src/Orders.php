@@ -34,6 +34,23 @@ final class Orders {
 	private const CANCELLABLE = array( 'pending', 'on-hold', 'failed', 'checkout-draft', 'processing' );
 
 	/**
+	 * An agent may send a delivery address without a recipient's name (UCP destinations have none). WooCommerce
+	 * requires one, so the buyer's name from the billing address stands in: the buyer receives the parcel.
+	 */
+	private static function name_the_recipient(): void {
+		$customer = WC()->customer;
+		if ( null === $customer || ! WC()->cart->needs_shipping() ) {
+			return;
+		}
+
+		if ( '' === trim( $customer->get_shipping_first_name() . $customer->get_shipping_last_name() ) ) {
+			$customer->set_shipping_first_name( $customer->get_billing_first_name() );
+			$customer->set_shipping_last_name( $customer->get_billing_last_name() );
+			$customer->save();
+		}
+	}
+
+	/**
 	 * POST /orders, with the Store API cart's Cart-Token header: turns the cart into a pending order and holds its
 	 * stock until it is paid or cancelled (ADR-0005). The cart is left as it is.
 	 *
@@ -57,6 +74,7 @@ final class Orders {
 			return new WP_REST_Response( OrderView::of( $existing ), 200 );
 		}
 
+		self::name_the_recipient();
 		$controller = new OrderController();
 		$order      = null;
 		try {

@@ -21,6 +21,100 @@
         },
         "body": [
           {
+            "id": 38,
+            "name": "Sulguni 1 kg",
+            "slug": "sulguni-1-kg",
+            "parent": 0,
+            "type": "simple",
+            "variation": "",
+            "permalink": "http://localhost:8095/product/sulguni-1-kg/",
+            "sku": "SULGUNI-1KG",
+            "short_description": "",
+            "description": "",
+            "on_sale": false,
+            "prices": {
+              "price": "1800",
+              "regular_price": "1800",
+              "sale_price": "1800",
+              "price_range": null,
+              "currency_code": "GEL",
+              "currency_symbol": "₾",
+              "currency_minor_unit": 2,
+              "currency_decimal_separator": ".",
+              "currency_thousand_separator": ",",
+              "currency_prefix": "₾",
+              "currency_suffix": ""
+            },
+            "price_html": "<span class=\"woocommerce-Price-amount amount\"><span class=\"woocommerce-Price-currencySymbol\" dir=\"auto\">&#x20be;</span>18.00</span>",
+            "average_rating": "0",
+            "review_count": 0,
+            "images": [],
+            "categories": [],
+            "tags": [],
+            "brands": [],
+            "attributes": [],
+            "variations": [],
+            "grouped_products": [],
+            "has_options": false,
+            "is_purchasable": true,
+            "is_in_stock": false,
+            "is_on_backorder": false,
+            "low_stock_remaining": 0,
+            "stock_availability": {
+              "text": "Out of stock",
+              "class": "out-of-stock"
+            },
+            "sold_individually": false,
+            "weight": "",
+            "dimensions": {
+              "length": "",
+              "width": "",
+              "height": ""
+            },
+            "formatted_weight": "N/A",
+            "formatted_dimensions": "N/A",
+            "add_to_cart": {
+              "text": "Read more",
+              "description": "Read more about &ldquo;Sulguni 1 kg&rdquo;",
+              "url": "http://localhost:8095/product/sulguni-1-kg/",
+              "single_text": "Add to cart",
+              "minimum": 1,
+              "maximum": 9999,
+              "multiple_of": 1
+            },
+            "is_password_protected": false,
+            "extensions": {
+              "ucp-integrator": {
+                "title": "Sulguni 1 kg",
+                "description": null,
+                "variations": null
+              }
+            },
+            "_links": {
+              "self": [
+                {
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products/38",
+                  "targetHints": {
+                    "allow": [
+                      "GET"
+                    ]
+                  }
+                }
+              ],
+              "collection": [
+                {
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products"
+                }
+              ],
+              "related": [
+                {
+                  "embeddable": true,
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products?related=38&per_page=10"
+                }
+              ]
+            }
+          },
+          {
             "id": 13,
             "name": "Saperavi Wine",
             "slug": "saperavi-wine",
@@ -221,7 +315,7 @@
             "is_on_backorder": false,
             "low_stock_remaining": null,
             "stock_availability": {
-              "text": "189 in stock",
+              "text": "188 in stock",
               "class": "in-stock"
             },
             "sold_individually": false,
@@ -239,7 +333,7 @@
               "url": "/wp-json/wc/store/v1/products?page=1&#038;per_page=5&#038;add-to-cart=12",
               "single_text": "Add to cart",
               "minimum": 1,
-              "maximum": 187,
+              "maximum": 185,
               "multiple_of": 1
             },
             "is_password_protected": false,
@@ -315,7 +409,7 @@
             "is_on_backorder": false,
             "low_stock_remaining": null,
             "stock_availability": {
-              "text": "50 in stock",
+              "text": "45 in stock",
               "class": "in-stock"
             },
             "sold_individually": false,
@@ -333,7 +427,7 @@
               "url": "/wp-json/wc/store/v1/products?page=1&#038;per_page=5&#038;add-to-cart=11",
               "single_text": "Add to cart",
               "minimum": 1,
-              "maximum": 50,
+              "maximum": 44,
               "multiple_of": 1
             },
             "is_password_protected": false,
@@ -372,6 +466,19 @@
       },
       "output": {
         "items": [
+          {
+            "id": "38",
+            "title": "Sulguni 1 kg",
+            "price": {
+              "amountMinor": 1800,
+              "currency": "GEL"
+            },
+            "available": false,
+            "url": "http://localhost:8095/product/sulguni-1-kg/",
+            "imageUrls": [],
+            "sku": "SULGUNI-1KG",
+            "variants": []
+          },
           {
             "id": "13",
             "title": "Saperavi Wine",
@@ -440,13 +547,13 @@
       "operationKey": "catalog.lookup",
       "input": {
         "ids": [
-          "13"
+          "38"
         ]
       },
       "request": {
         "method": "GET",
         "path": "/wp-json/wc/store/v1/products",
-        "query": "include=13&per_page=100",
+        "query": "include=38&per_page=100",
         "body": null
       },
       "response": {
@@ -456,25 +563,22 @@
         },
         "body": [
           {
-            "id": 13,
-            "name": "Saperavi Wine",
-            "slug": "saperavi-wine",
+            "id": 38,
+            "name": "Sulguni 1 kg",
+            "slug": "sulguni-1-kg",
             "parent": 0,
-            "type": "variable",
+            "type": "simple",
             "variation": "",
-            "permalink": "http://localhost:8095/product/saperavi-wine/",
-            "sku": "SAPERAVI",
+            "permalink": "http://localhost:8095/product/sulguni-1-kg/",
+            "sku": "SULGUNI-1KG",
             "short_description": "",
             "description": "",
             "on_sale": false,
             "prices": {
-              "price": "3800",
-              "regular_price": "3800",
-              "sale_price": "3800",
-              "price_range": {
-                "min_amount": "3800",
-                "max_amount": "4500"
-              },
+              "price": "1800",
+              "regular_price": "1800",
+              "sale_price": "1800",
+              "price_range": null,
               "currency_code": "GEL",
               "currency_symbol": "₾",
               "currency_minor_unit": 2,
@@ -483,62 +587,24 @@
               "currency_prefix": "₾",
               "currency_suffix": ""
             },
-            "price_html": "<span class=\"woocommerce-Price-amount amount\" aria-hidden=\"true\"><span class=\"woocommerce-Price-currencySymbol\" dir=\"auto\">&#x20be;</span>38.00</span> <span aria-hidden=\"true\">&ndash;</span> <span class=\"woocommerce-Price-amount amount\" aria-hidden=\"true\"><span class=\"woocommerce-Price-currencySymbol\" dir=\"auto\">&#x20be;</span>45.00</span><span class=\"screen-reader-text\">Price range: &#x20be;38.00 through &#x20be;45.00</span>",
+            "price_html": "<span class=\"woocommerce-Price-amount amount\"><span class=\"woocommerce-Price-currencySymbol\" dir=\"auto\">&#x20be;</span>18.00</span>",
             "average_rating": "0",
             "review_count": 0,
             "images": [],
             "categories": [],
             "tags": [],
             "brands": [],
-            "attributes": [
-              {
-                "id": 0,
-                "name": "Vintage",
-                "taxonomy": null,
-                "has_variations": true,
-                "terms": [
-                  {
-                    "id": 0,
-                    "name": "2021",
-                    "slug": "2021"
-                  },
-                  {
-                    "id": 0,
-                    "name": "2022",
-                    "slug": "2022"
-                  }
-                ]
-              }
-            ],
-            "variations": [
-              {
-                "id": 14,
-                "attributes": [
-                  {
-                    "name": "Vintage",
-                    "value": "2021"
-                  }
-                ]
-              },
-              {
-                "id": 15,
-                "attributes": [
-                  {
-                    "name": "Vintage",
-                    "value": "2022"
-                  }
-                ]
-              }
-            ],
+            "attributes": [],
+            "variations": [],
             "grouped_products": [],
-            "has_options": true,
+            "has_options": false,
             "is_purchasable": true,
-            "is_in_stock": true,
+            "is_in_stock": false,
             "is_on_backorder": false,
-            "low_stock_remaining": null,
+            "low_stock_remaining": 0,
             "stock_availability": {
-              "text": "",
-              "class": "in-stock"
+              "text": "Out of stock",
+              "class": "out-of-stock"
             },
             "sold_individually": false,
             "weight": "",
@@ -550,9 +616,9 @@
             "formatted_weight": "N/A",
             "formatted_dimensions": "N/A",
             "add_to_cart": {
-              "text": "Select options",
-              "description": "Select options for &ldquo;Saperavi Wine&rdquo;",
-              "url": "http://localhost:8095/product/saperavi-wine/",
+              "text": "Read more",
+              "description": "Read more about &ldquo;Sulguni 1 kg&rdquo;",
+              "url": "http://localhost:8095/product/sulguni-1-kg/",
               "single_text": "Add to cart",
               "minimum": 1,
               "maximum": 9999,
@@ -561,40 +627,15 @@
             "is_password_protected": false,
             "extensions": {
               "ucp-integrator": {
-                "title": "Saperavi Wine",
+                "title": "Sulguni 1 kg",
                 "description": null,
-                "variations": [
-                  {
-                    "id": "14",
-                    "title": "2021",
-                    "sku": "SAPERAVI-2021",
-                    "price": {
-                      "amount_minor": 4500,
-                      "currency": "GEL"
-                    },
-                    "regular_price": null,
-                    "in_stock": true,
-                    "stock_quantity": 7
-                  },
-                  {
-                    "id": "15",
-                    "title": "2022",
-                    "sku": "SAPERAVI-2022",
-                    "price": {
-                      "amount_minor": 3800,
-                      "currency": "GEL"
-                    },
-                    "regular_price": null,
-                    "in_stock": true,
-                    "stock_quantity": 10
-                  }
-                ]
+                "variations": null
               }
             },
             "_links": {
               "self": [
                 {
-                  "href": "http://localhost:8095/wp-json/wc/store/v1/products/13",
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products/38",
                   "targetHints": {
                     "allow": [
                       "GET"
@@ -610,7 +651,7 @@
               "related": [
                 {
                   "embeddable": true,
-                  "href": "http://localhost:8095/wp-json/wc/store/v1/products?related=13&per_page=10"
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products?related=38&per_page=10"
                 }
               ]
             }
@@ -620,38 +661,17 @@
       "output": {
         "items": [
           {
-            "id": "13",
-            "title": "Saperavi Wine",
+            "id": "38",
+            "title": "Sulguni 1 kg",
             "price": {
-              "amountMinor": 3800,
+              "amountMinor": 1800,
               "currency": "GEL"
             },
-            "available": true,
-            "url": "http://localhost:8095/product/saperavi-wine/",
+            "available": false,
+            "url": "http://localhost:8095/product/sulguni-1-kg/",
             "imageUrls": [],
-            "sku": "SAPERAVI",
-            "variants": [
-              {
-                "id": "14",
-                "title": "2021",
-                "available": true,
-                "price": {
-                  "amountMinor": 4500,
-                  "currency": "GEL"
-                },
-                "sku": "SAPERAVI-2021"
-              },
-              {
-                "id": "15",
-                "title": "2022",
-                "available": true,
-                "price": {
-                  "amountMinor": 3800,
-                  "currency": "GEL"
-                },
-                "sku": "SAPERAVI-2022"
-              }
-            ]
+            "sku": "SULGUNI-1KG",
+            "variants": []
           }
         ]
       }
@@ -670,7 +690,7 @@
       "response": {
         "status": 200,
         "headers": {
-          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4"
+          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ"
         },
         "body": {
           "items": [],
@@ -742,13 +762,14 @@
               "personal_id": null,
               "passport_no": null,
               "district": null,
-              "landmark": null
+              "landmark": null,
+              "coupon_codes": []
             }
           }
         }
       },
       "output": {
-        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
         "currency": "GEL",
         "lines": [],
         "subtotal": {
@@ -777,7 +798,7 @@
     {
       "operationKey": "cart.setLines",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
         "lines": [
           {
             "productId": "13",
@@ -822,10 +843,10 @@
               "status": 200,
               "headers": {
                 "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796504088,
+                "Nonce-Timestamp": 1796505588,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
                 "Cart-Hash": "",
                 "Allow": "GET, POST, DELETE"
               }
@@ -1043,17 +1064,18 @@
                     "personal_id": null,
                     "passport_no": null,
                     "district": null,
-                    "landmark": null
+                    "landmark": null,
+                    "coupon_codes": []
                   }
                 }
               },
               "status": 201,
               "headers": {
                 "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796504088,
+                "Nonce-Timestamp": 1796505588,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
                 "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
                 "Allow": "POST"
               }
@@ -1271,17 +1293,18 @@
                     "personal_id": null,
                     "passport_no": null,
                     "district": null,
-                    "landmark": null
+                    "landmark": null,
+                    "coupon_codes": []
                   }
                 }
               },
               "status": 200,
               "headers": {
                 "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796504088,
+                "Nonce-Timestamp": 1796505588,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
                 "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
                 "Allow": "POST"
               }
@@ -1290,7 +1313,7 @@
         }
       },
       "output": {
-        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
         "currency": "GEL",
         "lines": [
           {
@@ -1336,7 +1359,7 @@
     {
       "operationKey": "cart.setBuyer",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
         "buyer": {
           "fullName": "Nino Beridze",
           "email": "nino@example.ge",
@@ -1593,17 +1616,18 @@
                     "personal_id": null,
                     "passport_no": null,
                     "district": null,
-                    "landmark": null
+                    "landmark": null,
+                    "coupon_codes": []
                   }
                 }
               },
               "status": 200,
               "headers": {
                 "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796504088,
+                "Nonce-Timestamp": 1796505589,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
                 "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
                 "Allow": "POST"
               }
@@ -1821,17 +1845,18 @@
                     "personal_id": null,
                     "passport_no": null,
                     "district": null,
-                    "landmark": null
+                    "landmark": null,
+                    "coupon_codes": []
                   }
                 }
               },
               "status": 200,
               "headers": {
                 "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796504088,
+                "Nonce-Timestamp": 1796505589,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
                 "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
                 "Allow": "POST"
               }
@@ -1840,7 +1865,7 @@
         }
       },
       "output": {
-        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
         "currency": "GEL",
         "lines": [
           {
@@ -1893,7 +1918,7 @@
     {
       "operationKey": "cart.setShippingAddress",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
         "address": {
           "fullName": "Nino Beridze",
           "phone": "+995555123456",
@@ -2166,17 +2191,18 @@
                     "personal_id": null,
                     "passport_no": null,
                     "district": null,
-                    "landmark": null
+                    "landmark": null,
+                    "coupon_codes": []
                   }
                 }
               },
               "status": 200,
               "headers": {
                 "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796504088,
+                "Nonce-Timestamp": 1796505589,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
                 "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
                 "Allow": "POST"
               }
@@ -2394,17 +2420,18 @@
                     "personal_id": null,
                     "passport_no": null,
                     "district": "Mtatsminda",
-                    "landmark": null
+                    "landmark": null,
+                    "coupon_codes": []
                   }
                 }
               },
               "status": 200,
               "headers": {
                 "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796504088,
+                "Nonce-Timestamp": 1796505589,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
                 "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
                 "Allow": "POST"
               }
@@ -2413,7 +2440,7 @@
         }
       },
       "output": {
-        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
         "currency": "GEL",
         "lines": [
           {
@@ -2478,7 +2505,7 @@
     {
       "operationKey": "fulfillment.getOptions",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4"
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ"
       },
       "request": {
         "method": "GET",
@@ -2489,7 +2516,7 @@
       "response": {
         "status": 200,
         "headers": {
-          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4"
+          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs"
         },
         "body": {
           "items": [
@@ -2703,7 +2730,8 @@
               "personal_id": null,
               "passport_no": null,
               "district": "Mtatsminda",
-              "landmark": null
+              "landmark": null,
+              "coupon_codes": []
             }
           }
         }
@@ -2734,7 +2762,7 @@
     {
       "operationKey": "cart.selectFulfillmentOption",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
         "optionId": "flat_rate:1"
       },
       "request": {
@@ -2749,7 +2777,7 @@
       "response": {
         "status": 200,
         "headers": {
-          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OX0.5jeJTY7v5zIZvzXeBzNEg5D1Sy8vKHjwhAdZiL66Unk"
+          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs"
         },
         "body": {
           "items": [
@@ -2963,13 +2991,14 @@
               "personal_id": null,
               "passport_no": null,
               "district": "Mtatsminda",
-              "landmark": null
+              "landmark": null,
+              "coupon_codes": []
             }
           }
         }
       },
       "output": {
-        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
         "currency": "GEL",
         "lines": [
           {
@@ -3034,7 +3063,7 @@
     {
       "operationKey": "cart.applyDiscountCodes",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
         "codes": [
           "WELCOME10"
         ]
@@ -3058,6 +3087,18 @@
             },
             {
               "method": "POST",
+              "path": "/wc/store/v1/cart/extensions",
+              "body": {
+                "namespace": "ucp-integrator",
+                "data": {
+                  "coupon_codes": [
+                    "WELCOME10"
+                  ]
+                }
+              }
+            },
+            {
+              "method": "POST",
               "path": "/wc/store/v1/cart/update-customer",
               "body": {}
             }
@@ -3074,10 +3115,10 @@
               "status": 200,
               "headers": {
                 "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796504089,
+                "Nonce-Timestamp": 1796505589,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OX0.5jeJTY7v5zIZvzXeBzNEg5D1Sy8vKHjwhAdZiL66Unk",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
                 "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
                 "Allow": "GET, POST, DELETE"
               }
@@ -3119,10 +3160,10 @@
               "status": 201,
               "headers": {
                 "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796504089,
+                "Nonce-Timestamp": 1796505589,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OX0.5jeJTY7v5zIZvzXeBzNEg5D1Sy8vKHjwhAdZiL66Unk",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
                 "Cart-Hash": "51b3ecc04bdf96d74ddfbc7227458ff5",
                 "Allow": "GET, POST, DELETE"
               }
@@ -3356,17 +3397,267 @@
                     "personal_id": null,
                     "passport_no": null,
                     "district": "Mtatsminda",
-                    "landmark": null
+                    "landmark": null,
+                    "coupon_codes": [
+                      "WELCOME10"
+                    ]
                   }
                 }
               },
               "status": 200,
               "headers": {
                 "Nonce": "c70dc6ee95",
-                "Nonce-Timestamp": 1796504089,
+                "Nonce-Timestamp": 1796505589,
                 "User-ID": 0,
                 "Cache-Control": "no-store",
-                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OX0.5jeJTY7v5zIZvzXeBzNEg5D1Sy8vKHjwhAdZiL66Unk",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
+                "Cart-Hash": "51b3ecc04bdf96d74ddfbc7227458ff5",
+                "Allow": "POST"
+              }
+            },
+            {
+              "body": {
+                "items": [
+                  {
+                    "key": "f64565e0d2cdad78d6e068eb31019e36",
+                    "parent_item_key": null,
+                    "id": 14,
+                    "type": "variation",
+                    "quantity": 1,
+                    "quantity_limits": {
+                      "minimum": 1,
+                      "maximum": 7,
+                      "multiple_of": 1,
+                      "editable": true
+                    },
+                    "name": "Saperavi Wine",
+                    "short_description": "",
+                    "description": "",
+                    "sku": "SAPERAVI-2021",
+                    "low_stock_remaining": null,
+                    "backorders_allowed": false,
+                    "show_backorder_badge": false,
+                    "sold_individually": false,
+                    "permalink": "http://localhost:8095/product/saperavi-wine/?attribute_vintage=2021",
+                    "images": [],
+                    "variation": [
+                      {
+                        "raw_attribute": "attribute_vintage",
+                        "attribute": "Vintage",
+                        "value": "2021"
+                      }
+                    ],
+                    "item_data": [],
+                    "prices": {
+                      "price": "4500",
+                      "regular_price": "4500",
+                      "sale_price": "4500",
+                      "price_range": null,
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": "",
+                      "raw_prices": {
+                        "precision": 6,
+                        "price": "45000000",
+                        "regular_price": "45000000",
+                        "sale_price": "45000000"
+                      }
+                    },
+                    "totals": {
+                      "line_subtotal": "4500",
+                      "line_subtotal_tax": "0",
+                      "line_total": "4050",
+                      "line_total_tax": "0",
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": ""
+                    },
+                    "catalog_visibility": "visible",
+                    "extensions": {
+                      "ucp-integrator": {
+                        "product_id": "13",
+                        "variation_id": "14",
+                        "title": "Saperavi Wine - 2021"
+                      }
+                    }
+                  }
+                ],
+                "coupons": [
+                  {
+                    "code": "welcome10",
+                    "discount_type": "percent",
+                    "totals": {
+                      "total_discount": "450",
+                      "total_discount_tax": "0",
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": ""
+                    }
+                  }
+                ],
+                "fees": [],
+                "totals": {
+                  "total_items": "4500",
+                  "total_items_tax": "0",
+                  "total_fees": "0",
+                  "total_fees_tax": "0",
+                  "total_discount": "450",
+                  "total_discount_tax": "0",
+                  "total_shipping": "500",
+                  "total_shipping_tax": "0",
+                  "total_price": "4550",
+                  "total_tax": "0",
+                  "tax_lines": [],
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                },
+                "shipping_address": {
+                  "first_name": "Nino",
+                  "last_name": "Beridze",
+                  "company": "",
+                  "address_1": "12 Rustaveli Ave",
+                  "address_2": "",
+                  "city": "Tbilisi",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "phone": "+995555123456"
+                },
+                "billing_address": {
+                  "first_name": "Nino",
+                  "last_name": "Beridze",
+                  "company": "",
+                  "address_1": "12 Rustaveli Ave",
+                  "address_2": "",
+                  "city": "Tbilisi",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "email": "nino@example.ge",
+                  "phone": "+995555123456"
+                },
+                "needs_payment": true,
+                "needs_shipping": true,
+                "payment_requirements": [
+                  "products"
+                ],
+                "has_calculated_shipping": true,
+                "shipping_rates": [
+                  {
+                    "package_id": 0,
+                    "name": "Shipment",
+                    "destination": {
+                      "address_1": "12 Rustaveli Ave",
+                      "address_2": "",
+                      "city": "Tbilisi",
+                      "state": "",
+                      "postcode": "",
+                      "country": "GE"
+                    },
+                    "items": [
+                      {
+                        "key": "f64565e0d2cdad78d6e068eb31019e36",
+                        "name": "Saperavi Wine - 2021",
+                        "quantity": 1
+                      }
+                    ],
+                    "shipping_rates": [
+                      {
+                        "rate_id": "flat_rate:1",
+                        "name": "Courier",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "500",
+                        "taxes": "0",
+                        "instance_id": 1,
+                        "method_id": "flat_rate",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": true,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      },
+                      {
+                        "rate_id": "local_pickup:2",
+                        "name": "Pickup in Tbilisi",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "0",
+                        "taxes": "0",
+                        "instance_id": 2,
+                        "method_id": "local_pickup",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": false,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      }
+                    ]
+                  }
+                ],
+                "items_count": 1,
+                "items_weight": 0,
+                "cross_sells": [],
+                "errors": [],
+                "payment_methods": [
+                  "cheque",
+                  "cod",
+                  "ucp_test_card"
+                ],
+                "extensions": {
+                  "ucp-integrator": {
+                    "personal_id": null,
+                    "passport_no": null,
+                    "district": "Mtatsminda",
+                    "landmark": null,
+                    "coupon_codes": [
+                      "WELCOME10"
+                    ]
+                  }
+                }
+              },
+              "status": 200,
+              "headers": {
+                "Nonce": "c70dc6ee95",
+                "Nonce-Timestamp": 1796505589,
+                "User-ID": 0,
+                "Cache-Control": "no-store",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs",
                 "Cart-Hash": "51b3ecc04bdf96d74ddfbc7227458ff5",
                 "Allow": "POST"
               }
@@ -3375,7 +3666,7 @@
         }
       },
       "output": {
-        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
         "currency": "GEL",
         "lines": [
           {
@@ -3416,7 +3707,7 @@
         },
         "discounts": [
           {
-            "code": "welcome10",
+            "code": "WELCOME10",
             "amount": {
               "amountMinor": 450,
               "currency": "GEL"
@@ -3448,7 +3739,7 @@
     {
       "operationKey": "cart.get",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4"
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ"
       },
       "request": {
         "method": "GET",
@@ -3459,7 +3750,7 @@
       "response": {
         "status": 200,
         "headers": {
-          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OX0.5jeJTY7v5zIZvzXeBzNEg5D1Sy8vKHjwhAdZiL66Unk"
+          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OX0.hrlH04rdcAF-wlaJiVp3l9NZNuCvGYWkgHrjS_dZcxs"
         },
         "body": {
           "items": [
@@ -3689,13 +3980,16 @@
               "personal_id": null,
               "passport_no": null,
               "district": "Mtatsminda",
-              "landmark": null
+              "landmark": null,
+              "coupon_codes": [
+                "WELCOME10"
+              ]
             }
           }
         }
       },
       "output": {
-        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ",
         "currency": "GEL",
         "lines": [
           {
@@ -3736,7 +4030,7 @@
         },
         "discounts": [
           {
-            "code": "welcome10",
+            "code": "WELCOME10",
             "amount": {
               "amountMinor": 450,
               "currency": "GEL"
@@ -3768,7 +4062,7 @@
     {
       "operationKey": "order.placePending",
       "input": {
-        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4"
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF8wOGU4NWIzOTY4Zjk5MDU1MTBlOTQ0Y2JjN2Q1YjciLCJleHAiOjE3OTY2NzgzODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNTU4OH0.6zBPCB4arZp1NNhTDHY4CTznuX4LZRb0MXsKqEjhayQ"
       },
       "request": {
         "method": "POST",
@@ -3780,8 +4074,8 @@
         "status": 201,
         "headers": {},
         "body": {
-          "id": "36",
-          "number": "36",
+          "id": "72",
+          "number": "72",
           "status": "pending",
           "paid": false,
           "payment_method": "",
@@ -3791,36 +4085,36 @@
             "currency": "GEL"
           },
           "customer_id": null,
-          "created_at": "2026-12-05T20:54:49+00:00",
-          "modified_at": "2026-12-05T20:54:49+00:00",
-          "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp",
-          "payment_url": "http://localhost:8095/checkout/order-pay/36/?pay_for_order=true&key=wc_order_8690b3eo3Dczp",
+          "created_at": "2026-12-05T21:19:49+00:00",
+          "modified_at": "2026-12-05T21:19:49+00:00",
+          "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk",
+          "payment_url": "http://localhost:8095/checkout/order-pay/72/?pay_for_order=true&key=wc_order_r2xC28T05fSCk",
           "shipment": null
         }
       },
       "output": {
-        "ref": "36",
+        "ref": "72",
         "status": "pending",
         "total": {
           "amountMinor": 4550,
           "currency": "GEL"
         },
-        "number": "36",
-        "createdAt": "2026-12-05T20:54:49+00:00",
-        "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp"
+        "number": "72",
+        "createdAt": "2026-12-05T21:19:49+00:00",
+        "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk"
       }
     },
     {
       "operationKey": "payment.pay",
       "input": {
-        "orderRef": "36",
+        "orderRef": "72",
         "instrument": {
           "type": "cashOnDelivery"
         }
       },
       "request": {
         "method": "POST",
-        "path": "/wp-json/ucp-integrator/v1/orders/36/pay",
+        "path": "/wp-json/ucp-integrator/v1/orders/72/pay",
         "query": "",
         "body": {
           "type": "cashOnDelivery",
@@ -3838,8 +4132,8 @@
           "message": null,
           "transaction_id": null,
           "order": {
-            "id": "36",
-            "number": "36",
+            "id": "72",
+            "number": "72",
             "status": "processing",
             "paid": false,
             "payment_method": "cod",
@@ -3849,9 +4143,9 @@
               "currency": "GEL"
             },
             "customer_id": null,
-            "created_at": "2026-12-05T20:54:49+00:00",
-            "modified_at": "2026-12-05T20:54:50+00:00",
-            "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp",
+            "created_at": "2026-12-05T21:19:49+00:00",
+            "modified_at": "2026-12-05T21:19:50+00:00",
+            "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk",
             "payment_url": null,
             "shipment": null
           }
@@ -3954,12 +4248,12 @@
     {
       "operationKey": "payment.payWithSavedToken",
       "input": {
-        "orderRef": "36",
+        "orderRef": "72",
         "tokenRef": "1"
       },
       "request": {
         "method": "POST",
-        "path": "/wp-json/ucp-integrator/v1/orders/36/pay-with-token",
+        "path": "/wp-json/ucp-integrator/v1/orders/72/pay-with-token",
         "query": "",
         "body": {
           "token_id": "1"
@@ -3974,8 +4268,8 @@
           "message": null,
           "transaction_id": null,
           "order": {
-            "id": "36",
-            "number": "36",
+            "id": "72",
+            "number": "72",
             "status": "processing",
             "paid": false,
             "payment_method": "cod",
@@ -3985,9 +4279,9 @@
               "currency": "GEL"
             },
             "customer_id": null,
-            "created_at": "2026-12-05T20:54:49+00:00",
-            "modified_at": "2026-12-05T20:54:50+00:00",
-            "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp",
+            "created_at": "2026-12-05T21:19:49+00:00",
+            "modified_at": "2026-12-05T21:19:50+00:00",
+            "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk",
             "payment_url": null,
             "shipment": null
           }
@@ -4000,11 +4294,11 @@
     {
       "operationKey": "order.get",
       "input": {
-        "orderRef": "36"
+        "orderRef": "72"
       },
       "request": {
         "method": "GET",
-        "path": "/wp-json/ucp-integrator/v1/orders/36",
+        "path": "/wp-json/ucp-integrator/v1/orders/72",
         "query": "",
         "body": null
       },
@@ -4012,8 +4306,8 @@
         "status": 200,
         "headers": {},
         "body": {
-          "id": "36",
-          "number": "36",
+          "id": "72",
+          "number": "72",
           "status": "processing",
           "paid": false,
           "payment_method": "cod",
@@ -4023,23 +4317,23 @@
             "currency": "GEL"
           },
           "customer_id": null,
-          "created_at": "2026-12-05T20:54:49+00:00",
-          "modified_at": "2026-12-05T20:54:50+00:00",
-          "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp",
+          "created_at": "2026-12-05T21:19:49+00:00",
+          "modified_at": "2026-12-05T21:19:50+00:00",
+          "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk",
           "payment_url": null,
           "shipment": null
         }
       },
       "output": {
-        "ref": "36",
+        "ref": "72",
         "status": "processing",
         "total": {
           "amountMinor": 4550,
           "currency": "GEL"
         },
-        "number": "36",
-        "createdAt": "2026-12-05T20:54:49+00:00",
-        "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp"
+        "number": "72",
+        "createdAt": "2026-12-05T21:19:49+00:00",
+        "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk"
       }
     },
     {
@@ -4178,13 +4472,13 @@
               "changed_at": "2026-12-05T20:46:58+00:00"
             },
             {
-              "order_id": "26",
-              "status": "processing",
+              "order_id": "27",
+              "status": "cancelled",
               "changed_at": "2026-12-05T20:47:00+00:00"
             },
             {
-              "order_id": "27",
-              "status": "cancelled",
+              "order_id": "26",
+              "status": "processing",
               "changed_at": "2026-12-05T20:47:00+00:00"
             },
             {
@@ -4229,11 +4523,61 @@
             },
             {
               "order_id": "36",
+              "status": "cancelled",
+              "changed_at": "2026-12-05T20:54:51+00:00"
+            },
+            {
+              "order_id": "39",
+              "status": "cancelled",
+              "changed_at": "2026-12-05T21:10:30+00:00"
+            },
+            {
+              "order_id": "63",
+              "status": "pending",
+              "changed_at": "2026-12-05T21:16:52+00:00"
+            },
+            {
+              "order_id": "65",
               "status": "processing",
-              "changed_at": "2026-12-05T20:54:50+00:00"
+              "changed_at": "2026-12-05T21:17:49+00:00"
+            },
+            {
+              "order_id": "66",
+              "status": "processing",
+              "changed_at": "2026-12-05T21:18:00+00:00"
+            },
+            {
+              "order_id": "67",
+              "status": "processing",
+              "changed_at": "2026-12-05T21:18:04+00:00"
+            },
+            {
+              "order_id": "68",
+              "status": "processing",
+              "changed_at": "2026-12-05T21:18:08+00:00"
+            },
+            {
+              "order_id": "69",
+              "status": "processing",
+              "changed_at": "2026-12-05T21:18:18+00:00"
+            },
+            {
+              "order_id": "70",
+              "status": "pending",
+              "changed_at": "2026-12-05T21:19:47+00:00"
+            },
+            {
+              "order_id": "71",
+              "status": "processing",
+              "changed_at": "2026-12-05T21:19:48+00:00"
+            },
+            {
+              "order_id": "72",
+              "status": "processing",
+              "changed_at": "2026-12-05T21:19:50+00:00"
             }
           ],
-          "next_cursor": "1796504090"
+          "next_cursor": "1796505590"
         }
       },
       "output": {
@@ -4274,13 +4618,13 @@
             "changedAt": "2026-12-05T20:46:58+00:00"
           },
           {
-            "orderRef": "26",
-            "status": "processing",
+            "orderRef": "27",
+            "status": "cancelled",
             "changedAt": "2026-12-05T20:47:00+00:00"
           },
           {
-            "orderRef": "27",
-            "status": "cancelled",
+            "orderRef": "26",
+            "status": "processing",
             "changedAt": "2026-12-05T20:47:00+00:00"
           },
           {
@@ -4325,21 +4669,71 @@
           },
           {
             "orderRef": "36",
+            "status": "cancelled",
+            "changedAt": "2026-12-05T20:54:51+00:00"
+          },
+          {
+            "orderRef": "39",
+            "status": "cancelled",
+            "changedAt": "2026-12-05T21:10:30+00:00"
+          },
+          {
+            "orderRef": "63",
+            "status": "pending",
+            "changedAt": "2026-12-05T21:16:52+00:00"
+          },
+          {
+            "orderRef": "65",
             "status": "processing",
-            "changedAt": "2026-12-05T20:54:50+00:00"
+            "changedAt": "2026-12-05T21:17:49+00:00"
+          },
+          {
+            "orderRef": "66",
+            "status": "processing",
+            "changedAt": "2026-12-05T21:18:00+00:00"
+          },
+          {
+            "orderRef": "67",
+            "status": "processing",
+            "changedAt": "2026-12-05T21:18:04+00:00"
+          },
+          {
+            "orderRef": "68",
+            "status": "processing",
+            "changedAt": "2026-12-05T21:18:08+00:00"
+          },
+          {
+            "orderRef": "69",
+            "status": "processing",
+            "changedAt": "2026-12-05T21:18:18+00:00"
+          },
+          {
+            "orderRef": "70",
+            "status": "pending",
+            "changedAt": "2026-12-05T21:19:47+00:00"
+          },
+          {
+            "orderRef": "71",
+            "status": "processing",
+            "changedAt": "2026-12-05T21:19:48+00:00"
+          },
+          {
+            "orderRef": "72",
+            "status": "processing",
+            "changedAt": "2026-12-05T21:19:50+00:00"
           }
         ],
-        "nextCursor": "1796504090"
+        "nextCursor": "1796505590"
       }
     },
     {
       "operationKey": "order.cancel",
       "input": {
-        "orderRef": "36"
+        "orderRef": "72"
       },
       "request": {
         "method": "POST",
-        "path": "/wp-json/ucp-integrator/v1/orders/36/cancel",
+        "path": "/wp-json/ucp-integrator/v1/orders/72/cancel",
         "query": "",
         "body": {}
       },
@@ -4347,8 +4741,8 @@
         "status": 200,
         "headers": {},
         "body": {
-          "id": "36",
-          "number": "36",
+          "id": "72",
+          "number": "72",
           "status": "cancelled",
           "paid": false,
           "payment_method": "cod",
@@ -4358,23 +4752,23 @@
             "currency": "GEL"
           },
           "customer_id": null,
-          "created_at": "2026-12-05T20:54:49+00:00",
-          "modified_at": "2026-12-05T20:54:51+00:00",
-          "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp",
+          "created_at": "2026-12-05T21:19:49+00:00",
+          "modified_at": "2026-12-05T21:19:51+00:00",
+          "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk",
           "payment_url": null,
           "shipment": null
         }
       },
       "output": {
-        "ref": "36",
+        "ref": "72",
         "status": "cancelled",
         "total": {
           "amountMinor": 4550,
           "currency": "GEL"
         },
-        "number": "36",
-        "createdAt": "2026-12-05T20:54:49+00:00",
-        "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp"
+        "number": "72",
+        "createdAt": "2026-12-05T21:19:49+00:00",
+        "url": "http://localhost:8095/checkout/order-received/72/?key=wc_order_r2xC28T05fSCk"
       }
     }
   ]

@@ -453,7 +453,8 @@
               "items": {
                 "fields": {
                   "code": {
-                    "path": "$.code"
+                    "path": "$.code",
+                    "template": "{{ c = root.responses ? (root.responses | array.last).body : root; x = c.extensions['ucp-integrator']; s = value }}{{ if x && x.coupon_codes }}{{ for k in x.coupon_codes }}{{ if (k | string.downcase) == (value | string.downcase) }}{{ s = k; break }}{{ end }}{{ end }}{{ end }}{{ s | object.to_json }}"
                   },
                   "amount": {
                     "fields": {
@@ -665,7 +666,8 @@
               "items": {
                 "fields": {
                   "code": {
-                    "path": "$.code"
+                    "path": "$.code",
+                    "template": "{{ c = root.responses ? (root.responses | array.last).body : root; x = c.extensions['ucp-integrator']; s = value }}{{ if x && x.coupon_codes }}{{ for k in x.coupon_codes }}{{ if (k | string.downcase) == (value | string.downcase) }}{{ s = k; break }}{{ end }}{{ end }}{{ end }}{{ s | object.to_json }}"
                   },
                   "amount": {
                     "fields": {
@@ -878,7 +880,8 @@
               "items": {
                 "fields": {
                   "code": {
-                    "path": "$.code"
+                    "path": "$.code",
+                    "template": "{{ c = root.responses ? (root.responses | array.last).body : root; x = c.extensions['ucp-integrator']; s = value }}{{ if x && x.coupon_codes }}{{ for k in x.coupon_codes }}{{ if (k | string.downcase) == (value | string.downcase) }}{{ s = k; break }}{{ end }}{{ end }}{{ end }}{{ s | object.to_json }}"
                   },
                   "amount": {
                     "fields": {
@@ -1110,7 +1113,8 @@
               "items": {
                 "fields": {
                   "code": {
-                    "path": "$.code"
+                    "path": "$.code",
+                    "template": "{{ c = root.responses ? (root.responses | array.last).body : root; x = c.extensions['ucp-integrator']; s = value }}{{ if x && x.coupon_codes }}{{ for k in x.coupon_codes }}{{ if (k | string.downcase) == (value | string.downcase) }}{{ s = k; break }}{{ end }}{{ end }}{{ end }}{{ s | object.to_json }}"
                   },
                   "amount": {
                     "fields": {
@@ -1342,7 +1346,8 @@
               "items": {
                 "fields": {
                   "code": {
-                    "path": "$.code"
+                    "path": "$.code",
+                    "template": "{{ c = root.responses ? (root.responses | array.last).body : root; x = c.extensions['ucp-integrator']; s = value }}{{ if x && x.coupon_codes }}{{ for k in x.coupon_codes }}{{ if (k | string.downcase) == (value | string.downcase) }}{{ s = k; break }}{{ end }}{{ end }}{{ end }}{{ s | object.to_json }}"
                   },
                   "amount": {
                     "fields": {
@@ -1677,7 +1682,8 @@
               "items": {
                 "fields": {
                   "code": {
-                    "path": "$.code"
+                    "path": "$.code",
+                    "template": "{{ c = root.responses ? (root.responses | array.last).body : root; x = c.extensions['ucp-integrator']; s = value }}{{ if x && x.coupon_codes }}{{ for k in x.coupon_codes }}{{ if (k | string.downcase) == (value | string.downcase) }}{{ s = k; break }}{{ end }}{{ end }}{{ end }}{{ s | object.to_json }}"
                   },
                   "amount": {
                     "fields": {
@@ -1891,7 +1897,8 @@
               "items": {
                 "fields": {
                   "code": {
-                    "path": "$.code"
+                    "path": "$.code",
+                    "template": "{{ c = root.responses ? (root.responses | array.last).body : root; x = c.extensions['ucp-integrator']; s = value }}{{ if x && x.coupon_codes }}{{ for k in x.coupon_codes }}{{ if (k | string.downcase) == (value | string.downcase) }}{{ s = k; break }}{{ end }}{{ end }}{{ end }}{{ s | object.to_json }}"
                   },
                   "amount": {
                     "fields": {
@@ -2000,7 +2007,7 @@
             "code": "unavailable"
           }
         ],
-        "body": "{ \"requests\": [ { \"method\": \"DELETE\", \"path\": \"/wc/store/v1/cart/coupons\" }, {{ for code in input.codes }}{ \"method\": \"POST\", \"path\": \"/wc/store/v1/cart/coupons\", \"body\": { \"code\": {{ code | object.to_json }} } }, {{ end }}{ \"method\": \"POST\", \"path\": \"/wc/store/v1/cart/update-customer\", \"body\": {} } ] }"
+        "body": "{ \"requests\": [ { \"method\": \"DELETE\", \"path\": \"/wc/store/v1/cart/coupons\" }, {{ for code in input.codes }}{ \"method\": \"POST\", \"path\": \"/wc/store/v1/cart/coupons\", \"body\": { \"code\": {{ code | object.to_json }} } }, {{ end }}{ \"method\": \"POST\", \"path\": \"/wc/store/v1/cart/extensions\", \"body\": { \"namespace\": \"ucp-integrator\", \"data\": { \"coupon_codes\": {{ input.codes | object.to_json }} } } }, { \"method\": \"POST\", \"path\": \"/wc/store/v1/cart/update-customer\", \"body\": {} } ] }"
       },
       "order.placePending": {
         "method": "POST",

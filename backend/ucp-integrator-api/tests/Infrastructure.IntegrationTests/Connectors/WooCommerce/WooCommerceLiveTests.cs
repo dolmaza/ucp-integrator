@@ -86,6 +86,22 @@ public sealed class WooCommerceLiveTests : IDisposable
     }
 
     [LiveWooCommerceFact]
+    public async Task ApplyDiscountCodes_ReportsTheCodeAsTheAgentSpelledIt()
+    {
+        var cart = await CartWithOneLineAsync();
+
+        var applied = await ExecuteAsync(OperationKeys.CartApplyDiscountCodes, new JsonObject
+        {
+            ["cartRef"] = cart,
+            ["codes"] = new JsonArray("Welcome10"),
+        });
+        var read = await ExecuteAsync(OperationKeys.CartGet, new JsonObject { ["cartRef"] = cart });
+
+        applied.Output!["discounts"]![0]!["code"]!.GetValue<string>().Should().Be("Welcome10", "WooCommerce stores welcome10");
+        read.Output!["discounts"]![0]!["code"]!.GetValue<string>().Should().Be("Welcome10");
+    }
+
+    [LiveWooCommerceFact]
     public async Task CartGet_ExpiredToken_IsNotFound_InsteadOfAnEmptyCart()
     {
         var execution = await ExecuteAsync(OperationKeys.CartGet, new JsonObject { ["cartRef"] = "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoidF94In0.bm90LXZhbGlk" });

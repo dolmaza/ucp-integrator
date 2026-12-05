@@ -21,7 +21,9 @@ use WC_Product_Variation;
  * - cart items: the parent product id of a variation (the Store API gives only the variation's id);
  * - cart: the buyer's personal ID or passport number and the shipping address's district and landmark, which
  *   Georgian deliveries rely on and WooCommerce has no fields for. They are set through the Store API's
- *   POST /cart/extensions with namespace "ucp-integrator", kept in the cart session, and copied to the order.
+ *   POST /cart/extensions with namespace "ucp-integrator", kept in the cart session, and copied to the order;
+ * - cart: the discount codes as the agent spelled them. WooCommerce lower-cases coupon codes, and an agent expects
+ *   back the code it applied ("WELCOME10", not "welcome10"); the connector maps applied coupons through this list.
  *
  * Nothing here is private: product data is public, and the cart data belongs to whoever holds the cart token.
  */
@@ -38,6 +40,10 @@ final class StoreApiExtension {
 		'district'    => 100,
 		'landmark'    => 200,
 	);
+
+	/** At most this many codes, each at most this long, are remembered. */
+	private const MAX_CODES = 25;
+	private const MAX_CODE_LENGTH = 100;
 
 	/**
 	 * Hooks the extension once WooCommerce's blocks code (the Store API) has loaded.
@@ -144,6 +150,13 @@ final class StoreApiExtension {
 						'readonly' => true,
 					),
 					self::EXTRA_FIELDS
+				) + array(
+					'coupon_codes' => array(
+						'description' => 'Discount codes as the agent spelled them.',
+						'type'        => 'array',
+						'items'       => array( 'type' => 'string' ),
+						'readonly'    => true,
+					),
 				),
 				'schema_type'     => ARRAY_A,
 			)
@@ -229,13 +242,22 @@ final class StoreApiExtension {
 			$extras[ $field ] = '' === $value ? null : mb_substr( $value, 0, $max );
 		}
 
+		if ( array_key_exists( 'coupon_codes', $data ) ) {
+			$codes                  = is_array( $data['coupon_codes'] ) ? $data['coupon_codes'] : array();
+			$extras['coupon_codes'] = array_slice(
+				array_values( array_filter( array_map( static fn( $code ) => mb_substr( sanitize_text_field( (string) $code ), 0, self::MAX_CODE_LENGTH ), $codes ), static fn( $code ) => '' !== $code ) ),
+				0,
+				self::MAX_CODES
+			);
+		}
+
 		WC()->session->set( self::SESSION_KEY, $extras );
 	}
 
 	/**
 	 * The extra fields stored in the cart session.
 	 *
-	 * @return array<string,?string>
+	 * @return array<string,mixed>
 	 */
 	public static function extras(): array {
 		$stored = null !== WC()->session ? WC()->session->get( self::SESSION_KEY, array() ) : array();
@@ -243,6 +265,7 @@ final class StoreApiExtension {
 		foreach ( array_keys( self::EXTRA_FIELDS ) as $field ) {
 			$extras[ $field ] = is_array( $stored ) && isset( $stored[ $field ] ) && '' !== $stored[ $field ] ? (string) $stored[ $field ] : null;
 		}
+		$extras['coupon_codes'] = is_array( $stored ) && isset( $stored['coupon_codes'] ) && is_array( $stored['coupon_codes'] ) ? array_values( $stored['coupon_codes'] ) : array();
 
 		return $extras;
 	}
