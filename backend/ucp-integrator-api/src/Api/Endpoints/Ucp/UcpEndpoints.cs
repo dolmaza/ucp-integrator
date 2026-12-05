@@ -14,10 +14,12 @@ using UcpIntegrator.Application.Checkout.Commands.ReturnFromPayment;
 using UcpIntegrator.Application.Checkout.Commands.CreateCheckout;
 using UcpIntegrator.Application.Checkout.Commands.UpdateCheckout;
 using UcpIntegrator.Application.Checkout.Queries.GetCheckout;
+using UcpIntegrator.Application.Orders.Queries.GetOrder;
 using UcpIntegrator.Application.Ucp;
 using UcpIntegrator.Application.Ucp.Models.Cart;
 using UcpIntegrator.Application.Ucp.Models.Catalog;
 using UcpIntegrator.Application.Ucp.Models.Checkout;
+using UcpIntegrator.Application.Ucp.Models.Order;
 using UcpIntegrator.Application.Ucp.Profile;
 using C = UcpIntegrator.Application.Ucp.UcpProtocol.Capabilities;
 
@@ -35,6 +37,7 @@ internal sealed class UcpEndpoints : IEndpointGroup
     private static readonly UcpRoute CartWrite = new(C.Cart, Idempotent: true);
     private static readonly UcpRoute CheckoutRead = new(C.Checkout, Idempotent: false);
     private static readonly UcpRoute CheckoutWrite = new(C.Checkout, Idempotent: true);
+    private static readonly UcpRoute OrderRead = new(C.Order, Idempotent: false);
 
     public void Map(IEndpointRouteBuilder app)
     {
@@ -84,10 +87,13 @@ internal sealed class UcpEndpoints : IEndpointGroup
                 http, CheckoutWrite, (s, body, ct) => handler.HandleAsync(new(s, id, body, PaymentReturnUrl(http, options.Value, id)), ct)));
         ucp.MapPost(checkouts + "/{id}/cancel", (string id, HttpContext http, UcpPipeline pipeline, ICommandHandler<CancelCheckoutCommand, UcpOutcome<CheckoutResponse>> handler) =>
             pipeline.RunAsync<CheckoutResponse>(http, CheckoutWrite, (s, _, ct) => handler.HandleAsync(new(s, id), ct)));
+
+        ucp.MapGet("/orders/{id}", (string id, HttpContext http, UcpPipeline pipeline, IQueryHandler<GetOrderQuery, UcpOutcome<OrderResponse>> handler) =>
+            pipeline.RunAsync<OrderResponse>(http, OrderRead, (s, _, ct) => handler.HandleAsync(new(s, id), ct)));
     }
 
     /// <summary>The buyer's way back from a platform payment page; public, as a browser follows it.</summary>
-    public const string PaymentReturnPath = "/payments/return";
+    public const string PaymentReturnPath = GatewayRoutes.PaymentReturnPath;
 
     private static string PaymentReturnUrl(HttpContext http, UcpOptions options, string id)
     {

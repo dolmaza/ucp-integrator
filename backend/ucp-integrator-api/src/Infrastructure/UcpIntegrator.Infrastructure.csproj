@@ -9,6 +9,7 @@
     <PackageReference Include="Dapper" />
     <PackageReference Include="EFCore.NamingConventions" />
     <PackageReference Include="JsonPath.Net" />
+    <PackageReference Include="RabbitMQ.Client" />
     <PackageReference Include="Scriban" />
     <PackageReference Include="StackExchange.Redis" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />

@@ -161,14 +161,20 @@ internal sealed partial class CheckoutWorkflow(
             return Result.Success();
         }
 
-        return order.Value.Status switch
-        {
-            OrderStatus.Paid or OrderStatus.Processing or OrderStatus.Shipped or OrderStatus.Completed =>
-                session.ConfirmPayment(order.Value.Total.AmountMinor, Now),
-            OrderStatus.Cancelled or OrderStatus.Failed or OrderStatus.Refunded => session.Cancel(Now),
-            _ => Result.Success(),
-        };
+        return ApplyPaymentStatus(session, order.Value);
     }
+
+    /// <summary>Settles a session waiting for payment from the order as the platform reports it.</summary>
+    public Result ApplyPaymentStatus(CheckoutSession session, CanonicalOrder order) =>
+        !session.IsAwaitingPayment
+            ? Result.Success()
+            : order.Status switch
+            {
+                OrderStatus.Paid or OrderStatus.Processing or OrderStatus.Shipped or OrderStatus.Completed =>
+                    session.ConfirmPayment(order.Total.AmountMinor, Now),
+                OrderStatus.Cancelled or OrderStatus.Failed or OrderStatus.Refunded => session.Cancel(Now),
+                _ => Result.Success(),
+            };
 
     public void Snapshot(CheckoutState state) => snapshots.Add(state.Session.Id, new OrderSnapshot(state.Cart, state.Options));
 

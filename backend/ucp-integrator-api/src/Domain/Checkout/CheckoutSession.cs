@@ -326,6 +326,7 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
         PaymentUrl = null;
         CompletedAt = now;
         Touch(now);
+        Raise(new CheckoutCompleted(Id, PlatformOrderRef!, AgentProfileUrl, Currency, amountMinor, OrderLabel, OrderUrl, now));
         return Result.Success();
     }
 

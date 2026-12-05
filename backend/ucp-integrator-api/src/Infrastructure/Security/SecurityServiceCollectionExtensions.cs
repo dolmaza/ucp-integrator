@@ -37,10 +37,6 @@ internal static class SecurityServiceCollectionExtensions
         services.AddScoped<IAgentReadService, AgentReadService>();
         services.AddSingleton<IAgentDirectory, AgentDirectory>();
         services.AddSingleton<IAgentRateLimiter, RedisAgentRateLimiter>();
-
-        // After DatabaseInitializer, which AddInfrastructure registers first: the key needs the migrated schema.
-        services.AddHostedService<SigningKeyBootstrapper>();
-        services.AddHostedService<RetentionPurgeService>();
         return services;
     }
 }

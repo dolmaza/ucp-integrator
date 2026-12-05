@@ -4,6 +4,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using UcpIntegrator.Api.Middleware;
 using UcpIntegrator.Api.OpenApi;
 using UcpIntegrator.Api.Ucp;
+using UcpIntegrator.Infrastructure;
 
 namespace UcpIntegrator.Api.Extensions;
 
@@ -41,6 +42,7 @@ public static class PresentationExtensions
             .AllowCredentials()));
 
         return services
+            .AddApiStartupTasks()
             .AddAdminAuthorization(configuration)
             .AddEndpointGroups();
     }

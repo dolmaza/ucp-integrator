@@ -73,6 +73,7 @@ internal static class Views
         o.CreatedAt,
         o.PaymentMethod,
         o.TransactionId,
+        o.Shipment,
         Items = o.Items.Select(i => new { i.ProductId, i.Quantity }),
     };
 

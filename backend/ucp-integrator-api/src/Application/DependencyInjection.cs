@@ -15,10 +15,12 @@ using UcpIntegrator.Application.Connectors.Testing;
 using UcpIntegrator.Application.Ap2;
 using UcpIntegrator.Application.Payments;
 using UcpIntegrator.Application.SigningKeys;
+using UcpIntegrator.Application.Orders;
 using UcpIntegrator.Application.Store;
 using UcpIntegrator.Application.Ucp.Negotiation;
 using UcpIntegrator.Application.Ucp.Shopping;
 using UcpIntegrator.Application.Ucp.Signatures;
+using UcpIntegrator.Application.Webhooks;
 
 namespace UcpIntegrator.Application;
 
@@ -47,13 +49,19 @@ public static class DependencyInjection
         services.AddScoped<CheckoutMandateVerifier>();
         services.AddScoped<SavedCardGuard>();
         services.AddScoped<PaymentSettingsView>();
+        services.AddScoped<OrderSynchronizer>();
+        services.AddScoped<OrderPermalinks>();
+        services.AddScoped<AgentWebhookTargets>();
+        services.AddScoped<WebhookSigner>();
         services.TryAddScoped<ILinkedIdentityResolver, NoLinkedIdentity>();
         services.TryAddScoped<ISavedCardNotifier, LoggingSavedCardNotifier>();
 
         return services
             .AddHandlers(typeof(ICommandHandler<>), typeof(ValidatingCommandHandler<>))
             .AddHandlers(typeof(ICommandHandler<,>), typeof(ValidatingCommandHandler<,>))
-            .AddHandlers(typeof(IQueryHandler<,>), decorator: null);
+            .AddHandlers(typeof(IQueryHandler<,>), decorator: null)
+            .AddHandlers(typeof(IDomainEventSubscriber<>), decorator: null)
+            .AddHandlers(typeof(IMessageHandler<>), decorator: null);
     }
 
     private static IServiceCollection AddHandlers(this IServiceCollection services, Type handlerInterface, Type? decorator)

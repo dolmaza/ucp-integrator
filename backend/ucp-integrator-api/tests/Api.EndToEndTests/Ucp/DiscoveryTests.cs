@@ -24,7 +24,7 @@ public sealed class DiscoveryTests(UcpApiFactory factory)
         ucp["services"]!["dev.ucp.shopping"]![0]!["endpoint"].Str().Should().Be("https://agents.shop.test/ucp/v1");
         ucp["capabilities"]!.AsObject().Select(c => c.Key).Should().BeEquivalentTo(
             "dev.ucp.shopping.checkout", "dev.ucp.shopping.cart", "dev.ucp.shopping.catalog.search", "dev.ucp.shopping.catalog.lookup",
-            "dev.ucp.shopping.fulfillment", "dev.ucp.shopping.discount",
+            "dev.ucp.shopping.order", "dev.ucp.shopping.fulfillment", "dev.ucp.shopping.discount",
             "com.ucpintegration.shopping.buyer_identity", "com.ucpintegration.shopping.address_details", "dev.ucp.common.payment.ap2_mandate");
         ucp["capabilities"]!["dev.ucp.common.payment.ap2_mandate"]![0]!["config"]!["vp_formats_supported"]!["dc+sd-jwt"].Should().NotBeNull();
         // Payment tests may switch more paths on; these two are on by default.

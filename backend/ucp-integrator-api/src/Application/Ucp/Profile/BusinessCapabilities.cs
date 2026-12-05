@@ -24,6 +24,7 @@ public static class BusinessCapabilities
             [C.Cart] = Official("shopping/cart", "schemas/shopping/cart.json"),
             [C.CatalogSearch] = Official("shopping/catalog/search", "schemas/shopping/catalog_search.json"),
             [C.CatalogLookup] = Official("shopping/catalog/lookup", "schemas/shopping/catalog_lookup.json"),
+            [C.Order] = Official("shopping/order", "schemas/shopping/order.json"),
             [C.Fulfillment] = Official("shopping/extensions/fulfillment", "schemas/shopping/fulfillment.json", C.Checkout),
             [C.Discount] = Official("shopping/extensions/discount", "schemas/shopping/discount.json", C.Checkout, C.Cart),
             [C.BuyerIdentity] = Vendor("shopping/buyer_identity.json", C.Checkout),
