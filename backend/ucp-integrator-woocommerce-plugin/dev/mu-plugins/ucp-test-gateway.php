@@ -68,5 +68,3 @@ add_action(
 	}
 );
 
-// The integrator runs on the developer's machine (host.docker.internal), which WordPress's safe HTTP API refuses.
-add_filter( 'http_request_host_is_external', static fn( $external, $host ) => $external || 'host.docker.internal' === $host, 10, 2 );

@@ -25,7 +25,7 @@ connector's `hmac` auth with payload template `{{ timestamp }}.{{ method }}.{{ p
 | `POST /orders` (header `Cart-Token`) | pending order from the Store API cart; stock held; a retry with the same cart returns the same order |
 | `GET /orders/{id}` · `POST /orders/{id}/cancel` | read, cancel (unpaid only; releases stock) |
 | `GET /orders?customer=&page=&per_page=` | a customer's orders |
-| `GET /orders/changes?since=` | orders placed through the integrator, modified at or after the cursor |
+| `GET /orders/changes?since=&limit=` | orders placed through the integrator, changed after the cursor (`{seconds}:{order id}`, opaque to the integrator), oldest first |
 | `POST /orders/{id}/pay` `{type, token?, provider?, return_url?}` | `hostedPage` → pay-for-order URL · `cashOnDelivery` · `walletToken` (filter `ucp_integrator_pay_with_wallet_token`) |
 | `POST /orders/{id}/pay-with-token` `{token_id}` | charges a WooCommerce saved card through its gateway |
 | `GET /customers?phone=+995…` · `/customers/{id}/addresses` · `/customers/{id}/payment-tokens` | identity linking |
@@ -33,7 +33,7 @@ connector's `hmac` auth with payload template `{{ timestamp }}.{{ method }}.{{ p
 Errors are WordPress REST errors: `{"code": "...", "message": "...", "data": {"status": 4xx}}`. Payment answers
 `{"status": "paid|redirect|deferred|failed", "redirect_url", "transaction_id", "message", "order"}`.
 
-Order webhooks: `POST` to the configured URL with `{"event_id","order_id","status","occurred_at"}` and
+Order webhooks: `POST` to the configured URL (trusted as configured, even on a private network or an unusual port; redirects are not followed) with `{"event_id","order_id","status","occurred_at"}` and
 `X-UCP-Signature: sha256=<hex HMAC of the body>`; configure the integrator with
 `PlatformWebhooks__SignatureHeader=X-UCP-Signature`, `PlatformWebhooks__SignaturePrefix=sha256=`.
 

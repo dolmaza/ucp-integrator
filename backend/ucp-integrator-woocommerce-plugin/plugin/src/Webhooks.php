@@ -119,6 +119,16 @@ final class Webhooks {
 			return true; // Turned off since: nothing to retry.
 		}
 
+		// The destination is the shop admin's own setting, and the integrator often runs on a private network or on a
+		// port WordPress's safe HTTP API refuses. That one host and port are trusted for this request only; redirects
+		// stay off, so nothing else can be reached through it.
+		$host        = (string) wp_parse_url( $url, PHP_URL_HOST );
+		$port        = (int) wp_parse_url( $url, PHP_URL_PORT );
+		$allow_host  = static fn( $external, $candidate ) => $external || ( '' !== $host && 0 === strcasecmp( (string) $candidate, $host ) );
+		$allow_port  = static fn( $ports ) => $port > 0 ? array_merge( (array) $ports, array( $port ) ) : $ports;
+		add_filter( 'http_request_host_is_external', $allow_host, 10, 2 );
+		add_filter( 'http_allowed_safe_ports', $allow_port );
+
 		$response = wp_safe_remote_post(
 			$url,
 			array(
@@ -132,6 +142,9 @@ final class Webhooks {
 				'body'        => $body,
 			)
 		);
+
+		remove_filter( 'http_request_host_is_external', $allow_host, 10 );
+		remove_filter( 'http_allowed_safe_ports', $allow_port );
 
 		$code = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 		if ( $code < 200 || $code >= 300 ) {
