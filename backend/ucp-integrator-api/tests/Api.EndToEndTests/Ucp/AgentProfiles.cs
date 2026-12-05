@@ -31,13 +31,22 @@ public sealed class AgentProfiles : IDisposable
 
     public string UrlOf(string profile) => $"{_server.Url}/profiles/{profile}.json";
 
+    /// <summary>Serves a full-capability profile named <paramref name="name"/> that publishes <paramref name="keys"/>.</summary>
+    public void ServeWithKeys(string name, params JsonObject[] keys) => Serve(
+        name,
+        Version,
+        new JsonArray([.. keys.Select(k => (JsonNode)k.DeepClone())]),
+        "dev.ucp.shopping.checkout", "dev.ucp.shopping.cart", "dev.ucp.shopping.catalog.search", "dev.ucp.shopping.catalog.lookup");
+
     public void Dispose()
     {
         _server.Stop();
         _server.Dispose();
     }
 
-    private void Serve(string name, string version, params string[] capabilities)
+    private void Serve(string name, string version, params string[] capabilities) => Serve(name, version, keys: null, capabilities);
+
+    private void Serve(string name, string version, JsonArray? keys, params string[] capabilities)
     {
         var declared = new JsonObject();
         foreach (var capability in capabilities)
@@ -62,7 +71,14 @@ public sealed class AgentProfiles : IDisposable
                 ["payment_handlers"] = new JsonObject(),
             },
         };
-        _server.Given(Request.Create().WithPath($"/profiles/{name}.json").UsingGet())
+        if (keys is not null)
+        {
+            profile["keys"] = keys;
+        }
+
+        // A stable id per name, so serving a name again replaces its profile (an agent rotating keys).
+        var id = new Guid(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(name)).AsSpan(0, 16));
+        _server.Given(Request.Create().WithPath($"/profiles/{name}.json").UsingGet()).WithGuid(id)
             .RespondWith(Response.Create().WithHeader("Content-Type", "application/json").WithBody(profile.ToJsonString()));
     }
 }

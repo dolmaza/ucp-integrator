@@ -185,6 +185,123 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                     b.ToTable("admin_user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("UcpIntegrator.Domain.Agents.Agent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("LastAuthMethod")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("last_auth_method");
+
+                    b.Property<DateTimeOffset?>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_seen_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("ProfileUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("profile_url");
+
+                    b.Property<int?>("RateLimitPerMinute")
+                        .HasColumnType("integer")
+                        .HasColumnName("rate_limit_per_minute");
+
+                    b.Property<bool>("RegisteredByAdmin")
+                        .HasColumnType("boolean")
+                        .HasColumnName("registered_by_admin");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("StatusChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("status_changed_at");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_agents");
+
+                    b.HasIndex("ProfileUrl")
+                        .IsUnique()
+                        .HasDatabaseName("ix_agents_profile_url");
+
+                    b.ToTable("agents", (string)null);
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Domain.Agents.AgentApiKey", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AgentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("agent_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("hash");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("label");
+
+                    b.Property<string>("Prefix")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("prefix");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_agent_api_keys");
+
+                    b.HasIndex("AgentId")
+                        .HasDatabaseName("ix_agent_api_keys_agent_id");
+
+                    b.HasIndex("Prefix")
+                        .IsUnique()
+                        .HasDatabaseName("ix_agent_api_keys_prefix");
+
+                    b.ToTable("agent_api_keys", (string)null);
+                });
+
             modelBuilder.Entity("UcpIntegrator.Domain.Carts.CartSession", b =>
                 {
                     b.Property<string>("Id")
@@ -422,6 +539,46 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                     b.ToTable("connector_versions", (string)null);
                 });
 
+            modelBuilder.Entity("UcpIntegrator.Domain.Security.SecurityPolicy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("DataRetentionDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("data_retention_days");
+
+                    b.Property<int>("DefaultRateLimitPerMinute")
+                        .HasColumnType("integer")
+                        .HasColumnName("default_rate_limit_per_minute");
+
+                    b.Property<string>("NewAgentStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("new_agent_status");
+
+                    b.Property<bool>("RequireSignedRequests")
+                        .HasColumnType("boolean")
+                        .HasColumnName("require_signed_requests");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_security_policies");
+
+                    b.ToTable("security_policies", (string)null);
+                });
+
             modelBuilder.Entity("UcpIntegrator.Domain.Shipping.ShippingRuleSet", b =>
                 {
                     b.Property<Guid>("Id")
@@ -453,6 +610,63 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasName("pk_shipping_rule_sets");
 
                     b.ToTable("shipping_rule_sets", (string)null);
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Domain.SigningKeys.SigningKey", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("PublishedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_until");
+
+                    b.Property<DateTimeOffset?>("RetiredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("retired_at");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("X")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("x");
+
+                    b.Property<string>("Y")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("y");
+
+                    b.HasKey("Id")
+                        .HasName("pk_signing_keys");
+
+                    b.HasIndex("Status")
+                        .IsUnique()
+                        .HasDatabaseName("ix_signing_keys_single_active")
+                        .HasFilter("status = 'Active'");
+
+                    b.ToTable("signing_keys", (string)null);
                 });
 
             modelBuilder.Entity("UcpIntegrator.Domain.Store.StoreSettings", b =>
@@ -568,7 +782,7 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Results")
                         .IsRequired()
-                        .HasColumnType("jsonb")
+                        .HasColumnType("text")
                         .HasColumnName("results");
 
                     b.Property<DateTimeOffset>("StartedAt")
@@ -585,6 +799,9 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_connector_test_runs");
+
+                    b.HasIndex("FinishedAt")
+                        .HasDatabaseName("ix_connector_test_runs_finished_at");
 
                     b.HasIndex("VersionId", "StartedAt")
                         .HasDatabaseName("ix_connector_test_runs_version_id_started_at");
@@ -819,6 +1036,16 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_admin_user_tokens_admin_users_user_id");
                 });
 
+            modelBuilder.Entity("UcpIntegrator.Domain.Agents.AgentApiKey", b =>
+                {
+                    b.HasOne("UcpIntegrator.Domain.Agents.Agent", null)
+                        .WithMany("ApiKeys")
+                        .HasForeignKey("AgentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_agent_api_keys_agents_agent_id");
+                });
+
             modelBuilder.Entity("UcpIntegrator.Domain.Connectors.ConnectorVersion", b =>
                 {
                     b.HasOne("UcpIntegrator.Domain.Connectors.Connector", null)
@@ -847,6 +1074,11 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_refresh_tokens_admin_users_user_id");
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Domain.Agents.Agent", b =>
+                {
+                    b.Navigation("ApiKeys");
                 });
 
             modelBuilder.Entity("UcpIntegrator.Domain.Connectors.Connector", b =>

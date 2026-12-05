@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -12,16 +13,38 @@ namespace UcpIntegrator.Infrastructure.Ucp;
 
 /// <summary>
 /// Fetches agent profiles over the SSRF-guarded client: no redirects, a size cap, a short timeout. Profiles are
-/// kept per their <c>Cache-Control</c> max-age, bounded by configuration (overview, Profile Caching).
+/// kept per their <c>Cache-Control</c> max-age, bounded by configuration and never less than the 60-second floor
+/// (overview, Profile Caching; signatures.md, Key Discovery).
 /// </summary>
 internal sealed partial class PlatformProfileFetcher(
-    IHttpClientFactory clients, IMemoryCache cache, IOptions<UcpOptions> options, ILogger<PlatformProfileFetcher> logger)
+    IHttpClientFactory clients, IMemoryCache cache, IOptions<UcpOptions> options, TimeProvider clock, ILogger<PlatformProfileFetcher> logger)
     : IPlatformProfileFetcher
 {
-    public async Task<Result<JsonNode>> FetchAsync(Uri profileUrl, CancellationToken cancellationToken)
+    /// <summary>When each origin was last fetched past the cache.</summary>
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _refreshed = new(StringComparer.Ordinal);
+
+    public Task<Result<JsonNode>> FetchAsync(Uri profileUrl, CancellationToken cancellationToken) =>
+        FetchAsync(profileUrl, bypassCache: false, cancellationToken);
+
+    public Task<Result<JsonNode>> RefreshAsync(Uri profileUrl, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var origin = profileUrl.GetLeftPart(UriPartial.Authority);
+        var last = _refreshed.GetValueOrDefault(origin, DateTimeOffset.MinValue);
+        var allowed = now - last >= options.Value.ProfileCacheMinTtl
+                      && (last == DateTimeOffset.MinValue ? _refreshed.TryAdd(origin, now) : _refreshed.TryUpdate(origin, now, last));
+        if (_refreshed.Count > 10_000)
+        {
+            _refreshed.Clear();
+        }
+
+        return FetchAsync(profileUrl, bypassCache: allowed, cancellationToken);
+    }
+
+    private async Task<Result<JsonNode>> FetchAsync(Uri profileUrl, bool bypassCache, CancellationToken cancellationToken)
     {
         var cacheKey = "ucp-profile:" + profileUrl.AbsoluteUri;
-        if (cache.TryGetValue<JsonNode>(cacheKey, out var cached) && cached is not null)
+        if (!bypassCache && cache.TryGetValue<JsonNode>(cacheKey, out var cached) && cached is not null)
         {
             return cached.DeepClone();
         }
@@ -79,15 +102,12 @@ internal sealed partial class PlatformProfileFetcher(
         }
     }
 
-    private TimeSpan? Lifetime(CacheControlHeaderValue? cacheControl)
+    /// <summary>The origin's max-age within [floor, ceiling]; <c>no-store</c> and <c>no-cache</c> get the floor.</summary>
+    private TimeSpan Lifetime(CacheControlHeaderValue? cacheControl)
     {
-        if (cacheControl is { NoStore: true } or { NoCache: true })
-        {
-            return null;
-        }
-
-        var lifetime = cacheControl?.MaxAge ?? options.Value.ProfileCacheTtl;
-        return lifetime > options.Value.ProfileCacheMaxTtl ? options.Value.ProfileCacheMaxTtl : lifetime;
+        var settings = options.Value;
+        var lifetime = cacheControl is { NoStore: true } or { NoCache: true } ? settings.ProfileCacheMinTtl : cacheControl?.MaxAge ?? settings.ProfileCacheTtl;
+        return TimeSpan.FromTicks(Math.Clamp(lifetime.Ticks, settings.ProfileCacheMinTtl.Ticks, Math.Max(settings.ProfileCacheMinTtl.Ticks, settings.ProfileCacheMaxTtl.Ticks)));
     }
 
     private static async Task<byte[]?> ReadCappedAsync(HttpContent content, CancellationToken cancellationToken)

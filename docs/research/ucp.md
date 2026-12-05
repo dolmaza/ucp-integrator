@@ -1,6 +1,6 @@
 # UCP in the gateway
 
-The gateway speaks the Universal Commerce Protocol, release **2026-08-25**, over REST. This note covers what is implemented as of Phase 3, where the contract lives, and the decisions that are not obvious from the spec.
+The gateway speaks the Universal Commerce Protocol, release **2026-08-25**, over REST. This note covers what is implemented as of Phase 4, where the contract lives, and the decisions that are not obvious from the spec.
 
 ## Contract
 
@@ -81,10 +81,20 @@ The canonical search takes at most one category and no price, so the gateway enf
 
 Search and lookup results are cached in Redis for 60 seconds. The key is built from the active connector version and a hash of the input, so publishing a version invalidates the cache without a flush. When Redis is down, every read is a miss, and `/health` reports Degraded.
 
+## Agent authentication
+
+Every UCP request passes the agent gate after negotiation (ADR-0012). It checks:
+- the Content-Digest;
+- an RFC 9421 signature, with keys from the `UCP-Agent` profile's `keys[]` (Web Bot Auth included);
+- or an `X-API-Key` bound to that same agent.
+
+Then it applies the security policy and the agent registry (pending agents get `profile_not_trusted`), and spends one token of the agent's rate limit. A signature must cover the target, `content-digest` and `content-type` when there is a body, and `ucp-agent` and `idempotency-key` when they are sent.
+
+Every response carries `Content-Digest` and an RFC 9421 signature (`@status`, `content-digest`, `content-type`). The signing key is published in `/.well-known/ucp` `keys[]`, and retired keys stay there for 7 days.
+
 ## Not yet
 
 - Complete Checkout, orders and payment handlers: PLAN Phase 5.
-- RFC 9421 request signatures and agent approval: Phase 4. Until then any agent whose profile resolves may shop.
 - Identity linking, and with it known-customer stored addresses: Phase 7.
 
 ## Conformance

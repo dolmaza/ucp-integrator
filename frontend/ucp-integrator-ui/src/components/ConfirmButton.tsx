@@ -52,7 +52,7 @@ export function ConfirmButton({
         {confirmLabel}
       </Button>
       <Button variant="quiet" onClick={() => setAsking(false)}>
-        {t('connector.common.cancel')}
+        {t('common.cancel')}
       </Button>
     </div>
   )
@@ -65,7 +65,7 @@ export function ConfirmButton({
         // An outline, not a border: the band stays the 44px height of the button it replaced.
         className={`flex min-h-11 flex-wrap items-center gap-x-3 bg-paper pl-4 outline -outline-offset-1 ${tone === 'danger' ? 'outline-refused' : 'outline-navy-900'} ${className}`}
       >
-        <span className="py-2.5 text-sm font-semibold text-pretty">{question}</span>
+        <span className="py-2.5 pr-4 text-sm font-semibold text-pretty">{question}</span>
         {buttons}
       </div>
     )

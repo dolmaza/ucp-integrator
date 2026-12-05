@@ -15,9 +15,11 @@ namespace UcpIntegrator.Api.EndToEndTests.Ucp;
 
 /// <summary>
 /// The API with a published mock-shop connector whose calls reach the real mock shop in process, and agent
-/// profiles served by <see cref="AgentProfiles"/>.
+/// profiles served by <see cref="AgentProfiles"/>. Shopping tests send unsigned requests, so this fixture opens the
+/// gateway to unsigned, auto-allowed agents, as the conformance stack does; <see cref="SecuredUcpApiFactory"/> keeps
+/// the secure defaults.
 /// </summary>
-public sealed class UcpApiFactory : ApiFactory
+public class UcpApiFactory : ApiFactory
 {
     private const string MockShopBaseUrl = "http://mock-shop.test";
 
@@ -29,7 +31,22 @@ public sealed class UcpApiFactory : ApiFactory
     {
         await base.InitializeAsync();
         await PublishMockShopConnectorAsync();
+        if (OpenToUnsignedAgents)
+        {
+            using var admin = await CreateAdminClientAsync();
+            (await admin.PutAsJsonAsync("/admin/security-policy", new
+            {
+                revision = 0,
+                requireSignedRequests = false,
+                newAgentStatus = "allowed",
+                defaultRateLimitPerMinute = 100_000,
+                dataRetentionDays = 90,
+            })).EnsureSuccessStatusCode();
+        }
     }
+
+    /// <summary>Whether to admit unsigned requests from agents nobody approved.</summary>
+    protected virtual bool OpenToUnsignedAgents => true;
 
     public override async Task DisposeAsync()
     {

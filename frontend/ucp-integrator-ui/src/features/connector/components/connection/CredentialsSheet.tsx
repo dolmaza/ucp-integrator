@@ -6,7 +6,7 @@ import { PasswordField } from '@/components/PasswordField'
 import { TextField } from '@/components/TextField'
 import { useDeleteSecret, useSecrets, useSetSecret } from '../../api/connectorQueries'
 import { actionErrorKey } from '../../model/errors'
-import { ConfirmButton } from '../parts/ConfirmButton'
+import { ConfirmButton } from '@/components/ConfirmButton'
 import { Sheet } from '@/components/Sheet'
 import { useWorkspace } from '../workspace'
 

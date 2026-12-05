@@ -19,6 +19,12 @@ public sealed class UcpOptions
 
     public TimeSpan ProfileCacheTtl { get; init; } = TimeSpan.FromMinutes(5);
 
+    /// <summary>
+    /// The least time a profile is kept, whatever its <c>Cache-Control</c> says, and the least time between two forced
+    /// refreshes of one origin after an unknown <c>kid</c> (signatures.md, Key Discovery: a 60-second floor).
+    /// </summary>
+    public TimeSpan ProfileCacheMinTtl { get; init; } = TimeSpan.FromSeconds(60);
+
     public TimeSpan ProfileCacheMaxTtl { get; init; } = TimeSpan.FromHours(24);
 
     /// <summary>The spec asks for at least 24 hours and recommends 48 (signatures.md, Replay Protection).</summary>
@@ -29,6 +35,12 @@ public sealed class UcpOptions
     /// where the test agent serves its profile from localhost.
     /// </summary>
     public bool AllowInsecureProfileUrls { get; init; }
+
+    /// <summary>How old a signature's <c>created</c> may be. The spec leaves freshness to the verifier (RFC 9421 §3.2.1).</summary>
+    public TimeSpan SignatureMaxAge { get; init; } = TimeSpan.FromMinutes(5);
+
+    /// <summary>Tolerated clock difference for <c>created</c> in the future and <c>expires</c> in the past.</summary>
+    public TimeSpan SignatureClockSkew { get; init; } = TimeSpan.FromMinutes(1);
 
     public int MaxDiscountCodes { get; init; } = 10;
 

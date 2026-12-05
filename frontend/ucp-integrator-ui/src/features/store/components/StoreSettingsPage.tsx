@@ -17,7 +17,7 @@ import {
   type SettingsDraft,
 } from '../model/settings'
 import { BuyerFieldsSheet } from './BuyerFieldsSheet'
-import { PageHeading, ReadOnlyNote } from './PageHeading'
+import { PageHeading, ReadOnlyNote } from '@/components/PageHeading'
 import { SaveBar } from './SaveBar'
 
 export function StoreSettingsPage() {

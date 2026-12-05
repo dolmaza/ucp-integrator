@@ -10,6 +10,7 @@ using UcpIntegrator.Domain.Connectors.Operations;
 using UcpIntegrator.Infrastructure.Connectors.Persistence;
 using UcpIntegrator.Infrastructure.Connectors.Templates;
 using UcpIntegrator.Infrastructure.Persistence;
+using UcpIntegrator.Infrastructure.IntegrationTests.Security;
 using UcpIntegrator.Infrastructure.ReadServices;
 
 namespace UcpIntegrator.Infrastructure.IntegrationTests.Connectors.Persistence;
@@ -18,6 +19,7 @@ namespace UcpIntegrator.Infrastructure.IntegrationTests.Connectors.Persistence;
 public sealed class ConnectorPersistenceTests(PostgresDatabase database) : IAsyncLifetime
 {
     private static readonly Error Conflict = Error.Conflict("Test.Conflict", "conflict");
+    private static readonly Infrastructure.Security.Pii.PiiProtector Pii = TestPii.Create();
     private static readonly DateTimeOffset Now = new(2026, 12, 5, 10, 0, 0, TimeSpan.Zero);
 
     private static readonly ConnectorDefinition Complete =
@@ -50,7 +52,7 @@ public sealed class ConnectorPersistenceTests(PostgresDatabase database) : IAsyn
         await ChangeAsync(c => c.Publish(1, Now));
         await ChangeAsync(c => c.StartDraft(fromVersion: null, Now));
 
-        var row = await new ConnectorReadService(database.DataSource).GetConnectorAsync(CancellationToken.None);
+        var row = await new ConnectorReadService(database.DataSource, Pii).GetConnectorAsync(CancellationToken.None);
         row!.ActiveVersionNumber.Should().Be(1);
         row.Versions.Select(v => (v.Number, v.Status, v.IsActive, v.BasedOn)).Should().Equal(
             (2, ConnectorVersionStatus.Draft, false, (int?)1),
@@ -80,12 +82,12 @@ public sealed class ConnectorPersistenceTests(PostgresDatabase database) : IAsyn
         var versionId = await SaveNewConnectorAsync();
         await using (var db = database.CreateDb())
         {
-            var store = new TestRunStore(db);
+            var store = new TestRunStore(db, Pii);
             await store.AddAsync(Run(versionId, Now, OperationKeys.CatalogSearch, OperationKeys.CartCreate), CancellationToken.None);
             await store.AddAsync(Run(versionId, Now.AddMinutes(1), OperationKeys.CartCreate), CancellationToken.None);
         }
 
-        var reads = new ConnectorReadService(database.DataSource);
+        var reads = new ConnectorReadService(database.DataSource, Pii);
         var all = await reads.ListTestRunsAsync(1, operationKey: null, limit: 10, CancellationToken.None);
         var search = await reads.ListTestRunsAsync(1, OperationKeys.CatalogSearch, limit: 10, CancellationToken.None);
 
@@ -105,13 +107,13 @@ public sealed class ConnectorPersistenceTests(PostgresDatabase database) : IAsyn
         var draftId = await VersionIdAsync(2);
         await using (var db = database.CreateDb())
         {
-            await new TestRunStore(db).AddAsync(Run(draftId, Now, OperationKeys.CartCreate), CancellationToken.None);
-            await new TestRunStore(db).AddAsync(Run(versionId, Now, OperationKeys.CartCreate), CancellationToken.None);
+            await new TestRunStore(db, Pii).AddAsync(Run(draftId, Now, OperationKeys.CartCreate), CancellationToken.None);
+            await new TestRunStore(db, Pii).AddAsync(Run(versionId, Now, OperationKeys.CartCreate), CancellationToken.None);
         }
 
         await ChangeAsync(c => c.DiscardDraft(2));
 
-        var reads = new ConnectorReadService(database.DataSource);
+        var reads = new ConnectorReadService(database.DataSource, Pii);
         (await reads.ListTestRunsAsync(2, null, 10, CancellationToken.None)).Should().BeEmpty();
         (await reads.ListTestRunsAsync(1, null, 10, CancellationToken.None)).Should().ContainSingle();
     }

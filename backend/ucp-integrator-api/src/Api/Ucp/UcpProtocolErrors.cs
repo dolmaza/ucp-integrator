@@ -12,7 +12,12 @@ internal static class UcpProtocolErrors
         var (status, code) = error.Code switch
         {
             UcpErrorCodes.InvalidProfileUrl or UcpErrorCodes.InvalidRequest or UcpErrorCodes.RequestTooLarge
+                or UcpErrorCodes.DigestMismatch or UcpErrorCodes.AlgorithmUnsupported
                 => (StatusCodes.Status400BadRequest, error.Code),
+            UcpErrorCodes.SignatureMissing or UcpErrorCodes.SignatureInvalid or UcpErrorCodes.KeyNotFound or UcpErrorCodes.ApiKeyInvalid
+                => (StatusCodes.Status401Unauthorized, error.Code),
+            UcpErrorCodes.ProfileNotTrusted => (StatusCodes.Status403Forbidden, error.Code),
+            UcpErrorCodes.RateLimited => (StatusCodes.Status429TooManyRequests, error.Code),
             UcpErrorCodes.ProfileUnreachable => (StatusCodes.Status424FailedDependency, error.Code),
             UcpErrorCodes.ProfileMalformed or UcpErrorCodes.VersionUnsupported => (StatusCodes.Status422UnprocessableEntity, error.Code),
             UcpErrorCodes.NotFound => (StatusCodes.Status404NotFound, error.Code),

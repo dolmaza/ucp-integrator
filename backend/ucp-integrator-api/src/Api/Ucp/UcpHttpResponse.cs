@@ -1,10 +1,14 @@
 using System.Text.Json;
 using UcpIntegrator.Application.Ucp;
+using UcpIntegrator.Application.Ucp.Signatures;
 
 namespace UcpIntegrator.Api.Ucp;
 
-/// <summary>A serialized UCP answer: what is written to the wire and what an idempotency replay writes again.</summary>
-internal sealed record UcpHttpResponse(int StatusCode, byte[] Body, string? Location = null) : IResult
+/// <summary>
+/// A serialized UCP answer: what is written to the wire and what an idempotency replay writes again. It is signed
+/// as it is written (signatures.md, REST Response Signing), so a replay carries a fresh signature.
+/// </summary>
+internal sealed record UcpHttpResponse(int StatusCode, byte[] Body, string? Location = null, TimeSpan? RetryAfter = null) : IResult
 {
     public const string ContentType = "application/json";
 
@@ -24,11 +28,40 @@ internal sealed record UcpHttpResponse(int StatusCode, byte[] Body, string? Loca
             response.Headers.Location = Location;
         }
 
-        if (StatusCode == StatusCodes.Status503ServiceUnavailable)
+        if (RetryAfter is { } retryAfter)
+        {
+            response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+        else if (StatusCode == StatusCodes.Status503ServiceUnavailable)
         {
             response.Headers.RetryAfter = "5";
         }
 
+        if (StatusCode == StatusCodes.Status401Unauthorized)
+        {
+            response.Headers.WWWAuthenticate = "Signature realm=\"ucp\"";
+        }
+
+        await SignAsync(httpContext);
         await response.Body.WriteAsync(Body, httpContext.RequestAborted);
+    }
+
+    private async Task SignAsync(HttpContext httpContext)
+    {
+        var signer = httpContext.RequestServices.GetRequiredService<ResponseSigner>();
+        try
+        {
+            if (await signer.SignAsync(StatusCode, ContentType, Body, httpContext.RequestAborted) is { } signed)
+            {
+                httpContext.Response.Headers[ContentDigest.HeaderName] = signed.ContentDigest;
+                httpContext.Response.Headers[RequestSignatureVerifier.SignatureInputHeader] = signed.SignatureInput;
+                httpContext.Response.Headers[RequestSignatureVerifier.SignatureHeader] = signed.Signature;
+            }
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // An unsigned answer beats no answer; signatures on these responses are optional (signatures.md, When Signatures Apply).
+            UcpResponseLog.Unsigned(httpContext.RequestServices.GetRequiredService<ILogger<UcpHttpResponse>>(), exception.Message);
+        }
     }
 }

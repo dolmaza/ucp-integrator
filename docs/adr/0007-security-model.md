@@ -1,5 +1,5 @@
 # ADR-0007: Security model
-Status: Accepted (Q6, Q12, Q13, Q20)
+Status: Accepted (Q6, Q12, Q13, Q20). Agent authentication specifics: ADR-0012.
 
 ## Decision
 - **Agents:** RFC 9421 signatures verified against the keys in the agent's UCP profile. An agent registry (allow / deny / pending approval) with per-agent rate limits, plus optional API keys.

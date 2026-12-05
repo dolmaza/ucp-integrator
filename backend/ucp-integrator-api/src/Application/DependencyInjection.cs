@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using UcpIntegrator.Application.Abstractions.Messaging;
+using UcpIntegrator.Application.Agents;
 using UcpIntegrator.Application.Auth;
 using UcpIntegrator.Application.Behaviors;
 using UcpIntegrator.Application.Carts;
@@ -8,9 +9,11 @@ using UcpIntegrator.Application.Catalog;
 using UcpIntegrator.Application.Checkout;
 using UcpIntegrator.Application.Connectors.Diagnostics;
 using UcpIntegrator.Application.Connectors.Testing;
+using UcpIntegrator.Application.SigningKeys;
 using UcpIntegrator.Application.Store;
 using UcpIntegrator.Application.Ucp.Negotiation;
 using UcpIntegrator.Application.Ucp.Shopping;
+using UcpIntegrator.Application.Ucp.Signatures;
 
 namespace UcpIntegrator.Application;
 
@@ -23,6 +26,11 @@ public static class DependencyInjection
         services.AddScoped<DefinitionDiagnostics>();
         services.AddScoped<TestRunner>();
         services.AddScoped<UcpNegotiator>();
+        services.AddScoped<RequestSignatureVerifier>();
+        services.AddScoped<ResponseSigner>();
+        services.AddScoped<AgentAuthenticator>();
+        services.AddScoped<AgentChanges>();
+        services.AddScoped<SigningKeyRotation>();
         services.AddScoped<StoreSettingsProvider>();
         services.AddScoped<CatalogReader>();
         services.AddScoped<CartEditor>();

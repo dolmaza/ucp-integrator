@@ -88,12 +88,29 @@ public sealed class LocalKeyVaultTests(PostgresDatabase database) : IAsyncLifeti
         (await vault.ListSecretsAsync(CancellationToken.None)).Select(s => s.Name).Should().Equal("b-key");
     }
 
-    private static LocalKeyVault CreateVault(UcpIntegratorDbContext db, string? masterKey = null) => new(
+    [Fact]
+    public async Task ReservedNames_AreInvisibleToTheCredentialVault()
+    {
+        await using var db = database.CreateDb();
+        var store = CreateStore(db);
+        await store.SetAsync("system:signing-key:abc", "private"u8.ToArray(), CancellationToken.None);
+        var vault = CreateVault(db);
+
+        (await vault.GetSecretAsync("system:signing-key:abc", CancellationToken.None)).Should().BeNull();
+        (await vault.ListSecretsAsync(CancellationToken.None)).Should().BeEmpty();
+        (await vault.DeleteSecretAsync("system:signing-key:abc", CancellationToken.None)).Should().BeFalse();
+        await vault.Invoking(v => v.SetSecretAsync("system:signing-key:abc", "x", CancellationToken.None)).Should().ThrowAsync<ArgumentException>();
+        (await store.GetAsync("system:signing-key:abc", CancellationToken.None)).Should().Equal("private"u8.ToArray());
+    }
+
+    private static LocalKeyVault CreateVault(UcpIntegratorDbContext db, string? masterKey = null) => new(CreateStore(db, masterKey));
+
+    private static VaultStore CreateStore(UcpIntegratorDbContext db, string? masterKey = null) => new(
         db,
         Options.Create(new KeyVaultOptions { MasterKey = masterKey ?? MasterKey }),
         new HostingEnvironment { EnvironmentName = Environments.Production },
         TimeProvider.System,
-        NullLogger<LocalKeyVault>.Instance);
+        NullLogger<VaultStore>.Instance);
 
     private sealed class HostingEnvironment : IHostEnvironment
     {

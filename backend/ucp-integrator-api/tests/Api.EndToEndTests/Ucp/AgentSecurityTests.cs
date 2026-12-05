@@ -1,0 +1,212 @@
+using System.Buffers.Text;
+using System.Net;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json.Nodes;
+using UcpIntegrator.Api.EndToEndTests.Infrastructure;
+using UcpIntegrator.Application.Ucp.Http;
+using UcpIntegrator.Application.Ucp.Signatures;
+
+namespace UcpIntegrator.Api.EndToEndTests.Ucp;
+
+/// <summary>The gateway under the secure defaults: signed requests only, first-time agents held for approval.</summary>
+[Collection(SecuredUcpApiTestGroup.Name)]
+public sealed class AgentSecurityTests(SecuredUcpApiFactory factory)
+{
+    private static readonly object Search = new { query = "wine" };
+
+    [Fact]
+    public async Task AnUnsignedRequest_IsRefused_WithAChallenge()
+    {
+        using var client = factory.CreateAgentClient();
+
+        var (response, body) = await client.PostJsonAsync("/ucp/v1/catalog/search", Search);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        body["code"].Str().Should().Be("signature_missing");
+        response.Headers.WwwAuthenticate.ToString().Should().Contain("Signature");
+    }
+
+    [Fact]
+    public async Task AFirstTimeSignedAgent_WaitsForApproval_ThenGetsSignedResponses()
+    {
+        using var signer = new AgentSigner();
+        using var client = SignedClient("first-timer", signer);
+
+        var (pending, pendingBody) = await client.PostJsonAsync("/ucp/v1/catalog/search", Search);
+        pending.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        pendingBody["code"].Str().Should().Be("profile_not_trusted");
+
+        using var admin = await factory.CreateAdminClientAsync();
+        var agent = await FindAgentAsync(admin, "first-timer");
+        agent["status"].Str().Should().Be("pendingApproval");
+        (await admin.PostAsync($"/admin/agents/{agent["id"].Str()}/approve", null)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var response = await client.PostAsJsonAsync("/ucp/v1/catalog/search", Search);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        await ShouldBeSignedByTheBusinessAsync(response);
+
+        var seen = await FindAgentAsync(admin, "first-timer");
+        seen["lastAuthMethod"].Str().Should().Be("signature");
+    }
+
+    [Fact]
+    public async Task ABodyChangedAfterSigning_FailsTheDigest()
+    {
+        using var signer = new AgentSigner { TamperBody = body => Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(body).Replace("wine", "beer", StringComparison.Ordinal)) };
+        using var client = SignedClient("tampered", signer);
+
+        var (response, body) = await client.PostJsonAsync("/ucp/v1/catalog/search", Search);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        body["code"].Str().Should().Be("digest_mismatch");
+    }
+
+    [Fact]
+    public async Task AKeyTheProfileDoesNotPublish_IsNotFound()
+    {
+        using var signer = new AgentSigner();
+        using var client = SignedClient("wrong-kid", signer);
+        signer.KeyId = "unpublished";
+
+        var (response, body) = await client.PostJsonAsync("/ucp/v1/catalog/search", Search);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        body["code"].Str().Should().Be("key_not_found");
+    }
+
+    [Fact]
+    public async Task AnApiKey_AdmitsItsOwnAgentOnly_UntilRevoked()
+    {
+        using var admin = await factory.CreateAdminClientAsync();
+        var partner = await RegisterAsync(admin, AgentProfiles.Full);
+        using var issue = await admin.PostAsJsonAsync($"/admin/agents/{partner}/api-keys", new { label = "ci" });
+        issue.StatusCode.Should().Be(HttpStatusCode.Created);
+        issue.Headers.CacheControl!.NoStore.Should().BeTrue();
+        var issued = (await issue.Content.ReadFromJsonAsync<JsonObject>())!;
+        var secret = issued["secret"].Str();
+
+        using var client = factory.CreateAgentClient();
+        client.DefaultRequestHeaders.Add("X-API-Key", secret);
+        (await client.PostJsonAsync("/ucp/v1/catalog/search", Search)).Response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var impostor = factory.CreateAgentClient(AgentProfiles.CatalogOnly);
+        impostor.DefaultRequestHeaders.Add("X-API-Key", secret);
+        (await impostor.PostJsonAsync("/ucp/v1/catalog/search", Search)).Body["code"].Str().Should().Be("api_key_invalid");
+
+        (await admin.DeleteAsync($"/admin/agents/{partner}/api-keys/{issued["key"]!["id"].Str()}")).IsSuccessStatusCode.Should().BeTrue();
+        var (revoked, body) = await client.PostJsonAsync("/ucp/v1/catalog/search", Search);
+        revoked.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        body["code"].Str().Should().Be("api_key_invalid");
+    }
+
+    [Fact]
+    public async Task AnAgentOverItsRateLimit_IsToldWhenToRetry()
+    {
+        using var signer = new AgentSigner();
+        using var client = SignedClient("chatty", signer);
+        using var admin = await factory.CreateAdminClientAsync();
+        var id = await RegisterAsync(admin, "chatty");
+        (await admin.PutAsJsonAsync($"/admin/agents/{id}", new { revision = 1, name = "Chatty", rateLimitPerMinute = 2 })).EnsureSuccessStatusCode();
+
+        for (var i = 0; i < 2; i++)
+        {
+            (await client.PostJsonAsync("/ucp/v1/catalog/search", Search)).Response.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        var (response, body) = await client.PostJsonAsync("/ucp/v1/catalog/search", Search);
+        response.StatusCode.Should().Be(HttpStatusCode.TooManyRequests);
+        body["code"].Str().Should().Be("rate_limited");
+        response.Headers.RetryAfter!.Delta.Should().BePositive();
+    }
+
+    [Fact]
+    public async Task SigningKeys_RotateIntoTheProfile_AndOnlyAdminsMayRotate()
+    {
+        using var integrator = factory.CreateSessionClient();
+        var session = await integrator.LoginOrFailAsync("integrator@local.dev");
+        integrator.DefaultRequestHeaders.Authorization = new("Bearer", session.AccessToken);
+        (await integrator.PostAsync("/admin/signing-keys/rotate", null)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await integrator.GetAsync("/admin/signing-keys")).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var admin = await factory.CreateAdminClientAsync();
+        var before = await PublishedKeyIdsAsync();
+        using var rotate = await admin.PostAsync("/admin/signing-keys/rotate", null);
+        rotate.StatusCode.Should().Be(HttpStatusCode.OK);
+        var active = (await rotate.Content.ReadFromJsonAsync<JsonObject>())!["keyId"].Str();
+
+        var after = await PublishedKeyIdsAsync();
+        after.Should().Contain(active).And.Contain(before, "a retired key stays published through its grace period");
+
+        foreach (var retired in before)
+        {
+            (await admin.PostAsync($"/admin/signing-keys/{retired}/revoke", null)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        (await PublishedKeyIdsAsync()).Should().Equal(active);
+        (await admin.PostAsync($"/admin/signing-keys/{active}/revoke", null)).StatusCode.Should().Be(HttpStatusCode.Conflict);
+    }
+
+    private HttpClient SignedClient(string profile, AgentSigner signer)
+    {
+        factory.Agents.ServeWithKeys(profile, signer.Jwk);
+        var client = factory.CreateDefaultClient(signer);
+        client.DefaultRequestHeaders.Add("UCP-Agent", $"profile=\"{factory.Agents.UrlOf(profile)}\"");
+        return client;
+    }
+
+    private async Task<string> RegisterAsync(HttpClient admin, string profile)
+    {
+        using var response = await admin.PostAsJsonAsync("/admin/agents", new { profileUrl = factory.Agents.UrlOf(profile), name = profile });
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        return (await response.Content.ReadFromJsonAsync<JsonObject>())!["agent"]!["id"].Str();
+    }
+
+    private async Task<JsonObject> FindAgentAsync(HttpClient admin, string profile)
+    {
+        var agents = (await admin.GetFromJsonAsync<JsonArray>("/admin/agents"))!;
+        return agents.Single(a => a!["profileUrl"].Str() == factory.Agents.UrlOf(profile))!.AsObject();
+    }
+
+    private async Task<List<string>> PublishedKeyIdsAsync()
+    {
+        using var client = factory.CreateClient();
+        var profile = (await client.GetFromJsonAsync<JsonObject>("/.well-known/ucp"))!;
+        return [.. profile["keys"]!.AsArray().Select(k => k!["kid"].Str())];
+    }
+
+    /// <summary>Checks the response signature the way an agent would: against the key the business profile publishes.</summary>
+    private async Task ShouldBeSignedByTheBusinessAsync(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadAsByteArrayAsync();
+        var digest = string.Join(", ", response.Headers.GetValues(ContentDigest.HeaderName));
+        ContentDigest.Matches(digest, body).Should().BeTrue();
+
+        StructuredFields.TryParseDictionary(string.Join(", ", response.Headers.GetValues("Signature-Input")), out var inputs).Should().BeTrue();
+        StructuredFields.TryParseDictionary(string.Join(", ", response.Headers.GetValues("Signature")), out var signatures).Should().BeTrue();
+        var input = inputs["sig1"];
+        var view = new HttpMessageView
+        {
+            Status = (int)response.StatusCode,
+            Headers = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase)
+            {
+                [ContentDigest.HeaderName] = [digest],
+                ["Content-Type"] = [response.Content.Headers.ContentType!.ToString()],
+            },
+            Body = body,
+        };
+        SignatureBase.TryBuild(view, input, out var signatureBase, out var failure).Should().BeTrue(failure);
+
+        using var client = factory.CreateClient();
+        var profile = (await client.GetFromJsonAsync<JsonObject>("/.well-known/ucp"))!;
+        var jwk = profile["keys"]!.AsArray().Single(k => k!["kid"].Str() == input.TextParameter("keyid"))!;
+        using var key = ECDsa.Create(new ECParameters
+        {
+            Curve = ECCurve.NamedCurves.nistP256,
+            Q = new ECPoint { X = Base64Url.DecodeFromChars(jwk["x"].Str()), Y = Base64Url.DecodeFromChars(jwk["y"].Str()) },
+        });
+        key.VerifyData(Encoding.ASCII.GetBytes(signatureBase), (byte[])signatures["sig1"].Value, HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation)
+            .Should().BeTrue();
+    }
+}

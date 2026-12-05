@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using UcpIntegrator.Domain.Agents;
 using UcpIntegrator.Domain.Carts;
 using UcpIntegrator.Domain.Checkout;
 using UcpIntegrator.Domain.Connectors;
+using UcpIntegrator.Domain.Security;
 using UcpIntegrator.Domain.Shipping;
+using UcpIntegrator.Domain.SigningKeys;
 using UcpIntegrator.Domain.Store;
 using UcpIntegrator.Infrastructure.Connectors.Persistence;
 using UcpIntegrator.Infrastructure.Identity;
@@ -28,6 +31,12 @@ public sealed class UcpIntegratorDbContext(DbContextOptions<UcpIntegratorDbConte
     public DbSet<StoreSettings> StoreSettings => Set<StoreSettings>();
 
     public DbSet<ShippingRuleSet> ShippingRuleSets => Set<ShippingRuleSet>();
+
+    public DbSet<Agent> Agents => Set<Agent>();
+
+    public DbSet<SigningKey> SigningKeys => Set<SigningKey>();
+
+    public DbSet<SecurityPolicy> SecurityPolicies => Set<SecurityPolicy>();
 
     internal DbSet<StoredTestRun> TestRuns => Set<StoredTestRun>();
 

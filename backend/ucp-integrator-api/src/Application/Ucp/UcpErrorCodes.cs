@@ -9,6 +9,19 @@ public static class UcpErrorCodes
     public const string VersionUnsupported = "version_unsupported";
     public const string CapabilitiesIncompatible = "capabilities_incompatible";
 
+    public const string SignatureMissing = "signature_missing";
+    public const string SignatureInvalid = "signature_invalid";
+    public const string KeyNotFound = "key_not_found";
+    public const string DigestMismatch = "digest_mismatch";
+    public const string AlgorithmUnsupported = "algorithm_unsupported";
+    public const string ProfileNotTrusted = "profile_not_trusted";
+
+    /// <summary>This gateway's own: an <c>X-API-Key</c> that is unknown, revoked, or issued to another agent.</summary>
+    public const string ApiKeyInvalid = "api_key_invalid";
+
+    /// <summary>This gateway's own: the agent's per-minute budget is spent; <c>Retry-After</c> says when to come back.</summary>
+    public const string RateLimited = "rate_limited";
+
     public const string InvalidRequest = "invalid_request";
     public const string RequestTooLarge = "request_too_large";
     public const string NotFound = "not_found";

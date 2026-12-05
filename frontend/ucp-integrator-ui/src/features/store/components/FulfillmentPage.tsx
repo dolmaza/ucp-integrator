@@ -10,7 +10,7 @@ import type { RateKind, ShippingRules } from '../api/storeApi'
 import { useSaveShippingRules, useShippingRules } from '../api/storeQueries'
 import { canManageStore, isStale, saveErrorKey } from '../model/errors'
 import { blankRate, checkRates, maxRates, ratesChanged, toDraft, toRates, type RateDraft } from '../model/rates'
-import { PageHeading, ReadOnlyNote } from './PageHeading'
+import { PageHeading, ReadOnlyNote } from '@/components/PageHeading'
 import { RateLine } from './RateLine'
 import { SaveBar } from './SaveBar'
 
