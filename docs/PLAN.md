@@ -315,6 +315,8 @@ shop. Skills named per step are the ones to invoke.
 1. MCP server endpoint exposing the same Application handlers as tools
    (`structuredContent`, `meta["ucp-agent"]`), declared in the profile.
 2. Shared auth/rate-limit/audit pipeline; transport-level E2E tests.
+   *Delivered as a stateless Streamable HTTP endpoint at `/ucp/mcp` over a transport-neutral
+   `UcpPipeline`; see ADR-0016.*
 
 ### Phase 9 — WooCommerce connector
 1. `start-up-skills:provider-research` → `docs/research/woocommerce.md`
