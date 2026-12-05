@@ -11,7 +11,8 @@ internal sealed class Product
 
     public required string Description { get; init; }
 
-    public required decimal Price { get; init; }
+    /// <summary>Settable, so a test can make the price drift between a buyer's approval and the order.</summary>
+    public required decimal Price { get; set; }
 
     public decimal? RegularPrice { get; init; }
 

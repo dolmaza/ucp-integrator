@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using UcpIntegrator.Application.Ucp.Models.Profile;
 using UcpIntegrator.Domain.Connectors.Manifest;
 using C = UcpIntegrator.Application.Ucp.UcpProtocol.Capabilities;
@@ -27,6 +28,11 @@ public static class BusinessCapabilities
             [C.Discount] = Official("shopping/extensions/discount", "schemas/shopping/discount.json", C.Checkout, C.Cart),
             [C.BuyerIdentity] = Vendor("shopping/buyer_identity.json", C.Checkout),
             [C.AddressDetails] = Vendor("shopping/address_details.json", C.Checkout),
+            // Mandates are presented as SD-JWT (payment_ap2_mandate.json; AP2 v0.2, dc+sd-jwt).
+            [C.Ap2Mandate] = Official("payment/extensions/ap2-mandates", "schemas/common/payment_ap2_mandate.json", C.Checkout) with
+            {
+                Config = new JsonObject { ["vp_formats_supported"] = new JsonObject { ["dc+sd-jwt"] = new JsonObject() } },
+            },
         };
     }
 

@@ -60,10 +60,12 @@ internal static class Views
         };
     }
 
-    public static object OrderView(Order o) => new
+    /// <param name="publicBaseUrl">The shop's browser-facing origin; the order's page lives under it.</param>
+    public static object OrderView(Order o, string publicBaseUrl) => new
     {
         o.Id,
         Number = $"GE-{o.Id}",
+        Url = $"{publicBaseUrl.TrimEnd('/')}/orders/{o.Id}",
         o.Status,
         o.Currency,
         o.Totals.Total,

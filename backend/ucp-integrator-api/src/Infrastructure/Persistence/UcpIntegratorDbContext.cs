@@ -5,6 +5,7 @@ using UcpIntegrator.Domain.Agents;
 using UcpIntegrator.Domain.Carts;
 using UcpIntegrator.Domain.Checkout;
 using UcpIntegrator.Domain.Connectors;
+using UcpIntegrator.Domain.Payments;
 using UcpIntegrator.Domain.Security;
 using UcpIntegrator.Domain.Shipping;
 using UcpIntegrator.Domain.SigningKeys;
@@ -14,6 +15,7 @@ using UcpIntegrator.Infrastructure.Identity;
 using UcpIntegrator.Infrastructure.Identity.RefreshTokens;
 using UcpIntegrator.Infrastructure.Persistence.Configurations;
 using UcpIntegrator.Infrastructure.Security.KeyVault;
+using UcpIntegrator.Infrastructure.Shopping;
 
 namespace UcpIntegrator.Infrastructure.Persistence;
 
@@ -38,7 +40,11 @@ public sealed class UcpIntegratorDbContext(DbContextOptions<UcpIntegratorDbConte
 
     public DbSet<SecurityPolicy> SecurityPolicies => Set<SecurityPolicy>();
 
+    public DbSet<PaymentSettings> PaymentSettings => Set<PaymentSettings>();
+
     internal DbSet<StoredTestRun> TestRuns => Set<StoredTestRun>();
+
+    internal DbSet<StoredOrderSnapshot> OrderSnapshots => Set<StoredOrderSnapshot>();
 
     internal DbSet<VaultSecret> VaultSecrets => Set<VaultSecret>();
 

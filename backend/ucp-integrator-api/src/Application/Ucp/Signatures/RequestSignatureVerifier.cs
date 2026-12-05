@@ -106,7 +106,11 @@ public sealed class RequestSignatureVerifier(
                 continue;
             }
 
-            switch (crypto.Verify(key, Encoding.ASCII.GetBytes(signatureBase), signatureBytes))
+            // P-521 is verifiable for AP2 mandates, but RFC 9421 registers no algorithm for it.
+            var verification = key["crv"]?.GetValueKind() == System.Text.Json.JsonValueKind.String && (string?)key["crv"] == "P-521"
+                ? JwkVerification.Unsupported
+                : crypto.Verify(key, Encoding.ASCII.GetBytes(signatureBase), signatureBytes);
+            switch (verification)
             {
                 case JwkVerification.Valid:
                     return SignatureVerification.Verified(check.KeyId!);

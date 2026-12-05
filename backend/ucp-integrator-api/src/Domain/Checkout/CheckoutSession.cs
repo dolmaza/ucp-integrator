@@ -1,6 +1,7 @@
 using UcpIntegrator.BuildingBlocks.Domain;
 using UcpIntegrator.BuildingBlocks.Results;
 using UcpIntegrator.Domain.Carts;
+using UcpIntegrator.Domain.Connectors.Definitions;
 
 namespace UcpIntegrator.Domain.Checkout;
 
@@ -67,11 +68,53 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
 
     public DateTimeOffset? CanceledAt { get; private set; }
 
+    /// <summary>The platform's pending order, once Complete Checkout placed it (ADR-0005). From then on the cart is gone.</summary>
+    public string? PlatformOrderRef { get; private set; }
+
+    /// <summary>The order's human-readable number on the platform, e.g. <c>GE-1042</c>.</summary>
+    public string? OrderLabel { get; private set; }
+
+    /// <summary>Where the buyer sees the order on the store's site.</summary>
+    public string? OrderUrl { get; private set; }
+
+    /// <summary>The payment path of the last payment attempt, and the handler instance it came through.</summary>
+    public PaymentPath? PaymentPath { get; private set; }
+
+    public string? PaymentHandlerId { get; private set; }
+
+    /// <summary>The platform's payment page while the buyer must finish paying there (<c>requires_escalation</c>).</summary>
+    public string? PaymentUrl { get; private set; }
+
+    /// <summary>What was charged, in minor units, once completed; counted against saved-card daily limits (ADR-0006).</summary>
+    public long? ChargedAmountMinor { get; private set; }
+
+    /// <summary>The linked buyer identity the session was completed for, if any (identity linking, ADR-0008).</summary>
+    public string? LinkedIdentityId { get; private set; }
+
+    public DateTimeOffset? CompletionStartedAt { get; private set; }
+
+    public DateTimeOffset? CompletedAt { get; private set; }
+
     public const string DefaultShippingDestinationId = "dest_1";
+
+    /// <summary>
+    /// How long a completion holds the session. A request that died mid-completion leaves it in
+    /// <c>complete_in_progress</c>; after this lease a new Complete Checkout may take it over.
+    /// </summary>
+    public static readonly TimeSpan CompletionLease = TimeSpan.FromMinutes(2);
 
     public const int MaxDestinationIdLength = 64;
 
     public bool IsTerminal => Status is CheckoutStatus.Completed or CheckoutStatus.Canceled;
+
+    /// <summary>The order is placed; the session now follows its payment, not the cart.</summary>
+    public bool HasOrder => PlatformOrderRef is not null;
+
+    /// <summary>The order waits for the buyer to pay on the platform's payment page.</summary>
+    public bool IsAwaitingPayment => Status == CheckoutStatus.RequiresEscalation && HasOrder;
+
+    /// <summary>Its status follows from the platform cart as read: open, and no order placed yet.</summary>
+    public bool IsAssessable => !IsTerminal && !HasOrder && Status != CheckoutStatus.CompleteInProgress;
 
     public static CheckoutSession Start(
         string platformCartRef, string currency, string agentProfileUrl, CartSessionId? cartId, DateTimeOffset now, TimeSpan lifetime) =>
@@ -82,7 +125,8 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
     /// <summary>An expired session is canceled (checkout/index.md: <c>canceled</c> means invalid or expired).</summary>
     public bool ExpireIfDue(DateTimeOffset now)
     {
-        if (IsTerminal || now < ExpiresAt)
+        // A placed order holds stock on the platform; its session ends with the order (canceled or paid), not the clock.
+        if (IsTerminal || HasOrder || Status == CheckoutStatus.CompleteInProgress || now < ExpiresAt)
         {
             return false;
         }
@@ -99,6 +143,7 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
         CheckoutStatus.Canceled => Result.Failure(CheckoutErrors.AlreadyCanceled),
         CheckoutStatus.Completed => Result.Failure(CheckoutErrors.AlreadyCompleted),
         CheckoutStatus.CompleteInProgress => Result.Failure(CheckoutErrors.CompleteInProgress),
+        _ when HasOrder => Result.Failure(CheckoutErrors.OrderPlaced),
         _ => Result.Success(),
     };
 
@@ -175,13 +220,128 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
                 return Result.Success();
             case CheckoutStatus.Completed:
                 return Result.Failure(CheckoutErrors.AlreadyCompleted);
+            case CheckoutStatus.CompleteInProgress when !CompletionLeaseExpired(now):
+                return Result.Failure(CheckoutErrors.CompleteInProgress);
             default:
                 Status = CheckoutStatus.Canceled;
+                PaymentUrl = null;
                 CanceledAt = now;
                 Touch(now);
                 return Result.Success();
         }
     }
+
+    /// <summary>
+    /// Takes the session into <c>complete_in_progress</c> for one Complete Checkout: from <c>ready_for_complete</c>,
+    /// from a placed order that still waits for payment (to pay another way), or over a completion whose lease ran out.
+    /// </summary>
+    public Result BeginCompletion(DateTimeOffset now)
+    {
+        switch (Status)
+        {
+            case CheckoutStatus.Canceled:
+                return Result.Failure(CheckoutErrors.AlreadyCanceled);
+            case CheckoutStatus.Completed:
+                return Result.Failure(CheckoutErrors.AlreadyCompleted);
+            case CheckoutStatus.CompleteInProgress when !CompletionLeaseExpired(now):
+                return Result.Failure(CheckoutErrors.CompleteInProgress);
+            case CheckoutStatus.ReadyForComplete:
+            case CheckoutStatus.RequiresEscalation when HasOrder:
+            case CheckoutStatus.CompleteInProgress:
+                Status = CheckoutStatus.CompleteInProgress;
+                CompletionStartedAt = now;
+                Touch(now);
+                return Result.Success();
+            default:
+                return Result.Failure(CheckoutErrors.NotReadyForCompletion);
+        }
+    }
+
+    /// <summary>The completion ended before the order was placed; the session's status is assessed from the cart again.</summary>
+    public Result AbandonCompletion(DateTimeOffset now)
+    {
+        if (Status != CheckoutStatus.CompleteInProgress || HasOrder)
+        {
+            return Result.Failure(CheckoutErrors.NotCompleting);
+        }
+
+        Status = CheckoutStatus.ReadyForComplete;
+        CompletionStartedAt = null;
+        Touch(now);
+        return Result.Success();
+    }
+
+    /// <summary>The platform placed the pending order: the cart became an order holding the stock.</summary>
+    public Result RecordOrder(string orderRef, string? label, string? url, DateTimeOffset now)
+    {
+        if (Status != CheckoutStatus.CompleteInProgress || HasOrder)
+        {
+            return Result.Failure(CheckoutErrors.NotCompleting);
+        }
+
+        PlatformOrderRef = orderRef;
+        OrderLabel = label;
+        OrderUrl = url;
+        Touch(now);
+        return Result.Success();
+    }
+
+    /// <summary>The platform took the payment, or accepted it for later (cash on delivery): the order stands.</summary>
+    public Result Complete(PaymentPath path, string handlerId, long amountMinor, string? linkedIdentityId, DateTimeOffset now)
+    {
+        if (!HasOrder || Status is not (CheckoutStatus.CompleteInProgress or CheckoutStatus.RequiresEscalation))
+        {
+            return Result.Failure(CheckoutErrors.NotCompleting);
+        }
+
+        Status = CheckoutStatus.Completed;
+        PaymentPath = path;
+        PaymentHandlerId = handlerId;
+        ChargedAmountMinor = amountMinor;
+        LinkedIdentityId = linkedIdentityId;
+        PaymentUrl = null;
+        CompletedAt = now;
+        Touch(now);
+        return Result.Success();
+    }
+
+    /// <summary>The order was paid on the platform's payment page, after the buyer was handed off to it.</summary>
+    public Result ConfirmPayment(long amountMinor, DateTimeOffset now) =>
+        IsAwaitingPayment
+            ? Complete(PaymentPath ?? Connectors.Definitions.PaymentPath.HostedPage, PaymentHandlerId ?? string.Empty, amountMinor, LinkedIdentityId, now)
+            : Result.Failure(CheckoutErrors.NotCompleting);
+
+    /// <summary>The buyer must pay on the platform's page (<c>requires_escalation</c>, its address the <c>continue_url</c>).</summary>
+    public Result AwaitPayment(PaymentPath path, string handlerId, string paymentUrl, DateTimeOffset now)
+    {
+        if (Status != CheckoutStatus.CompleteInProgress || !HasOrder)
+        {
+            return Result.Failure(CheckoutErrors.NotCompleting);
+        }
+
+        Status = CheckoutStatus.RequiresEscalation;
+        PaymentPath = path;
+        PaymentHandlerId = handlerId;
+        PaymentUrl = paymentUrl;
+        Touch(now);
+        return Result.Success();
+    }
+
+    /// <summary>The payment failed or was abandoned; the order still waits, and Complete Checkout may pay it another way.</summary>
+    public Result PaymentFailed(DateTimeOffset now)
+    {
+        if (!HasOrder || Status is not (CheckoutStatus.CompleteInProgress or CheckoutStatus.RequiresEscalation))
+        {
+            return Result.Failure(CheckoutErrors.NotCompleting);
+        }
+
+        Status = CheckoutStatus.ReadyForComplete;
+        PaymentUrl = null;
+        Touch(now);
+        return Result.Success();
+    }
+
+    private bool CompletionLeaseExpired(DateTimeOffset now) => CompletionStartedAt is not { } started || now - started >= CompletionLease;
 
     private void Touch(DateTimeOffset now)
     {

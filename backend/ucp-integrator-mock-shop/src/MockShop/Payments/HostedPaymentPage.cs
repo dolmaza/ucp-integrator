@@ -37,6 +37,29 @@ internal static class HostedPaymentPage
                 "text/html");
         });
 
+        // The buyer's view of an order: what an order confirmation's permalink_url opens.
+        app.MapGet("/orders/{id:int}", (ShopStore store, int id) =>
+        {
+            var found = store.GetOrder(id);
+            if (found.Error is { } error)
+            {
+                return error.ToResult();
+            }
+
+            var order = found.Value!;
+            var total = order.Totals.Total.ToString("0.00", CultureInfo.InvariantCulture);
+            return Results.Content(
+                $$"""
+                <!doctype html>
+                <html lang="en"><head><meta charset="utf-8"><title>Order GE-{{order.Id}}</title></head>
+                <body style="font-family:system-ui;max-width:28rem;margin:4rem auto">
+                  <h1>Order GE-{{order.Id}}</h1>
+                  <p>{{total}} {{order.Currency}}, {{WebUtility.HtmlEncode(order.Status)}}</p>
+                </body></html>
+                """,
+                "text/html");
+        });
+
         app.MapPost("/pay/{id:int}", (ShopStore store, int id, HttpRequest request) =>
         {
             var form = request.Form;

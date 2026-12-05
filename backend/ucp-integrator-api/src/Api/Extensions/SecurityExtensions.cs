@@ -23,6 +23,9 @@ public static class SecurityExtensions
                 .RequireRole(AdminRoles.Admin, AdminRoles.Integrator))
             .AddPolicy(AuthorizationPolicies.ManageSecurity, p => p
                 .Combine(fullyAuthenticated)
+                .RequireRole(AdminRoles.Admin))
+            .AddPolicy(AuthorizationPolicies.ManagePayments, p => p
+                .Combine(fullyAuthenticated)
                 .RequireRole(AdminRoles.Admin));
 
         var limits = configuration.GetSection(AuthRateLimitOptions.SectionName).Get<AuthRateLimitOptions>() ?? new();

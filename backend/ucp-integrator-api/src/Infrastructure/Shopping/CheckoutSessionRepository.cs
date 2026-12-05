@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using UcpIntegrator.Domain.Carts;
 using UcpIntegrator.Domain.Checkout;
+using UcpIntegrator.Domain.Connectors.Definitions;
 using UcpIntegrator.Infrastructure.Persistence;
 
 namespace UcpIntegrator.Infrastructure.Shopping;
@@ -16,6 +17,11 @@ internal sealed class CheckoutSessionRepository(UcpIntegratorDbContext db) : ICh
     public Task<CheckoutSession?> FindOpenForCartAsync(CartSessionId cartId, CancellationToken cancellationToken) =>
         db.CheckoutSessions
             .SingleOrDefaultAsync(s => s.OpenCartId == cartId, cancellationToken);
+
+    public async Task<long> SumChargedAsync(string linkedIdentityId, PaymentPath path, DateTimeOffset since, CancellationToken cancellationToken) =>
+        await db.CheckoutSessions
+            .Where(s => s.LinkedIdentityId == linkedIdentityId && s.PaymentPath == path && s.Status == CheckoutStatus.Completed && s.CompletedAt >= since)
+            .SumAsync(s => s.ChargedAmountMinor ?? 0, cancellationToken);
 
     public void Add(CheckoutSession session) => db.CheckoutSessions.Add(session);
 }

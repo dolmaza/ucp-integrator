@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/cash_on_delivery.json",
+  "name": "com.ucpintegration.payment.cash_on_delivery",
+  "title": "Cash on Delivery Handler",
+  "description": "The buyer pays the courier. Completing with this handler places the order and completes the checkout at once; no credential is sent.",
+  "$defs": {
+    "instrument": {
+      "title": "Cash on delivery instrument",
+      "allOf": [
+        { "$ref": "https://ucp.dev/schemas/common/types/payment_instrument.json" },
+        {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "cash_on_delivery" }
+          }
+        }
+      ]
+    }
+  }
+}
