@@ -32,7 +32,7 @@ Every shopping request carries `UCP-Agent: profile="https://…"`. It is an RFC 
 
 1. The profile URL must be absolute https. Development and the conformance stack allow http and private addresses (`Ucp:AllowInsecureProfileUrls`).
 2. The profile is fetched without following redirects, capped at 256 KB and 5 s, and cached for its `max-age` (default 5 minutes, at most 24 hours).
-3. Authority binding: a capability named `com.example.x` counts only if its schema is served over https from `example.com` or a subdomain of it.
+3. Authority binding: a capability named `com.example.x` counts only if it declares a schema (the platform schema requires one) served over https from `example.com` or a subdomain of it.
 4. The session gets the intersection of the business's and the agent's capabilities, at exactly the same version. Extensions whose parent capability did not survive are pruned.
 5. An agent that shares nothing with the route gets `200` with `ucp.status: "error"` and `capabilities_incompatible`.
 
@@ -54,13 +54,13 @@ Business outcomes are `200` with `ucp.status: "error"` and `messages[]`: an unkn
 ## Idempotency and request ids
 
 - `Request-Id` is echoed on every response.
-- `Idempotency-Key` is optional on mutating routes. The key is scoped to the agent profile, method and path. The first request claims it in Redis (`SET NX`). The response is stored for 48 hours, and a repeat with the same body replays it. A different body gets `idempotency_conflict`, and a repeat while the first is still running gets `request_in_progress`. A `5xx` releases the key so the agent can retry. If Redis is unreachable, keyed requests fail closed with `503`.
+- `Idempotency-Key` is optional on mutating routes. The key is scoped to the agent profile, method and path. The first request claims it in Redis (`SET NX`) under a random owner token, as a 60-second lease that it renews every 20 seconds while it runs. Only the owner can store the response or release the key, so a request that lost its lease can't overwrite or free another's claim. The response is stored for 48 hours, and a repeat with the same body replays it. A different body gets `idempotency_conflict`, and a repeat while the first is still running gets `request_in_progress`. A `5xx` releases the key so the agent can retry. If Redis is unreachable, keyed requests fail closed with `503`.
 
 ## Sessions
 
 Following ADR-0003, the platform holds the cart. The gateway keeps a thin session row (`checkout_sessions`, `cart_sessions`) with the platform cart reference, the owning agent, the status, the chosen fulfillment method, the agent's id for the shipping destination, and a revision for optimistic concurrency. Checkouts live 6 hours and carts 1 day. An expired checkout reads back as `canceled`.
 
-Converting a cart (`cart_id` on create) reuses the cart's platform reference. A second conversion of the same cart returns the open checkout. Payload fields that the cart already settles are ignored, following the cart spec.
+Converting a cart (`cart_id` on create) reuses the cart's platform reference, so the cart and checkout stay linked while the checkout is open (cart/index.md, Cart lifecycle after conversion). A second conversion of the same cart returns the open checkout. A unique index on `open_cart_id` guarantees at most one open checkout per cart: if two conversions race, the loser gets a conflict, and its retry returns the winner's checkout. Payload fields that the cart already settles are ignored, following the cart spec.
 
 ## Fulfillment
 
@@ -69,6 +69,13 @@ If the published connector maps `fulfillment.getOptions`, the platform quotes sh
 ## Buyer fields
 
 Store settings say what a checkout needs: contact (email, phone, either, or both), name, personal ID, district and landmark. A missing field is a `recoverable` message when the agent negotiated the extension that carries it. Without that extension it is `requires_buyer_input`, the checkout becomes `requires_escalation`, and its `continue_url` is the storefront address.
+
+## Catalog search filters
+
+The canonical search takes at most one category and no price, so the gateway enforces the UCP filters itself:
+- **Categories:** one category is pushed down to the connector. With several, the connector is asked for none and the gateway keeps products in any of them (OR).
+- **Price:** bounds are applied when `context.currency` is absent or matches the store's currency. A product matches if its own price or any variant's price is in range. With any other currency the bounds are ignored, and an info message `filter_ignored` says so.
+- **Short pages:** filtering can return a short page while the cursor continues; `limit` is a requested size.
 
 ## Catalog cache
 

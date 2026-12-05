@@ -42,7 +42,14 @@ public sealed class AgentProfiles : IDisposable
         var declared = new JsonObject();
         foreach (var capability in capabilities)
         {
-            declared[capability] = new JsonArray(new JsonObject { ["version"] = Version });
+            // A platform declaration needs spec and schema, the schema hosted under the namespace's own authority.
+            var host = capability.StartsWith("dev.ucp.", StringComparison.Ordinal) ? "https://ucp.dev" : "https://ucpintegration.com/ucp";
+            declared[capability] = new JsonArray(new JsonObject
+            {
+                ["version"] = Version,
+                ["spec"] = $"{host}/{Version}/specification/{capability}/",
+                ["schema"] = $"{host}/{Version}/schemas/{capability}.json",
+            });
         }
 
         var profile = new JsonObject

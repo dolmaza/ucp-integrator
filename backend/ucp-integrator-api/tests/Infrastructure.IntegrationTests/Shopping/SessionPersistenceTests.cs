@@ -3,6 +3,7 @@ using UcpIntegrator.Domain.Carts;
 using UcpIntegrator.Domain.Checkout;
 using UcpIntegrator.Domain.Shipping;
 using UcpIntegrator.Domain.Store;
+using UcpIntegrator.Infrastructure.Persistence;
 using UcpIntegrator.Infrastructure.ReadServices;
 using UcpIntegrator.Infrastructure.Shopping;
 
@@ -39,6 +40,38 @@ public sealed class SessionPersistenceTests(PostgresDatabase database)
             (await new CheckoutSessionRepository(db).FindOpenForCartAsync(cart.Id, default)).Should().BeNull();
             (await new CartSessionRepository(db).GetAsync(cart.Id, default))!.PlatformCartRef.Should().Be("cart-ref");
         }
+    }
+
+    [Fact]
+    public async Task ACart_HasAtMostOneOpenCheckout_EvenWhenConversionsRace()
+    {
+        var cart = CartSession.Start("cart-race", "GEL", "https://agent.example/p", Now, TimeSpan.FromDays(1));
+        await using (var db = database.CreateDb())
+        {
+            new CartSessionRepository(db).Add(cart);
+            await db.SaveChangesAsync();
+        }
+
+        await using var first = database.CreateDb();
+        await using var second = database.CreateDb();
+        var winner = CheckoutSession.Start("cart-race", "GEL", "https://agent.example/p", cart.Id, Now, TimeSpan.FromHours(6));
+        new CheckoutSessionRepository(first).Add(winner);
+        new CheckoutSessionRepository(second).Add(
+            CheckoutSession.Start("cart-race", "GEL", "https://agent.example/p", cart.Id, Now, TimeSpan.FromHours(6)));
+        await first.SaveChangesAsync();
+
+        (await new UnitOfWork(second).SaveChangesAsync(CheckoutErrors.ChangedConcurrently, default)).Error
+            .Should().Be(CheckoutErrors.ChangedConcurrently);
+
+        await using var after = database.CreateDb();
+        var open = await new CheckoutSessionRepository(after).FindOpenForCartAsync(cart.Id, default);
+        open!.Id.Should().Be(winner.Id);
+
+        // Once that checkout ends, the cart can be converted again.
+        open.Cancel(Now);
+        new CheckoutSessionRepository(after).Add(
+            CheckoutSession.Start("cart-race", "GEL", "https://agent.example/p", cart.Id, Now, TimeSpan.FromHours(6)));
+        await after.SaveChangesAsync();
     }
 
     [Fact]

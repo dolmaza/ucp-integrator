@@ -39,6 +39,7 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                     currency = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false),
                     agent_profile_url = table.Column<string>(type: "character varying(2048)", maxLength: 2048, nullable: false),
                     cart_id = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
+                    open_cart_id = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
                     status = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
                     fulfillment_method = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     shipping_destination_id = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
@@ -105,6 +106,12 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                 name: "ix_checkout_sessions_expires_at",
                 table: "checkout_sessions",
                 column: "expires_at");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_checkout_sessions_open_cart_id",
+                table: "checkout_sessions",
+                column: "open_cart_id",
+                unique: true);
         }
 
         /// <inheritdoc />

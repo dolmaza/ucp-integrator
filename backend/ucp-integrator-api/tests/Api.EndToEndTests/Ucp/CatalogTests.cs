@@ -5,6 +5,10 @@ namespace UcpIntegrator.Api.EndToEndTests.Ucp;
 [Collection(UcpApiTestGroup.Name)]
 public sealed class CatalogTests(UcpApiFactory factory)
 {
+    private static readonly string[] Categories = ["wine", "sweets"];
+
+    private static IEnumerable<string?> Ids(System.Text.Json.Nodes.JsonNode body) => body["products"]!.AsArray().Select(p => p!["id"].Str());
+
     [Fact]
     public async Task Search_FindsProductsWithPricesInMinorUnits()
     {
@@ -18,6 +22,35 @@ public sealed class CatalogTests(UcpApiFactory factory)
         var product = body["products"]!.AsArray().Single(p => p!["id"].Str() == "101")!;
         product["price_range"]!["min"]!["amount"]!.GetValue<long>().Should().Be(3450);
         product["price_range"]!["min"]!["currency"].Str().Should().Be("GEL");
+    }
+
+    [Fact]
+    public async Task Search_CategoriesMatchAnyOfThem_AndThePriceFilterBounds()
+    {
+        using var agent = factory.CreateAgentClient();
+
+        var (_, both) = await agent.PostJsonAsync(
+            "/ucp/v1/catalog/search", new { filters = new { categories = Categories }, pagination = new { limit = 50 } });
+        var (_, cheap) = await agent.PostJsonAsync(
+            "/ucp/v1/catalog/search",
+            new { context = new { currency = "GEL" }, filters = new { categories = Categories, price = new { max = 1000 } }, pagination = new { limit = 50 } });
+
+        both.ShouldConform(UcpSchemas.SearchResponse);
+        Ids(both).Should().Contain(["101", "103"]);
+        Ids(cheap).Should().Contain("103").And.NotContain("101");
+    }
+
+    [Fact]
+    public async Task Search_PriceFilterInAnotherCurrency_IsIgnoredAndSaysSo()
+    {
+        using var agent = factory.CreateAgentClient();
+
+        var (_, body) = await agent.PostJsonAsync(
+            "/ucp/v1/catalog/search", new { query = "Saperavi", context = new { currency = "USD" }, filters = new { price = new { max = 1 } } });
+
+        body.ShouldConform(UcpSchemas.SearchResponse);
+        Ids(body).Should().Contain("101");
+        body["messages"]!.AsArray().Should().ContainSingle(m => m!["code"].Str() == "filter_ignored");
     }
 
     [Fact]

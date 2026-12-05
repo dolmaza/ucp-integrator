@@ -88,6 +88,17 @@ public sealed class CheckoutSessionTests
         session.NameShippingDestination(new string('x', 65), Now).Error.Should().Be(CheckoutErrors.DestinationIdTooLong);
     }
 
+    [Fact]
+    public void OpenCartId_HoldsTheCartOnlyWhileTheSessionIsOpen()
+    {
+        var cartId = UcpIntegrator.Domain.Carts.CartSessionId.New();
+        var session = CheckoutSession.Start("cart-ref", "GEL", "https://agent.example/p", cartId, Now, TimeSpan.FromHours(6));
+
+        session.OpenCartId.Should().Be(cartId);
+        session.Cancel(Now);
+        session.OpenCartId.Should().BeNull();
+    }
+
     private static CheckoutSession Start() =>
         CheckoutSession.Start("cart-1", "GEL", "https://agent.example/profile", null, Now, TimeSpan.FromHours(6));
 }

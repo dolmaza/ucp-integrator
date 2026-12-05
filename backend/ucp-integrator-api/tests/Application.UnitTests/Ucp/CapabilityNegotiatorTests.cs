@@ -58,6 +58,17 @@ public sealed class CapabilityNegotiatorTests
         profile.Value.CapabilityVersions.Keys.Should().Equal(C.Checkout);
     }
 
+    [Fact]
+    public void PlatformProfile_DropsEntriesWithoutASchema()
+    {
+        var document = JsonNode.Parse($$"""
+            { "ucp": { "version": "{{UcpProtocol.Version}}", "capabilities": {
+              "dev.ucp.shopping.checkout": [{ "version": "{{UcpProtocol.Version}}" }] } } }
+            """);
+
+        PlatformProfile.Parse(document).Value.CapabilityVersions.Should().BeEmpty();
+    }
+
     [Theory]
     [InlineData("{}")]
     [InlineData("""{ "ucp": { "version": "latest" } }""")]

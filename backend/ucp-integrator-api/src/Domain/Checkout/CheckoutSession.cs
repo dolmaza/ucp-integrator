@@ -18,6 +18,7 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
         Currency = currency;
         AgentProfileUrl = agentProfileUrl;
         CartId = cartId;
+        OpenCartId = cartId;
         Status = CheckoutStatus.Incomplete;
         CreatedAt = now;
         UpdatedAt = now;
@@ -42,6 +43,12 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
 
     /// <summary>The cart this checkout was converted from, if any.</summary>
     public CartSessionId? CartId { get; }
+
+    /// <summary>
+    /// <see cref="CartId"/> while the session is open, cleared once it ends. Unique in storage, so a cart has at most
+    /// one open checkout even when two conversions race (cart/index.md, Idempotent conversion).
+    /// </summary>
+    public CartSessionId? OpenCartId { get; private set; }
 
     public CheckoutStatus Status { get; private set; }
 
@@ -178,6 +185,7 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
 
     private void Touch(DateTimeOffset now)
     {
+        OpenCartId = IsTerminal ? null : CartId;
         UpdatedAt = now;
         Revision++;
     }

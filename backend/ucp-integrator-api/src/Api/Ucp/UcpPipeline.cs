@@ -18,7 +18,14 @@ internal sealed class UcpPipeline(UcpNegotiator negotiator, IIdempotencyStore id
 {
     private const int MaxBodyBytes = 1024 * 1024;
     private const int MaxIdempotencyKeyLength = 255;
-    private static readonly TimeSpan ClaimTimeout = TimeSpan.FromMinutes(2);
+
+    /// <summary>
+    /// How long a claim survives without renewal: long enough to ride out a renewal missed under load, short enough
+    /// that a crashed request frees its key soon. The request renews it every <see cref="LeaseRenewal"/> while it runs.
+    /// </summary>
+    private static readonly TimeSpan Lease = TimeSpan.FromSeconds(60);
+
+    private static readonly TimeSpan LeaseRenewal = TimeSpan.FromSeconds(20);
 
     public delegate Task<Result<UcpOutcome<TResponse>>> Handler<in TBody, TResponse>(UcpSession ucp, TBody body, CancellationToken cancellationToken)
         where TResponse : class;
@@ -76,7 +83,7 @@ internal sealed class UcpPipeline(UcpNegotiator negotiator, IIdempotencyStore id
 
         var scope = Hash(Encoding.UTF8.GetBytes($"{ucp.AgentProfileUrl}\n{context.Request.Method}\n{context.Request.Path}\n{key}"));
         var requestHash = Hash(body);
-        var claim = await idempotency.ClaimAsync(scope, requestHash, ClaimTimeout, cancellationToken);
+        var claim = await idempotency.ClaimAsync(scope, requestHash, Lease, cancellationToken);
         switch (claim.Outcome)
         {
             case IdempotencyClaimOutcome.Replay:
@@ -94,29 +101,58 @@ internal sealed class UcpPipeline(UcpNegotiator negotiator, IIdempotencyStore id
                 return UcpProtocolErrors.From(UcpErrors.ServiceUnavailable).ToResult(context);
         }
 
+        var token = claim.Token!;
         UcpHttpResponse response;
-        try
+        using (var renewal = new CancellationTokenSource())
         {
-            response = await ExecuteAsync(ucp, hasBody, body, handler, location, cancellationToken);
-        }
-        catch
-        {
-            await idempotency.ReleaseAsync(scope, CancellationToken.None);
-            throw;
+            var renewing = KeepLeaseAsync(scope, token, renewal.Token);
+            try
+            {
+                response = await ExecuteAsync(ucp, hasBody, body, handler, location, cancellationToken);
+            }
+            catch
+            {
+                await StopAsync(renewal, renewing);
+                await idempotency.ReleaseAsync(scope, token, CancellationToken.None);
+                throw;
+            }
+
+            await StopAsync(renewal, renewing);
         }
 
         if (response.StatusCode >= StatusCodes.Status500InternalServerError)
         {
-            await idempotency.ReleaseAsync(scope, CancellationToken.None);
+            await idempotency.ReleaseAsync(scope, token, CancellationToken.None);
         }
         else
         {
             await idempotency.CompleteAsync(
-                scope, requestHash, new StoredResponse(response.StatusCode, UcpHttpResponse.ContentType, response.Body, response.Location),
+                scope, token, requestHash, new StoredResponse(response.StatusCode, UcpHttpResponse.ContentType, response.Body, response.Location),
                 options.Value.IdempotencyRetention, CancellationToken.None);
         }
 
         return response.ToResult(context);
+    }
+
+    /// <summary>Renews the claim while the request runs, so a slow request keeps its key from a retry.</summary>
+    private async Task KeepLeaseAsync(string scope, string token, CancellationToken stop)
+    {
+        using var timer = new PeriodicTimer(LeaseRenewal);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(stop) && await idempotency.RenewAsync(scope, token, Lease, stop))
+            {
+            }
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested)
+        {
+        }
+    }
+
+    private static async Task StopAsync(CancellationTokenSource renewal, Task renewing)
+    {
+        await renewal.CancelAsync();
+        await renewing;
     }
 
     private static async Task<UcpHttpResponse> ExecuteAsync<TBody, TResponse>(

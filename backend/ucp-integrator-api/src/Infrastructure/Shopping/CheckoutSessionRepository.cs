@@ -15,9 +15,7 @@ internal sealed class CheckoutSessionRepository(UcpIntegratorDbContext db) : ICh
 
     public Task<CheckoutSession?> FindOpenForCartAsync(CartSessionId cartId, CancellationToken cancellationToken) =>
         db.CheckoutSessions
-            .Where(s => s.CartId == cartId && Open.Contains(s.Status))
-            .OrderByDescending(s => s.CreatedAt)
-            .FirstOrDefaultAsync(cancellationToken);
+            .SingleOrDefaultAsync(s => s.OpenCartId == cartId, cancellationToken);
 
     public void Add(CheckoutSession session) => db.CheckoutSessions.Add(session);
 }

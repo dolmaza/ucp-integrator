@@ -36,8 +36,10 @@ public sealed partial record PlatformProfile(string Version, IReadOnlyDictionary
                 HashSet<string> versions = [];
                 foreach (var entry in array.OfType<JsonObject>())
                 {
+                    // capability.json#/$defs/platform_schema requires a schema; an entry without one has no contract
+                    // bound to its namespace, so it does not count (AuthorityBinding refuses a missing URL).
                     if (Text(entry["version"]) is { } entryVersion && VersionPattern().IsMatch(entryVersion)
-                        && (entry["schema"] is null || AuthorityBinding.IsValid(name, Text(entry["schema"]))))
+                        && AuthorityBinding.IsValid(name, Text(entry["schema"])))
                     {
                         versions.Add(entryVersion);
                     }

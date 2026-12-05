@@ -19,6 +19,9 @@ internal sealed class CheckoutSessionConfiguration : IEntityTypeConfiguration<Ch
         builder.Property(s => s.CartId)
             .HasConversion(new ValueConverter<CartSessionId, string>(id => id.Value, value => new CartSessionId(value)))
             .HasMaxLength(64);
+        builder.Property(s => s.OpenCartId)
+            .HasConversion(new ValueConverter<CartSessionId, string>(id => id.Value, value => new CartSessionId(value)))
+            .HasMaxLength(64);
         builder.Property(s => s.Status).HasConversion<string>().HasMaxLength(32);
         builder.Property(s => s.FulfillmentMethod).HasConversion<string>().HasMaxLength(16);
         builder.Property(s => s.ShippingDestinationId).HasMaxLength(CheckoutSession.MaxDestinationIdLength);
@@ -28,6 +31,7 @@ internal sealed class CheckoutSessionConfiguration : IEntityTypeConfiguration<Ch
         builder.Ignore(s => s.DomainEvents);
 
         builder.HasIndex(s => s.CartId);
+        builder.HasIndex(s => s.OpenCartId).IsUnique();
         builder.HasIndex(s => s.ExpiresAt);
     }
 }

@@ -13,7 +13,7 @@ using UcpIntegrator.Infrastructure.Persistence;
 namespace UcpIntegrator.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(UcpIntegratorDbContext))]
-    [Migration("20261205092019_UcpSessionsAndSettings")]
+    [Migration("20261205101138_UcpSessionsAndSettings")]
     partial class UcpSessionsAndSettings
     {
         /// <inheritdoc />
@@ -287,6 +287,11 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("fulfillment_method");
 
+                    b.Property<string>("OpenCartId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("open_cart_id");
+
                     b.Property<string>("PlatformCartRef")
                         .IsRequired()
                         .HasMaxLength(512)
@@ -322,6 +327,10 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ExpiresAt")
                         .HasDatabaseName("ix_checkout_sessions_expires_at");
+
+                    b.HasIndex("OpenCartId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_checkout_sessions_open_cart_id");
 
                     b.ToTable("checkout_sessions", (string)null);
                 });
