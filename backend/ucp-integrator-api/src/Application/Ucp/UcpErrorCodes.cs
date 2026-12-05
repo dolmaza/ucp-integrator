@@ -39,4 +39,17 @@ public static class UcpErrorCodes
     public const string AlreadyCanceled = "already_canceled";
     public const string AlreadyCompleted = "already_completed";
     public const string InvalidState = "invalid_state";
+
+    public const string PaymentFailed = "payment_failed";
+
+    /// <summary>This gateway's own: the instrument names a handler the store does not offer, or lacks what that handler needs.</summary>
+    public const string PaymentInstrumentInvalid = "payment_instrument_invalid";
+
+    /// <summary>This gateway's own: the order is placed and waits for the buyer to pay on the store's payment page.</summary>
+    public const string PaymentPending = "payment_pending";
+
+    /// <summary>This gateway's own: a saved-card payment is outside the store's limits (ADR-0006).</summary>
+    public const string PaymentLimitExceeded = "payment_limit_exceeded";
+
+    public const string IdentityRequired = "identity_required";
 }

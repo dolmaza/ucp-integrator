@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using UcpIntegrator.Api.EndToEndTests.Infrastructure;
+using UcpIntegrator.Application.Abstractions.Identity;
 using UcpIntegrator.Infrastructure.Connectors.Declarative.Outbound;
 using MockShopProgram = MockShop::Program;
 
@@ -26,6 +27,17 @@ public class UcpApiFactory : ApiFactory
     private readonly WebApplicationFactory<MockShopProgram> _mockShop = new();
 
     public AgentProfiles Agents { get; } = new();
+
+    /// <summary>The buyer identity requests act for (identity linking is Phase 7); none unless a test links one.</summary>
+    public TestLinkedIdentities LinkedIdentities { get; } = new();
+
+    /// <summary>A client of the mock shop itself: its API (with the key) and its buyer-facing pages.</summary>
+    public HttpClient CreateMockShopClient()
+    {
+        var client = _mockShop.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Api-Key", RecordedShop.ApiKey);
+        return client;
+    }
 
     public override async Task InitializeAsync()
     {
@@ -76,9 +88,11 @@ public class UcpApiFactory : ApiFactory
         builder.UseSetting("Connectors:Templates:MockShopBaseUrl", MockShopBaseUrl);
         builder.UseSetting("Ucp:AllowInsecureProfileUrls", "true");
         builder.UseSetting("Ucp:PublicBaseUrl", "https://agents.shop.test");
-        builder.ConfigureTestServices(services => services
-            .AddHttpClient(ConnectorHttp.ClientName)
-            .ConfigurePrimaryHttpMessageHandler(() => _mockShop.Server.CreateHandler()));
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddHttpClient(ConnectorHttp.ClientName).ConfigurePrimaryHttpMessageHandler(() => _mockShop.Server.CreateHandler());
+            services.AddSingleton<ILinkedIdentityResolver>(LinkedIdentities);
+        });
     }
 
     private async Task PublishMockShopConnectorAsync()

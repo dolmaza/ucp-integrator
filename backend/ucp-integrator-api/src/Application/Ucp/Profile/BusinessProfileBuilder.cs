@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using UcpIntegrator.Application.Payments;
 using UcpIntegrator.Application.SigningKeys.Dtos;
 using UcpIntegrator.Application.Ucp.Models.Profile;
 using UcpIntegrator.Domain.Connectors.Manifest;
@@ -12,7 +13,9 @@ public static class BusinessProfileBuilder
 
     /// <param name="publicBaseUrl">The gateway's public origin, without a trailing slash.</param>
     /// <param name="signingKeys">The keys to publish: the active one and those still in their grace period.</param>
-    public static BusinessProfileDocument Build(string publicBaseUrl, ConnectorManifest? manifest, IEnumerable<SigningKeyDto> signingKeys)
+    /// <param name="paymentHandlers">The handlers to advertise (<see cref="PaymentHandlers.Offered"/>).</param>
+    public static BusinessProfileDocument Build(
+        string publicBaseUrl, ConnectorManifest? manifest, IEnumerable<SigningKeyDto> signingKeys, IEnumerable<OfferedHandler>? paymentHandlers = null)
     {
         var capabilities = BusinessCapabilities.For(manifest);
         var services = capabilities.Count == 0
@@ -30,13 +33,12 @@ public static class BusinessProfileBuilder
                 ],
             };
 
-        // Payment handlers arrive with the payment paths (PLAN Phase 5).
         return new BusinessProfileDocument(
             new ProfileMetadata(
                 UcpProtocol.Version,
                 services,
                 capabilities.ToDictionary(c => c.Key, IReadOnlyList<CapabilityDeclaration> (c) => [c.Value], StringComparer.Ordinal),
-                new Dictionary<string, IReadOnlyList<object>>()),
+                capabilities.Count == 0 ? new Dictionary<string, IReadOnlyList<object>>() : PaymentHandlers.ToWire(paymentHandlers ?? [])),
             [.. signingKeys.Select(Jwk)]);
     }
 

@@ -25,13 +25,24 @@ internal sealed class CheckoutSessionConfiguration : IEntityTypeConfiguration<Ch
         builder.Property(s => s.Status).HasConversion<string>().HasMaxLength(32);
         builder.Property(s => s.FulfillmentMethod).HasConversion<string>().HasMaxLength(16);
         builder.Property(s => s.ShippingDestinationId).HasMaxLength(CheckoutSession.MaxDestinationIdLength);
+        builder.Property(s => s.PlatformOrderRef).HasMaxLength(512);
+        builder.Property(s => s.OrderLabel).HasMaxLength(128);
+        builder.Property(s => s.OrderUrl).HasMaxLength(2048);
+        builder.Property(s => s.PaymentPath).HasConversion<string>().HasMaxLength(32);
+        builder.Property(s => s.PaymentHandlerId).HasMaxLength(128);
+        builder.Property(s => s.PaymentUrl).HasMaxLength(2048);
+        builder.Property(s => s.LinkedIdentityId).HasMaxLength(128);
         builder.Property(s => s.Revision).IsConcurrencyToken();
         builder.Property(s => s.CreatedAt);
         builder.Ignore(s => s.IsTerminal);
+        builder.Ignore(s => s.HasOrder);
+        builder.Ignore(s => s.IsAwaitingPayment);
+        builder.Ignore(s => s.IsAssessable);
         builder.Ignore(s => s.DomainEvents);
 
         builder.HasIndex(s => s.CartId);
         builder.HasIndex(s => s.OpenCartId).IsUnique();
         builder.HasIndex(s => s.ExpiresAt);
+        builder.HasIndex(s => new { s.LinkedIdentityId, s.CompletedAt }).HasFilter("linked_identity_id IS NOT NULL");
     }
 }

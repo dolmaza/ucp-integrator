@@ -38,6 +38,21 @@ internal sealed class ShopStore(TimeProvider clock)
         }
     }
 
+    /// <summary>Reprices a product, as a merchant would mid-checkout; carts are priced on read, so they follow.</summary>
+    public ShopResult<Product> SetPrice(int id, decimal price)
+    {
+        lock (_gate)
+        {
+            if (!_products.TryGetValue(id, out var product))
+            {
+                return ShopError.NotFound("Product");
+            }
+
+            product.Price = price;
+            return product;
+        }
+    }
+
     public IReadOnlyList<Product> FindProducts(IEnumerable<int> ids)
     {
         lock (_gate)

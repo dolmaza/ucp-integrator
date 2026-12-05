@@ -8,7 +8,7 @@ using UcpIntegrator.Application.Abstractions.Security;
 namespace UcpIntegrator.Infrastructure.Security.Signatures;
 
 /// <summary>
-/// ES256 and ES384 with the BCL, EdDSA (Ed25519) with BouncyCastle. ECDSA signatures are the fixed-width r||s of
+/// ES256, ES384 and ES512 (AP2 mandates) with the BCL, EdDSA (Ed25519) with BouncyCastle. ECDSA signatures are the fixed-width r||s of
 /// RFC 9421 §3.3.1, never DER. A key whose <c>alg</c> disagrees with its curve is not used.
 /// </summary>
 internal sealed class JwkSignatureVerifier : IJwkSignatureVerifier
@@ -24,6 +24,7 @@ internal sealed class JwkSignatureVerifier : IJwkSignatureVerifier
         {
             ("EC", "P-256") when alg is null or "ES256" => VerifyEc(jwk, ECCurve.NamedCurves.nistP256, 32, HashAlgorithmName.SHA256, data, signature),
             ("EC", "P-384") when alg is null or "ES384" => VerifyEc(jwk, ECCurve.NamedCurves.nistP384, 48, HashAlgorithmName.SHA384, data, signature),
+            ("EC", "P-521") when alg is null or "ES512" => VerifyEc(jwk, ECCurve.NamedCurves.nistP521, 66, HashAlgorithmName.SHA512, data, signature),
             ("OKP", "Ed25519") when alg is null or "EdDSA" or "Ed25519" => VerifyEd25519(jwk, data, signature),
             _ => JwkVerification.Unsupported,
         };

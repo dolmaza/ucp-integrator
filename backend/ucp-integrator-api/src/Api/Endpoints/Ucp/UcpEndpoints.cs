@@ -7,7 +7,10 @@ using UcpIntegrator.Application.Carts.Queries.GetCart;
 using UcpIntegrator.Application.Catalog.Queries.GetProduct;
 using UcpIntegrator.Application.Catalog.Queries.LookupCatalog;
 using UcpIntegrator.Application.Catalog.Queries.SearchCatalog;
+using Microsoft.Extensions.Options;
 using UcpIntegrator.Application.Checkout.Commands.CancelCheckout;
+using UcpIntegrator.Application.Checkout.Commands.CompleteCheckout;
+using UcpIntegrator.Application.Checkout.Commands.ReturnFromPayment;
 using UcpIntegrator.Application.Checkout.Commands.CreateCheckout;
 using UcpIntegrator.Application.Checkout.Commands.UpdateCheckout;
 using UcpIntegrator.Application.Checkout.Queries.GetCheckout;
@@ -23,7 +26,6 @@ namespace UcpIntegrator.Api.Endpoints.Ucp;
 /// <summary>
 /// The UCP shopping service over REST (services/shopping/rest.openapi.json). Agents are anonymous until agent
 /// authentication arrives (PLAN Phase 4); every call is still bound to the agent profile that opened the session.
-/// Complete Checkout arrives with the payment paths (PLAN Phase 5).
 /// </summary>
 internal sealed class UcpEndpoints : IEndpointGroup
 {
@@ -37,6 +39,18 @@ internal sealed class UcpEndpoints : IEndpointGroup
     public void Map(IEndpointRouteBuilder app)
     {
         var ucp = app.MapGroup(BusinessProfileBuilder.RestPath).AllowAnonymous().ExcludeFromDescription();
+
+        app.MapGet(PaymentReturnPath + "/{id}", async (HttpContext http, string id, ICommandHandler<ReturnFromPaymentCommand, string?> handler, CancellationToken ct) =>
+            {
+                var next = await handler.HandleAsync(new ReturnFromPaymentCommand(id), ct);
+                // An order the platform gave no page has this page as its permalink: answer it here, not by redirecting to itself.
+                return next.IsSuccess && Uri.TryCreate(next.Value, UriKind.Absolute, out var url) && url.Scheme is "http" or "https"
+                       && !string.Equals(url.AbsolutePath, http.Request.PathBase + http.Request.Path, StringComparison.Ordinal)
+                    ? Results.Redirect(url.AbsoluteUri)
+                    : Results.Content("<!doctype html><p>Thank you. You can return to your assistant.</p>", "text/html");
+            })
+            .AllowAnonymous()
+            .ExcludeFromDescription();
 
         ucp.MapPost("/catalog/search", (HttpContext http, UcpPipeline pipeline, IQueryHandler<SearchCatalogQuery, UcpOutcome<CatalogSearchResponse>> handler) =>
             pipeline.RunAsync<CatalogSearchRequest, CatalogSearchResponse>(http, Search, (s, body, ct) => handler.HandleAsync(new(s, body), ct)));
@@ -64,8 +78,21 @@ internal sealed class UcpEndpoints : IEndpointGroup
             pipeline.RunAsync<CheckoutResponse>(http, CheckoutRead, (s, _, ct) => handler.HandleAsync(new(s, id), ct)));
         ucp.MapPut(checkouts + "/{id}", (string id, HttpContext http, UcpPipeline pipeline, ICommandHandler<UpdateCheckoutCommand, UcpOutcome<CheckoutResponse>> handler) =>
             pipeline.RunAsync<CheckoutRequest, CheckoutResponse>(http, CheckoutWrite, (s, body, ct) => handler.HandleAsync(new(s, id, body), ct)));
+        ucp.MapPost(checkouts + "/{id}/complete", (string id, HttpContext http, UcpPipeline pipeline, IOptions<UcpOptions> options,
+                ICommandHandler<CompleteCheckoutCommand, UcpOutcome<CheckoutResponse>> handler) =>
+            pipeline.RunAsync<CompleteCheckoutRequest, CheckoutResponse>(
+                http, CheckoutWrite, (s, body, ct) => handler.HandleAsync(new(s, id, body, PaymentReturnUrl(http, options.Value, id)), ct)));
         ucp.MapPost(checkouts + "/{id}/cancel", (string id, HttpContext http, UcpPipeline pipeline, ICommandHandler<CancelCheckoutCommand, UcpOutcome<CheckoutResponse>> handler) =>
             pipeline.RunAsync<CheckoutResponse>(http, CheckoutWrite, (s, _, ct) => handler.HandleAsync(new(s, id), ct)));
+    }
+
+    /// <summary>The buyer's way back from a platform payment page; public, as a browser follows it.</summary>
+    public const string PaymentReturnPath = "/payments/return";
+
+    private static string PaymentReturnUrl(HttpContext http, UcpOptions options, string id)
+    {
+        var origin = string.IsNullOrWhiteSpace(options.PublicBaseUrl) ? $"{http.Request.Scheme}://{http.Request.Host}{http.Request.PathBase}" : options.PublicBaseUrl;
+        return $"{origin.TrimEnd('/')}{PaymentReturnPath}/{Uri.EscapeDataString(id)}";
     }
 
     private static string Location(HttpContext http, string path) => $"{http.Request.PathBase}{BusinessProfileBuilder.RestPath}{path}";

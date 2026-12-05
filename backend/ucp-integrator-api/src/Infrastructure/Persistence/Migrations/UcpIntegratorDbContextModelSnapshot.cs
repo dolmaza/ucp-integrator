@@ -381,6 +381,18 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("cart_id");
 
+                    b.Property<long?>("ChargedAmountMinor")
+                        .HasColumnType("bigint")
+                        .HasColumnName("charged_amount_minor");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTimeOffset?>("CompletionStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completion_started_at");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -401,16 +413,51 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("fulfillment_method");
 
+                    b.Property<string>("LinkedIdentityId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("linked_identity_id");
+
                     b.Property<string>("OpenCartId")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
                         .HasColumnName("open_cart_id");
+
+                    b.Property<string>("OrderLabel")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("order_label");
+
+                    b.Property<string>("OrderUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("order_url");
+
+                    b.Property<string>("PaymentHandlerId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("payment_handler_id");
+
+                    b.Property<string>("PaymentPath")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("payment_path");
+
+                    b.Property<string>("PaymentUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("payment_url");
 
                     b.Property<string>("PlatformCartRef")
                         .IsRequired()
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)")
                         .HasColumnName("platform_cart_ref");
+
+                    b.Property<string>("PlatformOrderRef")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("platform_order_ref");
 
                     b.Property<int>("Revision")
                         .IsConcurrencyToken()
@@ -445,6 +492,10 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                     b.HasIndex("OpenCartId")
                         .IsUnique()
                         .HasDatabaseName("ix_checkout_sessions_open_cart_id");
+
+                    b.HasIndex("LinkedIdentityId", "CompletedAt")
+                        .HasDatabaseName("ix_checkout_sessions_linked_identity_id_completed_at")
+                        .HasFilter("linked_identity_id IS NOT NULL");
 
                     b.ToTable("checkout_sessions", (string)null);
                 });
@@ -537,6 +588,70 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_connector_versions_connector_id_number");
 
                     b.ToTable("connector_versions", (string)null);
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Domain.Payments.PaymentSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("CashOnDeliveryEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cash_on_delivery_enabled");
+
+                    b.Property<bool>("HostedPageEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("hosted_page_enabled");
+
+                    b.Property<DateTimeOffset?>("LiabilityAcceptedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("liability_accepted_at");
+
+                    b.Property<string>("LiabilityAcceptedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("liability_accepted_by");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.PrimitiveCollection<string[]>("SavedCardCategories")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("saved_card_categories");
+
+                    b.Property<bool>("SavedCardEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("saved_card_enabled");
+
+                    b.Property<long>("SavedCardMaxPerDayMinor")
+                        .HasColumnType("bigint")
+                        .HasColumnName("saved_card_max_per_day_minor");
+
+                    b.Property<long>("SavedCardMaxPerOrderMinor")
+                        .HasColumnType("bigint")
+                        .HasColumnName("saved_card_max_per_order_minor");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("Wallet")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("wallet_handler");
+
+                    b.Property<bool>("WalletEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("wallet_enabled");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payment_settings");
+
+                    b.ToTable("payment_settings", (string)null);
                 });
 
             modelBuilder.Entity("UcpIntegrator.Domain.Security.SecurityPolicy", b =>
@@ -979,6 +1094,28 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                     b.ToTable("vault_secrets", (string)null);
                 });
 
+            modelBuilder.Entity("UcpIntegrator.Infrastructure.Shopping.StoredOrderSnapshot", b =>
+                {
+                    b.Property<string>("CheckoutSessionId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("checkout_session_id");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("content");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("CheckoutSessionId")
+                        .HasName("pk_checkout_order_snapshots");
+
+                    b.ToTable("checkout_order_snapshots", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
@@ -1074,6 +1211,16 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_refresh_tokens_admin_users_user_id");
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Infrastructure.Shopping.StoredOrderSnapshot", b =>
+                {
+                    b.HasOne("UcpIntegrator.Domain.Checkout.CheckoutSession", null)
+                        .WithOne()
+                        .HasForeignKey("UcpIntegrator.Infrastructure.Shopping.StoredOrderSnapshot", "CheckoutSessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_checkout_order_snapshots_checkout_sessions_checkout_session");
                 });
 
             modelBuilder.Entity("UcpIntegrator.Domain.Agents.Agent", b =>

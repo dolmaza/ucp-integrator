@@ -3,6 +3,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
+using UcpIntegrator.Application.Checkout;
+using UcpIntegrator.Domain.Payments;
 using UcpIntegrator.Application.Abstractions.Agents;
 using UcpIntegrator.Application.Abstractions.Caching;
 using UcpIntegrator.Application.Abstractions.Commerce;
@@ -94,6 +96,8 @@ public sealed class ValidatingCommandHandlerTests
         .AddSingleton(Mock.Of<IAgentReadService>())
         .AddSingleton(Mock.Of<IAgentDirectory>())
         .AddSingleton(Mock.Of<IAgentRateLimiter>())
+        .AddSingleton(Mock.Of<IPaymentSettingsRepository>())
+        .AddSingleton(Mock.Of<IOrderSnapshotStore>())
         .AddSingleton(Options.Create(new SigningKeyOptions()))
         .AddSingleton(Options.Create(new UcpOptions()))
         .AddSingleton(TimeProvider.System)

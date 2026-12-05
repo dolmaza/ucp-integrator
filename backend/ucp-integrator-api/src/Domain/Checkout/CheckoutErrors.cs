@@ -16,6 +16,18 @@ public static class CheckoutErrors
     public static readonly Error CompleteInProgress =
         Error.Conflict("Checkout.CompleteInProgress", "The order is being placed; the session cannot change until it finishes.");
 
+    public static readonly Error OrderPlaced =
+        Error.Conflict("Checkout.OrderPlaced", "The order is placed and waits for payment; only paying or canceling it remains.");
+
+    public static readonly Error PaymentPending =
+        Error.Conflict("Checkout.PaymentPending", "The buyer was sent to the store's payment page; that payment must finish or the checkout be canceled first.");
+
+    public static readonly Error NotReadyForCompletion =
+        Error.Conflict("Checkout.NotReadyForCompletion", "The checkout is not ready to complete.");
+
+    public static readonly Error NotCompleting =
+        Error.Conflict("Checkout.NotCompleting", "The checkout is not being completed.");
+
     public static readonly Error DestinationIdTooLong =
         Error.Validation("Checkout.DestinationIdTooLong", $"A destination id may be at most {CheckoutSession.MaxDestinationIdLength} characters.");
 

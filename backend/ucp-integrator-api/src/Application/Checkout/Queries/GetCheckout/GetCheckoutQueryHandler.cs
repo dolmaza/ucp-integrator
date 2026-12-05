@@ -24,7 +24,13 @@ internal sealed class GetCheckoutQueryHandler(CheckoutWorkflow workflow, IChecko
         }
 
         session.ExpireIfDue(workflow.Now);
-        if (session.IsTerminal)
+        var refreshed = await workflow.RefreshPaymentAsync(ucp.Ports, session, cancellationToken);
+        if (refreshed.IsFailure)
+        {
+            return refreshed.Error;
+        }
+
+        if (session.IsTerminal || session.HasOrder)
         {
             var terminal = await workflow.RespondTerminalAsync(ucp, session, [], cancellationToken);
             return terminal.IsFailure ? terminal.Error : UcpOutcomes.Accept(terminal.Value);

@@ -13,4 +13,7 @@ public static class AuthorizationPolicies
 
     /// <summary>Change what protects the gateway: the security policy and its signing keys. Admins only.</summary>
     public const string ManageSecurity = nameof(ManageSecurity);
+
+    /// <summary>Change how agents pay: the payment paths and the saved-card guardrails and liability. Admins only.</summary>
+    public const string ManagePayments = nameof(ManagePayments);
 }

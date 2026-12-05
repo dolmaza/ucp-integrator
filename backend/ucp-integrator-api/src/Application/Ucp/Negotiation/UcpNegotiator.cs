@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using UcpIntegrator.Application.Abstractions.Commerce;
 using UcpIntegrator.Application.Abstractions.Ucp;
+using UcpIntegrator.Application.Payments;
 using UcpIntegrator.Application.Ucp.Profile;
 using UcpIntegrator.BuildingBlocks.Results;
 
@@ -10,7 +11,8 @@ namespace UcpIntegrator.Application.Ucp.Negotiation;
 /// Runs on every UCP request (overview, Business Requirements): resolves the agent's profile from
 /// <c>UCP-Agent</c>, checks its protocol version and intersects capabilities.
 /// </summary>
-public sealed class UcpNegotiator(IPlatformProfileFetcher profiles, IActiveConnector connector, IOptions<UcpOptions> options)
+public sealed class UcpNegotiator(
+    IPlatformProfileFetcher profiles, IActiveConnector connector, PaymentSettingsProvider payments, IOptions<UcpOptions> options)
 {
     public async Task<Result<UcpSession>> NegotiateAsync(string? ucpAgentHeader, CancellationToken cancellationToken)
     {
@@ -52,7 +54,8 @@ public sealed class UcpNegotiator(IPlatformProfileFetcher profiles, IActiveConne
         }
 
         var active = CapabilityNegotiator.Intersect(BusinessCapabilities.For(ports.Manifest), profile.Value.CapabilityVersions);
-        return new UcpSession(UcpProtocol.Version, profileUrl!.AbsoluteUri, active, ports);
+        var handlers = PaymentHandlers.Offered(ports.Manifest, await payments.CurrentAsync(cancellationToken));
+        return new UcpSession(UcpProtocol.Version, profileUrl!.AbsoluteUri, active, ports, handlers);
     }
 
     private bool TryProfileUrl(string value, out Uri? url) =>

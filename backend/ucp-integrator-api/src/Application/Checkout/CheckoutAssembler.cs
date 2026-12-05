@@ -29,8 +29,11 @@ internal static class CheckoutAssembler
             Totals = TotalsMapping.ForCart(cart, ucp.Has(C.Fulfillment)),
             Messages = messages.Count > 0 ? messages : null,
             Links = Links(settings),
-            ExpiresAt = session.IsTerminal ? null : UcpTime.Format(session.ExpiresAt),
-            ContinueUrl = session.Status == CheckoutStatus.RequiresEscalation ? settings.Profile.StorefrontUrl : null,
+            ExpiresAt = session.IsTerminal || session.HasOrder ? null : UcpTime.Format(session.ExpiresAt),
+            ContinueUrl = session.Status == CheckoutStatus.RequiresEscalation ? session.PaymentUrl ?? settings.Profile.StorefrontUrl : null,
+            Order = session is { Status: CheckoutStatus.Completed, PlatformOrderRef: { } orderRef }
+                ? new UcpOrderConfirmation(orderRef, session.OrderUrl ?? settings.Profile.StorefrontUrl ?? string.Empty, session.OrderLabel)
+                : null,
             Fulfillment = ucp.Has(C.Fulfillment) ? Fulfillment(ucp, state, lineIds) : null,
             Discounts = ucp.Has(C.Discount)
                 ? new UcpDiscounts

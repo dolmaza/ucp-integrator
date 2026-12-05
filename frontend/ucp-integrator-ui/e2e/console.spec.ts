@@ -58,10 +58,11 @@ test('navigation lists every area and marks the ones still to come', async ({ pa
 
   await expect(nav.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
   await expect(nav.getByRole('link', { name: 'Connector' })).toBeVisible()
+  await expect(nav.getByRole('link', { name: 'Payments' })).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Fulfillment' })).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Agents' })).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Security' })).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Settings' })).toBeVisible()
-  await expect(nav).toContainText('Arrives in phase 5')
-  await expect(nav.getByRole('link')).toHaveCount(6)
+  await expect(nav).toContainText('Arrives in phase 7')
+  await expect(nav.getByRole('link')).toHaveCount(7)
 })

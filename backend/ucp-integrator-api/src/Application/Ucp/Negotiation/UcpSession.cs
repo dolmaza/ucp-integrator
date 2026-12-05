@@ -1,16 +1,21 @@
 using UcpIntegrator.Application.Abstractions.Commerce;
+using UcpIntegrator.Application.Payments;
 using UcpIntegrator.Application.Ucp.Models.Common;
 using UcpIntegrator.Application.Ucp.Models.Profile;
 
 namespace UcpIntegrator.Application.Ucp.Negotiation;
 
 /// <summary>The outcome of negotiating with the calling agent: who it is and what is active for this request.</summary>
+/// <param name="Handlers">The payment handlers the store offers (ADR-0005); none before payments are set up.</param>
 public sealed record UcpSession(
     string Version,
     string AgentProfileUrl,
     IReadOnlyDictionary<string, CapabilityDeclaration> Capabilities,
-    CommercePorts Ports)
+    CommercePorts Ports,
+    IReadOnlyList<OfferedHandler>? Handlers = null)
 {
+    public IReadOnlyList<OfferedHandler> PaymentHandlers => Handlers ?? [];
+
     public bool Has(string capability) => Capabilities.ContainsKey(capability);
 
     /// <summary>The <c>ucp</c> member of a response: the root capability and the active extensions of it.</summary>
@@ -21,7 +26,7 @@ public sealed record UcpSession(
             .Where(c => c.Key == rootCapability || c.Value.Extends.Contains(rootCapability))
             .OrderBy(c => c.Key, StringComparer.Ordinal)
             .ToDictionary(c => c.Key, IReadOnlyList<CapabilityVersion> (c) => [new CapabilityVersion(c.Value.Version)]),
-        PaymentHandlers = withPaymentHandlers ? new Dictionary<string, IReadOnlyList<object>>() : null,
+        PaymentHandlers = withPaymentHandlers ? Payments.PaymentHandlers.ToWire(PaymentHandlers) : null,
     };
 
     public UcpErrorResponse Refusal(string rootCapability, UcpMessage message, string? continueUrl) => new()

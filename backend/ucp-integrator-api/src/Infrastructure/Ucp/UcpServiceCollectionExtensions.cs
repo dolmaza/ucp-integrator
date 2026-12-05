@@ -5,9 +5,11 @@ using Microsoft.Extensions.Options;
 using UcpIntegrator.Application.Abstractions.Commerce;
 using UcpIntegrator.Application.Abstractions.Settings;
 using UcpIntegrator.Application.Abstractions.Ucp;
+using UcpIntegrator.Application.Checkout;
 using UcpIntegrator.Application.Ucp;
 using UcpIntegrator.Domain.Carts;
 using UcpIntegrator.Domain.Checkout;
+using UcpIntegrator.Domain.Payments;
 using UcpIntegrator.Domain.Shipping;
 using UcpIntegrator.Domain.Store;
 using UcpIntegrator.Infrastructure.Commerce;
@@ -30,6 +32,8 @@ internal static class UcpServiceCollectionExtensions
         services.AddScoped<ICartSessionRepository, CartSessionRepository>();
         services.AddScoped<IStoreSettingsRepository, StoreSettingsRepository>();
         services.AddScoped<IShippingRuleSetRepository, ShippingRuleSetRepository>();
+        services.AddScoped<IPaymentSettingsRepository, PaymentSettingsRepository>();
+        services.AddScoped<IOrderSnapshotStore, OrderSnapshotStore>();
         services.AddScoped<ISettingsReadService, SettingsReadService>();
 
         services.AddSingleton<IPlatformProfileFetcher, PlatformProfileFetcher>();

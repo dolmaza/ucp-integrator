@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/hosted_page.json",
+  "name": "com.ucpintegration.payment.hosted_page",
+  "title": "Hosted Payment Page Handler",
+  "description": "The buyer pays on the store platform's own payment page. Completing with this handler places the order and answers requires_escalation with the page as continue_url; the checkout completes once the platform confirms the payment.",
+  "$defs": {
+    "instrument": {
+      "title": "Hosted page instrument",
+      "allOf": [
+        { "$ref": "https://ucp.dev/schemas/common/types/payment_instrument.json" },
+        {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "offsite" }
+          }
+        }
+      ]
+    }
+  }
+}

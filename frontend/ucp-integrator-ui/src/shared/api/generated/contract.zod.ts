@@ -229,6 +229,93 @@ export const deleteSecretParams = zod.object({
 
 
 /**
+ * @summary The payment paths, whether each is switched on, carried by the connector and advertised, and the saved-card policy.
+ */
+export const getPaymentSettingsResponse = zod.object({
+  "paths": zod.array(zod.object({
+  "path": zod.enum(['hostedPage', 'walletToken', 'cashOnDelivery', 'savedToken']),
+  "enabled": zod.boolean(),
+  "supportedByConnector": zod.boolean(),
+  "advertised": zod.boolean(),
+  "handlerName": zod.string().nullable(),
+  "handlerId": zod.string().nullable()
+})),
+  "wallet": zod.union([zod.literal(null).nullable(),zod.object({
+  "name": zod.string(),
+  "version": zod.string(),
+  "specUrl": zod.string(),
+  "schemaUrl": zod.string(),
+  "configJson": zod.string()
+})]),
+  "savedCard": zod.object({
+  "enabled": zod.boolean(),
+  "maxPerOrderMinor": zod.number(),
+  "maxPerDayMinor": zod.number(),
+  "categories": zod.array(zod.string()),
+  "liabilityAcceptedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "liabilityAcceptedBy": zod.uuid().nullable()
+}),
+  "currency": zod.string(),
+  "revision": zod.number(),
+  "updatedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+
+
+/**
+ * @summary Save the payment settings. Turning saved cards on needs acceptLiability once.
+ */
+export const updatePaymentSettingsBody = zod.object({
+  "revision": zod.number(),
+  "hostedPageEnabled": zod.boolean(),
+  "cashOnDeliveryEnabled": zod.boolean(),
+  "walletEnabled": zod.boolean(),
+  "wallet": zod.union([zod.literal(null).nullable(),zod.object({
+  "name": zod.string(),
+  "version": zod.string(),
+  "specUrl": zod.string(),
+  "schemaUrl": zod.string(),
+  "configJson": zod.string().nullable()
+})]),
+  "savedCard": zod.object({
+  "enabled": zod.boolean(),
+  "maxPerOrderMinor": zod.number(),
+  "maxPerDayMinor": zod.number(),
+  "categories": zod.array(zod.string()).nullable()
+}),
+  "acceptLiability": zod.boolean()
+})
+
+export const updatePaymentSettingsResponse = zod.object({
+  "paths": zod.array(zod.object({
+  "path": zod.enum(['hostedPage', 'walletToken', 'cashOnDelivery', 'savedToken']),
+  "enabled": zod.boolean(),
+  "supportedByConnector": zod.boolean(),
+  "advertised": zod.boolean(),
+  "handlerName": zod.string().nullable(),
+  "handlerId": zod.string().nullable()
+})),
+  "wallet": zod.union([zod.literal(null).nullable(),zod.object({
+  "name": zod.string(),
+  "version": zod.string(),
+  "specUrl": zod.string(),
+  "schemaUrl": zod.string(),
+  "configJson": zod.string()
+})]),
+  "savedCard": zod.object({
+  "enabled": zod.boolean(),
+  "maxPerOrderMinor": zod.number(),
+  "maxPerDayMinor": zod.number(),
+  "categories": zod.array(zod.string()),
+  "liabilityAcceptedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "liabilityAcceptedBy": zod.uuid().nullable()
+}),
+  "currency": zod.string(),
+  "revision": zod.number(),
+  "updatedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+
+
+/**
  * @summary The connector, its versions and what the live version can do.
  */
 export const getConnectorResponse = zod.object({

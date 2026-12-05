@@ -10,6 +10,10 @@ internal static class CatalogEndpoints
 
     public static RouteGroupBuilder MapCatalog(this RouteGroupBuilder api)
     {
+        // Not part of any platform API the connector maps: it lets tests move a price under an open checkout.
+        api.MapPut("/products/{id:int}/price", (ShopStore store, IOptions<ShopOptions> options, int id, NewPrice request) =>
+            store.SetPrice(id, request.Price).ToResult(p => Views.ProductView(p, null, options.Value.PublicBaseUrl)));
+
         api.MapGet("/products", (
             ShopStore store,
             IOptions<ShopOptions> options,
@@ -38,4 +42,6 @@ internal static class CatalogEndpoints
 
         return api;
     }
+
+    internal sealed record NewPrice(decimal Price);
 }

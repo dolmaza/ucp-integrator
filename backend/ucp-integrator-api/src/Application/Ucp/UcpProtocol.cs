@@ -25,6 +25,9 @@ public static class UcpProtocol
         public const string Discount = "dev.ucp.shopping.discount";
         public const string BuyerIdentity = VendorNamespace + ".shopping.buyer_identity";
         public const string AddressDetails = VendorNamespace + ".shopping.address_details";
+
+        /// <summary>AP2 mandates (payment/extensions/ap2-mandates): signed checkouts and buyer-signed checkout mandates.</summary>
+        public const string Ap2Mandate = "dev.ucp.common.payment.ap2_mandate";
     }
 
     public static string SpecUrl(string path) => $"https://ucp.dev/{Version}/specification/{path}";

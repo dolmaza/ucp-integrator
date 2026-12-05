@@ -1,5 +1,8 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using UcpIntegrator.Application.Ap2;
 using UcpIntegrator.Application.Abstractions.Commerce;
 using UcpIntegrator.Application.Abstractions.Commerce.Inputs;
 using UcpIntegrator.Application.Abstractions.Commerce.Models;
@@ -19,10 +22,12 @@ using C = UcpIntegrator.Application.Ucp.UcpProtocol.Capabilities;
 namespace UcpIntegrator.Application.Checkout;
 
 /// <summary>The steps every checkout operation shares: read the platform cart, apply the agent's input, answer.</summary>
-internal sealed class CheckoutWorkflow(
+internal sealed partial class CheckoutWorkflow(
     CartEditor editor,
     FulfillmentQuoter quoter,
     StoreSettingsProvider settings,
+    IOrderSnapshotStore snapshots,
+    MerchantAuthorization merchantAuthorization,
     IUnitOfWork unitOfWork,
     IOptions<UcpOptions> options,
     TimeProvider clock,
@@ -109,13 +114,74 @@ internal sealed class CheckoutWorkflow(
         return quoted.IsFailure ? quoted.Error : new CheckoutState(session, cart, quoted.Value);
     }
 
+    /// <summary>
+    /// What the checkout shows now: the platform cart while there is one, the snapshot taken at order placement once
+    /// the cart became an order. Null when the platform no longer holds the cart.
+    /// </summary>
+    public async Task<Result<CheckoutState?>> LoadAsync(UcpSession ucp, CheckoutSession session, CancellationToken cancellationToken)
+    {
+        if (session.HasOrder)
+        {
+            return await snapshots.GetAsync(session.Id, cancellationToken) is { } snapshot
+                ? new CheckoutState(session, snapshot.Cart, snapshot.Options)
+                : new CheckoutState(session, EmptyCart(session), []);
+        }
+
+        var cart = await ReadCartAsync(ucp, session, cancellationToken);
+        if (cart.IsFailure)
+        {
+            return cart.Error;
+        }
+
+        if (cart.Value is null)
+        {
+            return Result.Success<CheckoutState?>(null);
+        }
+
+        var state = await StateAsync(ucp, session, cart.Value, cancellationToken);
+        return state.IsFailure ? state.Error : state.Value;
+    }
+
+    /// <summary>
+    /// While the buyer pays on the platform's page, asks the platform whether the order is paid: a GET after the
+    /// hand-off, or the buyer's return from the page, then answers with the outcome (PLAN §3.3, payment callback).
+    /// </summary>
+    public async Task<Result> RefreshPaymentAsync(CommercePorts ports, CheckoutSession session, CancellationToken cancellationToken)
+    {
+        if (!session.IsAwaitingPayment)
+        {
+            return Result.Success();
+        }
+
+        var order = await ports.Order.GetAsync(new OrderRefInput(session.PlatformOrderRef!), cancellationToken);
+        if (order.IsFailure)
+        {
+            // The answer can wait for the next read; the session still shows the hand-off.
+            PlatformFailures.Unavailable(logger, "order.get", order.Error);
+            return Result.Success();
+        }
+
+        return order.Value.Status switch
+        {
+            OrderStatus.Paid or OrderStatus.Processing or OrderStatus.Shipped or OrderStatus.Completed =>
+                session.ConfirmPayment(order.Value.Total.AmountMinor, Now),
+            OrderStatus.Cancelled or OrderStatus.Failed or OrderStatus.Refunded => session.Cancel(Now),
+            _ => Result.Success(),
+        };
+    }
+
+    public void Snapshot(CheckoutState state) => snapshots.Add(state.Session.Id, new OrderSnapshot(state.Cart, state.Options));
+
+    public Task<Result> SaveAsync(CancellationToken cancellationToken) =>
+        unitOfWork.SaveChangesAsync(CheckoutErrors.ChangedConcurrently, cancellationToken);
+
     /// <summary>Assesses an open session's readiness, saves the session and renders the response.</summary>
     public async Task<Result<CheckoutResponse>> RespondAsync(
         UcpSession ucp, CheckoutState state, IReadOnlyList<UcpMessage> messages, CancellationToken cancellationToken)
     {
         var store = await settings.CurrentAsync(cancellationToken);
         List<UcpMessage> all = [.. messages];
-        if (!state.Session.IsTerminal)
+        if (state.Session.IsAssessable)
         {
             var (status, readiness) = CheckoutReadiness.Assess(ucp, state, store.BuyerFields);
             var assessed = state.Session.Assess(status, Now);
@@ -128,7 +194,34 @@ internal sealed class CheckoutWorkflow(
         }
 
         var saved = await unitOfWork.SaveChangesAsync(CheckoutErrors.ChangedConcurrently, cancellationToken);
-        return saved.IsFailure ? saved.Error : CheckoutAssembler.Build(ucp, state, store, all);
+        if (saved.IsFailure)
+        {
+            return saved.Error;
+        }
+
+        var response = CheckoutAssembler.Build(ucp, state, store, all);
+        return ucp.Has(C.Ap2Mandate) ? await AuthorizeAsync(response, cancellationToken) : response;
+    }
+
+    /// <summary>The checkout as the agent receives it, without <c>ap2</c>: what merchant authorization signs.</summary>
+    public static JsonObject ToJson(CheckoutResponse response)
+    {
+        var node = (JsonObject)JsonSerializer.SerializeToNode(response with { Ap2 = null }, UcpJson.Options)!;
+        node.Remove("ap2");
+        return node;
+    }
+
+    /// <summary>Adds the business's signature over the checkout (ap2-mandates.md, Business Authorization).</summary>
+    private async Task<CheckoutResponse> AuthorizeAsync(CheckoutResponse response, CancellationToken cancellationToken)
+    {
+        var signature = await merchantAuthorization.SignAsync(ToJson(response), cancellationToken);
+        if (signature is null)
+        {
+            LogNoSigningKey(logger);
+            return response;
+        }
+
+        return response with { Ap2 = new JsonObject { ["merchant_authorization"] = signature } };
     }
 
     /// <summary>A refusal that carries no checkout, pointing the buyer at the storefront.</summary>
@@ -138,29 +231,53 @@ internal sealed class CheckoutWorkflow(
         return ucp.Refusal(C.Checkout, message, store.Profile.StorefrontUrl);
     }
 
-    /// <summary>The answer for a session that can no longer change: what the platform cart still holds, or nothing.</summary>
+    /// <summary>
+    /// The answer for a session that cannot change now: the order's snapshot once one is placed, else what the
+    /// platform cart still holds, or nothing.
+    /// </summary>
     public async Task<Result<CheckoutResponse>> RespondTerminalAsync(
         UcpSession ucp, CheckoutSession session, IReadOnlyList<UcpMessage> messages, CancellationToken cancellationToken)
     {
+        if (session.HasOrder)
+        {
+            var placed = await LoadAsync(ucp, session, cancellationToken);
+            return placed.IsFailure ? placed.Error : await RespondAsync(ucp, placed.Value!, messages, cancellationToken);
+        }
+
         var cart = await ReadCartAsync(ucp, session, cancellationToken);
         if (cart.IsFailure)
         {
             return cart.Error;
         }
 
-        var current = cart.Value ?? new CanonicalCart(
-            session.PlatformCartRef, session.Currency, [], new Money(0, session.Currency), new Money(0, session.Currency));
-        return await RespondAsync(ucp, new CheckoutState(session, current, []), messages, cancellationToken);
+        return await RespondAsync(ucp, new CheckoutState(session, cart.Value ?? EmptyCart(session), []), messages, cancellationToken);
     }
+
+    private static CanonicalCart EmptyCart(CheckoutSession session) =>
+        new(session.PlatformCartRef, session.Currency, [], new Money(0, session.Currency), new Money(0, session.Currency));
 
     public static readonly UcpMessage NotFound =
         UcpMessage.Error(UcpErrorCodes.NotFound, "Checkout session not found or has expired.", UcpSeverity.Unrecoverable);
 
-    public static UcpMessage StateRefusal(Error error) => error == CheckoutErrors.AlreadyCanceled
-        ? UcpMessage.Error(UcpErrorCodes.AlreadyCanceled, "This checkout was canceled or has expired; start a new one.", UcpSeverity.Unrecoverable, CheckoutPaths.Status)
-        : error == CheckoutErrors.AlreadyCompleted
-            ? UcpMessage.Error(UcpErrorCodes.AlreadyCompleted, "This checkout is completed and can no longer change.", UcpSeverity.Unrecoverable, CheckoutPaths.Status)
-            : UcpMessage.Error(UcpErrorCodes.InvalidState, "The order is being placed; this checkout cannot change now.", UcpSeverity.Recoverable, CheckoutPaths.Status);
+    public static UcpMessage StateRefusal(Error error) =>
+        error == CheckoutErrors.AlreadyCanceled
+            ? UcpMessage.Error(UcpErrorCodes.AlreadyCanceled, "This checkout was canceled or has expired; start a new one.", UcpSeverity.Unrecoverable, CheckoutPaths.Status)
+            : error == CheckoutErrors.AlreadyCompleted
+                ? UcpMessage.Error(UcpErrorCodes.AlreadyCompleted, "This checkout is completed and can no longer change.", UcpSeverity.Unrecoverable, CheckoutPaths.Status)
+                : error == CheckoutErrors.OrderPlaced
+                    ? UcpMessage.Error(
+                        UcpErrorCodes.InvalidState, "The order is placed and waits for payment; complete or cancel this checkout.", UcpSeverity.Recoverable,
+                        CheckoutPaths.Status)
+                    : error == CheckoutErrors.PaymentPending
+                        ? UcpMessage.Error(
+                            UcpErrorCodes.PaymentPending, "The buyer was sent to the store's payment page; it must finish, or the checkout be canceled, first.",
+                            UcpSeverity.RequiresBuyerReview, "$.payment")
+                    : error == CheckoutErrors.NotReadyForCompletion
+                        ? UcpMessage.Error(UcpErrorCodes.InvalidState, "This checkout is not ready to complete.", UcpSeverity.Recoverable, CheckoutPaths.Status)
+                        : UcpMessage.Error(UcpErrorCodes.InvalidState, "The order is being placed; this checkout cannot change now.", UcpSeverity.Recoverable, CheckoutPaths.Status);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "AP2 is negotiated but the gateway has no active signing key; the checkout goes out unsigned")]
+    private static partial void LogNoSigningKey(ILogger logger);
 
     private async Task<Result<(CanonicalCart Cart, IReadOnlyList<FulfillmentOption> Options)>> ApplyFulfillmentAsync(
         UcpSession ucp, CheckoutSession session, CanonicalCart cart, FulfillmentRequest? request, List<UcpMessage> messages,

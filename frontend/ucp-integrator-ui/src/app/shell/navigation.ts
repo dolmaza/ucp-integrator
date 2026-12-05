@@ -13,14 +13,14 @@ import {
 } from 'lucide-react'
 
 export type NavArea = { key: string; icon: LucideIcon } & (
-  { to: '/' | '/connector' | '/fulfillment' | '/agents' | '/security' | '/settings' } | { phase: number }
+  { to: '/' | '/connector' | '/payments' | '/fulfillment' | '/agents' | '/security' | '/settings' } | { phase: number }
 )
 
 /** Every area of PLAN.md §4, in console order; areas not built yet carry the phase that delivers them. */
 export const navAreas: readonly NavArea[] = [
   { key: 'overview', icon: LayoutGrid, to: '/' },
   { key: 'connector', icon: Cable, to: '/connector' },
-  { key: 'payments', icon: CreditCard, phase: 5 },
+  { key: 'payments', icon: CreditCard, to: '/payments' },
   { key: 'fulfillment', icon: Truck, to: '/fulfillment' },
   { key: 'agents', icon: Bot, to: '/agents' },
   { key: 'security', icon: KeyRound, to: '/security' },

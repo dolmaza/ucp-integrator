@@ -4,6 +4,7 @@ import { AgentPage, AgentsPage } from '@/features/agents'
 import { ChangePasswordPage, redirectSearchSchema, resolveSession, SignInPage } from '@/features/auth'
 import { ConnectorPage, connectorSearchSchema } from '@/features/connector'
 import { OverviewPage } from '@/features/overview'
+import { PaymentsPage } from '@/features/payments'
 import { SecurityPage } from '@/features/security'
 import { FulfillmentPage, StoreSettingsPage } from '@/features/store'
 import { onSessionLost } from '@/shared/session/sessionEvents'
@@ -91,6 +92,12 @@ const agentRoute = createRoute({
   },
 })
 
+const paymentsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/payments',
+  component: PaymentsPage,
+})
+
 const securityRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/security',
@@ -110,6 +117,7 @@ export const router = createRouter({
     shellRoute.addChildren([
       overviewRoute,
       connectorRoute,
+      paymentsRoute,
       fulfillmentRoute,
       agentsRoute,
       agentRoute,

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using UcpIntegrator.MockShop.Store;
 
 namespace UcpIntegrator.MockShop.Orders;
@@ -8,7 +9,8 @@ internal static class OrderEndpoints
 
     public static RouteGroupBuilder MapOrders(this RouteGroupBuilder api)
     {
-        api.MapPost("/orders", (ShopStore store, NewOrder request) => store.PlaceOrder(request.CartToken).ToResult(Views.OrderView));
+        api.MapPost("/orders", (ShopStore store, IOptions<ShopOptions> options, NewOrder request) =>
+            store.PlaceOrder(request.CartToken).ToResult(o => Views.OrderView(o, options.Value.PublicBaseUrl)));
 
         api.MapGet("/orders/changes", (ShopStore store, long? since) =>
         {
@@ -20,9 +22,11 @@ internal static class OrderEndpoints
             });
         });
 
-        api.MapGet("/orders/{id:int}", (ShopStore store, int id) => store.GetOrder(id).ToResult(Views.OrderView));
+        api.MapGet("/orders/{id:int}", (ShopStore store, IOptions<ShopOptions> options, int id) =>
+            store.GetOrder(id).ToResult(o => Views.OrderView(o, options.Value.PublicBaseUrl)));
 
-        api.MapPost("/orders/{id:int}/cancel", (ShopStore store, int id) => store.Cancel(id).ToResult(Views.OrderView));
+        api.MapPost("/orders/{id:int}/cancel", (ShopStore store, IOptions<ShopOptions> options, int id) =>
+            store.Cancel(id).ToResult(o => Views.OrderView(o, options.Value.PublicBaseUrl)));
 
         return api;
     }
