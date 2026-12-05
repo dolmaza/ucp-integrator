@@ -22,15 +22,13 @@ internal sealed class PlatformWebhookEndpoints : IEndpointGroup
                     return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
                 }
 
-                using var buffer = new MemoryStream();
-                await http.Request.Body.CopyToAsync(buffer, ct);
-                if (buffer.Length > MaxBodyBytes)
+                if (await ReadBoundedAsync(http.Request.Body, ct) is not { } body)
                 {
                     return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
                 }
 
                 var headers = http.Request.Headers.ToDictionary(h => h.Key, h => h.Value.ToString(), StringComparer.OrdinalIgnoreCase);
-                var ingested = await handler.HandleAsync(new IngestPlatformWebhookCommand(buffer.ToArray(), headers), ct);
+                var ingested = await handler.HandleAsync(new IngestPlatformWebhookCommand(body, headers), ct);
                 return ingested.IsSuccess ? Results.Accepted() : ResultHttpExtensions.ToProblem(ingested.Error);
             })
             .AllowAnonymous()
@@ -41,4 +39,21 @@ internal sealed class PlatformWebhookEndpoints : IEndpointGroup
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+    /// <summary>
+    /// Reads the body, or null when it is larger than allowed. A chunked body declares no length, so reading stops one
+    /// byte past the limit: an anonymous caller cannot make the gateway buffer more than that before it is verified.
+    /// </summary>
+    internal static async Task<byte[]?> ReadBoundedAsync(Stream body, CancellationToken cancellationToken)
+    {
+        var buffer = new byte[MaxBodyBytes + 1];
+        var length = 0;
+        int read;
+        while (length < buffer.Length && (read = await body.ReadAsync(buffer.AsMemory(length), cancellationToken)) > 0)
+        {
+            length += read;
+        }
+
+        return length > MaxBodyBytes ? null : buffer[..length];
+    }
 }

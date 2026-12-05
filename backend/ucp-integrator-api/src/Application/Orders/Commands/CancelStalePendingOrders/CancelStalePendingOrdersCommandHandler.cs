@@ -13,7 +13,8 @@ namespace UcpIntegrator.Application.Orders.Commands.CancelStalePendingOrders;
 
 /// <summary>
 /// A pending order holds stock on the platform (ADR-0005), so one left unpaid is canceled after the timeout. The order
-/// is read first: one the buyer paid at the last moment is confirmed instead.
+/// is read first: one the buyer paid at the last moment, or the platform put on hold for later payment, is confirmed
+/// instead.
 /// </summary>
 /// <returns>How many sessions were settled.</returns>
 internal sealed partial class CancelStalePendingOrdersCommandHandler(
@@ -54,14 +55,15 @@ internal sealed partial class CancelStalePendingOrdersCommandHandler(
             return false;
         }
 
-        if (read.IsSuccess && read.Value.Status is not (OrderStatus.Pending or OrderStatus.Failed or OrderStatus.Cancelled))
+        if (read.IsSuccess && read.Value.Status != OrderStatus.Pending)
         {
-            // Paid (or on hold for later payment) after all: a session waiting on the payment page completes.
-            workflow.ApplyPaymentStatus(session, read.Value);
-            return (await workflow.SaveAsync(cancellationToken)).IsSuccess;
+            // Settled on the platform after all: paid or on hold completes the session, canceled or failed ends it.
+            // Either way the session leaves the sweep.
+            var applied = workflow.ApplyPaymentStatus(session, read.Value);
+            return applied.IsSuccess && (await workflow.SaveAsync(cancellationToken)).IsSuccess;
         }
 
-        if (read.IsSuccess && read.Value.Status == OrderStatus.Pending)
+        if (read.IsSuccess)
         {
             var canceled = await ports.Order.CancelAsync(orderRef, cancellationToken);
             if (canceled.IsFailure && !canceled.Error.Is(CanonicalErrorCode.NotFound))

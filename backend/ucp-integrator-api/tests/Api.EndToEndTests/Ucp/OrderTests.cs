@@ -94,6 +94,16 @@ public sealed class OrderTests(UcpApiFactory factory)
     }
 
     [Fact]
+    public async Task PlatformWebhook_RefusesAnOversizedBody_EvenWithoutADeclaredLength()
+    {
+        using var platform = factory.CreateClient();
+        var request = new HttpRequestMessage(HttpMethod.Post, "/platform/webhooks/orders") { Content = new UnknownLengthContent(new byte[300 * 1024]) };
+        request.Content.Headers.ContentType = new("application/json");
+
+        (await platform.SendAsync(request)).StatusCode.Should().Be(HttpStatusCode.RequestEntityTooLarge);
+    }
+
+    [Fact]
     public async Task ADeadLetter_IsListedAndCanBeReplayedOnce()
     {
         var deliveryId = await DeadLetterAsync();
@@ -185,4 +195,16 @@ public sealed class OrderTests(UcpApiFactory factory)
     }
 
     private static string Key() => Guid.NewGuid().ToString();
+
+    /// <summary>A body sent chunked, as a platform may: no Content-Length to check up front.</summary>
+    private sealed class UnknownLengthContent(byte[] body) : HttpContent
+    {
+        protected override Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context) => stream.WriteAsync(body).AsTask();
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
+    }
 }

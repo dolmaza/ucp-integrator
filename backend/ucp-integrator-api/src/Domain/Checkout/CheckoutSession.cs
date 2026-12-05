@@ -113,6 +113,12 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
     /// <summary>The order waits for the buyer to pay on the platform's payment page.</summary>
     public bool IsAwaitingPayment => Status == CheckoutStatus.RequiresEscalation && HasOrder;
 
+    /// <summary>
+    /// The order is placed but its payment is not settled: the buyer is on the payment page, or the payment failed and
+    /// the agent may try again. The platform's word on the order settles it either way.
+    /// </summary>
+    public bool HasUnsettledOrder => HasOrder && Status is CheckoutStatus.RequiresEscalation or CheckoutStatus.ReadyForComplete;
+
     /// <summary>Its status follows from the platform cart as read: open, and no order placed yet.</summary>
     public bool IsAssessable => !IsTerminal && !HasOrder && Status != CheckoutStatus.CompleteInProgress;
 
@@ -313,7 +319,7 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
     /// <summary>The platform took the payment, or accepted it for later (cash on delivery): the order stands.</summary>
     public Result Complete(PaymentPath path, string handlerId, long amountMinor, string? linkedIdentityId, DateTimeOffset now)
     {
-        if (!HasOrder || Status is not (CheckoutStatus.CompleteInProgress or CheckoutStatus.RequiresEscalation))
+        if (!HasOrder || Status is not (CheckoutStatus.CompleteInProgress or CheckoutStatus.RequiresEscalation or CheckoutStatus.ReadyForComplete))
         {
             return Result.Failure(CheckoutErrors.NotCompleting);
         }
@@ -330,9 +336,12 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
         return Result.Success();
     }
 
-    /// <summary>The order was paid on the platform's payment page, after the buyer was handed off to it.</summary>
+    /// <summary>
+    /// The platform reports the order paid, or accepted for later payment, after the gateway's own attempt: the buyer paid
+    /// on the platform's page, or settled an order whose payment had failed.
+    /// </summary>
     public Result ConfirmPayment(long amountMinor, DateTimeOffset now) =>
-        IsAwaitingPayment
+        HasUnsettledOrder
             ? Complete(PaymentPath ?? Connectors.Definitions.PaymentPath.HostedPage, PaymentHandlerId ?? string.Empty, amountMinor, LinkedIdentityId, now)
             : Result.Failure(CheckoutErrors.NotCompleting);
 
@@ -358,7 +367,7 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
     /// <summary>The payment failed or was abandoned; the order still waits, and Complete Checkout may pay it another way.</summary>
     public Result PaymentFailed(DateTimeOffset now)
     {
-        if (!HasOrder || Status is not (CheckoutStatus.CompleteInProgress or CheckoutStatus.RequiresEscalation))
+        if (!HasOrder || Status is not (CheckoutStatus.CompleteInProgress or CheckoutStatus.RequiresEscalation or CheckoutStatus.ReadyForComplete))
         {
             return Result.Failure(CheckoutErrors.NotCompleting);
         }

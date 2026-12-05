@@ -285,19 +285,28 @@ internal sealed class ShopStore(TimeProvider clock)
         return new PaymentAttempt("success", order, order.TransactionId, null);
     });
 
-    public ShopResult<Order> CompleteHostedPayment(int id, bool approved) => UpdateOrder<Order>(id, order =>
+    /// <summary>
+    /// The buyer's choice on the payment page: <c>approve</c> pays, <c>later</c> leaves the order on hold for a bank
+    /// transfer (WooCommerce BACS), anything else declines.
+    /// </summary>
+    public ShopResult<Order> CompleteHostedPayment(int id, string outcome) => UpdateOrder<Order>(id, order =>
     {
         if (order.Status != "pending")
         {
             return order;
         }
 
-        if (approved)
+        switch (outcome)
         {
-            order.TransactionId = NewTransactionId();
+            case "approve":
+                order.TransactionId = NewTransactionId();
+                return Transition(order, "processing");
+            case "later":
+                order.PaymentMethod = "bacs";
+                return Transition(order, "on-hold");
+            default:
+                return Transition(order, "failed");
         }
-
-        return Transition(order, approved ? "processing" : "failed");
     });
 
     public IReadOnlyList<Customer> CustomersByPhone(string phone)

@@ -100,6 +100,28 @@ public sealed class CheckoutCompletionTests
     }
 
     [Fact]
+    public void AnOrderWhosePaymentFailed_IsCompletedWhenThePlatformReportsItSettled()
+    {
+        var session = Placed();
+        session.PaymentFailed(Now);
+        session.HasUnsettledOrder.Should().BeTrue();
+
+        session.ConfirmPayment(3450, Now).IsSuccess.Should().BeTrue();
+
+        session.Status.Should().Be(CheckoutStatus.Completed);
+        session.HasUnsettledOrder.Should().BeFalse();
+    }
+
+    [Fact]
+    public void BeforeAnOrder_NoPaymentCanBeConfirmed()
+    {
+        var session = Ready();
+
+        session.ConfirmPayment(3450, Now).Error.Should().Be(CheckoutErrors.NotCompleting);
+        session.HasUnsettledOrder.Should().BeFalse();
+    }
+
+    [Fact]
     public void AbandonCompletion_BeforeAnOrder_ReturnsTheSessionToReady()
     {
         var session = Ready();

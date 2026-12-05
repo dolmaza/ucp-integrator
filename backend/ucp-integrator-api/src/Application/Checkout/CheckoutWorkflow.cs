@@ -164,13 +164,17 @@ internal sealed partial class CheckoutWorkflow(
         return ApplyPaymentStatus(session, order.Value);
     }
 
-    /// <summary>Settles a session waiting for payment from the order as the platform reports it.</summary>
+    /// <summary>
+    /// Settles a session whose order is unpaid from the order as the platform reports it. On hold means the platform
+    /// accepted the order for later payment, as cash on delivery is at Complete Checkout: the order stands. A pending
+    /// order leaves the session as it is.
+    /// </summary>
     public Result ApplyPaymentStatus(CheckoutSession session, CanonicalOrder order) =>
-        !session.IsAwaitingPayment
+        !session.HasUnsettledOrder
             ? Result.Success()
             : order.Status switch
             {
-                OrderStatus.Paid or OrderStatus.Processing or OrderStatus.Shipped or OrderStatus.Completed =>
+                OrderStatus.OnHold or OrderStatus.Paid or OrderStatus.Processing or OrderStatus.Shipped or OrderStatus.Completed =>
                     session.ConfirmPayment(order.Total.AmountMinor, Now),
                 OrderStatus.Cancelled or OrderStatus.Failed or OrderStatus.Refunded => session.Cancel(Now),
                 _ => Result.Success(),

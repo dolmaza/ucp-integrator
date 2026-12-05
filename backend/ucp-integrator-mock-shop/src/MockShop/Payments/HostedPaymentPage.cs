@@ -30,6 +30,7 @@ internal static class HostedPaymentPage
                   <form method="post">
                     <input type="hidden" name="return_url" value="{{WebUtility.HtmlEncode(returnUrl ?? string.Empty)}}">
                     <button name="outcome" value="approve">Approve payment</button>
+                    <button name="outcome" value="later">Pay by bank transfer</button>
                     <button name="outcome" value="decline">Decline</button>
                   </form>
                 </body></html>
@@ -63,7 +64,7 @@ internal static class HostedPaymentPage
         app.MapPost("/pay/{id:int}", (ShopStore store, int id, HttpRequest request) =>
         {
             var form = request.Form;
-            var result = store.CompleteHostedPayment(id, form["outcome"] == "approve");
+            var result = store.CompleteHostedPayment(id, form["outcome"].ToString());
             if (result.Error is { } error)
             {
                 return error.ToResult();

@@ -18,7 +18,8 @@ A completed checkout hands the order to the platform (ADR-0003), but UCP `2026-0
   - The secret lives in the vault (`platform-webhook-secret`). A configured development secret is honoured in Development only.
   - The endpoint answers 404 until it is enabled.
 - The Worker polls `orderEvents.pollChangedSince` every 30 s with a cursor per connector version. The cursor moves only after every change in the page was synced.
-- The Worker cancels orders still unpaid an hour after they were placed, on the platform first, releasing their stock (PLAN §3.3, step 7).
+- The Worker cancels orders still unpaid an hour after they were placed, on the platform first, releasing their stock (PLAN §3.3, step 7). The order is read first. One the platform reports paid, or on hold for later payment as cash on delivery is, completes the checkout; one it reports canceled or failed ends it. Either way the checkout leaves the sweep.
+- `POST /platform/webhooks/orders` reads at most 256 KiB plus one byte before refusing, whether or not the request declares its length.
 
 **Transactional outbox and RabbitMQ.**
 - Integration messages (`order.changed`, `platform.order_signal`) are written to `outbox_messages` in the transaction that caused them.
