@@ -986,5 +986,93 @@
       "PaymentSettings_CategoriesInvalid": "Too many categories, or one is too long.",
       "PaymentSettings_LiabilityNotAccepted": "Accept the saved-card terms to switch saved cards on."
     }
+  },
+  "monitoring": {
+    "title": "Monitoring",
+    "lede": "Order events the gateway sends to agent platforms: the ones that gave up first, then every event and where it stands.",
+    "loading": "Loading order events…",
+    "readOnly": "Your role can read the queue. Replaying an event needs an admin or integrator.",
+    "status": {
+      "pending": "Pending",
+      "delivered": "Delivered",
+      "dead_lettered": "Dead letter"
+    },
+    "event": {
+      "name": "Order {{order}}",
+      "created": "created",
+      "updated": "update {{revision}}"
+    },
+    "answer": {
+      "status": "last answer HTTP {{code}}",
+      "unreachable": "endpoint unreachable"
+    },
+    "actions": {
+      "replay": "Replay",
+      "replayNamed": "Replay the event for order {{order}}",
+      "replaying": "Replaying…"
+    },
+    "deadLetters": {
+      "title": "Dead letters",
+      "intro_one": "1 event ran out of retries. The agent has not heard of this change until it is replayed.",
+      "intro_other": "{{count}} events ran out of retries. Their agents have not heard of these changes until they are replayed.",
+      "introEmpty": "Events whose retries ran out land here, to be sent again once the agent's endpoint is fixed.",
+      "empty": "Every event reached its agent or is still being retried.",
+      "gaveUp_one": "Gave up after 1 attempt, {{when}}",
+      "gaveUp_other": "Gave up after {{count}} attempts, {{when}}",
+      "replayed": "The event for order {{order}} is back in the queue. It is sent again within seconds."
+    },
+    "deliveries": {
+      "title": "Deliveries",
+      "intro": "Every order event, newest first. A failed attempt is retried for about a day, backing off from a second to twelve hours.",
+      "filter": "Show deliveries",
+      "pages": "Delivery pages",
+      "range": "{{first}}–{{last}} of {{total}}",
+      "newer": "Newer",
+      "older": "Older",
+      "empty": "No order events yet. The first is sent when an agent completes a checkout.",
+      "emptyFiltered": "No events in this state.",
+      "columns": {
+        "event": "Event",
+        "status": "Status",
+        "attempts": "Attempts",
+        "occurred": "Happened"
+      }
+    },
+    "filters": {
+      "all": "All",
+      "pending": "Pending",
+      "delivered": "Delivered",
+      "dead_lettered": "Dead letters"
+    },
+    "record": {
+      "back": "All order events",
+      "title": "Delivery",
+      "meaning": {
+        "pending": "On its way. It is retried until the agent's endpoint answers with a 2xx or the retries run out.",
+        "delivered": "The agent's endpoint acknowledged this event.",
+        "dead_lettered": "Every retry failed, so the agent has not heard of this change. Fix the endpoint, then replay it as the same event."
+      },
+      "agent": "Agent",
+      "unknownAgent": "Not in the registry",
+      "endpoint": "Endpoint",
+      "occurred": "Happened",
+      "attempts": "Attempts",
+      "lastAttempt": "Last attempt",
+      "next": "Next attempt",
+      "delivered": "Delivered",
+      "noMore": "None: the retries ran out",
+      "never": "Not yet",
+      "error": "Last error",
+      "webhookId": "Webhook-Id"
+    },
+    "errors": {
+      "load": "The order events could not be loaded. Refresh the page to try again.",
+      "network": "The gateway could not be reached. Check your connection and try again.",
+      "forbidden": "Your role cannot replay events. Ask an admin or integrator.",
+      "unexpected": "Something went wrong on the gateway. Try again in a moment.",
+      "Webhook_NotFound": "This delivery no longer exists. Old events are purged after the retention period.",
+      "Webhook_NotDeadLettered": "This event is no longer a dead letter: it was delivered or is already being retried.",
+      "Webhook_ChangedConcurrently": "The delivery changed while you replayed it. Reload and try again."
+    }
   }
 }
