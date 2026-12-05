@@ -339,6 +339,10 @@ shop. Skills named per step are the ones to invoke.
 2. Audit log write path (masked) + Dapper read service with search/filter.
 3. UI (`impeccable` + `dataviz`): monitoring dashboard, checkout funnel, upstream
    health, audit search & audited reveal, overview alerts.
+   *Delivered with the in-app dashboard reading Postgres (the audit log, checkout timestamps and
+   upstream rollups), so it works without the optional Grafana stack; OpenTelemetry metrics feed the
+   provisioned Grafana dashboard and alert rules alongside. Both transports are audited in `UcpPipeline`,
+   and a reveal is recorded before the payload is opened; see ADR-0018.*
 
 ### Phase 11 — Hardening & release
 1. `performance-optimization` baseline + load test (k6) on catalog & checkout.
