@@ -92,11 +92,26 @@ Then it applies the security policy and the agent registry (pending agents get `
 
 Every response carries `Content-Digest` and an RFC 9421 signature (`@status`, `content-digest`, `content-type`). The signing key is published in `/.well-known/ucp` `keys[]`, and retired keys stay there for 7 days.
 
+## Complete Checkout and payments
+
+`POST /checkout-sessions/{id}/complete` re-validates, places a pending order, pays, and maps the result (ADR-0013):
+- `completed` with `order`;
+- `requires_escalation` with `continue_url` to the platform's payment page;
+- `payment_failed` on `$.payment`, with the order kept.
+
+After an order the session is rendered from a sealed snapshot. Repeating `/complete` on a completed checkout answers the same order.
+
+`payment_handlers` lists each path that is switched on and that the connector supports: hosted page, cash on delivery, the configured wallet (for example `com.google.pay`), and saved card.
+
+With `dev.ucp.common.payment.ap2_mandate` negotiated:
+- Every checkout carries `ap2.merchant_authorization`, a detached ES256 JWS over the JCS checkout without `ap2`.
+- `/complete` requires a verified SD-JWT checkout mandate whose `checkout_jwt` matches the current terms; otherwise it answers `mandate_required` or `mandate_scope_mismatch`.
+
 ## Not yet
 
-- Complete Checkout, orders and payment handlers: PLAN Phase 5.
+- Order webhooks and the Worker: Phase 6.
 - Identity linking, and with it known-customer stored addresses: Phase 7.
 
 ## Conformance
 
-The CI job `conformance` runs the official suite (core and shopping, pinned commit) against compose. Its gate is `conformance/expected_failures.txt`, which today lists the nine `/complete` tests and `test_version_negotiation`. The latter sends the literal `profile="..."`, and the gateway rightly refuses it. See `conformance/README.md`.
+The CI job `conformance` runs the official suite (core and shopping, pinned commit) against compose. Its gate is `conformance/expected_failures.txt`, which today lists only `test_version_negotiation`, since Phase 5 passes the nine `/complete` tests. That test sends the literal `profile="..."`, and the gateway rightly refuses it. See `conformance/README.md`.

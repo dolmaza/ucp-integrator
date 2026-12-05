@@ -1,0 +1,78 @@
+# ADR-0013: Complete Checkout, payment paths and the AP2 binding
+Status: Accepted (Phase 5). Builds on ADR-0004, ADR-0005 and ADR-0006.
+
+## Context
+ADR-0004 decided to re-validate the cart on `/complete`. ADR-0005 decided the platform takes every payment, and ADR-0006 put guardrails on saved cards. Phase 5 builds them against UCP `2026-08-25`, which leaves these choices to the business:
+- how `merchant_authorization` is formed;
+- what an AP2 checkout mandate must prove;
+- how a completion that the platform finishes later is reported;
+- what a checkout is once its cart has become an order.
+
+## Decision
+**AP2 binding (`dev.ucp.common.payment.ap2_mandate`, `vp_formats_supported: dc+sd-jwt`).**
+- **Signing the checkout.** When AP2 is negotiated, every checkout response carries `ap2.merchant_authorization`. It is a detached ES256 JWS (`header..signature`) over the RFC 8785 (JCS) bytes of the checkout without `ap2`. The key is the business signing key that `/.well-known/ucp` publishes (ADR-0012).
+- **Mandate required.** When AP2 is negotiated, `/complete` without `ap2.checkout_mandate` is refused with `mandate_required`. Without AP2, the mandate is not required.
+- **Verifying the mandate** (`CheckoutMandateVerifier`).
+  - The root SD-JWT must be signed by a key from the agent profile's `keys[]`. An unknown `kid` forces one profile refresh. `x5c` is refused.
+  - A chain has at most two tokens: the open mandate, then a key-binding hop that closes it. Hop `typ` is `kb+sd-jwt` (the last hop) or `kb+sd-jwt+kb` (an intermediate one, carrying `cnf`).
+  - Each hop is bound to the hop before it by `sd_hash` or `issuer_jwt_hash`, and is signed by the key the previous hop confirmed (`cnf.jwk`).
+  - Each hop must disclose exactly one `delegate_payload` item. A disclosure must not be unused, duplicated, or overwrite a claim.
+  - `vct` is `mandate.checkout.1` for a closed mandate and `mandate.checkout.open.1` for an open one.
+  - `exp` and `iat` are checked with a 5-minute skew.
+  - `checkout_hash` must equal the hash of `checkout_jwt`.
+- **What the mandate must match.**
+  - `checkout_jwt` is the attached form of a `merchant_authorization`. It must verify under a key this business still publishes.
+  - Its terms must equal the checkout as it is now: id, currency, lines (id, item, quantity, totals) and totals. Status and messages are ignored. A price that moved after approval fails as `mandate_scope_mismatch`, and the answer carries the new terms, signed afresh.
+- **Open-mandate constraints.**
+  - `checkout.allowed_merchants`: a UCP checkout names no merchant, so the gateway matches an allowed merchant's `website` host, or an `id` that is a host name, against the storefront and gateway hosts.
+  - `checkout.line_items` is checked as a maximum flow, so items shared between requirements are matched, not assigned greedily.
+  - Any other constraint type fails, as AP2 requires.
+- **Test vectors.** The SD-JWT digests are checked against RFC 9901's published examples, and JCS against RFC 8785's. Mandates are built in C# test helpers. Generating vectors with the AP2 Python SDK was not run in the build sandbox.
+
+**The `/complete` pipeline.** The steps run in this order:
+1. Expire the session and refresh any pending payment.
+2. A completed checkout answers its order again, with no error, so a lost response can be read back.
+3. Check AP2: the mandate is required, verified, compared with the current terms, and its constraints evaluated.
+4. Re-validate the cart, or the order snapshot, through the assessor.
+5. Select the instrument against the advertised handlers.
+6. Apply the saved-card guard.
+7. Take a 2-minute completion lease, so a second `/complete` gets `complete_in_progress`.
+8. Place a pending order.
+9. Pay, and map the result:
+   - `paid` or `deferred` → `completed`, with `order {id, label, permalink_url}`.
+   - `redirect` → `requires_escalation`, with `continue_url` set to the platform's payment page and a `requires_buyer_review` message.
+   - Failure → `ready_for_complete`, with `payment_failed` (recoverable, `$.payment`). The order is kept, so the buyer can try another way to pay.
+
+**After an order is placed.**
+- The platform deletes the cart. From then on the session is rendered from a snapshot of the cart and its options, sealed with `PiiProtector` (`checkout_order_snapshots`). An order cannot be changed (`invalid_state`) and does not expire by the clock.
+- The buyer returns from the payment page to `GET /payments/return/{id}`. The gateway re-reads the order (`order.get`), completes or cancels the session, and redirects to the order page. A `GET` on the checkout does the same re-read.
+- Canceling while payment is pending also cancels the platform order.
+- `permalink_url` is never empty. It is, in order of preference: the platform's order URL, else the storefront, else the gateway's return page, which then answers in place instead of redirecting to itself.
+
+**Payment paths and handlers.**
+- Each path is advertised only when it is switched on and the connector manifest supports it:
+  - `com.ucpintegration.payment.hosted_page` (instrument `offsite`);
+  - `com.ucpintegration.payment.cash_on_delivery`;
+  - the admin's wallet handler (for example `com.google.pay`, instrument `card` with a token credential);
+  - `com.ucpintegration.payment.saved_card`, whose config declares that it requires `dev.ucp.common.payment.ap2_mandate`.
+- The vendor handler schemas are served under `ucpintegration.com/ucp/2026-08-25/schemas/payment/`.
+- Settings are a singleton row (`payment_settings`). The defaults are hosted page and cash on delivery on, wallet and saved card off. `PUT /admin/payments` needs the new ManagePayments policy (Admin only), and is optimistic on `revision`.
+
+**Saved-card guardrails (ADR-0006).**
+- A saved card is accepted only with all of the following:
+  - an autonomous AP2 mandate, meaning an open mandate closed by the agent; a closed mandate alone is refused;
+  - a linked buyer (`ILinkedIdentityResolver`, Phase 7; until then nobody is linked, so `identity_required`);
+  - a card the platform lists for that buyer;
+  - the per-order limit, and the per-buyer limit over the last 24 hours;
+  - the category allow-list.
+- Turning saved cards on needs the liability terms accepted once. The time and the admin are recorded.
+- The buyer is told of each charge (`ISavedCardNotifier`). Until notifications exist (Phase 6), this only logs.
+
+## Consequences
+- A UCP agent without AP2 can pay by hosted page, cash on delivery, or wallet token. AP2 agents get signed checkouts and mandate checks on top.
+- The official suite's AP2 test serves its agent profile on `localhost`, which a gateway running in compose cannot reach. The `mandate_required` path is covered by the API's end-to-end tests instead (conformance/README.md).
+- Raw card credentials and token binding are not offered. Card data never passes through the gateway.
+- **Deferred:**
+  - Order webhooks and polling, so a hosted-page payment completes without a return or GET (Phase 6).
+  - Real identity linking (Phase 7).
+  - Payment-path monitoring (Phase 10).
