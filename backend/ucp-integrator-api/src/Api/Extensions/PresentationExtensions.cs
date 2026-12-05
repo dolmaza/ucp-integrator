@@ -68,6 +68,7 @@ public static class PresentationExtensions
         }
 
         app.UseCors(AdminUiCorsPolicy);
+        app.UseMiddleware<UnmatchedRouteMiddleware>();
         app.UseAuthentication();
         app.UseAuthorization();
         app.UseRateLimiter();

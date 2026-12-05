@@ -88,10 +88,10 @@ jobs:
           ref: ${{ env.CONFORMANCE_REF }}
           path: .conformance
       - uses: astral-sh/setup-uv@v6
-      - run: docker compose up -d --build --wait postgres redis mock-shop api
+      - run: docker compose up -d --build --wait postgres redis rabbitmq mock-shop api worker
       - run: bash backend/ucp-integrator-api/conformance/run.sh
       - if: failure()
-        run: docker compose logs api mock-shop
+        run: docker compose logs api worker mock-shop
 
   images:
     needs: [backend, mock-shop, frontend, conformance]
@@ -102,6 +102,9 @@ jobs:
           - name: api
             context: backend/ucp-integrator-api
             file: backend/ucp-integrator-api/src/Api/Dockerfile
+          - name: worker
+            context: backend/ucp-integrator-api
+            file: backend/ucp-integrator-api/src/Worker/Dockerfile
           - name: mock-shop
             context: backend/ucp-integrator-mock-shop
             file: backend/ucp-integrator-mock-shop/src/MockShop/Dockerfile

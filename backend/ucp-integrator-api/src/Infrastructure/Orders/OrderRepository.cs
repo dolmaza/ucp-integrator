@@ -14,4 +14,6 @@ internal sealed class OrderRepository(UcpIntegratorDbContext db) : IOrderReposit
         ?? await db.Orders.FirstOrDefaultAsync(o => o.PlatformOrderRef == platformOrderRef, cancellationToken);
 
     public void Add(Order order) => db.Orders.Add(order);
+
+    public void Remove(Order order) => db.Orders.Remove(order);
 }
