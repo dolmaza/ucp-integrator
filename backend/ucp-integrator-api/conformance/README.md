@@ -38,10 +38,11 @@ When a phase lands a capability, delete its entries from `expected_failures.txt`
 
 `CONFORMANCE_STORE=woocommerce` runs the same suite through a gateway that sells from the WooCommerce dev shop
 (`backend/ucp-integrator-woocommerce-plugin/dev`), with the files in `woocommerce/`. Those are the same claims and
-fixtures, adjusted to that shop's data: item `11` (Georgian Honey 500g, 24.50 GEL), out-of-stock `38`, codes
+fixtures, adjusted to that shop's data: item `11` (Georgian Honey 500g, 24.50 GEL), out-of-stock `18`, codes
 `WELCOME10` and `SUPRA20`, and option `flat_rate:1` for both destinations. `prepare.py` publishes the `woocommerce`
 template, with the wallet path added, because the dev shop's test gateway takes the suite's tokens and declines
-`tok_declined`. The CI job `woocommerce` runs it:
+`tok_declined`. The ids are those `setup.sh` gives a fresh shop (`docker compose down -v` first). The CI job
+`woocommerce` runs it:
 
 ```bash
 cd backend/ucp-integrator-woocommerce-plugin/dev && docker compose up -d --wait

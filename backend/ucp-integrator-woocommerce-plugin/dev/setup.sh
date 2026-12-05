@@ -10,9 +10,13 @@ wp core is-installed 2>/dev/null || wp core install --url="$URL" --title="UCP Wo
 wp rewrite structure '/%postname%/' --quiet
 # Pinned so CI runs are reproducible; bump together with the recorded fixture (WooCommerceLiveTests).
 wp plugin is-installed woocommerce || wp plugin install woocommerce --version="${WOOCOMMERCE_VERSION:-11.3.1}"
-wp plugin activate woocommerce --quiet || true
+wp plugin activate woocommerce
+# WooCommerce's onboarding wizard redirects on the next admin load (wp plugin activate is one), which ends wp-cli
+# before it activates anything: a fresh shop silently kept the companion plugin inactive.
+wp transient delete _wc_activation_redirect --quiet || true
 wp config set WP_ENVIRONMENT_TYPE local --quiet
-wp plugin activate ucp-integrator-connector --quiet
+wp plugin activate ucp-integrator-connector
+wp plugin is-active ucp-integrator-connector || { echo "The companion plugin did not activate" >&2; exit 1; }
 # The secret the integrator's dev configuration holds too (connector HMAC key and platform webhook secret).
 wp option update ucp_integrator_secret "${UCP_SECRET:-ucp-woo-dev-secret-0123456789abcdef0123456789}" --quiet
 wp option update ucp_integrator_webhook_url "${UCP_WEBHOOK_URL:-http://host.docker.internal:8080/platform/webhooks/orders}" --quiet
