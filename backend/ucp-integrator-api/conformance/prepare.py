@@ -57,6 +57,8 @@ def main():
         sys.exit(f"Login failed: {status} {session}")
     token = session["accessToken"]
 
+    open_to_unsigned_agents(token)
+
     status, connector = call("GET", "/admin/connector", token=token)
     if status == 200 and connector.get("activeVersion"):
         print("A connector is already published; nothing to do.")
@@ -76,6 +78,21 @@ def main():
     if status != 204:
         sys.exit(f"Publishing failed: {status} {body}")
     print("Published the mock-shop connector.")
+
+
+def open_to_unsigned_agents(token):
+    """The suite sends unsigned requests from agents nobody approved, so admit those (ADR-0012)."""
+    status, policy = call("GET", "/admin/security-policy", token=token)
+    if status != 200:
+        sys.exit(f"Reading the security policy failed: {status} {policy}")
+    wanted = {"requireSignedRequests": False, "newAgentStatus": "allowed", "defaultRateLimitPerMinute": 100000}
+    if all(policy.get(k) == v for k, v in wanted.items()):
+        return
+    status, body = call("PUT", "/admin/security-policy",
+                        {**wanted, "revision": policy["revision"], "dataRetentionDays": policy["dataRetentionDays"]}, token)
+    if status != 200:
+        sys.exit(f"Opening the gateway to unsigned agents failed: {status} {body}")
+    print("Opened the gateway to unsigned, auto-allowed agents.")
 
 
 if __name__ == "__main__":

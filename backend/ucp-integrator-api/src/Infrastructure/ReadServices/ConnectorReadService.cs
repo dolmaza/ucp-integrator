@@ -7,10 +7,11 @@ using UcpIntegrator.Application.Connectors.Testing;
 using UcpIntegrator.Domain.Connectors;
 using UcpIntegrator.Domain.Connectors.Definitions;
 using UcpIntegrator.Infrastructure.Connectors.Persistence;
+using UcpIntegrator.Infrastructure.Security.Pii;
 
 namespace UcpIntegrator.Infrastructure.ReadServices;
 
-internal sealed class ConnectorReadService(NpgsqlDataSource dataSource) : IConnectorReadService
+internal sealed class ConnectorReadService(NpgsqlDataSource dataSource, PiiProtector pii) : IConnectorReadService
 {
     private const string VersionColumns = """
         v.id, v.number, v.status, v.based_on, v.created_at, v.updated_at, v.tested_at, v.published_at,
@@ -65,7 +66,7 @@ internal sealed class ConnectorReadService(NpgsqlDataSource dataSource) : IConne
         var runs = await connection.QueryAsync<TestRunRecord>(new CommandDefinition(
             """
             select r.id, r.version_id, r.version_number, r.definition_revision, r.kind, r.passed, r.started_at, r.finished_at,
-                   r.results::text as results
+                   r.results
             from connector_test_runs r
             join connector_versions v on v.id = r.version_id
             where v.number = @versionNumber and (@operationKey::text is null or @operationKey = any(r.operation_keys))
@@ -84,8 +85,14 @@ internal sealed class ConnectorReadService(NpgsqlDataSource dataSource) : IConne
             r.Passed,
             r.StartedAt,
             r.FinishedAt,
-            JsonSerializer.Deserialize<List<OperationTestResult>>(r.Results, ConnectorJson.Options) ?? []))];
+            OpenResults(r.Results)))];
     }
+
+    /// <summary>Results that no longer open (another master key) read as none rather than failing the list.</summary>
+    private List<OperationTestResult> OpenResults(string sealedResults) =>
+        pii.Open(sealedResults, TestRunStore.ResultsPurpose) is { } json
+            ? JsonSerializer.Deserialize<List<OperationTestResult>>(json, ConnectorJson.Options) ?? []
+            : [];
 
     private static ConnectorDefinition ReadDefinition(string json) =>
         JsonSerializer.Deserialize<ConnectorDefinition>(json, ConnectorJson.Options)!;

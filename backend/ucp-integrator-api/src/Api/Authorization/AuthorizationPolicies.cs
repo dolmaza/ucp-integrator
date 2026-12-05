@@ -10,4 +10,7 @@ public static class AuthorizationPolicies
 
     /// <summary>Change how the gateway talks to the store: the connector, its tests and publishing, and credentials.</summary>
     public const string ManageIntegration = nameof(ManageIntegration);
+
+    /// <summary>Change what protects the gateway: the security policy and its signing keys. Admins only.</summary>
+    public const string ManageSecurity = nameof(ManageSecurity);
 }

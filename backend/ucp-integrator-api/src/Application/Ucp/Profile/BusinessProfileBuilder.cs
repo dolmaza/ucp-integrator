@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+using UcpIntegrator.Application.SigningKeys.Dtos;
 using UcpIntegrator.Application.Ucp.Models.Profile;
 using UcpIntegrator.Domain.Connectors.Manifest;
 
@@ -9,7 +11,8 @@ public static class BusinessProfileBuilder
     public const string RestPath = "/ucp/v1";
 
     /// <param name="publicBaseUrl">The gateway's public origin, without a trailing slash.</param>
-    public static BusinessProfileDocument Build(string publicBaseUrl, ConnectorManifest? manifest)
+    /// <param name="signingKeys">The keys to publish: the active one and those still in their grace period.</param>
+    public static BusinessProfileDocument Build(string publicBaseUrl, ConnectorManifest? manifest, IEnumerable<SigningKeyDto> signingKeys)
     {
         var capabilities = BusinessCapabilities.For(manifest);
         var services = capabilities.Count == 0
@@ -27,13 +30,25 @@ public static class BusinessProfileBuilder
                 ],
             };
 
-        // Payment handlers arrive with the payment paths (PLAN Phase 5); signing keys with agent security (Phase 4).
+        // Payment handlers arrive with the payment paths (PLAN Phase 5).
         return new BusinessProfileDocument(
             new ProfileMetadata(
                 UcpProtocol.Version,
                 services,
                 capabilities.ToDictionary(c => c.Key, IReadOnlyList<CapabilityDeclaration> (c) => [c.Value], StringComparer.Ordinal),
                 new Dictionary<string, IReadOnlyList<object>>()),
-            []);
+            [.. signingKeys.Select(Jwk)]);
     }
+
+    /// <summary>A public JWK (profile.json, jwk_public_key); <c>kid</c> is its RFC 7638 thumbprint.</summary>
+    public static JsonObject Jwk(SigningKeyDto key) => new()
+    {
+        ["kid"] = key.KeyId,
+        ["kty"] = "EC",
+        ["crv"] = key.Curve,
+        ["x"] = key.X,
+        ["y"] = key.Y,
+        ["alg"] = key.Algorithm,
+        ["use"] = "sig",
+    };
 }

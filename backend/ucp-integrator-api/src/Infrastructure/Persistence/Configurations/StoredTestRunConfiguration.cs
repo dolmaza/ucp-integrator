@@ -12,7 +12,9 @@ internal sealed class StoredTestRunConfiguration : IEntityTypeConfiguration<Stor
         builder.ToTable("connector_test_runs");
         builder.HasKey(r => r.Id);
         builder.Property(r => r.Kind).HasMaxLength(16);
-        builder.Property(r => r.Results).HasColumnType("jsonb");
+        // Sealed by PiiProtector: ciphertext, not JSON.
+        builder.Property(r => r.Results).HasColumnType("text");
+        builder.HasIndex(r => r.FinishedAt);
         builder.HasIndex(r => new { r.VersionId, r.StartedAt });
         builder.HasOne<ConnectorVersion>().WithMany().HasForeignKey(r => r.VersionId).OnDelete(DeleteBehavior.Cascade);
     }

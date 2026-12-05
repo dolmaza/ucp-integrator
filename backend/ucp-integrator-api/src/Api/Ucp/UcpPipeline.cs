@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using UcpIntegrator.Application.Abstractions.Idempotency;
+using UcpIntegrator.Application.Agents;
 using UcpIntegrator.Application.Ucp;
 using UcpIntegrator.Application.Ucp.Models.Common;
 using UcpIntegrator.Application.Ucp.Negotiation;
@@ -11,10 +12,11 @@ using UcpIntegrator.BuildingBlocks.Results;
 namespace UcpIntegrator.Api.Ucp;
 
 /// <summary>
-/// What every UCP REST call goes through: Request-Id echo, negotiation from <c>UCP-Agent</c>, the capability
-/// check, <c>Idempotency-Key</c> replay protection, body binding and the mapping of outcomes onto HTTP.
+/// What every UCP REST call goes through: Request-Id echo, negotiation from <c>UCP-Agent</c>, agent admission
+/// (body digest, signature or API key, registry status, rate limit), the capability check, <c>Idempotency-Key</c>
+/// replay protection, body binding and the mapping of outcomes onto HTTP.
 /// </summary>
-internal sealed class UcpPipeline(UcpNegotiator negotiator, IIdempotencyStore idempotency, IOptions<UcpOptions> options)
+internal sealed class UcpPipeline(UcpNegotiator negotiator, AgentAuthenticator agents, IIdempotencyStore idempotency, IOptions<UcpOptions> options)
 {
     private const int MaxBodyBytes = 1024 * 1024;
     private const int MaxIdempotencyKeyLength = 255;
@@ -50,7 +52,8 @@ internal sealed class UcpPipeline(UcpNegotiator negotiator, IIdempotencyStore id
         var cancellationToken = context.RequestAborted;
         EchoRequestId(context);
 
-        var body = hasBody ? await ReadBodyAsync(context.Request, cancellationToken) : [];
+        // Read even when the operation takes no body: its Content-Digest is checked against what was actually sent.
+        var body = await ReadBodyAsync(context.Request, cancellationToken);
         if (body is null)
         {
             return UcpProtocolErrors.Of(StatusCodes.Status400BadRequest, UcpErrorCodes.RequestTooLarge, "The request body is too large.").ToResult(context);
@@ -63,6 +66,12 @@ internal sealed class UcpPipeline(UcpNegotiator negotiator, IIdempotencyStore id
         }
 
         var ucp = negotiated.Value;
+        var admission = await agents.AdmitAsync(HttpMessageViews.From(context.Request, body), new Uri(ucp.AgentProfileUrl), cancellationToken);
+        if (!admission.Admitted)
+        {
+            return (UcpProtocolErrors.From(admission.Error!) with { RetryAfter = admission.RetryAfter }).ToResult(context);
+        }
+
         if (!ucp.Has(route.Capability))
         {
             return UcpHttpResponse.Json(StatusCodes.Status200OK, ucp.Refusal(route.Capability, UcpMessage.Error(

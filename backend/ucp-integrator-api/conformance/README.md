@@ -7,7 +7,7 @@ The `conformance` CI job runs the official [UCP conformance suite](https://githu
 | --- | --- |
 | `conformance_input.json` | What the gateway claims: release `2026-08-25`, its capabilities, the mock shop's items |
 | `test_fixtures.json` | The mock shop's data the tests use: item `101` at 34.50 GEL, codes `WELCOME10` and `SUPRA20`, Tbilisi and Batumi destinations |
-| `prepare.py` | Signs in as the development admin and publishes the mock-shop connector, if none is published |
+| `prepare.py` | Signs in as the development admin, opens the security policy to the suite's unsigned, unapproved agents, and publishes the mock-shop connector if none is published |
 | `run.sh` | Prepares, runs the suite, and gates the result on `expected_failures.txt` |
 | `expected_failures.txt` | The tests known to fail, each under its reason |
 | `check_results.py` | Fails on any failure not listed, and on any listed test that now passes |

@@ -114,4 +114,21 @@ public sealed class RedisStoreTests : IAsyncLifetime
         new(connection, Options.Create(new RedisOptions()), NullLogger<RedisIdempotencyStore>.Instance);
 
     private sealed record CachedThing(string Id, long Amount);
+
+    [Fact]
+    public async Task RateLimiter_AdmitsTheBudget_ThenSaysWhenToRetry()
+    {
+        var limiter = new Agents.RedisAgentRateLimiter(_connection, NullLogger<Agents.RedisAgentRateLimiter>.Instance);
+        var agent = UcpIntegrator.Domain.Agents.AgentId.New();
+
+        for (var i = 0; i < 3; i++)
+        {
+            (await limiter.AcquireAsync(agent, 3, default)).Allowed.Should().BeTrue();
+        }
+
+        var refused = await limiter.AcquireAsync(agent, 3, default);
+        refused.Allowed.Should().BeFalse();
+        refused.RetryAfter.Should().BeGreaterThan(TimeSpan.FromSeconds(1)).And.BeLessThanOrEqualTo(TimeSpan.FromSeconds(21));
+        (await limiter.AcquireAsync(UcpIntegrator.Domain.Agents.AgentId.New(), 3, default)).Allowed.Should().BeTrue();
+    }
 }

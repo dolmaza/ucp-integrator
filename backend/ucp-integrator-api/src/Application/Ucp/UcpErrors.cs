@@ -25,5 +25,23 @@ public static class UcpErrors
     public static readonly Error ServiceUnavailable =
         Error.Failure(UcpErrorCodes.ServiceUnavailable, "The store is temporarily unavailable. Retry later.");
 
+    public static Error SignatureMissing(string detail) => Error.Unauthorized(UcpErrorCodes.SignatureMissing, detail);
+
+    public static Error SignatureInvalid(string detail) => Error.Unauthorized(UcpErrorCodes.SignatureInvalid, detail);
+
+    public static Error KeyNotFound(string keyId) =>
+        Error.Unauthorized(UcpErrorCodes.KeyNotFound, $"The agent profile publishes no verification key with kid={keyId}.");
+
+    public static readonly Error DigestMismatch =
+        Error.Validation(UcpErrorCodes.DigestMismatch, "The Content-Digest does not match the request body (sha-256 over the raw bytes).");
+
+    public static Error AlgorithmUnsupported(string keyId) =>
+        Error.Validation(UcpErrorCodes.AlgorithmUnsupported, $"The key kid={keyId} uses an algorithm this business cannot verify (ES256, ES384 or EdDSA).");
+
+    public static Error ProfileNotTrusted(string detail) => Error.Failure(UcpErrorCodes.ProfileNotTrusted, detail);
+
+    public static readonly Error ApiKeyInvalid =
+        Error.Unauthorized(UcpErrorCodes.ApiKeyInvalid, "The API key is unknown, revoked, or was not issued to the agent named in UCP-Agent.");
+
     public static Error NotFound(string what) => Error.NotFound(UcpErrorCodes.NotFound, $"{what} does not exist.");
 }

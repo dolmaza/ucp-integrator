@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
+using UcpIntegrator.Application.Abstractions.Agents;
 using UcpIntegrator.Application.Abstractions.Caching;
 using UcpIntegrator.Application.Abstractions.Commerce;
 using UcpIntegrator.Application.Abstractions.Connectors;
@@ -14,12 +15,16 @@ using UcpIntegrator.Application.Abstractions.Settings;
 using UcpIntegrator.Application.Abstractions.Ucp;
 using UcpIntegrator.Application.Auth.Commands.Login;
 using UcpIntegrator.Application.Auth.Dtos;
+using UcpIntegrator.Application.SigningKeys;
 using UcpIntegrator.Application.Ucp;
 using UcpIntegrator.BuildingBlocks.Results;
+using UcpIntegrator.Domain.Agents;
 using UcpIntegrator.Domain.Carts;
 using UcpIntegrator.Domain.Checkout;
 using UcpIntegrator.Domain.Connectors;
+using UcpIntegrator.Domain.Security;
 using UcpIntegrator.Domain.Shipping;
+using UcpIntegrator.Domain.SigningKeys;
 using UcpIntegrator.Domain.Store;
 
 namespace UcpIntegrator.Application.UnitTests.Behaviors;
@@ -78,6 +83,18 @@ public sealed class ValidatingCommandHandlerTests
         .AddSingleton(Mock.Of<IShippingRuleSetRepository>())
         .AddSingleton(Mock.Of<ICheckoutSessionRepository>())
         .AddSingleton(Mock.Of<ICartSessionRepository>())
+        .AddSingleton(Mock.Of<IJwkSignatureVerifier>())
+        .AddSingleton(Mock.Of<ISigningKeyProvider>())
+        .AddSingleton(Mock.Of<ISigningKeyMaterial>())
+        .AddSingleton(Mock.Of<ISigningKeyRepository>())
+        .AddSingleton(Mock.Of<ISigningKeyReadService>())
+        .AddSingleton(Mock.Of<ISecurityPolicyRepository>())
+        .AddSingleton(Mock.Of<ISecurityPolicySource>())
+        .AddSingleton(Mock.Of<IAgentRepository>())
+        .AddSingleton(Mock.Of<IAgentReadService>())
+        .AddSingleton(Mock.Of<IAgentDirectory>())
+        .AddSingleton(Mock.Of<IAgentRateLimiter>())
+        .AddSingleton(Options.Create(new SigningKeyOptions()))
         .AddSingleton(Options.Create(new UcpOptions()))
         .AddSingleton(TimeProvider.System)
         .AddSingleton(typeof(ILogger<>), typeof(NullLogger<>))

@@ -12,9 +12,10 @@ internal static class KeyVaultServiceCollectionExtensions
         services.AddOptions<KeyVaultOptions>()
             .Bind(configuration.GetSection(KeyVaultOptions.SectionName))
             .Validate<IHostEnvironment>(
-                (o, env) => o.MasterKey is null ? env.IsDevelopment() : LocalKeyVault.IsValidMasterKey(o.MasterKey),
+                (o, env) => o.MasterKey is null ? env.IsDevelopment() : VaultStore.IsValidMasterKey(o.MasterKey),
                 $"{KeyVaultOptions.SectionName}:{nameof(KeyVaultOptions.MasterKey)} must be the base64 of 32 random bytes (required outside Development).")
             .ValidateOnStart();
+        services.AddScoped<VaultStore>();
         services.AddScoped<IKeyVault, LocalKeyVault>();
         return services;
     }

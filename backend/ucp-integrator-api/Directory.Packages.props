@@ -9,6 +9,8 @@
     <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.15" />
   </ItemGroup>
   <ItemGroup Label="Infrastructure">
+    <!-- Ed25519 (EdDSA) verification for Web Bot Auth signatures: the BCL has no Ed25519. -->
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageVersion Include="Dapper" Version="2.1.100" />
     <PackageVersion Include="JsonPath.Net" Version="3.2.0" />
     <PackageVersion Include="Scriban" Version="7.6.1" />
