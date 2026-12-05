@@ -188,38 +188,51 @@ final class Orders {
 	 * @return WP_REST_Response
 	 */
 	public static function changes( WP_REST_Request $request ) {
-		$now   = time();
-		$start = ChangeCursor::start( $request->get_param( 'since' ), $now );
-		$limit = min( 100, max( 1, (int) ( $request->get_param( 'limit' ) ?? 50 ) ) );
-
-		$orders = wc_get_orders(
-			array(
-				'type'          => 'shop_order',
-				'created_via'   => self::CREATED_VIA,
-				'status'        => array_diff( array_keys( wc_get_order_statuses() ), array( 'wc-checkout-draft' ) ),
-				'date_modified' => '>=' . $start,
-				'orderby'       => 'modified',
-				'order'         => 'ASC',
-				'limit'         => $limit,
-			)
+		$now                    = time();
+		list( $since, $after )  = ChangeCursor::start( $request->get_param( 'since' ), $now );
+		$limit                  = min( 100, max( 1, (int) ( $request->get_param( 'limit' ) ?? 50 ) ) );
+		$base                   = array(
+			'type'        => 'shop_order',
+			'created_via' => self::CREATED_VIA,
+			'status'      => array_diff( array_keys( wc_get_order_statuses() ), array( 'wc-checkout-draft' ) ),
 		);
 
-		$modified = array();
-		$changes  = array();
+		// The rest of the cursor's second: ids above the last one returned. Few orders share a second, so all ids are read.
+		$tied = array_map( 'intval', wc_get_orders( $base + array( 'date_modified' => $since . '...' . $since, 'return' => 'ids', 'limit' => -1 ) ) );
+		$tied = array_values( array_filter( $tied, static fn( int $id ) => $id > $after ) );
+		sort( $tied );
+		$orders = array_values( array_filter( array_map( 'wc_get_order', array_slice( $tied, 0, $limit ) ) ) );
+
+		if ( count( $orders ) < $limit ) {
+			$later  = wc_get_orders(
+				$base + array(
+					'date_modified' => '>=' . ( $since + 1 ),
+					'orderby'       => array(
+						'modified' => 'ASC',
+						'ID'       => 'ASC',
+					),
+					'limit'         => $limit - count( $orders ),
+				)
+			);
+			$orders = array_merge( $orders, $later );
+		}
+
+		$seen    = array();
+		$changes = array();
 		foreach ( $orders as $order ) {
-			$at         = $order->get_date_modified();
-			$modified[] = $at ? $at->getTimestamp() : $start;
-			$changes[]  = array(
+			$at        = $order->get_date_modified();
+			$seen[]    = array( $at ? $at->getTimestamp() : $since, $order->get_id() );
+			$changes[] = array(
 				'order_id'   => (string) $order->get_id(),
 				'status'     => $order->get_status(),
-				'changed_at' => $at ? $at->format( DATE_ATOM ) : gmdate( DATE_ATOM, $start ),
+				'changed_at' => $at ? $at->format( DATE_ATOM ) : gmdate( DATE_ATOM, $since ),
 			);
 		}
 
 		return new WP_REST_Response(
 			array(
 				'changes'     => $changes,
-				'next_cursor' => ChangeCursor::next( $start, $modified, count( $orders ) === $limit, $now ),
+				'next_cursor' => ChangeCursor::next( array( $since, $after ), $seen, $now ),
 			)
 		);
 	}
