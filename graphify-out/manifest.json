@@ -30,8 +30,8 @@
     "semantic_hash": "603af8080a0f6061e2d583a6a5666068"
   },
   "backend/ucp-integrator-api/src/Api/Extensions/PresentationExtensions.cs": {
-    "mtime": 1796500593.962368,
-    "seen": 1796501266.5595415,
+    "mtime": 1796502214.3823264,
+    "seen": 1796507079.7175434,
     "ast_hash": "50c72e0ed48dd9607c7599a7825aff48",
     "semantic_hash": ""
   },
@@ -366,9 +366,9 @@
     "semantic_hash": "e40ffdca893cfe97614b06f68204212d"
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1796494005.8513415,
-    "seen": 1796497753.4348388,
-    "ast_hash": "560faecbf202902f02215b3f29594fa8",
+    "mtime": 1796506549.543268,
+    "seen": 1796507080.0477097,
+    "ast_hash": "54fda536236b6cf86d1ee9988be0d792",
     "semantic_hash": ""
   },
   "README.md": {
@@ -408,9 +408,9 @@
     "semantic_hash": "ac9d4a0ccf54e2754187eefbdd2bd172"
   },
   "docs/PLAN.md": {
-    "mtime": 1796501200.8406773,
-    "seen": 1796501266.776291,
-    "ast_hash": "56fb7f21f103754ececc96a1875109d4",
+    "mtime": 1796504575.6412647,
+    "seen": 1796507080.0504255,
+    "ast_hash": "4a45c7f6927062439b4b675ce57053ab",
     "semantic_hash": ""
   },
   "docs/adr/0001-hybrid-connector-model.md": {
@@ -462,10 +462,10 @@
     "semantic_hash": "6b1d78b9efafc0187a01038b88f11cc8"
   },
   "docs/adr/0009-woocommerce-companion-plugin.md": {
-    "mtime": 1796400797.9463177,
-    "seen": 1796408142.5595267,
-    "ast_hash": "5ebbf1cfab5ff672d88172931cf88988",
-    "semantic_hash": "5ebbf1cfab5ff672d88172931cf88988"
+    "mtime": 1796504575.6302223,
+    "seen": 1796507080.0520864,
+    "ast_hash": "e130196268773f6626ae7864784232a5",
+    "semantic_hash": ""
   },
   "docs/adr/0010-deployment-and-monitoring.md": {
     "mtime": 1796400797.972932,
@@ -2646,9 +2646,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Connectors/Declarative/OperationExecutor.cs": {
-    "mtime": 1796458270.703766,
-    "seen": 1796464096.445687,
-    "ast_hash": "a1634acdf53a8d46fb17684b92d17fd3",
+    "mtime": 1796502940.6837351,
+    "seen": 1796507079.8895073,
+    "ast_hash": "eb3e2d376a0a53203f5d537781d25cc3",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Connectors/Declarative/Outbound/ConnectorHttp.cs": {
@@ -2748,15 +2748,15 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Connectors/Templates/ConnectorTemplateOptions.cs": {
-    "mtime": 1796458270.7312346,
-    "seen": 1796464096.445687,
-    "ast_hash": "b903b3c9025051be1d3c223fc1800251",
+    "mtime": 1796503840.991265,
+    "seen": 1796507079.8939686,
+    "ast_hash": "7e488257a4426ddf84db2ff0a4f98eb7",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Connectors/Templates/EmbeddedConnectorTemplates.cs": {
-    "mtime": 1796458270.7322378,
-    "seen": 1796464096.445687,
-    "ast_hash": "c4fb0aefd137059c7827bc593c8b0db0",
+    "mtime": 1796503840.9927764,
+    "seen": 1796507079.8939686,
+    "ast_hash": "4e4cb62932e3936eef888b6a5137403a",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Connectors/Templates/mock-shop.json": {
@@ -2910,9 +2910,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/EngineHost.cs": {
-    "mtime": 1796458270.8100526,
-    "seen": 1796464096.4604096,
-    "ast_hash": "c0544ce56794e90dd42c5e550aeead87",
+    "mtime": 1796503883.263751,
+    "seen": 1796507079.963542,
+    "ast_hash": "82f35ab15b2ac8930a4f9f50978e484d",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/Engine/ErrorRuleMatcherTests.cs": {
@@ -2922,9 +2922,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/Engine/OperationExecutorTests.cs": {
-    "mtime": 1796458270.8018692,
-    "seen": 1796464096.4604096,
-    "ast_hash": "31e6f007dd26c33fb407de91db5ec3db",
+    "mtime": 1796503023.5433977,
+    "seen": 1796507079.963542,
+    "ast_hash": "4d944d6331af51bf63b75bd6c46a7139",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/Engine/OutboundGuardTests.cs": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/connectors/MAPPING.md": {
-    "mtime": 1796458270.90892,
-    "seen": 1796464096.5004766,
-    "ast_hash": "8749d303aeb862d24790ddc090de914b",
+    "mtime": 1796504575.622222,
+    "seen": 1796507080.053769,
+    "ast_hash": "e4637edc041fc866841ace0a9e24ce02",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/.impeccable/surfaces/src-features-connector.md": {
@@ -3462,9 +3462,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/conformance/check_results.py": {
-    "mtime": 1796466416.1263604,
-    "seen": 1796469883.3731756,
-    "ast_hash": "685561f6d8e58720552af8d1fd90dfc8",
+    "mtime": 1796504858.6941357,
+    "seen": 1796507079.6718369,
+    "ast_hash": "a671e4f5b1ff7173f8ef330768f6848d",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/conformance/conformance_input.json": {
@@ -3474,15 +3474,15 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/conformance/prepare.py": {
-    "mtime": 1796487658.7715046,
-    "seen": 1796492326.762563,
-    "ast_hash": "2016f91d1a3e9a37a19ee01bf94b5b8f",
+    "mtime": 1796504842.7828386,
+    "seen": 1796507079.6718369,
+    "ast_hash": "97a353aa89393a8e1dd7ba9d6e709140",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/conformance/run.sh": {
-    "mtime": 1796494005.8583407,
-    "seen": 1796497753.0960069,
-    "ast_hash": "4c013f0b50cd4d490cf5934778ace68a",
+    "mtime": 1796504858.6927125,
+    "seen": 1796507079.6718369,
+    "ast_hash": "f234de3bc433645a1575ccefbe003560",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/conformance/test_fixtures.json": {
@@ -4260,9 +4260,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Ucp/UcpEndpoints.cs": {
-    "mtime": 1796500478.576338,
-    "seen": 1796501266.5585337,
-    "ast_hash": "95e415de09115c90f0e746ae392256c1",
+    "mtime": 1796502214.3799543,
+    "seen": 1796507079.7165465,
+    "ast_hash": "156a1cb5f3978ef500f76ed9dcbea548",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Ucp/WellKnownEndpoints.cs": {
@@ -4278,15 +4278,15 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Ucp/UcpHttpResponse.cs": {
-    "mtime": 1796501217.5061724,
-    "seen": 1796501266.5605438,
-    "ast_hash": "172590fcb2594014c687a03700e0b8cf",
+    "mtime": 1796502214.38761,
+    "seen": 1796507079.722126,
+    "ast_hash": "b9b948f53bfada23baad400ed3a59f0b",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Ucp/UcpPipeline.cs": {
-    "mtime": 1796500391.3766737,
-    "seen": 1796501266.5605438,
-    "ast_hash": "6cfbb9f28c4fe364403e60241f9e55b8",
+    "mtime": 1796502214.3886228,
+    "seen": 1796507079.722126,
+    "ast_hash": "497515144a0d329c0a06b694ef612fd0",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Ucp/UcpProtocolErrors.cs": {
@@ -5040,9 +5040,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/Profile/BusinessProfileBuilder.cs": {
-    "mtime": 1796500467.6846046,
-    "seen": 1796501266.6323106,
-    "ast_hash": "a17e69d9fd6e27b03913420080efe1b4",
+    "mtime": 1796502214.3909748,
+    "seen": 1796507079.84747,
+    "ast_hash": "2ea2a7016815b9006e57e5c9e6992009",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/Profile/GetBusinessProfileQuery.cs": {
@@ -5394,9 +5394,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/DiscoveryTests.cs": {
-    "mtime": 1796500681.6709788,
-    "seen": 1796501266.687992,
-    "ast_hash": "4dc6fecdc3e7192810839dfce51d3445",
+    "mtime": 1796502214.393698,
+    "seen": 1796507079.9401486,
+    "ast_hash": "286fdc561f1317c9589f788e1833544c",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/SettingsTests.cs": {
@@ -5610,9 +5610,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/conformance/README.md": {
-    "mtime": 1796494005.8573415,
-    "seen": 1796497753.4348388,
-    "ast_hash": "4a137399d91306e785d96ca3ffa56abb",
+    "mtime": 1796506791.034874,
+    "seen": 1796507080.0477097,
+    "ast_hash": "2b13529eb5c4098723dbd1852fc45f64",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/conformance/expected_failures.txt": {
@@ -5640,9 +5640,9 @@
     "semantic_hash": ""
   },
   "docs/research/ucp.md": {
-    "mtime": 1796501200.8396628,
-    "seen": 1796501266.7816966,
-    "ast_hash": "9ead92fa8b5fe9a7b6defb37c0d07fc4",
+    "mtime": 1796502214.3994563,
+    "seen": 1796507080.053769,
+    "ast_hash": "2ec5c86d35b45012fd87ca7c1ceda96c",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/.impeccable/surfaces/src-features-store.md": {
@@ -6360,9 +6360,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/AgentSecurityTests.cs": {
-    "mtime": 1796501082.7363787,
-    "seen": 1796501266.6869824,
-    "ast_hash": "dad1a9beeb68a197caf3d2f5e75d98a7",
+    "mtime": 1796502214.393698,
+    "seen": 1796507079.9375646,
+    "ast_hash": "86edd93b4990ec5d245baf35454e7c7a",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/AgentSigner.cs": {
@@ -8364,8 +8364,8 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Linking/IdentityLinkingTests.cs": {
-    "mtime": 1796500863.7480998,
-    "seen": 1796501266.6859813,
+    "mtime": 1796502214.3923652,
+    "seen": 1796507079.9365444,
     "ast_hash": "4eb4330f901e1a9a67783004abf384bb",
     "semantic_hash": ""
   },
@@ -8502,57 +8502,351 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Ucp/McpEndpoints.cs": {
-    "mtime": 1796500593.9327068,
-    "seen": 1796501266.5585337,
+    "mtime": 1796502214.3799543,
+    "seen": 1796507079.7165465,
     "ast_hash": "8ecc0a54e04bf15b9bdf06756450e3b2",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Mcp/JsonRpc.cs": {
-    "mtime": 1796500485.5369678,
-    "seen": 1796501266.5595415,
+    "mtime": 1796502214.383327,
+    "seen": 1796507079.7200575,
     "ast_hash": "e89cf50a23a0047f7fc2321a75deba2c",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Mcp/McpServer.cs": {
-    "mtime": 1796501099.3492608,
-    "seen": 1796501266.5595415,
+    "mtime": 1796502214.3843966,
+    "seen": 1796507079.7200575,
     "ast_hash": "9c48a25bf9aa29071d9a66e36a11afff",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Mcp/UcpTools.cs": {
-    "mtime": 1796501684.4433298,
-    "seen": 1796501761.637596,
-    "ast_hash": "41e02a6c8d3de8b86f041eb17d1ee549",
+    "mtime": 1796502214.3854098,
+    "seen": 1796507079.7200575,
+    "ast_hash": "fcceb1684ca56e717cbbe372444eb0dd",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Ucp/UcpCall.cs": {
-    "mtime": 1796500391.40735,
-    "seen": 1796501266.5605438,
+    "mtime": 1796502214.3864346,
+    "seen": 1796507079.7215896,
     "ast_hash": "de17cb7dccd063552981abe9588d509b",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Ucp/UcpRoutes.cs": {
-    "mtime": 1796500478.490539,
-    "seen": 1796501266.561543,
+    "mtime": 1796502214.3896215,
+    "seen": 1796507079.722126,
     "ast_hash": "eb1406bb5f7d9dd73ef68f344bdbca34",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/McpJsonClient.cs": {
-    "mtime": 1796500660.685329,
-    "seen": 1796501266.687992,
+    "mtime": 1796502214.394982,
+    "seen": 1796507079.9401486,
     "ast_hash": "656a77b5cd660d6a030c932c67178d45",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/McpTests.cs": {
-    "mtime": 1796501684.4439268,
-    "seen": 1796501761.8967228,
-    "ast_hash": "ce813a37e23805564f640221f344d8fa",
+    "mtime": 1796502214.3964424,
+    "seen": 1796507079.9401486,
+    "ast_hash": "97eaa46a716f89263e29ed702f754a0f",
     "semantic_hash": ""
   },
   "docs/adr/0016-mcp-transport.md": {
-    "mtime": 1796501723.537328,
-    "seen": 1796501762.045676,
+    "mtime": 1796502214.3984532,
+    "seen": 1796507080.053769,
     "ast_hash": "5036afbcb51b2ab703a278a7e260bf58",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/conformance/woocommerce/conformance_input.json": {
+    "mtime": 1796504858.5802262,
+    "seen": 1796507079.6748817,
+    "ast_hash": "c327cd0f3f3136de99761528934de0a3",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/conformance/woocommerce/test_fixtures.json": {
+    "mtime": 1796504858.5812473,
+    "seen": 1796507079.6748817,
+    "ast_hash": "52c8c4348f0e91d14925a3330124f80f",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/src/Infrastructure/Connectors/Templates/woocommerce.json": {
+    "mtime": 1796505560.8992646,
+    "seen": 1796507079.894867,
+    "ast_hash": "0397a42111476b23db33c3938f29c133",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/Fixtures/woocommerce-exchanges.json": {
+    "mtime": 1796505591.4669302,
+    "seen": 1796507079.963542,
+    "ast_hash": "2e0db80c73e3084f1276b4d8b5175096",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/WooCommerce/ExchangeRecorder.cs": {
+    "mtime": 1796503883.3596356,
+    "seen": 1796507079.9662573,
+    "ast_hash": "91c6a05d9650c64aff997ed391919e9d",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/WooCommerce/LiveWooCommerceFactAttribute.cs": {
+    "mtime": 1796503883.3286903,
+    "seen": 1796507079.9662573,
+    "ast_hash": "de01c8d0cf571e6321e59ccded735b7b",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/WooCommerce/WooCommerceLiveTests.cs": {
+    "mtime": 1796505603.8966384,
+    "seen": 1796507079.9662573,
+    "ast_hash": "6ab45a1c418bfc735567c62fe11087f4",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/WooCommerce/WooCommerceTemplateTests.cs": {
+    "mtime": 1796504133.8949645,
+    "seen": 1796507079.9662573,
+    "ast_hash": "20c691676db4869865c3a96d6ca304cd",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/composer.json": {
+    "mtime": 1796506564.0883505,
+    "seen": 1796507079.9800713,
+    "ast_hash": "9ed8916c10dfaccc8bd55d52aea508d5",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/dev/mu-plugins/ucp-test-gateway.php": {
+    "mtime": 1796504818.6222224,
+    "seen": 1796507079.9800713,
+    "ast_hash": "c3606fbea138f5bdf857e4bec3f030f7",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/dev/setup.sh": {
+    "mtime": 1796504762.7685032,
+    "seen": 1796507079.9800713,
+    "ast_hash": "78be70514651f5f22d14fc78ae8f29ea",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/AddressLocale.php": {
+    "mtime": 1796503515.5606322,
+    "seen": 1796507079.9800713,
+    "ast_hash": "e99c2eb77a1042aa11ffde663733a87d",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/ChangeCursor.php": {
+    "mtime": 1796503169.3016236,
+    "seen": 1796507079.9800713,
+    "ast_hash": "f1d12207cb0ad03843964975c508d23e",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/Customers.php": {
+    "mtime": 1796503320.523371,
+    "seen": 1796507079.9800713,
+    "ast_hash": "eff42cc76a90fe475c1568db298fce31",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/Money.php": {
+    "mtime": 1796503169.2374382,
+    "seen": 1796507079.9800713,
+    "ast_hash": "36f18c4d1ffe371f6a803298e87c41bd",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/OrderView.php": {
+    "mtime": 1796503560.655154,
+    "seen": 1796507079.9800713,
+    "ast_hash": "5764f543c6532ce49b499b415654047d",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/Orders.php": {
+    "mtime": 1796505461.557963,
+    "seen": 1796507079.9800713,
+    "ast_hash": "7d67475a1eac3341105327c9a50eaa3c",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/PaymentResult.php": {
+    "mtime": 1796503169.2691562,
+    "seen": 1796507079.9800713,
+    "ast_hash": "06be8d8236ab6d428223eac9201e9ea6",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/Payments.php": {
+    "mtime": 1796503614.057886,
+    "seen": 1796507079.9800713,
+    "ast_hash": "4a257c4bf27c44bac6dcad6c00039a28",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/Phone.php": {
+    "mtime": 1796503169.2060187,
+    "seen": 1796507079.9800713,
+    "ast_hash": "44af35c529637f2b7526351ae7533b3e",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/Plugin.php": {
+    "mtime": 1796503515.681383,
+    "seen": 1796507079.9800713,
+    "ast_hash": "21700c542d9a664b85308f696f0b8788",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/RestApi.php": {
+    "mtime": 1796505452.2266307,
+    "seen": 1796507079.9800713,
+    "ast_hash": "b5754e22ec8957c9ce3748f4075686c0",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/Settings.php": {
+    "mtime": 1796503515.6829193,
+    "seen": 1796507079.9800713,
+    "ast_hash": "320c1257726a0c98f74c76372b8690be",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/Signature.php": {
+    "mtime": 1796503169.1712327,
+    "seen": 1796507079.9800713,
+    "ast_hash": "ac06ac3153646351d8209d0af21c9835",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/StoreApiExtension.php": {
+    "mtime": 1796505543.108284,
+    "seen": 1796507079.9800713,
+    "ast_hash": "90ee1de99155367562f0f70a696b9bb9",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/Webhooks.php": {
+    "mtime": 1796503365.8908324,
+    "seen": 1796507079.9800713,
+    "ast_hash": "45cacb930d3de2a8af261de39dbb464f",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/src/autoload.php": {
+    "mtime": 1796503169.1412153,
+    "seen": 1796507079.9800713,
+    "ast_hash": "de0230375f4e61ef8ef3fd53e8ec08a8",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/ucp-integrator-connector.php": {
+    "mtime": 1796503169.1107872,
+    "seen": 1796507079.9800713,
+    "ast_hash": "e42df7c0f5177f0f8e6beac086d8e786",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/uninstall.php": {
+    "mtime": 1796503365.957497,
+    "seen": 1796507079.9800713,
+    "ast_hash": "ff6f82f928cc17d9f31ddb530464f21f",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/tests/Unit/ChangeCursorTest.php": {
+    "mtime": 1796504183.0184379,
+    "seen": 1796507079.9800713,
+    "ast_hash": "26e05afba99e161bcae636a3cd14c05f",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/tests/Unit/MoneyTest.php": {
+    "mtime": 1796504182.9339387,
+    "seen": 1796507079.9800713,
+    "ast_hash": "890066d593f9b2599cb43b96428b5b1e",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/tests/Unit/PaymentResultTest.php": {
+    "mtime": 1796504182.974283,
+    "seen": 1796507079.9800713,
+    "ast_hash": "b72347b7717c4b3ea4837b79773fe5a4",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/tests/Unit/PhoneTest.php": {
+    "mtime": 1796504321.0058556,
+    "seen": 1796507079.9800713,
+    "ast_hash": "df0804a2df7530af5ed547458837d235",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/tests/Unit/SignatureTest.php": {
+    "mtime": 1796504321.004856,
+    "seen": 1796507079.9800713,
+    "ast_hash": "d13f7ae1420add089019268346ff6489",
+    "semantic_hash": ""
+  },
+  "docs/research/woocommerce/probes/woo_probe.py": {
+    "mtime": 1796503594.9167383,
+    "seen": 1796507079.9800713,
+    "ast_hash": "8dc9e6d731bcaf304f9f176a8fa10d19",
+    "semantic_hash": ""
+  },
+  "docs/research/woocommerce/samples/plugin-capabilities.json": {
+    "mtime": 1796503615.6395743,
+    "seen": 1796507079.9800713,
+    "ast_hash": "948fa1f44a264e515de901fbfd5cc4cf",
+    "semantic_hash": ""
+  },
+  "docs/research/woocommerce/samples/plugin-changes.json": {
+    "mtime": 1796503617.687694,
+    "seen": 1796507079.9800713,
+    "ast_hash": "7ae88e2109d3a8bc7a6e382df89a3f2d",
+    "semantic_hash": ""
+  },
+  "docs/research/woocommerce/samples/plugin-order.json": {
+    "mtime": 1796503616.1568377,
+    "seen": 1796507079.9800713,
+    "ast_hash": "5d252944a55ea53a6b9c4a4a6bae0619",
+    "semantic_hash": ""
+  },
+  "docs/research/woocommerce/samples/plugin-pay-cod.json": {
+    "mtime": 1796503616.947014,
+    "seen": 1796507079.9800713,
+    "ast_hash": "0e576210a97afd0e7684ade14853ebaf",
+    "semantic_hash": ""
+  },
+  "docs/research/woocommerce/samples/plugin-pay-hosted.json": {
+    "mtime": 1796503618.6600797,
+    "seen": 1796507079.9800713,
+    "ast_hash": "4fa3e2548f17b4d4abd6e40ff1c48df0",
+    "semantic_hash": ""
+  },
+  "docs/research/woocommerce/samples/store-cart.json": {
+    "mtime": 1796503615.2490783,
+    "seen": 1796507079.9800713,
+    "ast_hash": "c3225826fb2dd917544fb3544bb593b1",
+    "semantic_hash": ""
+  },
+  "docs/research/woocommerce/samples/store-products.json": {
+    "mtime": 1796503614.523818,
+    "seen": 1796507079.9800713,
+    "ast_hash": "f9330cf76a8730f91b28258e1f58b332",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/conformance/woocommerce/expected_failures.txt": {
+    "mtime": 1796504858.6278505,
+    "seen": 1796507080.048896,
+    "ast_hash": "37bdce8529bdc8c94886b33c9b3b45c7",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/README.md": {
+    "mtime": 1796506791.0520835,
+    "seen": 1796507080.0494087,
+    "ast_hash": "69cc5e8ac850cba59bb01fe474f77349",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/dev/docker-compose.yml": {
+    "mtime": 1796504818.8786604,
+    "seen": 1796507080.0494087,
+    "ast_hash": "f04d6eaaf2ebe8400f8dbf08bb3f5301",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/plugin/readme.txt": {
+    "mtime": 1796504378.1985226,
+    "seen": 1796507080.0494087,
+    "ast_hash": "fc2880d65ba2a0e6c698a70fd58430d3",
+    "semantic_hash": ""
+  },
+  "docker-compose.woocommerce.yml": {
+    "mtime": 1796504828.6988645,
+    "seen": 1796507080.0494087,
+    "ast_hash": "9de271fe2684506ae5d71beec37305cc",
+    "semantic_hash": ""
+  },
+  "docs/adr/0017-woocommerce-connector.md": {
+    "mtime": 1796506791.0369208,
+    "seen": 1796507080.053769,
+    "ast_hash": "19b1a5f015e1fb70a200113e7c97277d",
+    "semantic_hash": ""
+  },
+  "docs/research/woocommerce/REPORT.md": {
+    "mtime": 1796506791.039732,
+    "seen": 1796507080.053769,
+    "ast_hash": "e0c33b61c229e68bab51ddf8a6a6ea46",
     "semantic_hash": ""
   }
 }
