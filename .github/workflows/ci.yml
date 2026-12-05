@@ -72,8 +72,29 @@ jobs:
           name: playwright-report
           path: frontend/ucp-integrator-ui/playwright-report
 
+  # The official UCP conformance suite against the api and the mock shop, run from compose.
+  # Gated on backend/ucp-integrator-api/conformance/expected_failures.txt: see the README there.
+  conformance:
+    runs-on: ubuntu-latest
+    env:
+      # Pinned: bump deliberately, together with conformance_input.json and expected_failures.txt.
+      CONFORMANCE_REF: 8eae71b8e6c01d4ddd223aca5d4dc25e9728cbaf
+      CONFORMANCE_DIR: ${{ github.workspace }}/.conformance
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Universal-Commerce-Protocol/conformance
+          ref: ${{ env.CONFORMANCE_REF }}
+          path: .conformance
+      - uses: astral-sh/setup-uv@v6
+      - run: docker compose up -d --build --wait postgres redis mock-shop api
+      - run: bash backend/ucp-integrator-api/conformance/run.sh
+      - if: failure()
+        run: docker compose logs api mock-shop
+
   images:
-    needs: [backend, mock-shop, frontend]
+    needs: [backend, mock-shop, frontend, conformance]
     runs-on: ubuntu-latest
     strategy:
       matrix:
