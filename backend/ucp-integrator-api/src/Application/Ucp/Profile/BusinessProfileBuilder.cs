@@ -11,6 +11,9 @@ public static class BusinessProfileBuilder
 {
     public const string RestPath = "/ucp/v1";
 
+    /// <summary>The MCP binding of the same service: one Streamable HTTP endpoint for every tool.</summary>
+    public const string McpPath = "/ucp/mcp";
+
     /// <param name="publicBaseUrl">The gateway's public origin, without a trailing slash.</param>
     /// <param name="signingKeys">The keys to publish: the active one and those still in their grace period.</param>
     /// <param name="paymentHandlers">The handlers to advertise (<see cref="PaymentHandlers.Offered"/>).</param>
@@ -32,6 +35,12 @@ public static class BusinessProfileBuilder
                         "rest",
                         publicBaseUrl.TrimEnd('/') + RestPath,
                         UcpProtocol.SchemaUrl("services/shopping/rest.openapi.json")),
+                    new(
+                        UcpProtocol.Version,
+                        UcpProtocol.SpecUrl("overview"),
+                        "mcp",
+                        publicBaseUrl.TrimEnd('/') + McpPath,
+                        UcpProtocol.SchemaUrl("services/shopping/mcp.openrpc.json")),
                 ],
             };
 

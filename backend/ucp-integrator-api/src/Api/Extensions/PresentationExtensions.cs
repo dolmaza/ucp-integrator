@@ -23,6 +23,7 @@ public static class PresentationExtensions
         });
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddScoped<UcpPipeline>();
+        services.AddScoped<UcpIntegrator.Api.Mcp.McpServer>();
         services.AddOpenApi(o =>
         {
             // 3.0 spells nullability as `nullable: true`; the client generator misreads 3.1's ["null", "string"] type arrays.

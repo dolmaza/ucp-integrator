@@ -21,7 +21,8 @@ public sealed class DiscoveryTests(UcpApiFactory factory)
 
         var ucp = profile["ucp"]!;
         ucp["version"].Str().Should().Be("2026-08-25");
-        ucp["services"]!["dev.ucp.shopping"]![0]!["endpoint"].Str().Should().Be("https://agents.shop.test/ucp/v1");
+        ucp["services"]!["dev.ucp.shopping"]!.AsArray().Select(s => (s!["transport"].Str(), s["endpoint"].Str())).Should().Equal(
+            ("rest", "https://agents.shop.test/ucp/v1"), ("mcp", "https://agents.shop.test/ucp/mcp"));
         ucp["capabilities"]!.AsObject().Select(c => c.Key).Should().BeEquivalentTo(
             "dev.ucp.shopping.checkout", "dev.ucp.shopping.cart", "dev.ucp.shopping.catalog.search", "dev.ucp.shopping.catalog.lookup",
             "dev.ucp.shopping.order", "dev.ucp.shopping.fulfillment", "dev.ucp.shopping.discount",

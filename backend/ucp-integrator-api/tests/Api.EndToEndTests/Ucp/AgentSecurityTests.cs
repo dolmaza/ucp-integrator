@@ -122,6 +122,46 @@ public sealed class AgentSecurityTests(SecuredUcpApiFactory factory)
     }
 
     [Fact]
+    public async Task OverMcp_TheSameAdmissionApplies_ToTheSignedJsonRpcBody()
+    {
+        using var signer = new AgentSigner();
+        using var client = SignedClient("mcp-agent", signer);
+        var profile = factory.Agents.UrlOf("mcp-agent");
+        JsonObject Search() => new() { ["catalog"] = new JsonObject { ["query"] = "Saperavi" } };
+
+        // Discovery needs no agent.
+        (await client.CallAsync("tools/list")).Response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var (pending, pendingBody) = await client.ToolAsync(profile, "search_catalog", Search());
+        pending.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        pendingBody["error"]!["data"]!["code"].Str().Should().Be("profile_not_trusted");
+
+        using var admin = await factory.CreateAdminClientAsync();
+        var agent = await FindAgentAsync(admin, "mcp-agent");
+        (await admin.PostAsync($"/admin/agents/{agent["id"].Str()}/approve", null)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var (admitted, body) = await client.ToolAsync(profile, "search_catalog", Search());
+        admitted.StatusCode.Should().Be(HttpStatusCode.OK, body.ToJsonString());
+        body.Structured()["products"]!.AsArray().Should().NotBeEmpty();
+        admitted.Headers.Contains("Signature").Should().BeTrue("MCP answers are signed like REST ones");
+
+        using var unsigned = factory.CreateClient();
+        var (refused, refusedBody) = await unsigned.ToolAsync(profile, "search_catalog", Search());
+        refused.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        refusedBody["error"]!["code"]!.GetValue<int>().Should().Be(-32000);
+        refusedBody["error"]!["data"]!["code"].Str().Should().Be("signature_missing");
+        refused.Headers.WwwAuthenticate.ToString().Should().Contain("Signature");
+
+        using var tamperer = new AgentSigner { TamperBody = b => Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(b).Replace("Saperavi", "Mukuzani", StringComparison.Ordinal)) };
+        factory.Agents.ServeWithKeys("mcp-agent", signer.Jwk, tamperer.Jwk);
+        using var tampered = factory.CreateDefaultClient(tamperer);
+        var (digest, digestBody) = await tampered.ToolAsync(profile, "search_catalog", Search());
+        digest.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        digestBody["error"]!["code"]!.GetValue<int>().Should().Be(-32600);
+        digestBody["error"]!["data"]!["code"].Str().Should().Be("digest_mismatch");
+    }
+
+    [Fact]
     public async Task SigningKeys_RotateIntoTheProfile_AndOnlyAdminsMayRotate()
     {
         using var integrator = factory.CreateSessionClient();
