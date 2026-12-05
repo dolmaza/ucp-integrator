@@ -25,7 +25,7 @@ public static class UcpSchemas
         foreach (var uri in schemaUris)
         {
             var schema = JsonSchema.FromText(JsonSerializer.Serialize(new Dictionary<string, string> { ["$ref"] = uri }), new BuildOptions { SchemaRegistry = Registry });
-            var result = schema.Evaluate(JsonDocument.Parse(document.ToJsonString()).RootElement, new EvaluationOptions { OutputFormat = OutputFormat.List });
+            var result = schema.Evaluate(JsonElement.Parse(document.ToJsonString()), new EvaluationOptions { OutputFormat = OutputFormat.List });
             result.IsValid.Should().BeTrue($"the response must conform to {uri}: {Describe(result)}\n{document.ToJsonString()}");
         }
     }

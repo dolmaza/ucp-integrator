@@ -16,7 +16,11 @@ expected = {
     for line in (here / "expected_failures.txt").read_text(encoding="utf-8").splitlines()
     if line.strip() and not line.startswith("#")
 }
-failed = {f"{case}.{test}" for test, case in re.findall(r"^(?:FAIL|ERROR): (\w+) \(([\w.]+)\)", log, re.MULTILINE)}
+# Python 3.11 prints `test (module.Class)`; 3.12 and later print `test (module.Class.test)`.
+failed = {
+    case if case.endswith(f".{test}") else f"{case}.{test}"
+    for test, case in re.findall(r"^(?:FAIL|ERROR): (\w+) \(([\w.]+)\)", log, re.MULTILINE)
+}
 
 if "CONFORMANCE TEST SUMMARY" not in log:
     sys.exit("The conformance run did not finish; see the log above.")
