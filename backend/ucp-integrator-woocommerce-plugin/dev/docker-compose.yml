@@ -18,6 +18,8 @@ services:
     depends_on:
       db: { condition: service_healthy }
     ports: ["8095:80"]
+    # The integrator's order webhooks go to the host (built in on Docker Desktop, needed on Linux).
+    extra_hosts: ["host.docker.internal:host-gateway"]
     environment:
       WORDPRESS_DB_HOST: db
       WORDPRESS_DB_USER: wordpress
@@ -44,7 +46,6 @@ services:
     volumes:
       - wp:/var/www/html
       - ../plugin:/var/www/html/wp-content/plugins/ucp-integrator-connector
-      - ./mu-plugins:/var/www/html/wp-content/mu-plugins
       - ./mu-plugins:/var/www/html/wp-content/mu-plugins
       - ./setup.sh:/setup.sh:ro
 volumes:

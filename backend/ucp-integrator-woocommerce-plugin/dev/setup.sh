@@ -41,6 +41,11 @@ if [ -z "$(sku_id SAPERAVI)" ]; then
 fi
 [ -n "$(wp wc shop_coupon list --user=admin --code=welcome10 --field=id)" ] || \
   wp wc shop_coupon create --user=admin --code=WELCOME10 --discount_type=percent --amount=10 --porcelain
+[ -n "$(wp wc shop_coupon list --user=admin --code=supra20 --field=id)" ] || \
+  wp wc shop_coupon create --user=admin --code=SUPRA20 --discount_type=percent --amount=20 --porcelain
+# Out of stock, for the conformance suite's out_of_stock_item.
+[ -n "$(sku_id SULGUNI-1KG)" ] || wp wc product create --user=admin --name="Sulguni 1 kg" --sku=SULGUNI-1KG \
+  --regular_price=18.00 --manage_stock=true --stock_quantity=0 --porcelain
 if [ -z "$(wp wc shipping_zone list --user=admin --field=name | grep Georgia)" ]; then
   Z=$(wp wc shipping_zone create --user=admin --name=Georgia --porcelain)
   wp eval "\$z = new WC_Shipping_Zone($Z); \$z->add_location('GE', 'country'); \$z->save();"

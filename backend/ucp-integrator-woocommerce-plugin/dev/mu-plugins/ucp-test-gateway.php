@@ -4,7 +4,8 @@
  * Description: A card gateway that pays without a bank, supports saved cards, and accepts wallet tokens through the
  *              connector's filter. Mounted only by dev/docker-compose.yml; never shipped in the plugin zip.
  *
- * Tokens and cards: a wallet token or saved card whose number ends in 0002 is declined; anything else is paid.
+ * Tokens and cards: a wallet token ending in 0002 or containing "declined" (the UCP conformance suite's tok_declined),
+ * or a saved card ending in 0002, is declined; anything else is paid.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -49,7 +50,7 @@ add_action(
 		add_filter(
 			'ucp_integrator_pay_with_wallet_token',
 			static function ( $result, $order, $provider, $token ) {
-				if ( str_ends_with( $token, '0002' ) ) {
+				if ( str_ends_with( $token, '0002' ) || str_contains( $token, 'declined' ) ) {
 					wc_add_notice( 'The wallet payment was declined.', 'error' );
 					return array( 'result' => 'failure' );
 				}

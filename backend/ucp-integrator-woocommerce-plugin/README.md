@@ -40,7 +40,7 @@ Order webhooks: `POST` to the configured URL with `{"event_id","order_id","statu
 ## Develop
 
 ```sh
-# unit tests and lint (PHP 8.1+ with Composer, or the composer:2 image)
+# unit tests and lint (PHP 8.1+ with Composer; dev tools are resolved for PHP 8.1)
 composer install && composer test && composer lint
 
 # a shop at http://localhost:8095 (admin/admin) with the plugin, a test gateway and sample products
@@ -52,6 +52,9 @@ UCP_WOO_URL=http://localhost:8095 dotnet test --filter Category=WooCommerceLive
 # the zip
 sh bin/build-zip.sh
 ```
+
+The official UCP conformance suite can run against this shop too: see
+[`conformance/README.md`](../ucp-integrator-api/conformance/README.md#against-woocommerce).
 
 `dev/mu-plugins/ucp-test-gateway.php` is a development-only gateway: it supports saved cards and wallet tokens and
 declines tokens and cards ending in `0002`. It is mounted by the dev stack only and never shipped.
