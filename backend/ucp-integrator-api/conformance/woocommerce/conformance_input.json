@@ -1,0 +1,28 @@
+{
+  "ucp_version": "2026-08-25",
+  "required_capabilities": [
+    "dev.ucp.shopping.checkout",
+    "dev.ucp.shopping.cart",
+    "dev.ucp.shopping.discount",
+    "dev.ucp.shopping.fulfillment"
+  ],
+  "currency": "GEL",
+  "allow_unreachable_urls": [
+    "ucpintegration.com/ucp/2026-08-25"
+  ],
+  "items": [
+    {
+      "id": "11",
+      "title": "Georgian Honey 500g",
+      "price": 2450
+    }
+  ],
+  "out_of_stock_item": {
+    "id": "38",
+    "title": "Sulguni 1 kg"
+  },
+  "non_existent_item": {
+    "id": "999999",
+    "title": "Pink Wumpus"
+  }
+}

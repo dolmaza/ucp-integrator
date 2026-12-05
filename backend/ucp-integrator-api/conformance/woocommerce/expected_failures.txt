@@ -1,0 +1,7 @@
+# Conformance tests this gateway is known to fail, one per line as `module.Class.test`, each under its reason.
+# check_results.py fails the run on any failure not listed here, and on any listed test that now passes,
+# so this list only ever shrinks.
+
+# The test sends the literal placeholder `UCP-Agent: profile="..."`, which no server can fetch; a gateway
+# must answer it with invalid_profile_url (overview: Negotiation), which is what this one does.
+shopping.checkout.protocol_test.ShoppingProtocolTest.test_version_negotiation

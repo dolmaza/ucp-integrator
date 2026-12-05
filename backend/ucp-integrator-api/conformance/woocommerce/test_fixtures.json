@@ -1,0 +1,43 @@
+{
+  "test_fixtures": {
+    "valid_item": {
+      "sku": "11",
+      "expected_price": 24.5,
+      "quantity": 1
+    },
+    "valid_discount_code": "WELCOME10",
+    "expected_discount_percentage": 10.0,
+    "valid_discount_code_2": "SUPRA20",
+    "expected_discount_percentage_2": 20.0,
+    "dynamic_fulfillment": {
+      "domestic": {
+        "destination": {
+          "street_address": "12 Rustaveli Ave",
+          "address_locality": "Tbilisi",
+          "postal_code": "0108",
+          "address_country": "GE"
+        },
+        "expected_option_id": "flat_rate:1"
+      },
+      "international": {
+        "destination": {
+          "street_address": "5 Gorgasali St",
+          "address_locality": "Batumi",
+          "address_region": "Adjara",
+          "postal_code": "6000",
+          "address_country": "GE"
+        },
+        "expected_option_id": "flat_rate:1"
+      }
+    }
+  },
+  "shipping_locations": {
+    "domestic_destination": {
+      "street": "12 Rustaveli Ave",
+      "city": "Tbilisi",
+      "state": "Tbilisi",
+      "postal_code": "0108",
+      "country": "GE"
+    }
+  }
+}
