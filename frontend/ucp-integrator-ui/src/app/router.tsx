@@ -3,6 +3,7 @@ import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect
 import { ChangePasswordPage, redirectSearchSchema, resolveSession, SignInPage } from '@/features/auth'
 import { ConnectorPage, connectorSearchSchema } from '@/features/connector'
 import { OverviewPage } from '@/features/overview'
+import { FulfillmentPage, StoreSettingsPage } from '@/features/store'
 import { onSessionLost } from '@/shared/session/sessionEvents'
 import { queryClient } from './queryClient'
 import { AppShell } from './shell/AppShell'
@@ -68,11 +69,23 @@ const connectorRoute = createRoute({
   },
 })
 
+const fulfillmentRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/fulfillment',
+  component: FulfillmentPage,
+})
+
+const settingsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/settings',
+  component: StoreSettingsPage,
+})
+
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     signInRoute,
     changePasswordRoute,
-    shellRoute.addChildren([overviewRoute, connectorRoute]),
+    shellRoute.addChildren([overviewRoute, connectorRoute, fulfillmentRoute, settingsRoute]),
   ]),
   context: { queryClient },
   defaultPreload: 'intent',

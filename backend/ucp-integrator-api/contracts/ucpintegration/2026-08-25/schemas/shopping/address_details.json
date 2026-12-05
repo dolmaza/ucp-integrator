@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ucpintegration.com/ucp/2026-08-25/schemas/shopping/address_details.json",
+  "name": "com.ucpintegration.shopping.address_details",
+  "title": "Address Details Extension",
+  "description": "Extends shipping destinations with the district and landmark couriers in Georgia rely on where street addressing is incomplete.",
+  "$defs": {
+    "postal_address": {
+      "title": "Postal address with delivery details",
+      "allOf": [
+        { "$ref": "https://ucp.dev/schemas/common/types/postal_address.json" },
+        {
+          "type": "object",
+          "properties": {
+            "district": {
+              "type": "string",
+              "maxLength": 100,
+              "description": "The city district (e.g. Vake, Saburtalo)."
+            },
+            "landmark": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "A nearby landmark that helps the courier find the address."
+            }
+          }
+        }
+      ]
+    }
+  }
+}

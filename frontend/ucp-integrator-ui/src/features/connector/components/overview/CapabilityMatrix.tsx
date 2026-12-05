@@ -2,7 +2,7 @@ import { Check, Minus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Manifest, OperationContract } from '../../api/connectorApi'
 import { paymentPaths } from '../../model/operations'
-import { Sheet } from '../parts/Sheet'
+import { Sheet } from '@/components/Sheet'
 
 const levelInk = {
   full: 'border-cleared text-cleared',

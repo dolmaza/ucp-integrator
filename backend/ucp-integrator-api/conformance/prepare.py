@@ -1,0 +1,82 @@
+"""Publishes the mock-shop connector on a fresh gateway so the conformance suite has a store to shop at.
+
+Usage: python prepare.py [api_url]   (default http://localhost:8080)
+
+Uses the development admin account seeded in Development. Idempotent: a gateway that already has a
+published connector is left as it is.
+"""
+
+import json
+import sys
+import time
+import urllib.error
+import urllib.request
+
+API = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080").rstrip("/")
+ADMIN = {"email": "admin@local.dev", "password": "Dev!Passw0rd"}
+MOCK_SHOP_API_KEY = "mock-shop-dev-key"
+
+
+def parse(text):
+    try:
+        return json.loads(text) if text else None
+    except ValueError:
+        return text
+
+
+def call(method, path, body=None, token=None):
+    request = urllib.request.Request(API + path, method=method)
+    request.add_header("Content-Type", "application/json")
+    if token:
+        request.add_header("Authorization", "Bearer " + token)
+    data = json.dumps(body).encode() if body is not None else None
+    try:
+        with urllib.request.urlopen(request, data, timeout=120) as response:
+            text = response.read().decode()
+            return response.status, parse(text)
+    except urllib.error.HTTPError as error:
+        text = error.read().decode()
+        return error.code, parse(text)
+
+
+def wait_until_healthy():
+    for _ in range(90):
+        try:
+            if call("GET", "/alive")[0] == 200:
+                return
+        except OSError:
+            pass
+        time.sleep(2)
+    sys.exit("The gateway did not come up at " + API)
+
+
+def main():
+    wait_until_healthy()
+    status, session = call("POST", "/admin/auth/login", ADMIN)
+    if status != 200:
+        sys.exit(f"Login failed: {status} {session}")
+    token = session["accessToken"]
+
+    status, connector = call("GET", "/admin/connector", token=token)
+    if status == 200 and connector.get("activeVersion"):
+        print("A connector is already published; nothing to do.")
+        return
+
+    if status == 404:
+        status, body = call("POST", "/admin/connector", {"name": "Mock shop", "templateKey": "mock-shop"}, token)
+        if status != 201:
+            sys.exit(f"Creating the connector failed: {status} {body}")
+
+    call("PUT", "/admin/secrets/mock-shop-api-key", {"value": MOCK_SHOP_API_KEY}, token)
+    status, run = call("POST", "/admin/connector/versions/1/test-runs", {}, token)
+    if status != 200 or not run["run"]["passed"]:
+        sys.exit(f"The connector's test run failed: {status} {json.dumps(run)[:2000]}")
+
+    status, body = call("POST", "/admin/connector/versions/1/publish", token=token)
+    if status != 204:
+        sys.exit(f"Publishing failed: {status} {body}")
+    print("Published the mock-shop connector.")
+
+
+if __name__ == "__main__":
+    main()

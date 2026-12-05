@@ -1,16 +1,26 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Moq;
+using UcpIntegrator.Application.Abstractions.Caching;
+using UcpIntegrator.Application.Abstractions.Commerce;
 using UcpIntegrator.Application.Abstractions.Connectors;
 using UcpIntegrator.Application.Abstractions.Identity;
+using UcpIntegrator.Application.Abstractions.Messaging;
 using UcpIntegrator.Application.Abstractions.Persistence;
 using UcpIntegrator.Application.Abstractions.Security;
-using UcpIntegrator.Application.Abstractions.Messaging;
+using UcpIntegrator.Application.Abstractions.Settings;
+using UcpIntegrator.Application.Abstractions.Ucp;
 using UcpIntegrator.Application.Auth.Commands.Login;
 using UcpIntegrator.Application.Auth.Dtos;
+using UcpIntegrator.Application.Ucp;
 using UcpIntegrator.BuildingBlocks.Results;
+using UcpIntegrator.Domain.Carts;
+using UcpIntegrator.Domain.Checkout;
 using UcpIntegrator.Domain.Connectors;
+using UcpIntegrator.Domain.Shipping;
+using UcpIntegrator.Domain.Store;
 
 namespace UcpIntegrator.Application.UnitTests.Behaviors;
 
@@ -60,6 +70,15 @@ public sealed class ValidatingCommandHandlerTests
         .AddSingleton(Mock.Of<ITestRunStore>())
         .AddSingleton(Mock.Of<IUnitOfWork>())
         .AddSingleton(Mock.Of<IKeyVault>())
+        .AddSingleton(Mock.Of<IPlatformProfileFetcher>())
+        .AddSingleton(Mock.Of<IActiveConnector>())
+        .AddSingleton(Mock.Of<ICacheStore>())
+        .AddSingleton(Mock.Of<ISettingsReadService>())
+        .AddSingleton(Mock.Of<IStoreSettingsRepository>())
+        .AddSingleton(Mock.Of<IShippingRuleSetRepository>())
+        .AddSingleton(Mock.Of<ICheckoutSessionRepository>())
+        .AddSingleton(Mock.Of<ICartSessionRepository>())
+        .AddSingleton(Options.Create(new UcpOptions()))
         .AddSingleton(TimeProvider.System)
         .AddSingleton(typeof(ILogger<>), typeof(NullLogger<>))
         .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });

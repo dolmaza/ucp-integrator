@@ -125,9 +125,15 @@
         "map": "Map and test operations against the live store",
         "publish": "Publish a connector version",
         "agents": "Approve the agents allowed to shop",
-        "payments": "Choose how agents may pay"
+        "payments": "Choose how agents may pay",
+        "store": "Set the store profile and what buyers must give",
+        "shipping": "Set shipping options, unless the platform quotes them"
       },
-      "open": "Open Connector"
+      "open": {
+        "connector": "Open Connector",
+        "settings": "Open Settings",
+        "fulfillment": "Open Fulfillment"
+      }
     },
     "stages": {
       "label": "Connector lifecycle",
@@ -151,8 +157,6 @@
       "loading": "Loading the connector…",
       "none": "None",
       "cancel": "Cancel",
-      "addRow": "Add a row",
-      "removeRow": "Remove {{name}}",
       "moreItems": "{{count}} more not shown"
     },
     "tabs": {
@@ -532,6 +536,140 @@
       "changes": "Changed lines since live v{{live}}: {{count}}.",
       "capabilitiesSame": "Agents keep the same capabilities.",
       "showChanges": "Show the changed lines"
+    }
+  },
+  "fields": {
+    "none": "None",
+    "addRow": "Add a row",
+    "removeRow": "Remove {{name}}"
+  },
+  "store": {
+    "loading": "Loading…",
+    "readOnly": "You can read these settings. Admins and integrators change them.",
+    "stamps": {
+      "defaults": "Defaults",
+      "inUse": "In use",
+      "standby": "Standby",
+      "noOptions": "No options"
+    },
+    "unsaved": {
+      "label": "Unsaved changes",
+      "title": "Unsaved changes.",
+      "detail": "Agents keep seeing the saved {{subject}} until you save.",
+      "leaveQuestion": "Leave without saving? Your changes to the {{subject}} will be lost.",
+      "leave": "Leave without saving",
+      "stay": "Keep editing",
+      "save": "Save",
+      "saving": "Saving…",
+      "revert": "Discard changes",
+      "reload": "Load their version"
+    },
+    "errors": {
+      "load": "These settings could not be loaded. Check that the gateway is running, then reload.",
+      "network": "The gateway did not answer. Check the connection and try again.",
+      "forbidden": "Your role can read these settings but not change them.",
+      "unexpected": "Something went wrong on the gateway. Try again; if it keeps happening, check the API log.",
+      "StoreSettings_NameRequired": "Give the store a name of at most 100 characters.",
+      "StoreSettings_CurrencyInvalid": "Enter the currency as a three-letter ISO code, such as GEL.",
+      "StoreSettings_UrlInvalid": "Links must be full http(s) addresses, such as https://shop.ge/terms.",
+      "StoreSettings_StaleRevision": "Someone else saved the store settings while you were editing. Load their version, then make your changes again.",
+      "ShippingRules_CurrencyInvalid": "Enter the currency as a three-letter ISO code, such as GEL.",
+      "ShippingRules_TooManyRates": "Offer at most 50 shipping options.",
+      "ShippingRules_IdInvalid": "Each option id may use only lowercase letters, digits, - and _.",
+      "ShippingRules_DuplicateId": "Two options share an id. Give each its own.",
+      "ShippingRules_TextInvalid": "Each option needs a title; titles, areas, estimates and addresses are at most 200 characters.",
+      "ShippingRules_AmountInvalid": "Prices and free-shipping thresholds cannot be negative.",
+      "ShippingRules_StaleRevision": "Someone else saved the shipping options while you were editing. Load their version, then make your changes again."
+    },
+    "settings": {
+      "title": "Store settings",
+      "lede": "How the store presents itself to AI agents, and what a checkout needs from the buyer before it can be completed.",
+      "subject": "store settings",
+      "profile": "Store profile",
+      "profileIntro": "Agents show these to buyers. The terms and privacy links are attached to every checkout.",
+      "name": "Store name",
+      "currency": "Currency",
+      "currencyHint": "ISO code, such as GEL.",
+      "storefrontUrl": "Storefront address",
+      "storefrontUrlHint": "Where agents send a buyer to finish on your own site when they cannot complete a checkout themselves.",
+      "termsUrl": "Terms of sale",
+      "privacyUrl": "Privacy policy",
+      "problems": {
+        "nameRequired": "Give the store a name of at most 100 characters.",
+        "currency": "Enter a three-letter code, such as GEL.",
+        "url": "Enter a full address starting with https://"
+      }
+    },
+    "buyer": {
+      "title": "What buyers must give",
+      "intro": "A checkout stays incomplete until these are provided. Ask only for what the store needs to deliver: each requirement is one more thing an agent must collect.",
+      "contact": "Contact",
+      "contacts": {
+        "emailOrPhone": "Email or phone",
+        "emailOrPhoneDetail": "Either one is enough. Fewest checkouts held up.",
+        "email": "Email",
+        "emailDetail": "For stores that send receipts and updates by email.",
+        "phone": "Phone",
+        "phoneDetail": "For stores whose courier calls before delivery.",
+        "emailAndPhone": "Email and phone",
+        "emailAndPhoneDetail": "Both, every time."
+      },
+      "also": "Also require",
+      "fields": {
+        "fullName": "Buyer's name",
+        "fullNameDetail": "Every agent can provide it.",
+        "personalId": "Personal ID or passport number",
+        "personalIdDetail": "Agents that support the UCP Integrator buyer identity extension ask the buyer for it. Others send the buyer to your storefront to finish.",
+        "district": "Delivery district",
+        "districtDetail": "Agents that support the UCP Integrator address details extension ask for it. Others send the buyer to your storefront to finish.",
+        "landmark": "Landmark near the address",
+        "landmarkDetail": "Same as district: asked for by agents with the address details extension, finished on your storefront otherwise."
+      }
+    },
+    "shipping": {
+      "pageTitle": "Fulfillment",
+      "lede": "The delivery and pickup options agents can offer at checkout when your store platform does not quote them itself.",
+      "subject": "shipping options",
+      "quoting": "Who quotes shipping",
+      "inUseDetail": "Your connector does not quote shipping, so agents are offered the options below.",
+      "standbyDetail": "Your published connector quotes shipping from the store platform, so these options are not used. They take over if a connector without shipping quotes is published.",
+      "noOptionsDetail": "Your connector does not quote shipping and there are no options below, so no checkout can be completed. Add at least one.",
+      "rules": "Shipping options",
+      "rulesIntro": "Offered in this order. A delivery option is shown once the buyer gives an address in one of its areas; pickup is shown from the start.",
+      "currency": "Currency",
+      "empty": "No shipping options yet.",
+      "untitled": "Untitled option",
+      "kind": "Kind of {{title}}",
+      "kinds": {
+        "delivery": "Delivery",
+        "pickup": "Pickup"
+      },
+      "remove": "Remove {{title}}",
+      "title": "Title shown to buyers",
+      "id": "Option id",
+      "idHint": "Lowercase letters, digits, - and _. Agents refer to the option by it.",
+      "price": "Price ({{currency}})",
+      "freeFrom": "Free from ({{currency}})",
+      "freeFromHint": "Order subtotal at which this option costs nothing. Leave empty if it never does.",
+      "estimate": "Estimate",
+      "estimateHint": "Shown as is, such as “next day”.",
+      "areas": "Delivers to",
+      "pickupAreas": "Offered to",
+      "areasHint": "Cities or regions, separated by commas. Leave empty for everywhere.",
+      "pickupAddress": "Pickup address",
+      "add": {
+        "delivery": "Add delivery",
+        "pickup": "Add pickup"
+      },
+      "atLimit": "{{count}} options is the most a store can offer.",
+      "problems": {
+        "required": "Required.",
+        "idFormat": "Use only lowercase letters, digits, - and _.",
+        "idTaken": "Another option already has this id.",
+        "amount": "Enter an amount such as 5 or 5.50.",
+        "tooLong": "At most 200 characters.",
+        "tooManyAreas": "At most 100 areas."
+      }
     }
   }
 }

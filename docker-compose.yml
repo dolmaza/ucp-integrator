@@ -12,8 +12,16 @@ services:
       # The mock shop is on the compose network, a private address the connector would otherwise refuse.
       Connectors__Outbound__AllowPrivateNetworks: "true"
       Connectors__Templates__MockShopBaseUrl: http://mock-shop:8080
+      Redis__ConnectionString: redis:6379
+      # Local agents (the conformance suite's mock agent) serve their profile over http on private addresses.
+      Ucp__AllowInsecureProfileUrls: "true"
+      Ucp__PublicBaseUrl: http://localhost:8080
     ports: ["8080:8080"]
-    depends_on: { postgres: { condition: service_healthy } }
+    # Lets the api reach agents on the host (the conformance suite's mock agent); built in on Docker Desktop, needed on Linux.
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
 
   # Reference store for building and testing connectors. API key: mock-shop-dev-key.
   mock-shop:
@@ -30,6 +38,12 @@ services:
     ports: ["5433:5432"]
     volumes: ["pgdata:/var/lib/postgresql"]
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U ucp -d ucp_integrator"], interval: 5s, retries: 10 }
+
+  # Catalog cache and Idempotency-Key store; nothing in it outlives its TTL, so it has no volume.
+  redis:
+    image: redis:8.4-alpine
+    ports: ["6379:6379"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 10 }
 
   frontend:
     build: { context: ./frontend/ucp-integrator-ui, target: dev }

@@ -1,7 +1,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using UcpIntegrator.Domain.Carts;
+using UcpIntegrator.Domain.Checkout;
 using UcpIntegrator.Domain.Connectors;
+using UcpIntegrator.Domain.Shipping;
+using UcpIntegrator.Domain.Store;
 using UcpIntegrator.Infrastructure.Connectors.Persistence;
 using UcpIntegrator.Infrastructure.Identity;
 using UcpIntegrator.Infrastructure.Identity.RefreshTokens;
@@ -16,6 +20,14 @@ public sealed class UcpIntegratorDbContext(DbContextOptions<UcpIntegratorDbConte
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     public DbSet<Connector> Connectors => Set<Connector>();
+
+    public DbSet<CheckoutSession> CheckoutSessions => Set<CheckoutSession>();
+
+    public DbSet<CartSession> CartSessions => Set<CartSession>();
+
+    public DbSet<StoreSettings> StoreSettings => Set<StoreSettings>();
+
+    public DbSet<ShippingRuleSet> ShippingRuleSets => Set<ShippingRuleSet>();
 
     internal DbSet<StoredTestRun> TestRuns => Set<StoredTestRun>();
 

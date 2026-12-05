@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using UcpIntegrator.Api.Middleware;
 using UcpIntegrator.Api.OpenApi;
+using UcpIntegrator.Api.Ucp;
 
 namespace UcpIntegrator.Api.Extensions;
 
@@ -20,6 +21,7 @@ public static class PresentationExtensions
             o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
         });
         services.AddExceptionHandler<GlobalExceptionHandler>();
+        services.AddScoped<UcpPipeline>();
         services.AddOpenApi(o =>
         {
             // 3.0 spells nullability as `nullable: true`; the client generator misreads 3.1's ["null", "string"] type arrays.

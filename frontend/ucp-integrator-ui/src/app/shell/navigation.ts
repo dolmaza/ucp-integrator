@@ -12,18 +12,20 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-export type NavArea = { key: string; icon: LucideIcon } & ({ to: '/' | '/connector' } | { phase: number })
+export type NavArea = { key: string; icon: LucideIcon } & (
+  { to: '/' | '/connector' | '/fulfillment' | '/settings' } | { phase: number }
+)
 
 /** Every area of PLAN.md §4, in console order; areas not built yet carry the phase that delivers them. */
 export const navAreas: readonly NavArea[] = [
   { key: 'overview', icon: LayoutGrid, to: '/' },
   { key: 'connector', icon: Cable, to: '/connector' },
   { key: 'payments', icon: CreditCard, phase: 5 },
-  { key: 'fulfillment', icon: Truck, phase: 3 },
+  { key: 'fulfillment', icon: Truck, to: '/fulfillment' },
   { key: 'agents', icon: Bot, phase: 4 },
   { key: 'security', icon: KeyRound, phase: 4 },
   { key: 'identity', icon: Fingerprint, phase: 7 },
   { key: 'monitoring', icon: Activity, phase: 10 },
   { key: 'audit', icon: ScrollText, phase: 10 },
-  { key: 'settings', icon: Settings, phase: 3 },
+  { key: 'settings', icon: Settings, to: '/settings' },
 ]

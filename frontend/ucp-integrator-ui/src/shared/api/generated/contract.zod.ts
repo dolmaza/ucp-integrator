@@ -7,6 +7,121 @@
 import * as zod from 'zod';
 
 /**
+ * @summary The store's profile and buyer-field requirements; defaults until first saved.
+ */
+export const getStoreSettingsResponse = zod.object({
+  "revision": zod.number(),
+  "name": zod.string(),
+  "currency": zod.string(),
+  "storefrontUrl": zod.string().nullable(),
+  "termsUrl": zod.string().nullable(),
+  "privacyUrl": zod.string().nullable(),
+  "buyerFields": zod.object({
+  "contact": zod.enum(['emailOrPhone', 'email', 'phone', 'emailAndPhone']),
+  "fullName": zod.boolean(),
+  "personalId": zod.boolean(),
+  "district": zod.boolean(),
+  "landmark": zod.boolean()
+})
+})
+
+
+/**
+ * @summary Save the store's profile and buyer-field requirements.
+ */
+export const updateStoreSettingsBody = zod.object({
+  "revision": zod.number(),
+  "name": zod.string(),
+  "currency": zod.string(),
+  "storefrontUrl": zod.string().nullable(),
+  "termsUrl": zod.string().nullable(),
+  "privacyUrl": zod.string().nullable(),
+  "buyerFields": zod.object({
+  "contact": zod.enum(['emailOrPhone', 'email', 'phone', 'emailAndPhone']),
+  "fullName": zod.boolean(),
+  "personalId": zod.boolean(),
+  "district": zod.boolean(),
+  "landmark": zod.boolean()
+})
+})
+
+export const updateStoreSettingsResponse = zod.object({
+  "revision": zod.number(),
+  "name": zod.string(),
+  "currency": zod.string(),
+  "storefrontUrl": zod.string().nullable(),
+  "termsUrl": zod.string().nullable(),
+  "privacyUrl": zod.string().nullable(),
+  "buyerFields": zod.object({
+  "contact": zod.enum(['emailOrPhone', 'email', 'phone', 'emailAndPhone']),
+  "fullName": zod.boolean(),
+  "personalId": zod.boolean(),
+  "district": zod.boolean(),
+  "landmark": zod.boolean()
+})
+})
+
+
+/**
+ * @summary The fallback shipping rules used when the connector cannot quote fulfillment.
+ */
+export const getShippingRulesResponseConnectorQuotesFulfillmentDefault = false;
+
+export const getShippingRulesResponse = zod.object({
+  "revision": zod.number(),
+  "currency": zod.string(),
+  "rates": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "kind": zod.enum(['delivery', 'pickup']),
+  "priceMinor": zod.number(),
+  "areas": zod.array(zod.string()),
+  "freeFromMinor": zod.number().nullable(),
+  "estimate": zod.string().nullable(),
+  "pickupAddress": zod.string().nullable()
+})),
+  "connectorQuotesFulfillment": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Replace the fallback shipping rules.
+ */
+export const saveShippingRulesBody = zod.object({
+  "revision": zod.number(),
+  "currency": zod.string(),
+  "rates": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "kind": zod.enum(['delivery', 'pickup']),
+  "priceMinor": zod.number(),
+  "areas": zod.array(zod.string()),
+  "freeFromMinor": zod.number().nullable(),
+  "estimate": zod.string().nullable(),
+  "pickupAddress": zod.string().nullable()
+}))
+})
+
+export const saveShippingRulesResponseConnectorQuotesFulfillmentDefault = false;
+
+export const saveShippingRulesResponse = zod.object({
+  "revision": zod.number(),
+  "currency": zod.string(),
+  "rates": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "kind": zod.enum(['delivery', 'pickup']),
+  "priceMinor": zod.number(),
+  "areas": zod.array(zod.string()),
+  "freeFromMinor": zod.number().nullable(),
+  "estimate": zod.string().nullable(),
+  "pickupAddress": zod.string().nullable()
+})),
+  "connectorQuotesFulfillment": zod.boolean().optional()
+})
+
+
+/**
  * @summary Secret names and when they last changed; never their values.
  */
 export const listSecretsResponseItem = zod.object({

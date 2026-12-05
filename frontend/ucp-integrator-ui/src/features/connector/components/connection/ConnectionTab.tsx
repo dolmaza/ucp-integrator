@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import type { Definition, PaymentPath } from '../../api/connectorApi'
 import { paymentPaths } from '../../model/operations'
-import { CodeArea, CodeInput, KeyValueEditor, SelectField } from '../parts/Fields'
-import { Sheet } from '../parts/Sheet'
+import { CodeArea, CodeInput, KeyValueEditor, SelectField } from '@/components/Fields'
+import { Sheet } from '@/components/Sheet'
 import { useWorkspace } from '../workspace'
 import { CredentialsSheet } from './CredentialsSheet'
 

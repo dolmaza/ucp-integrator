@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ucpintegration.com/ucp/2026-08-25/schemas/shopping/buyer_identity.json",
+  "name": "com.ucpintegration.shopping.buyer_identity",
+  "title": "Buyer Identity Extension",
+  "description": "Extends Checkout's buyer with the national identity documents Georgian merchants may need to deliver or invoice an order.",
+  "$defs": {
+    "buyer": {
+      "title": "Buyer with identity",
+      "allOf": [
+        { "$ref": "https://ucp.dev/schemas/shopping/types/buyer.json" },
+        {
+          "type": "object",
+          "properties": {
+            "personal_id": {
+              "type": "string",
+              "pattern": "^[0-9]{11}$",
+              "description": "The buyer's 11-digit Georgian personal number."
+            },
+            "passport_no": {
+              "type": "string",
+              "maxLength": 32,
+              "description": "A passport number, for buyers without a Georgian personal number."
+            }
+          }
+        }
+      ]
+    },
+    "com.ucpintegration.shopping.checkout": {
+      "title": "Checkout with buyer identity",
+      "allOf": [
+        { "$ref": "https://ucp.dev/schemas/shopping/checkout.json" },
+        {
+          "type": "object",
+          "properties": {
+            "buyer": {
+              "$ref": "#/$defs/buyer",
+              "ucp_request": { "create": "optional", "update": "optional", "complete": "omit" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

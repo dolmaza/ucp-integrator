@@ -3,11 +3,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using UcpIntegrator.Application.Abstractions.Persistence;
+using UcpIntegrator.Infrastructure.Caching;
 using UcpIntegrator.Infrastructure.Connectors;
 using UcpIntegrator.Infrastructure.Identity;
 using UcpIntegrator.Infrastructure.Persistence;
 using UcpIntegrator.Infrastructure.ReadServices;
 using UcpIntegrator.Infrastructure.Security.KeyVault;
+using UcpIntegrator.Infrastructure.Ucp;
 
 namespace UcpIntegrator.Infrastructure;
 
@@ -33,6 +35,8 @@ public static class DependencyInjection
         return services
             .AddAdminIdentity(configuration)
             .AddKeyVault(configuration)
-            .AddConnectors(configuration);
+            .AddConnectors(configuration)
+            .AddRedis(configuration)
+            .AddUcp(configuration);
     }
 }

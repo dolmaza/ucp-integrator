@@ -2,8 +2,8 @@ import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ErrorRule } from '../../api/connectorApi'
-import { CodeInput, SelectField } from '../parts/Fields'
-import { Sheet } from '../parts/Sheet'
+import { CodeInput, SelectField } from '@/components/Fields'
+import { Sheet } from '@/components/Sheet'
 import { sectionId } from './sections'
 
 const codes = [

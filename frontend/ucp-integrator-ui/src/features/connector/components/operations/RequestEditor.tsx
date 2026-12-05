@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { OperationDefinition } from '../../api/connectorApi'
-import { CodeArea, CodeInput, KeyValueEditor, SelectField } from '../parts/Fields'
-import { Sheet } from '../parts/Sheet'
+import { CodeArea, CodeInput, KeyValueEditor, SelectField } from '@/components/Fields'
+import { Sheet } from '@/components/Sheet'
 import { sectionId } from './sections'
 
 const methods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const

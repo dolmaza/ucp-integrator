@@ -1,0 +1,18 @@
+# Conformance tests this gateway is known to fail, one per line as `module.Class.test`, each under its reason.
+# check_results.py fails the run on any failure not listed here, and on any listed test that now passes,
+# so this list only ever shrinks.
+
+# Complete Checkout (POST /checkout-sessions/{id}/complete), orders and payment arrive in PLAN Phase 5.
+shopping.checkout.idempotency_test.IdempotencyTest.test_idempotency_complete
+shopping.checkout.lifecycle_test.CheckoutLifecycleTest.test_cannot_cancel_completed_checkout
+shopping.checkout.lifecycle_test.CheckoutLifecycleTest.test_cannot_complete_canceled_checkout
+shopping.checkout.lifecycle_test.CheckoutLifecycleTest.test_cannot_update_completed_checkout
+shopping.checkout.lifecycle_test.CheckoutLifecycleTest.test_complete_checkout
+shopping.checkout.lifecycle_test.CheckoutLifecycleTest.test_complete_is_idempotent
+shopping.checkout.lifecycle_test.CheckoutLifecycleTest.test_get_checkout_after_lost_complete_response
+shopping.validation.validation_test.ValidationTest.test_complete_without_fulfillment
+shopping.validation.validation_test.ValidationTest.test_payment_failure
+
+# The test sends the literal placeholder `UCP-Agent: profile="..."`, which no server can fetch; a gateway
+# must answer it with invalid_profile_url (overview: Negotiation), which is what this one does.
+shopping.checkout.protocol_test.ShoppingProtocolTest.test_version_negotiation
