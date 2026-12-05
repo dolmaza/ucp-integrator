@@ -264,6 +264,8 @@ shop. Skills named per step are the ones to invoke.
 ### Phase 3 — UCP core over REST
 1. Generate C# models from official UCP JSON Schemas (build-time codegen,
    pinned to `2026-08-25`); document in `docs/research/ucp.md`.
+   *Delivered as hand-written models checked against the vendored schemas
+   instead of codegen; see ADR-0011.*
 2. `/.well-known/ucp` profile builder (derived from manifest + keys), caching
    headers.
 3. Version & capability negotiation (intersection, extension pruning, error codes).

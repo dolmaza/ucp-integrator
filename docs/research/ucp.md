@@ -1,0 +1,85 @@
+# UCP in the gateway
+
+The gateway speaks the Universal Commerce Protocol, release **2026-08-25**, over REST. This note covers what is implemented as of Phase 3, where the contract lives, and the decisions that are not obvious from the spec.
+
+## Contract
+
+| What | Where |
+| --- | --- |
+| Official schemas and service descriptions, unmodified | `backend/ucp-integrator-api/contracts/ucp/2026-08-25/` (tag `v2026-08-25`) |
+| Vendor extensions | `backend/ucp-integrator-api/contracts/ucpintegration/2026-08-25/schemas/shopping/` |
+| Wire models | `src/Application/Ucp/Models` (hand-written, see ADR-0011) |
+| Schema checks | `tests/Api.EndToEndTests/Ucp/UcpSchemas.cs` |
+| Conformance run | `backend/ucp-integrator-api/conformance/` |
+
+The vendor extension schemas must be published at `https://ucpintegration.com/ucp/2026-08-25/schemas/shopping/{buyer_identity,address_details}.json`. Agents resolve them from those addresses, and the authority binding (below) only accepts schemas served from the namespace's own host.
+
+## Endpoints
+
+| Route | Capability |
+| --- | --- |
+| `GET /.well-known/ucp` | Business profile. `Cache-Control: public, max-age=300` and an `ETag`; answers `304` to `If-None-Match`. |
+| `POST /ucp/v1/catalog/search` | `dev.ucp.shopping.catalog.search` |
+| `POST /ucp/v1/catalog/lookup`, `POST /ucp/v1/catalog/product` | `dev.ucp.shopping.catalog.lookup` |
+| `POST/GET/PUT /ucp/v1/carts[/{id}]`, `POST …/{id}/cancel` | `dev.ucp.shopping.cart` |
+| `POST/GET/PUT /ucp/v1/checkout-sessions[/{id}]`, `POST …/{id}/cancel` | `dev.ucp.shopping.checkout`, with `fulfillment`, `discount` and the two vendor extensions |
+
+Capabilities are advertised only while a published connector covers every required operation (`BusinessCapabilities.For`). Without one, the profile lists no capabilities and every shopping route answers `503 service_unavailable` with `Retry-After`.
+
+## Negotiation
+
+Every shopping request carries `UCP-Agent: profile="https://…"`. It is an RFC 8941 dictionary, and the profile must be an sf-string: a token or number is refused.
+
+1. The profile URL must be absolute https. Development and the conformance stack allow http and private addresses (`Ucp:AllowInsecureProfileUrls`).
+2. The profile is fetched without following redirects, capped at 256 KB and 5 s, and cached for its `max-age` (default 5 minutes, at most 24 hours).
+3. Authority binding: a capability named `com.example.x` counts only if its schema is served over https from `example.com` or a subdomain of it.
+4. The session gets the intersection of the business's and the agent's capabilities, at exactly the same version. Extensions whose parent capability did not survive are pruned.
+5. An agent that shares nothing with the route gets `200` with `ucp.status: "error"` and `capabilities_incompatible`.
+
+## Errors
+
+Protocol failures are an HTTP status with `{ "code", "content" }`:
+
+| Code | Status |
+| --- | --- |
+| `invalid_profile_url`, `invalid_request`, `request_too_large` | 400 |
+| `not_found` (route-level) | 404 |
+| `idempotency_conflict`, `request_in_progress` | 409 |
+| `profile_malformed`, `version_unsupported` | 422 |
+| `profile_unreachable` | 424 |
+| `service_unavailable` (with `Retry-After`) | 503 |
+
+Business outcomes are `200` with `ucp.status: "error"` and `messages[]`: an unknown checkout, cart or product, out of stock, a refused discount code (a `warning`, with the valid codes still applied), an address nobody delivers to. That includes a missing checkout or cart, which the cart spec defines as a business outcome.
+
+## Idempotency and request ids
+
+- `Request-Id` is echoed on every response.
+- `Idempotency-Key` is optional on mutating routes. The key is scoped to the agent profile, method and path. The first request claims it in Redis (`SET NX`). The response is stored for 48 hours, and a repeat with the same body replays it. A different body gets `idempotency_conflict`, and a repeat while the first is still running gets `request_in_progress`. A `5xx` releases the key so the agent can retry. If Redis is unreachable, keyed requests fail closed with `503`.
+
+## Sessions
+
+Following ADR-0003, the platform holds the cart. The gateway keeps a thin session row (`checkout_sessions`, `cart_sessions`) with the platform cart reference, the owning agent, the status, the chosen fulfillment method, the agent's id for the shipping destination, and a revision for optimistic concurrency. Checkouts live 6 hours and carts 1 day. An expired checkout reads back as `canceled`.
+
+Converting a cart (`cart_id` on create) reuses the cart's platform reference. A second conversion of the same cart returns the open checkout. Payload fields that the cart already settles are ignored, following the cart spec.
+
+## Fulfillment
+
+If the published connector maps `fulfillment.getOptions`, the platform quotes shipping. Otherwise the gateway quotes from the store's fallback rules (Fulfillment in the console). Delivery options are offered once the address falls in one of their areas, and pickup options are offered from the start. Each option is free from its threshold upwards.
+
+## Buyer fields
+
+Store settings say what a checkout needs: contact (email, phone, either, or both), name, personal ID, district and landmark. A missing field is a `recoverable` message when the agent negotiated the extension that carries it. Without that extension it is `requires_buyer_input`, the checkout becomes `requires_escalation`, and its `continue_url` is the storefront address.
+
+## Catalog cache
+
+Search and lookup results are cached in Redis for 60 seconds. The key is built from the active connector version and a hash of the input, so publishing a version invalidates the cache without a flush. When Redis is down, every read is a miss, and `/health` reports Degraded.
+
+## Not yet
+
+- Complete Checkout, orders and payment handlers: PLAN Phase 5.
+- RFC 9421 request signatures and agent approval: Phase 4. Until then any agent whose profile resolves may shop.
+- Identity linking, and with it known-customer stored addresses: Phase 7.
+
+## Conformance
+
+The CI job `conformance` runs the official suite (core and shopping, pinned commit) against compose. Its gate is `conformance/expected_failures.txt`, which today lists the nine `/complete` tests and `test_version_negotiation`. The latter sends the literal `profile="..."`, and the gateway rightly refuses it. See `conformance/README.md`.
