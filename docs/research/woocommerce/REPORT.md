@@ -84,7 +84,7 @@ names the variation id. The **stable identifier** is the numeric post id (SKUs a
 |---|---|
 | `items[].key` | Line id (hash). `id` is the product or variation id; `type` says which; `variation[]` lists attributes. |
 | `items[].prices.price`, `items[].totals.line_subtotal` / `line_total` | Unit price; line before / after coupons. |
-| `coupons[]` | `{code, label, discount_type, totals.total_discount}`. Codes come back lower-cased. |
+| `coupons[]` | `{code, label, discount_type, totals.total_discount}`. Codes come back lower-cased; the plugin's `extensions["ucp-integrator"].coupon_codes` keeps the agent's spelling. |
 | `totals` | `total_items`, `total_discount`, `total_shipping` (`null` before rates are calculated), `total_tax`, `total_price`, `currency_code`. |
 | `shipping_rates[].shipping_rates[]` | Per package: `rate_id` (`flat_rate:1`), `name`, `price`, `method_id` (`flat_rate`, `local_pickup`, `free_shipping`, `pickup_location`), `delivery_time`, `selected`. |
 | `billing_address`, `shipping_address` | WooCommerce fields (`first_name`, `last_name`, `address_1`, `address_2`, `city`, `state`, `postcode`, `country`, `phone`; billing also `email`). |
@@ -143,6 +143,8 @@ the plugin's [README](../../../backend/ucp-integrator-woocommerce-plugin/README.
   block checkout: addresses, coupons, shipping, fees), validates it as checkout would, sets it `pending`, and holds
   its stock with `wc_reserve_stock_for_order` (held for `woocommerce_hold_stock_minutes`, 60 by default). A second
   call with an unchanged cart returns the same order.
+- WooCommerce requires a **recipient name** on the shipping address. UCP destinations have none, so the plugin
+  uses the billing name when the shipping name is empty (found by the conformance run).
 - WooCommerce has **no address locale for Georgia**: it falls back to requiring state and postcode, so placement
   fails with `invalid_address` for typical Georgian addresses (verified). The plugin's setting (on by default) makes
   both optional for GE.

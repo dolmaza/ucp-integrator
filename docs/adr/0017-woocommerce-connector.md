@@ -49,11 +49,21 @@ Flitt. Wallet tokens and saved cards depend on the shop's gateways: the operator
 **Georgian addresses.** WooCommerce has no GE locale and otherwise requires state and postcode. The plugin makes both
 optional for GE by default, behind a setting.
 
+**What UCP sends that WooCommerce would refuse or change.** The conformance run found two gaps, and the plugin closes
+both:
+- A UCP destination carries no recipient name, and WooCommerce requires one. At placement the plugin uses the
+  buyer's billing name.
+- WooCommerce lower-cases coupon codes. The coupons batch also stores the codes as the agent spelled them, through
+  the cart extension, and the template reports applied coupons in that spelling.
+
 **Tests.**
 - `WooCommerceTemplateTests` replays a recorded full test run, including headers and signatures, in every CI run.
 - `WooCommerceLiveTests` runs against the dev shop (`backend/ucp-integrator-woocommerce-plugin/dev`: WordPress 7.1,
   WooCommerce 11.3.1 pinned) in its own CI job.
-- The plugin has its own PHPUnit job and zip artifact.
+- The plugin has its own PHPUnit job (PHP 8.1, the lowest version it supports) and zip artifact.
+- The same job runs the official conformance suite through a gateway that sells from the dev shop
+  (`docker-compose.woocommerce.yml`, `conformance/woocommerce/`). The result is the same as for the mock shop:
+  66 passed, 23 skipped, and only the listed `test_version_negotiation` failure.
 
 ## Consequences
 - A WooCommerce shop needs only the plugin and a secret. No platform-specific code ships in the gateway image.
