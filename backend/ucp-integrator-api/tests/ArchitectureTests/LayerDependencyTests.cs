@@ -39,6 +39,18 @@ public sealed class LayerDependencyTests
         AssertNoDependency(ApplicationAssembly, "Scriban", "Json.Path", "Dapper", "Npgsql");
 
     [Fact]
+    public void ConnectorEngine_KnowsNothingOfTheUcpWireFormat()
+    {
+        // The engine speaks the canonical contract only; UCP is one presentation of it (ADR-0001).
+        var result = Types.InAssembly(typeof(Infrastructure.DependencyInjection).Assembly)
+            .That().ResideInNamespace("UcpIntegrator.Infrastructure.Connectors")
+            .ShouldNot().HaveDependencyOnAny("UcpIntegrator.Application.Ucp", "UcpIntegrator.Application.Checkout", "UcpIntegrator.Application.Carts")
+            .GetResult();
+
+        result.IsSuccessful.Should().BeTrue("these connector types depend on UCP: {0}", string.Join(", ", result.FailingTypeNames ?? []));
+    }
+
+    [Fact]
     public void Domain_AssemblyReferencesOnlyBuildingBlocks()
     {
         var projectReferences = DomainAssembly.GetReferencedAssemblies()

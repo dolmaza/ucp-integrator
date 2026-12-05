@@ -3,6 +3,9 @@
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- WireMock's Handlebars helpers pin Humanizer 2.14 locale packages; JsonSchema.Net needs Humanizer.Core 3. The
+         tests use neither Humanizer feature, so the mismatched satellite resources are harmless here. -->
+    <NoWarn>$(NoWarn);NU1608</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -10,7 +13,9 @@
     <PackageReference Include="FluentAssertions" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
+    <PackageReference Include="JsonSchema.Net" />
     <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Testcontainers.Redis" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="WireMock.Net" />
@@ -23,10 +28,13 @@
 
   <ItemGroup>
     <None Include="..\Infrastructure.IntegrationTests\Connectors\Fixtures\mock-shop-exchanges.json" Link="Fixtures\mock-shop-exchanges.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\contracts\**\*.json" Link="Contracts\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Api\UcpIntegrator.Api.csproj" />
+    <!-- The real mock shop, in process, behind the UCP tests; aliased because it also declares a global Program. -->
+    <ProjectReference Include="..\..\..\ucp-integrator-mock-shop\src\MockShop\UcpIntegrator.MockShop.csproj" Aliases="MockShop" />
   </ItemGroup>
 
 </Project>

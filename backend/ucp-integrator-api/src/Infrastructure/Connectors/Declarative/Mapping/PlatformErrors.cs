@@ -1,3 +1,4 @@
+using UcpIntegrator.Application.Abstractions.Commerce;
 using UcpIntegrator.Application.Abstractions.Connectors;
 using UcpIntegrator.BuildingBlocks.Results;
 using UcpIntegrator.Domain.Connectors.Definitions;
@@ -7,7 +8,7 @@ namespace UcpIntegrator.Infrastructure.Connectors.Declarative.Mapping;
 /// <summary>Turns connector failures into Application errors. Credential problems are the gateway's fault, not the caller's.</summary>
 internal static class PlatformErrors
 {
-    public static string CodeFor(CanonicalErrorCode code) => $"Platform.{code}";
+    public static string CodeFor(CanonicalErrorCode code) => PlatformErrorCodes.For(code);
 
     public static Error NotSupported(string operationKey) =>
         Error.Failure("Platform.OperationNotSupported", $"The connector does not support {operationKey}.");

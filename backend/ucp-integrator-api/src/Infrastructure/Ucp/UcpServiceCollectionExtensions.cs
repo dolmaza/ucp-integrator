@@ -1,0 +1,52 @@
+using System.Net;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using UcpIntegrator.Application.Abstractions.Commerce;
+using UcpIntegrator.Application.Abstractions.Settings;
+using UcpIntegrator.Application.Abstractions.Ucp;
+using UcpIntegrator.Application.Ucp;
+using UcpIntegrator.Domain.Carts;
+using UcpIntegrator.Domain.Checkout;
+using UcpIntegrator.Domain.Shipping;
+using UcpIntegrator.Domain.Store;
+using UcpIntegrator.Infrastructure.Commerce;
+using UcpIntegrator.Infrastructure.Connectors.Declarative.Outbound;
+using UcpIntegrator.Infrastructure.ReadServices;
+using UcpIntegrator.Infrastructure.Shopping;
+
+namespace UcpIntegrator.Infrastructure.Ucp;
+
+internal static class UcpServiceCollectionExtensions
+{
+    public static IServiceCollection AddUcp(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<UcpOptions>(configuration.GetSection(UcpOptions.SectionName));
+        services.AddMemoryCache(o => o.SizeLimit = 64 * 1024 * 1024);
+
+        services.AddSingleton<ActiveDefinitionCache>();
+        services.AddScoped<IActiveConnector, ActiveConnector>();
+        services.AddScoped<ICheckoutSessionRepository, CheckoutSessionRepository>();
+        services.AddScoped<ICartSessionRepository, CartSessionRepository>();
+        services.AddScoped<IStoreSettingsRepository, StoreSettingsRepository>();
+        services.AddScoped<IShippingRuleSetRepository, ShippingRuleSetRepository>();
+        services.AddScoped<ISettingsReadService, SettingsReadService>();
+
+        services.AddSingleton<IPlatformProfileFetcher, PlatformProfileFetcher>();
+        services.AddHttpClient(ProfileFetchLimits.ClientName, client => client.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(provider => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                UseCookies = false,
+                UseProxy = false,
+                AutomaticDecompression = DecompressionMethods.All,
+                ConnectTimeout = TimeSpan.FromSeconds(3),
+                PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+                ConnectCallback = NetworkGuard.ConnectCallback(
+                    provider.GetRequiredService<IOptions<UcpOptions>>().Value.AllowInsecureProfileUrls),
+            })
+            .RemoveAllLoggers();
+
+        return services;
+    }
+}

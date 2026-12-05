@@ -3,8 +3,14 @@ using Microsoft.Extensions.DependencyInjection;
 using UcpIntegrator.Application.Abstractions.Messaging;
 using UcpIntegrator.Application.Auth;
 using UcpIntegrator.Application.Behaviors;
+using UcpIntegrator.Application.Carts;
+using UcpIntegrator.Application.Catalog;
+using UcpIntegrator.Application.Checkout;
 using UcpIntegrator.Application.Connectors.Diagnostics;
 using UcpIntegrator.Application.Connectors.Testing;
+using UcpIntegrator.Application.Store;
+using UcpIntegrator.Application.Ucp.Negotiation;
+using UcpIntegrator.Application.Ucp.Shopping;
 
 namespace UcpIntegrator.Application;
 
@@ -16,6 +22,13 @@ public static class DependencyInjection
         services.AddScoped<SessionIssuer>();
         services.AddScoped<DefinitionDiagnostics>();
         services.AddScoped<TestRunner>();
+        services.AddScoped<UcpNegotiator>();
+        services.AddScoped<StoreSettingsProvider>();
+        services.AddScoped<CatalogReader>();
+        services.AddScoped<CartEditor>();
+        services.AddScoped<FulfillmentQuoter>();
+        services.AddScoped<CheckoutWorkflow>();
+        services.AddScoped<CartWorkflow>();
 
         return services
             .AddHandlers(typeof(ICommandHandler<>), typeof(ValidatingCommandHandler<>))

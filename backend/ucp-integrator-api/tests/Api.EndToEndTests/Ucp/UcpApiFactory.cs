@@ -1,0 +1,82 @@
+extern alias MockShop;
+
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using UcpIntegrator.Api.EndToEndTests.Infrastructure;
+using UcpIntegrator.Infrastructure.Connectors.Declarative.Outbound;
+using MockShopProgram = MockShop::Program;
+
+namespace UcpIntegrator.Api.EndToEndTests.Ucp;
+
+/// <summary>
+/// The API with a published mock-shop connector whose calls reach the real mock shop in process, and agent
+/// profiles served by <see cref="AgentProfiles"/>.
+/// </summary>
+public sealed class UcpApiFactory : ApiFactory
+{
+    private const string MockShopBaseUrl = "http://mock-shop.test";
+
+    private readonly WebApplicationFactory<MockShopProgram> _mockShop = new();
+
+    public AgentProfiles Agents { get; } = new();
+
+    public override async Task InitializeAsync()
+    {
+        await base.InitializeAsync();
+        await PublishMockShopConnectorAsync();
+    }
+
+    public override async Task DisposeAsync()
+    {
+        await base.DisposeAsync();
+        await _mockShop.DisposeAsync();
+        Agents.Dispose();
+    }
+
+    /// <summary>A client speaking as the agent whose profile is <paramref name="profile"/>.</summary>
+    public HttpClient CreateAgentClient(string profile = AgentProfiles.Full)
+    {
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Add("UCP-Agent", $"profile=\"{Agents.UrlOf(profile)}\"");
+        return client;
+    }
+
+    public async Task<HttpClient> CreateAdminClientAsync()
+    {
+        var client = CreateSessionClient();
+        var session = await client.LoginOrFailAsync("admin@local.dev");
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session.AccessToken);
+        return client;
+    }
+
+    protected override void ConfigureDependencies(IWebHostBuilder builder)
+    {
+        builder.UseSetting("Connectors:Templates:MockShopBaseUrl", MockShopBaseUrl);
+        builder.UseSetting("Ucp:AllowInsecureProfileUrls", "true");
+        builder.UseSetting("Ucp:PublicBaseUrl", "https://agents.shop.test");
+        builder.ConfigureTestServices(services => services
+            .AddHttpClient(ConnectorHttp.ClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => _mockShop.Server.CreateHandler()));
+    }
+
+    private async Task PublishMockShopConnectorAsync()
+    {
+        using var admin = await CreateAdminClientAsync();
+        (await admin.PostAsJsonAsync("/admin/connector", new { name = "Mock shop", templateKey = "mock-shop" })).EnsureSuccessStatusCode();
+        (await admin.PutAsJsonAsync("/admin/secrets/mock-shop-api-key", new { value = RecordedShop.ApiKey })).EnsureSuccessStatusCode();
+
+        using var run = await admin.PostAsJsonAsync("/admin/connector/versions/1/test-runs", new { });
+        var result = await run.Content.ReadFromJsonAsync<JsonObject>();
+        if (result?["run"]?["passed"]?.GetValue<bool>() != true)
+        {
+            throw new InvalidOperationException("The mock-shop connector failed its test run: " + result?.ToJsonString());
+        }
+
+        (await admin.PostAsync("/admin/connector/versions/1/publish", null)).EnsureSuccessStatusCode();
+    }
+}
