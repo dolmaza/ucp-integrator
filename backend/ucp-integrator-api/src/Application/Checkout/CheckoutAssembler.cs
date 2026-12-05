@@ -91,7 +91,7 @@ internal static class CheckoutAssembler
                 Id = "shipping_1",
                 Type = "shipping",
                 LineItemIds = lineIds,
-                Destinations = destination is null ? [] : [destination],
+                Destinations = [.. Destinations(destination, cart.ShippingAddress, state.SavedAddresses, ucp.Has(C.AddressDetails))],
                 SelectedDestinationId = destination?.Id,
                 Groups =
                 [
@@ -111,6 +111,24 @@ internal static class CheckoutAssembler
         }
 
         return new FulfillmentState([method], available);
+    }
+
+    /// <summary>The cart's address first, then each saved address of a linked buyer that is not that one, as <c>saved_{n}</c>.</summary>
+    private static IEnumerable<FulfillmentDestination> Destinations(
+        FulfillmentDestination? current, CanonicalAddress? currentAddress, IReadOnlyList<CanonicalAddress> saved, bool withDetails)
+    {
+        if (current is not null)
+        {
+            yield return current;
+        }
+
+        for (var i = 0; i < saved.Count; i++)
+        {
+            if (!AddressMapping.Same(currentAddress, saved[i]))
+            {
+                yield return AddressMapping.ToShippingDestination(CheckoutWorkflow.SavedAddressPrefix + (i + 1), saved[i], withDetails);
+            }
+        }
     }
 
     private static FulfillmentOptionView View(FulfillmentOption option) =>

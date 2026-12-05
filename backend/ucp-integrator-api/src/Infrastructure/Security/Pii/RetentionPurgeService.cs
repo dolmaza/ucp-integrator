@@ -10,7 +10,8 @@ namespace UcpIntegrator.Infrastructure.Security.Pii;
 /// <summary>
 /// Deletes what has outlived the policy's retention period (ADR-0007, default 90 days): connector test runs, which
 /// hold platform payloads that may carry customer data, ended checkout and cart sessions, orders untouched since, and
-/// webhook events that are done with (their bodies carry addresses). Published outbox messages go after a week.
+/// webhook events that are done with (their bodies carry addresses), and revoked identity links. Finished sign-ins,
+/// phone throttle events and dead tokens go after a day. Published outbox messages go after a week.
 /// Runs in the Worker. Several instances purging at once only delete the same rows.
 /// </summary>
 internal sealed partial class RetentionPurgeService(
@@ -62,18 +63,30 @@ internal sealed partial class RetentionPurgeService(
             new { published = clock.GetUtcNow() - PublishedOutboxRetention },
             cancellationToken: cancellationToken));
 
-        var total = runs + checkouts + carts + orders + webhooks;
+        // Identity linking: finished sign-ins after a day (they hold a sealed phone while open), phone throttle events
+        // after a day, tokens a day past expiry or revocation, and links revoked longer ago than the retention period.
+        var dayAgo = clock.GetUtcNow() - TimeSpan.FromDays(1);
+        var signIns = await connection.ExecuteAsync(new CommandDefinition(
+            "delete from oauth_authorization_requests where expires_at < @dayAgo", new { dayAgo }, cancellationToken: cancellationToken));
+        await connection.ExecuteAsync(new CommandDefinition(
+            "delete from phone_events where at < @dayAgo", new { dayAgo }, cancellationToken: cancellationToken));
+        await connection.ExecuteAsync(new CommandDefinition(
+            "delete from oauth_tokens where expires_at < @dayAgo or revoked_at < @dayAgo", new { dayAgo }, cancellationToken: cancellationToken));
+        var links = await connection.ExecuteAsync(new CommandDefinition(
+            "delete from identity_links where revoked_at < @cutoff", new { cutoff }, cancellationToken: cancellationToken));
+
+        var total = runs + checkouts + carts + orders + webhooks + signIns + links;
         if (total > 0)
         {
-            LogPurged(logger, runs, checkouts, carts, orders, webhooks, policy.DataRetentionDays);
+            LogPurged(logger, runs, checkouts, carts, orders, webhooks, signIns, links, policy.DataRetentionDays);
         }
 
         return total;
     }
 
     [LoggerMessage(Level = LogLevel.Information,
-        Message = "Retention purge removed {TestRuns} test runs, {Checkouts} checkout sessions, {Carts} carts, {Orders} orders and {Webhooks} webhook events older than {Days} days")]
-    private static partial void LogPurged(ILogger logger, int testRuns, int checkouts, int carts, int orders, int webhooks, int days);
+        Message = "Retention purge removed {TestRuns} test runs, {Checkouts} checkout sessions, {Carts} carts, {Orders} orders, {Webhooks} webhook events, {SignIns} sign-ins and {Links} revoked links older than {Days} days")]
+    private static partial void LogPurged(ILogger logger, int testRuns, int checkouts, int carts, int orders, int webhooks, int signIns, int links, int days);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Retention purge failed; it runs again next interval: {Detail}")]
     private static partial void LogFailed(ILogger logger, string detail);

@@ -12,6 +12,7 @@ using UcpIntegrator.Application.Checkout;
 using UcpIntegrator.Application.Checkout.Commands.CompleteCheckout;
 using UcpIntegrator.Application.Connectors.Diagnostics;
 using UcpIntegrator.Application.Connectors.Testing;
+using UcpIntegrator.Application.Linking;
 using UcpIntegrator.Application.Ap2;
 using UcpIntegrator.Application.Payments;
 using UcpIntegrator.Application.SigningKeys;
@@ -53,8 +54,16 @@ public static class DependencyInjection
         services.AddScoped<OrderPermalinks>();
         services.AddScoped<AgentWebhookTargets>();
         services.AddScoped<WebhookSigner>();
-        services.TryAddScoped<ILinkedIdentityResolver, NoLinkedIdentity>();
-        services.TryAddScoped<ISavedCardNotifier, LoggingSavedCardNotifier>();
+        services.AddScoped<IdentityLinkingSettingsProvider>();
+        services.AddScoped<IdentityLinkingReadiness>();
+        services.AddScoped<HostedSignIn>();
+        services.AddScoped<OAuthTokenService>();
+        services.AddScoped<LinkedIdentityAuthenticator>();
+        services.AddSingleton<OAuthIssuer>();
+        services.AddScoped<IdentityLinkingSettingsView>();
+        services.AddScoped<OAuthClientLookup>();
+        services.TryAddScoped<ILinkedIdentityResolver, SessionLinkedIdentity>();
+        services.TryAddScoped<ISavedCardNotifier, SmsSavedCardNotifier>();
 
         return services
             .AddHandlers(typeof(ICommandHandler<>), typeof(ValidatingCommandHandler<>))

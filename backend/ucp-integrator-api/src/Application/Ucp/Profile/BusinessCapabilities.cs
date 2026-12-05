@@ -11,14 +11,15 @@ namespace UcpIntegrator.Application.Ucp.Profile;
 /// </summary>
 public static class BusinessCapabilities
 {
-    public static IReadOnlyDictionary<string, CapabilityDeclaration> For(ConnectorManifest? manifest)
+    /// <param name="identityLinking">Identity linking is live (<see cref="Linking.LinkingStatus.Active"/>).</param>
+    public static IReadOnlyDictionary<string, CapabilityDeclaration> For(ConnectorManifest? manifest, bool identityLinking = false)
     {
         if (manifest is not { MissingRequiredOperations.Count: 0 })
         {
             return new Dictionary<string, CapabilityDeclaration>();
         }
 
-        return new Dictionary<string, CapabilityDeclaration>(StringComparer.Ordinal)
+        var capabilities = new Dictionary<string, CapabilityDeclaration>(StringComparer.Ordinal)
         {
             [C.Checkout] = Official("shopping/checkout", "schemas/shopping/checkout.json"),
             [C.Cart] = Official("shopping/cart", "schemas/shopping/cart.json"),
@@ -35,6 +36,18 @@ public static class BusinessCapabilities
                 Config = new JsonObject { ["vp_formats_supported"] = new JsonObject { ["dc+sd-jwt"] = new JsonObject() } },
             },
         };
+
+        if (identityLinking)
+        {
+            // No scope gates an operation: guest checkout always works (ADR-0008). Linking only adds what the
+            // authorization server's scopes_supported names; agents discover it through RFC 8414 on this origin.
+            capabilities[C.IdentityLinking] = Official("common/identity-linking", "schemas/common/identity_linking.json") with
+            {
+                Config = new JsonObject { ["scopes"] = new JsonObject() },
+            };
+        }
+
+        return capabilities;
     }
 
     private static CapabilityDeclaration Official(string spec, string schema, params string[] extends) =>

@@ -14,10 +14,12 @@ public static class BusinessProfileBuilder
     /// <param name="publicBaseUrl">The gateway's public origin, without a trailing slash.</param>
     /// <param name="signingKeys">The keys to publish: the active one and those still in their grace period.</param>
     /// <param name="paymentHandlers">The handlers to advertise (<see cref="PaymentHandlers.Offered"/>).</param>
+    /// <param name="identityLinking">Whether identity linking is live, and so advertised.</param>
     public static BusinessProfileDocument Build(
-        string publicBaseUrl, ConnectorManifest? manifest, IEnumerable<SigningKeyDto> signingKeys, IEnumerable<OfferedHandler>? paymentHandlers = null)
+        string publicBaseUrl, ConnectorManifest? manifest, IEnumerable<SigningKeyDto> signingKeys, IEnumerable<OfferedHandler>? paymentHandlers = null,
+        bool identityLinking = false)
     {
-        var capabilities = BusinessCapabilities.For(manifest);
+        var capabilities = BusinessCapabilities.For(manifest, identityLinking);
         var services = capabilities.Count == 0
             ? new Dictionary<string, IReadOnlyList<ServiceDeclaration>>()
             : new Dictionary<string, IReadOnlyList<ServiceDeclaration>>

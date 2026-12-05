@@ -18,10 +18,21 @@ internal sealed class PiiProtector
     private const int TagBytes = 16;
 
     private readonly byte[] _key;
+    private readonly byte[] _hashKey;
 
-    public PiiProtector(IOptions<KeyVaultOptions> options, IHostEnvironment environment) =>
-        _key = HKDF.DeriveKey(
-            HashAlgorithmName.SHA256, VaultStore.MasterKey(options.Value, environment), 32, salt: [], info: Encoding.UTF8.GetBytes("ucp-integrator/pii-field/v1"));
+    public PiiProtector(IOptions<KeyVaultOptions> options, IHostEnvironment environment)
+    {
+        var master = VaultStore.MasterKey(options.Value, environment);
+        _key = HKDF.DeriveKey(HashAlgorithmName.SHA256, master, 32, salt: [], info: Encoding.UTF8.GetBytes("ucp-integrator/pii-field/v1"));
+        _hashKey = HKDF.DeriveKey(HashAlgorithmName.SHA256, master, 32, salt: [], info: Encoding.UTF8.GetBytes("ucp-integrator/pii-hash/v1"));
+    }
+
+    /// <summary>
+    /// HMAC-SHA256 of a low-entropy value (a phone, a one-time code) under a key derived from the master key, with the
+    /// purpose bound in: equal values hash equally, and a copy of the database cannot be brute-forced without the key.
+    /// </summary>
+    public string KeyedHash(string value, string purpose) =>
+        Convert.ToHexStringLower(HMACSHA256.HashData(_hashKey, Encoding.UTF8.GetBytes(purpose + "\0" + value)));
 
     public string Seal(string plaintext, string purpose)
     {

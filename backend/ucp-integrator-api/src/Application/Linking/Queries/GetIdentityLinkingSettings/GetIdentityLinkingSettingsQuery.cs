@@ -1,0 +1,3 @@
+namespace UcpIntegrator.Application.Linking.Queries.GetIdentityLinkingSettings;
+
+public sealed record GetIdentityLinkingSettingsQuery;

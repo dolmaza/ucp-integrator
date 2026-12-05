@@ -1,0 +1,311 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.WebUtilities;
+using UcpIntegrator.Api.EndToEndTests.Ucp;
+
+namespace UcpIntegrator.Api.EndToEndTests.Linking;
+
+/// <summary>
+/// Identity linking end to end (ADR-0015): an agent sends the shopper to the hosted sign-in, the shopper proves their
+/// phone with a texted code and allows the agent, the agent swaps the code for tokens and checks out as that buyer.
+/// </summary>
+[Collection(LinkingApiTestGroup.Name)]
+public sealed partial class IdentityLinkingTests(LinkingApiFactory factory)
+{
+    private const string Checkouts = "/ucp/v1/checkout-sessions";
+    private const string Callback = "https://assistant.test/callback";
+    private const string Issuer = "https://agents.shop.test";
+    private const string Scope = "dev.ucp.shopping.checkout:manage";
+
+    [Fact]
+    public async Task AShopperLinksTheirAccount_AndTheAgentChecksOutAsThem()
+    {
+        using var admin = await factory.CreateAdminClientAsync();
+        using var anonymous = factory.CreateClient();
+
+        // Switched off, the store offers no authorization server and no linking.
+        var (off, offSettings) = await admin.PutJsonAsync("/admin/identity-linking", Settings(await RevisionAsync(admin), enabled: false));
+        off.StatusCode.Should().Be(HttpStatusCode.OK, offSettings.ToJsonString());
+        offSettings["status"]!["active"]!.GetValue<bool>().Should().BeFalse();
+        (await anonymous.GetAsync("/.well-known/oauth-authorization-server")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await anonymous.GetStringAsync("/.well-known/ucp")).Should().NotContain("dev.ucp.common.identity_linking");
+
+        var (saved, settings) = await admin.PutJsonAsync("/admin/identity-linking", Settings(offSettings["revision"]!.GetValue<int>(), enabled: true));
+        saved.StatusCode.Should().Be(HttpStatusCode.OK, settings.ToJsonString());
+        settings["status"]!["active"]!.GetValue<bool>().Should().BeTrue(settings.ToJsonString());
+        settings["status"]!["savedAddresses"]!.GetValue<bool>().Should().BeTrue();
+
+        var metadata = (await anonymous.GetFromJsonAsync<JsonObject>("/.well-known/oauth-authorization-server"))!;
+        metadata["issuer"].Str().Should().Be(Issuer);
+        metadata["authorization_endpoint"].Str().Should().Be(Issuer + "/oauth/authorize");
+        metadata["code_challenge_methods_supported"]!.AsArray().Select(m => m.Str()).Should().Equal("S256");
+        metadata["authorization_response_iss_parameter_supported"]!.GetValue<bool>().Should().BeTrue();
+        metadata["scopes_supported"]!.AsArray().Select(m => m.Str()).Should().Contain(Scope);
+        (await anonymous.GetFromJsonAsync<JsonObject>("/.well-known/oauth-protected-resource"))!["authorization_servers"]![0].Str().Should().Be(Issuer);
+        (await anonymous.GetStringAsync("/.well-known/ucp")).Should().Contain("dev.ucp.common.identity_linking");
+
+        // The admin registers the agent's client.
+        using var agent = factory.CreateAgentClient();
+        (await agent.PostJsonAsync(Checkouts, CheckoutTests.Body())).Response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var agentId = await AgentIdAsync(admin, AgentProfiles.Full);
+        var (registered, credentials) = await admin.PostJsonAsync("/admin/identity-linking/clients", new
+        {
+            agentId, name = "Test assistant", redirectUris = new[] { Callback }, confidential = true,
+        });
+        registered.StatusCode.Should().Be(HttpStatusCode.Created, credentials.ToJsonString());
+        var clientId = credentials["client"]!["id"].Str().Replace("-", string.Empty, StringComparison.Ordinal);
+        var secret = credentials["secret"].Str();
+
+        // The shopper signs in.
+        var verifier = Base64Url(RandomNumberGenerator.GetBytes(32));
+        var redirect = await SignInAsync(clientId, verifier, state: "s-123");
+        var query = QueryHelpers.ParseQuery(new Uri(redirect).Query);
+        redirect.Should().StartWith(Callback + "?");
+        query["state"].ToString().Should().Be("s-123");
+        query["iss"].ToString().Should().Be(Issuer);
+        var code = query["code"].ToString();
+
+        // The agent swaps the code for tokens; a wrong verifier is refused first.
+        (await TokenAsync(clientId, secret, ("grant_type", "authorization_code"), ("code", code), ("redirect_uri", Callback),
+            ("code_verifier", Base64Url(RandomNumberGenerator.GetBytes(32))))).Response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var (issued, tokens) = await TokenAsync(clientId, secret,
+            ("grant_type", "authorization_code"), ("code", code), ("redirect_uri", Callback), ("code_verifier", verifier));
+        issued.StatusCode.Should().Be(HttpStatusCode.OK, tokens.ToJsonString());
+        issued.Headers.CacheControl!.NoStore.Should().BeTrue();
+        tokens["token_type"].Str().Should().Be("Bearer");
+        tokens["scope"].Str().Should().Be(Scope);
+        var access = tokens["access_token"].Str();
+        var refresh = tokens["refresh_token"].Str();
+
+        // Checking out as the linked buyer: their details are filled in and their saved address is offered.
+        using var linked = factory.CreateAgentClient();
+        linked.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", access);
+        var (created, checkout) = await linked.PostJsonAsync(Checkouts, CheckoutTests.Body(fulfillment: new { methods = new[] { new { type = "shipping" } } }));
+        created.StatusCode.Should().Be(HttpStatusCode.Created, checkout.ToJsonString());
+        checkout["buyer"]!["email"].Str().Should().Be("nino@example.ge");
+        var destinations = checkout["fulfillment"]!["methods"]![0]!["destinations"]!.AsArray();
+        destinations.Select(d => d!["id"].Str()).Should().Contain("saved_1", checkout.ToJsonString());
+
+        var (picked, withSaved) = await linked.PutJsonAsync($"{Checkouts}/{checkout["id"].Str()}", CheckoutTests.Body(fulfillment: new
+        {
+            methods = new[] { new { type = "shipping", selected_destination_id = "saved_1" } },
+        }));
+        picked.StatusCode.Should().Be(HttpStatusCode.OK, withSaved.ToJsonString());
+        withSaved["fulfillment"]!["methods"]![0]!["groups"]![0]!["options"]!.AsArray().Should().NotBeEmpty(withSaved.ToJsonString());
+
+        // A token is honoured only from the agent it was issued to, and a bad one is refused with a challenge.
+        using var otherAgent = factory.CreateAgentClient(AgentProfiles.OtherOrders);
+        otherAgent.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", access);
+        var (stranger, strangerBody) = await otherAgent.PostJsonAsync(Checkouts, CheckoutTests.Body());
+        stranger.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        strangerBody["messages"]![0]!["code"].Str().Should().Be("identity_required");
+        stranger.Headers.WwwAuthenticate.ToString().Should().Contain("Bearer").And.Contain("resource_metadata");
+
+        // The refresh token rotates.
+        var (rotated, next) = await TokenAsync(clientId, secret, ("grant_type", "refresh_token"), ("refresh_token", refresh));
+        rotated.StatusCode.Should().Be(HttpStatusCode.OK, next.ToJsonString());
+        next["refresh_token"].Str().Should().NotBe(refresh);
+
+        // The code works once: a replay means it leaked, so everything issued from it stops working (RFC 6749 §4.1.2).
+        (await TokenAsync(clientId, secret, ("grant_type", "authorization_code"), ("code", code), ("redirect_uri", Callback), ("code_verifier", verifier)))
+            .Body["error"].Str().Should().Be("invalid_grant");
+        linked.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", next["access_token"].Str());
+        (await linked.PostJsonAsync(Checkouts, CheckoutTests.Body())).Response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task ReusingARotatedRefreshToken_EndsTheLink_AndTheAdminSeesItRevoked()
+    {
+        var (clientId, secret) = await EnabledClientAsync("reuse");
+        var verifier = Base64Url(RandomNumberGenerator.GetBytes(32));
+        var code = QueryHelpers.ParseQuery(new Uri(await SignInAsync(clientId, verifier, state: null)).Query)["code"].ToString();
+        var (_, tokens) = await TokenAsync(clientId, secret,
+            ("grant_type", "authorization_code"), ("code", code), ("redirect_uri", Callback), ("code_verifier", verifier));
+        var refresh = tokens["refresh_token"].Str();
+
+        var (_, next) = await TokenAsync(clientId, secret, ("grant_type", "refresh_token"), ("refresh_token", refresh));
+        var (reused, reuseBody) = await TokenAsync(clientId, secret, ("grant_type", "refresh_token"), ("refresh_token", refresh));
+        reused.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        reuseBody["error"].Str().Should().Be("invalid_grant");
+
+        using var agent = factory.CreateAgentClient();
+        agent.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", next["access_token"].Str());
+        (await agent.PostJsonAsync(Checkouts, CheckoutTests.Body())).Response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+        using var admin = await factory.CreateAdminClientAsync();
+        var links = (await admin.GetFromJsonAsync<JsonArray>("/admin/identity-linking/links?includeRevoked=true"))!;
+        var link = links.First(l => l!["clientId"].Str().Replace("-", string.Empty, StringComparison.Ordinal) == clientId)!;
+        link["maskedPhone"].Str().Should().NotContain("123").And.EndWith("56");
+        link["revokedAt"].Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task RevokingTheRefreshToken_StopsItsAccessTokens()
+    {
+        var (clientId, secret) = await EnabledClientAsync("revoke");
+        var verifier = Base64Url(RandomNumberGenerator.GetBytes(32));
+        var code = QueryHelpers.ParseQuery(new Uri(await SignInAsync(clientId, verifier, state: null)).Query)["code"].ToString();
+        var (_, tokens) = await TokenAsync(clientId, secret,
+            ("grant_type", "authorization_code"), ("code", code), ("redirect_uri", Callback), ("code_verifier", verifier));
+
+        using var browser = factory.CreateBrowser();
+        using var revoke = await browser.SendAsync(Form("/oauth/revoke", clientId, secret, ("token", tokens["refresh_token"].Str())));
+        revoke.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var agent = factory.CreateAgentClient();
+        agent.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens["access_token"].Str());
+        (await agent.PostJsonAsync(Checkouts, CheckoutTests.Body())).Response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task ASignInStartedInOneBrowser_IsNotFoundInAnother()
+    {
+        var (clientId, _) = await EnabledClientAsync("binding");
+        using var browser = factory.CreateBrowser();
+        using var start = await browser.GetAsync(AuthorizeUrl(clientId, Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes("x".PadRight(43, 'x')))), null));
+        start.StatusCode.Should().Be(HttpStatusCode.Redirect);
+        var page = start.Headers.Location!.ToString();
+
+        using var other = factory.CreateBrowser();
+        using var lost = await other.GetAsync(page);
+        lost.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+        using var forged = await other.PostAsync(page + "/phone", new FormUrlEncodedContent([new("phone", "+995555123456")]));
+        forged.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task AnUnknownRedirectUri_IsNeverRedirectedTo()
+    {
+        var (clientId, _) = await EnabledClientAsync("redirect");
+        using var browser = factory.CreateBrowser();
+        var url = AuthorizeUrl(clientId, Base64Url(RandomNumberGenerator.GetBytes(32)), null).Replace(
+            Uri.EscapeDataString(Callback), Uri.EscapeDataString("https://evil.test/cb"), StringComparison.Ordinal);
+        using var response = await browser.GetAsync(url);
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.Headers.Location.Should().BeNull();
+        (await response.Content.ReadAsStringAsync()).Should().Contain("not valid");
+    }
+
+    [Fact]
+    public async Task AWrongCode_IsShownOnThePage_AndTheHostedPagesSpeakGeorgian()
+    {
+        var (clientId, _) = await EnabledClientAsync("wrong-code");
+        using var browser = factory.CreateBrowser();
+        using var start = await browser.GetAsync(AuthorizeUrl(clientId, Base64Url(RandomNumberGenerator.GetBytes(32)), null) + "&ui_locales=ka");
+        var page = start.Headers.Location!.ToString();
+        var html = await browser.GetStringAsync(page);
+        html.Should().Contain("lang=\"ka\"").And.Contain("შესვლა ტელეფონით");
+
+        using var sent = await browser.PostAsync(page + "/phone", new FormUrlEncodedContent([new("phone", "555 12 34 56")]));
+        sent.StatusCode.Should().Be(HttpStatusCode.SeeOther);
+        var otp = OtpPattern().Match(factory.Texts.Last.Text).Value;
+        var wrong = otp == "000000" ? "111111" : "000000";
+
+        using var refused = await browser.PostAsync(page + "/code", new FormUrlEncodedContent([new("code", wrong)]));
+        refused.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await refused.Content.ReadAsStringAsync()).Should().Contain("კოდი არასწორია").And.Contain("aria-invalid=\"true\"");
+    }
+
+    private async Task<string> SignInAsync(string clientId, string verifier, string? state)
+    {
+        using var browser = factory.CreateBrowser();
+        var challenge = Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
+        using var start = await browser.GetAsync(AuthorizeUrl(clientId, challenge, state));
+        start.StatusCode.Should().Be(HttpStatusCode.Redirect, await start.Content.ReadAsStringAsync());
+        var page = start.Headers.Location!.ToString();
+        page.Should().StartWith("/oauth/login/");
+
+        using var phoneStep = await browser.GetAsync(page);
+        phoneStep.Headers.TryGetValues("Content-Security-Policy", out var csp).Should().BeTrue();
+        csp!.Single().Should().Contain("form-action 'self'");
+        (await phoneStep.Content.ReadAsStringAsync()).Should().Contain("Sign in with your phone");
+
+        using var sent = await browser.PostAsync(page + "/phone", new FormUrlEncodedContent([new("phone", "+995 555 12 34 56")]));
+        sent.StatusCode.Should().Be(HttpStatusCode.SeeOther, await sent.Content.ReadAsStringAsync());
+        var text = factory.Texts.Last;
+        text.To.Should().Be("+995555123456");
+        text.Sender.Should().Be("TestShop");
+        var otp = OtpPattern().Match(text.Text).Value;
+
+        using var verified = await browser.PostAsync(page + "/code", new FormUrlEncodedContent([new("code", otp)]));
+        verified.StatusCode.Should().Be(HttpStatusCode.SeeOther, await verified.Content.ReadAsStringAsync());
+        var consent = await browser.GetStringAsync(page);
+        consent.Should().Contain("Allow").And.Contain("Test assistant");
+
+        using var decided = await browser.PostAsync(page + "/consent", new FormUrlEncodedContent([new("decision", "allow")]));
+        decided.StatusCode.Should().Be(HttpStatusCode.SeeOther);
+        return decided.Headers.Location!.ToString();
+    }
+
+    private async Task<(string ClientId, string Secret)> EnabledClientAsync(string name)
+    {
+        using var admin = await factory.CreateAdminClientAsync();
+        var current = (await admin.GetFromJsonAsync<JsonObject>("/admin/identity-linking"))!;
+        if (!current["status"]!["active"]!.GetValue<bool>())
+        {
+            (await admin.PutJsonAsync("/admin/identity-linking", Settings(current["revision"]!.GetValue<int>(), enabled: true))).Response.EnsureSuccessStatusCode();
+        }
+
+        using var agent = factory.CreateAgentClient();
+        await agent.PostJsonAsync(Checkouts, CheckoutTests.Body());
+        var (_, credentials) = await admin.PostJsonAsync("/admin/identity-linking/clients", new
+        {
+            agentId = await AgentIdAsync(admin, AgentProfiles.Full), name = "Test assistant " + name, redirectUris = new[] { Callback }, confidential = true,
+        });
+        return (credentials["client"]!["id"].Str().Replace("-", string.Empty, StringComparison.Ordinal), credentials["secret"].Str());
+    }
+
+    /// <summary>Every test signs in with the one seeded phone, so the hourly limit is set to its highest.</summary>
+    private static object Settings(int revision, bool enabled) => new
+    {
+        revision,
+        enabled,
+        smsSender = "TestShop",
+        otp = new { codeLength = 6, codeLifetimeSeconds = 300, maxCodeAttempts = 5, resendCooldownSeconds = 60, maxCodesPerPhonePerHour = 20 },
+        tokens = new { accessTokenLifetimeMinutes = 60, refreshTokenLifetimeDays = 90 },
+        notifySavedCardCharges = true,
+    };
+
+    private static async Task<int> RevisionAsync(HttpClient admin) =>
+        (await admin.GetFromJsonAsync<JsonObject>("/admin/identity-linking"))!["revision"]!.GetValue<int>();
+
+    private async Task<string> AgentIdAsync(HttpClient admin, string profile)
+    {
+        var agents = (await admin.GetFromJsonAsync<JsonArray>("/admin/agents"))!;
+        return agents.Single(a => a!["profileUrl"].Str() == factory.Agents.UrlOf(profile))!["id"].Str();
+    }
+
+    private static string AuthorizeUrl(string clientId, string challenge, string? state) =>
+        $"/oauth/authorize?response_type=code&client_id={clientId}&redirect_uri={Uri.EscapeDataString(Callback)}&scope={Uri.EscapeDataString(Scope)}" +
+        $"&code_challenge={challenge}&code_challenge_method=S256{(state is null ? string.Empty : "&state=" + state)}";
+
+    private async Task<(HttpResponseMessage Response, JsonObject Body)> TokenAsync(string clientId, string secret, params (string Key, string Value)[] fields)
+    {
+        using var client = factory.CreateClient();
+        var response = await client.SendAsync(Form("/oauth/token", clientId, secret, fields));
+        var text = await response.Content.ReadAsStringAsync();
+        return (response, JsonNode.Parse(text)!.AsObject());
+    }
+
+    private static HttpRequestMessage Form(string path, string clientId, string secret, params (string Key, string Value)[] fields)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, path)
+        {
+            Content = new FormUrlEncodedContent(fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value))),
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue(
+            "Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{Uri.EscapeDataString(clientId)}:{Uri.EscapeDataString(secret)}")));
+        return request;
+    }
+
+    private static string Base64Url(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+
+    [GeneratedRegex(@"\b\d{6}\b")]
+    private static partial Regex OtpPattern();
+}
