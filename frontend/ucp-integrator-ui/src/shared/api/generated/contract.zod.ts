@@ -405,6 +405,216 @@ export const updatePaymentSettingsResponse = zod.object({
 
 
 /**
+ * @summary Identity linking settings and whether agents are offered it now.
+ */
+export const getIdentityLinkingSettingsResponse = zod.object({
+  "enabled": zod.boolean(),
+  "smsSender": zod.string().nullable(),
+  "otp": zod.object({
+  "codeLength": zod.number(),
+  "codeLifetimeSeconds": zod.number(),
+  "maxCodeAttempts": zod.number(),
+  "resendCooldownSeconds": zod.number(),
+  "maxCodesPerPhonePerHour": zod.number()
+}),
+  "tokens": zod.object({
+  "accessTokenLifetimeMinutes": zod.number(),
+  "refreshTokenLifetimeDays": zod.number()
+}),
+  "notifySavedCardCharges": zod.boolean(),
+  "status": zod.object({
+  "active": zod.boolean(),
+  "smsReady": zod.boolean(),
+  "connectorReady": zod.boolean(),
+  "savedAddresses": zod.boolean(),
+  "savedCards": zod.boolean(),
+  "issuer": zod.string().nullable()
+}),
+  "scopes": zod.array(zod.string()),
+  "revision": zod.number(),
+  "updatedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+
+
+/**
+ * @summary Save the identity linking settings.
+ */
+export const updateIdentityLinkingSettingsBody = zod.object({
+  "revision": zod.number(),
+  "enabled": zod.boolean(),
+  "smsSender": zod.string().nullable(),
+  "otp": zod.object({
+  "codeLength": zod.number(),
+  "codeLifetimeSeconds": zod.number(),
+  "maxCodeAttempts": zod.number(),
+  "resendCooldownSeconds": zod.number(),
+  "maxCodesPerPhonePerHour": zod.number()
+}),
+  "tokens": zod.object({
+  "accessTokenLifetimeMinutes": zod.number(),
+  "refreshTokenLifetimeDays": zod.number()
+}),
+  "notifySavedCardCharges": zod.boolean()
+})
+
+export const updateIdentityLinkingSettingsResponse = zod.object({
+  "enabled": zod.boolean(),
+  "smsSender": zod.string().nullable(),
+  "otp": zod.object({
+  "codeLength": zod.number(),
+  "codeLifetimeSeconds": zod.number(),
+  "maxCodeAttempts": zod.number(),
+  "resendCooldownSeconds": zod.number(),
+  "maxCodesPerPhonePerHour": zod.number()
+}),
+  "tokens": zod.object({
+  "accessTokenLifetimeMinutes": zod.number(),
+  "refreshTokenLifetimeDays": zod.number()
+}),
+  "notifySavedCardCharges": zod.boolean(),
+  "status": zod.object({
+  "active": zod.boolean(),
+  "smsReady": zod.boolean(),
+  "connectorReady": zod.boolean(),
+  "savedAddresses": zod.boolean(),
+  "savedCards": zod.boolean(),
+  "issuer": zod.string().nullable()
+}),
+  "scopes": zod.array(zod.string()),
+  "revision": zod.number(),
+  "updatedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+
+
+/**
+ * @summary Text a test message through Brevo with the saved sender.
+ */
+export const sendTestSmsBody = zod.object({
+  "phone": zod.string(),
+  "locale": zod.string().nullable()
+})
+
+export const sendTestSmsResponse = zod.object({
+  "reference": zod.string()
+})
+
+
+/**
+ * @summary The agents' OAuth clients.
+ */
+export const listOAuthClientsResponseItem = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "agentId": zod.uuid(),
+  "agentName": zod.string(),
+  "agentProfileUrl": zod.string(),
+  "redirectUris": zod.array(zod.string()),
+  "confidential": zod.boolean(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "disabledAt": zod.iso.datetime({"offset":true}).nullable(),
+  "revision": zod.number(),
+  "activeLinks": zod.number()
+})
+export const listOAuthClientsResponse = zod.array(listOAuthClientsResponseItem)
+
+
+/**
+ * @summary Register an OAuth client for an agent. A confidential client's secret is returned once.
+ */
+export const registerOAuthClientBody = zod.object({
+  "agentId": zod.uuid(),
+  "name": zod.string(),
+  "redirectUris": zod.array(zod.string()),
+  "confidential": zod.boolean()
+})
+
+
+/**
+ * @summary Rename a client, change its redirect URIs, or disable it (its links stop working).
+ */
+export const updateOAuthClientParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateOAuthClientBody = zod.object({
+  "revision": zod.number(),
+  "name": zod.string(),
+  "redirectUris": zod.array(zod.string()),
+  "disabled": zod.boolean()
+})
+
+export const updateOAuthClientResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "agentId": zod.uuid(),
+  "agentName": zod.string(),
+  "agentProfileUrl": zod.string(),
+  "redirectUris": zod.array(zod.string()),
+  "confidential": zod.boolean(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "disabledAt": zod.iso.datetime({"offset":true}).nullable(),
+  "revision": zod.number(),
+  "activeLinks": zod.number()
+})
+
+
+/**
+ * @summary Replace a confidential client's secret; the old one stops working at once. The new one is returned once.
+ */
+export const rotateOAuthClientSecretParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const rotateOAuthClientSecretResponse = zod.object({
+  "client": zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "agentId": zod.uuid(),
+  "agentName": zod.string(),
+  "agentProfileUrl": zod.string(),
+  "redirectUris": zod.array(zod.string()),
+  "confidential": zod.boolean(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "disabledAt": zod.iso.datetime({"offset":true}).nullable(),
+  "revision": zod.number(),
+  "activeLinks": zod.number()
+}),
+  "secret": zod.string().nullable()
+})
+
+
+/**
+ * @summary Linked identities, newest first; phone numbers masked.
+ */
+export const listIdentityLinksQueryParams = zod.object({
+  "includeRevoked": zod.boolean().optional()
+})
+
+export const listIdentityLinksResponseItem = zod.object({
+  "id": zod.uuid(),
+  "clientId": zod.uuid(),
+  "clientName": zod.string(),
+  "agentName": zod.string(),
+  "customerRef": zod.string(),
+  "maskedPhone": zod.string(),
+  "scopes": zod.array(zod.string()),
+  "linkedAt": zod.iso.datetime({"offset":true}),
+  "lastUsedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "revokedAt": zod.iso.datetime({"offset":true}).nullable(),
+  "revokedReason": zod.string().nullable()
+})
+export const listIdentityLinksResponse = zod.array(listIdentityLinksResponseItem)
+
+
+/**
+ * @summary Unlink an identity: its tokens stop working at once.
+ */
+export const revokeIdentityLinkParams = zod.object({
+  "id": zod.uuid()
+})
+
+
+/**
  * @summary The connector, its versions and what the live version can do.
  */
 export const getConnectorResponse = zod.object({

@@ -6,6 +6,7 @@ import { ConnectorPage, connectorSearchSchema } from '@/features/connector'
 import { DeliveryPage, MonitoringPage } from '@/features/monitoring'
 import { OverviewPage } from '@/features/overview'
 import { PaymentsPage } from '@/features/payments'
+import { IdentityPage } from '@/features/identity'
 import { SecurityPage } from '@/features/security'
 import { FulfillmentPage, StoreSettingsPage } from '@/features/store'
 import { onSessionLost } from '@/shared/session/sessionEvents'
@@ -105,6 +106,12 @@ const securityRoute = createRoute({
   component: SecurityPage,
 })
 
+const identityRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/identity',
+  component: IdentityPage,
+})
+
 const monitoringRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/monitoring',
@@ -137,6 +144,7 @@ export const router = createRouter({
       agentsRoute,
       agentRoute,
       securityRoute,
+      identityRoute,
       monitoringRoute,
       deliveryRoute,
       settingsRoute,
