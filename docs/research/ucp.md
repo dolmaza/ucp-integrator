@@ -23,6 +23,7 @@ The vendor extension schemas must be published at `https://ucpintegration.com/uc
 | `POST /ucp/v1/catalog/lookup`, `POST /ucp/v1/catalog/product` | `dev.ucp.shopping.catalog.lookup` |
 | `POST/GET/PUT /ucp/v1/carts[/{id}]`, `POST …/{id}/cancel` | `dev.ucp.shopping.cart` |
 | `POST/GET/PUT /ucp/v1/checkout-sessions[/{id}]`, `POST …/{id}/cancel` | `dev.ucp.shopping.checkout`, with `fulfillment`, `discount` and the two vendor extensions |
+| `POST /ucp/mcp` | The same operations as MCP tools (see MCP below) |
 
 Capabilities are advertised only while a published connector covers every required operation (`BusinessCapabilities.For`). Without one, the profile lists no capabilities and every shopping route answers `503 service_unavailable` with `Retry-After`.
 
@@ -119,10 +120,18 @@ With `dev.ucp.common.payment.ap2_mandate` negotiated:
 
 `dev.ucp.common.identity_linking` is advertised once linking is active (ADR-0015), with `config.scopes` empty so nothing requires a linked buyer. The gateway is the OAuth 2.0 authorization server: RFC 8414 metadata at `/.well-known/oauth-authorization-server` (S256 PKCE, `iss` in responses), RFC 9728 at `/.well-known/oauth-protected-resource`, opaque rotating tokens, RFC 7009 revocation. The shopper signs in on hosted pages with an SMS code. A bearer token the gateway will not honour gets 401, `WWW-Authenticate: Bearer ... resource_metadata=...` and an `identity_required` message. A linked buyer is prefilled and offered saved addresses as destinations `saved_<digest>` (derived from the address, so a stale choice is refused rather than mapped to another address).
 
+## MCP
+
+The shopping service is also bound to MCP at `POST /ucp/mcp`, declared as a second `dev.ucp.shopping` service entry (`transport: mcp`, schema `services/shopping/mcp.openrpc.json`). ADR-0016 has the details. In short:
+- Stateless Streamable HTTP. Each POST carries one JSON-RPC message and gets one JSON answer. There are no sessions and no SSE stream, and batches are refused.
+- `initialize`, `ping` and `tools/list` are open. `tools/list` offers the 13 tools of the published connector's capabilities: `search_catalog`, `lookup_catalog`, `get_product`, `create/get/update/cancel_cart`, `create/get/update/complete/cancel_checkout` and `get_order`.
+- `tools/call` reads `arguments.meta["ucp-agent"].profile`, `meta["idempotency-key"]`, `id` and the payload (`checkout`, `cart`, `catalog`), then runs the REST pipeline. The HTTP request is signed and digested as on REST, and a linked buyer's token goes in `Authorization`.
+- A result carries the UCP payload in `structuredContent` and again as text. A protocol error carries `data.code`, the REST HTTP status, `-32001` for negotiation, `-32600` for other 400s, `-32603` for 500 and `-32000` otherwise.
+
 ## Not yet
 
 - Dynamic client registration (RFC 7591) for identity linking: clients are registered by an Admin (ADR-0015).
 
 ## Conformance
 
-The CI job `conformance` runs the official suite (core and shopping, pinned commit) against compose. Its gate is `conformance/expected_failures.txt`, which today lists only `test_version_negotiation`: Phase 5 passes the nine `/complete` tests, and Phase 6 the order and webhook tests. That test sends the literal `profile="..."`, and the gateway rightly refuses it. See `conformance/README.md`.
+The CI job `conformance` runs the official suite (core and shopping, pinned commit) against compose. Its gate is `conformance/expected_failures.txt`, which today lists only `test_version_negotiation`: Phase 5 passes the nine `/complete` tests, and Phase 6 the order and webhook tests. That test sends the literal `profile="..."`, and the gateway rightly refuses it. See `conformance/README.md`. The suite has no MCP runner: every MCP requirement at the pinned commit is marked untestable. The MCP binding is covered by `McpTests` and the MCP cases in `AgentSecurityTests` and `IdentityLinkingTests`.

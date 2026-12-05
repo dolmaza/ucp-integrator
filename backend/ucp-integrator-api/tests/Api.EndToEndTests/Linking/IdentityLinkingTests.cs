@@ -99,6 +99,12 @@ public sealed partial class IdentityLinkingTests(LinkingApiFactory factory)
         picked.StatusCode.Should().Be(HttpStatusCode.OK, withSaved.ToJsonString());
         withSaved["fulfillment"]!["methods"]![0]!["groups"]![0]!["options"]!.AsArray().Should().NotBeEmpty(withSaved.ToJsonString());
 
+        // Over MCP the token rides on the same HTTP Authorization header.
+        var (overMcp, mcpBody) = await linked.ToolAsync(factory.Agents.UrlOf(AgentProfiles.Full), "create_checkout",
+            new JsonObject { ["checkout"] = System.Text.Json.JsonSerializer.SerializeToNode(CheckoutTests.Body()) });
+        overMcp.StatusCode.Should().Be(HttpStatusCode.OK, mcpBody.ToJsonString());
+        mcpBody.Structured()["buyer"]!["email"].Str().Should().Be("nino@example.ge");
+
         // A token is honoured only from the agent it was issued to, and a bad one is refused with a challenge.
         using var otherAgent = factory.CreateAgentClient(AgentProfiles.OtherOrders);
         otherAgent.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", access);
@@ -106,6 +112,11 @@ public sealed partial class IdentityLinkingTests(LinkingApiFactory factory)
         stranger.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         strangerBody["messages"]![0]!["code"].Str().Should().Be("identity_required");
         stranger.Headers.WwwAuthenticate.ToString().Should().Contain("Bearer").And.Contain("resource_metadata");
+        var (mcpStranger, mcpStrangerBody) = await otherAgent.ToolAsync(factory.Agents.UrlOf(AgentProfiles.OtherOrders), "create_checkout",
+            new JsonObject { ["checkout"] = System.Text.Json.JsonSerializer.SerializeToNode(CheckoutTests.Body()) });
+        mcpStranger.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        mcpStrangerBody["error"]!["data"]!["code"].Str().Should().Be("identity_required");
+        mcpStranger.Headers.WwwAuthenticate.ToString().Should().Contain("Bearer");
 
         // The refresh token rotates.
         var (rotated, next) = await TokenAsync(clientId, secret, ("grant_type", "refresh_token"), ("refresh_token", refresh));

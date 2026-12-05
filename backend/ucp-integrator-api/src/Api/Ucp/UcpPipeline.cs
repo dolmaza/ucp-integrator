@@ -13,7 +13,7 @@ using UcpIntegrator.BuildingBlocks.Results;
 namespace UcpIntegrator.Api.Ucp;
 
 /// <summary>
-/// What every UCP REST call goes through: Request-Id echo, negotiation from <c>UCP-Agent</c>, agent admission
+/// What every UCP call goes through, over REST or MCP: Request-Id echo, negotiation from <c>UCP-Agent</c>, agent admission
 /// (body digest, signature or API key, registry status, rate limit), the buyer's identity token if any (identity
 /// linking), the capability check, <c>Idempotency-Key</c>
 /// replay protection, body binding and the mapping of outcomes onto HTTP.
@@ -57,74 +57,90 @@ internal sealed class UcpPipeline(
         where TBody : class
         where TResponse : class
     {
-        var cancellationToken = context.RequestAborted;
         EchoRequestId(context);
 
         // Read even when the operation takes no body: its Content-Digest is checked against what was actually sent.
-        var body = await ReadBodyAsync(context.Request, cancellationToken);
+        var body = await ReadBodyAsync(context.Request, context.RequestAborted);
         if (body is null)
         {
             return UcpProtocolErrors.Of(StatusCodes.Status400BadRequest, UcpErrorCodes.RequestTooLarge, "The request body is too large.").ToResult(context);
         }
 
-        var negotiated = await negotiator.NegotiateAsync(context.Request.Headers[UcpHeaders.Agent], cancellationToken);
+        var call = new UcpCall(
+            HttpMessageViews.From(context.Request, body),
+            context.Request.Headers[UcpHeaders.Agent],
+            context.Request.Headers.Authorization,
+            route.Idempotent ? context.Request.Headers[UcpHeaders.IdempotencyKey].ToString() : string.Empty,
+            $"{context.Request.Method}\n{context.Request.Path}",
+            body,
+            $"{context.Request.Scheme}://{context.Request.Host}");
+        return (await ProcessAsync(call, route, hasBody, handler, location, context.RequestAborted)).ToResult(context);
+    }
+
+    /// <summary>
+    /// The transport-neutral core: one UCP operation from an already read request. REST writes the answer as it is;
+    /// MCP wraps it in a JSON-RPC response.
+    /// </summary>
+    public async Task<UcpHttpResponse> ProcessAsync<TBody, TResponse>(
+        UcpCall call, UcpRoute route, bool hasBody, Handler<TBody, TResponse> handler, Func<TResponse, string>? location,
+        CancellationToken cancellationToken)
+        where TBody : class
+        where TResponse : class
+    {
+        var negotiated = await negotiator.NegotiateAsync(call.AgentHeader, cancellationToken);
         if (negotiated.IsFailure)
         {
-            return UcpProtocolErrors.From(negotiated.Error).ToResult(context);
+            return UcpProtocolErrors.From(negotiated.Error);
         }
 
         var ucp = negotiated.Value;
-        var admission = await agents.AdmitAsync(HttpMessageViews.From(context.Request, body), new Uri(ucp.AgentProfileUrl), cancellationToken);
+        var admission = await agents.AdmitAsync(call.Message, new Uri(ucp.AgentProfileUrl), cancellationToken);
         if (!admission.Admitted)
         {
-            return (UcpProtocolErrors.From(admission.Error!) with { RetryAfter = admission.RetryAfter }).ToResult(context);
+            return UcpProtocolErrors.From(admission.Error!) with { RetryAfter = admission.RetryAfter };
         }
 
-        var bearer = await linkedIdentities.AuthenticateAsync(context.Request.Headers.Authorization, admission.Agent!.Value, cancellationToken);
+        var bearer = await linkedIdentities.AuthenticateAsync(call.Authorization, admission.Agent!.Value, cancellationToken);
         if (bearer.Rejected)
         {
-            return IdentityRequired(context, ucp, route);
+            return IdentityRequired(call.Origin, ucp, route);
         }
 
         ucp = ucp with { Buyer = bearer.Identity };
         if (!ucp.Has(route.Capability))
         {
             return UcpHttpResponse.Json(StatusCodes.Status200OK, ucp.Refusal(route.Capability, UcpMessage.Error(
-                UcpErrorCodes.CapabilitiesIncompatible, "No compatible capabilities in the intersection.", UcpSeverity.Unrecoverable), null))
-                .ToResult(context);
+                UcpErrorCodes.CapabilitiesIncompatible, "No compatible capabilities in the intersection.", UcpSeverity.Unrecoverable), null));
         }
 
-        var key = route.Idempotent ? context.Request.Headers[UcpHeaders.IdempotencyKey].ToString() : string.Empty;
+        var key = route.Idempotent ? call.IdempotencyKey : string.Empty;
         if (key.Length == 0)
         {
-            return (await ExecuteAsync(ucp, hasBody, body, handler, location, cancellationToken)).ToResult(context);
+            return await ExecuteAsync(ucp, hasBody, call.Payload, handler, location, cancellationToken);
         }
 
         if (key.Length > MaxIdempotencyKeyLength)
         {
-            return UcpProtocolErrors.Of(StatusCodes.Status400BadRequest, UcpErrorCodes.InvalidRequest, "The Idempotency-Key is too long.").ToResult(context);
+            return UcpProtocolErrors.Of(StatusCodes.Status400BadRequest, UcpErrorCodes.InvalidRequest, "The Idempotency-Key is too long.");
         }
 
         // The linked buyer is part of the scope: a key reused under another buyer's token must not replay the first buyer's checkout.
-        var scope = Hash(Encoding.UTF8.GetBytes(
-            $"{ucp.AgentProfileUrl}\n{ucp.Buyer?.Id ?? "guest"}\n{context.Request.Method}\n{context.Request.Path}\n{key}"));
-        var requestHash = Hash(body);
+        var scope = Hash(Encoding.UTF8.GetBytes($"{ucp.AgentProfileUrl}\n{ucp.Buyer?.Id ?? "guest"}\n{call.Operation}\n{key}"));
+        var requestHash = Hash(call.Payload.Span);
         var claim = await idempotency.ClaimAsync(scope, requestHash, Lease, cancellationToken);
         switch (claim.Outcome)
         {
             case IdempotencyClaimOutcome.Replay:
                 var stored = claim.Replay!;
-                return new UcpHttpResponse(stored.StatusCode, stored.Body, stored.Location).ToResult(context);
+                return new UcpHttpResponse(stored.StatusCode, stored.Body, stored.Location);
             case IdempotencyClaimOutcome.PayloadMismatch:
                 return UcpProtocolErrors.Of(
-                    StatusCodes.Status409Conflict, UcpErrorCodes.IdempotencyConflict, "This Idempotency-Key was used with a different request body.")
-                    .ToResult(context);
+                    StatusCodes.Status409Conflict, UcpErrorCodes.IdempotencyConflict, "This Idempotency-Key was used with a different request body.");
             case IdempotencyClaimOutcome.InProgress:
                 return UcpProtocolErrors.Of(
-                    StatusCodes.Status409Conflict, UcpErrorCodes.RequestInProgress, "A request with this Idempotency-Key is still being processed.")
-                    .ToResult(context);
+                    StatusCodes.Status409Conflict, UcpErrorCodes.RequestInProgress, "A request with this Idempotency-Key is still being processed.");
             case IdempotencyClaimOutcome.StoreUnavailable:
-                return UcpProtocolErrors.From(UcpErrors.ServiceUnavailable).ToResult(context);
+                return UcpProtocolErrors.From(UcpErrors.ServiceUnavailable);
         }
 
         var token = claim.Token!;
@@ -134,7 +150,7 @@ internal sealed class UcpPipeline(
             var renewing = KeepLeaseAsync(scope, token, renewal.Token);
             try
             {
-                response = await ExecuteAsync(ucp, hasBody, body, handler, location, cancellationToken);
+                response = await ExecuteAsync(ucp, hasBody, call.Payload, handler, location, cancellationToken);
             }
             catch
             {
@@ -157,23 +173,23 @@ internal sealed class UcpPipeline(
                 options.Value.IdempotencyRetention, CancellationToken.None);
         }
 
-        return response.ToResult(context);
+        return response;
     }
 
     /// <summary>
     /// A bearer token that is not good: 401 with a Bearer challenge naming this authorization server (identity linking,
     /// Error Handling), so the agent refreshes it or links the buyer again.
     /// </summary>
-    private IResult IdentityRequired(HttpContext context, UcpSession ucp, UcpRoute route)
+    private UcpHttpResponse IdentityRequired(string origin, UcpSession ucp, UcpRoute route)
     {
-        var realm = issuer.For($"{context.Request.Scheme}://{context.Request.Host}");
+        var realm = issuer.For(origin);
         var body = ucp.Refusal(route.Capability, UcpMessage.Error(
             UcpErrorCodes.IdentityRequired, "The identity token is invalid, expired or revoked. Refresh it or link the buyer's account again.",
             UcpSeverity.RequiresBuyerReview), null);
-        return (UcpHttpResponse.Json(StatusCodes.Status401Unauthorized, body) with
+        return UcpHttpResponse.Json(StatusCodes.Status401Unauthorized, body) with
         {
             Challenge = $"Bearer realm=\"{realm}\", error=\"invalid_token\", resource_metadata=\"{realm}/.well-known/oauth-protected-resource\"",
-        }).ToResult(context);
+        };
     }
 
     /// <summary>Renews the claim while the request runs, so a slow request keeps its key from a retry.</summary>
@@ -198,7 +214,7 @@ internal sealed class UcpPipeline(
     }
 
     private static async Task<UcpHttpResponse> ExecuteAsync<TBody, TResponse>(
-        UcpSession ucp, bool hasBody, byte[] body, Handler<TBody, TResponse> handler, Func<TResponse, string>? location,
+        UcpSession ucp, bool hasBody, ReadOnlyMemory<byte> body, Handler<TBody, TResponse> handler, Func<TResponse, string>? location,
         CancellationToken cancellationToken)
         where TBody : class
         where TResponse : class
@@ -208,7 +224,7 @@ internal sealed class UcpPipeline(
         {
             try
             {
-                request = JsonSerializer.Deserialize<TBody>(body, UcpJson.Options);
+                request = JsonSerializer.Deserialize<TBody>(body.Span, UcpJson.Options);
             }
             catch (JsonException exception)
             {
@@ -238,13 +254,13 @@ internal sealed class UcpPipeline(
             : UcpHttpResponse.Json(StatusCodes.Status200OK, outcome.Resource!);
     }
 
-    private static void EchoRequestId(HttpContext context)
+    internal static void EchoRequestId(HttpContext context)
     {
         var requestId = context.Request.Headers[UcpHeaders.RequestId].ToString();
         context.Response.Headers[UcpHeaders.RequestId] = requestId.Length is > 0 and <= 200 ? requestId : Guid.CreateVersion7().ToString();
     }
 
-    private static async Task<byte[]?> ReadBodyAsync(HttpRequest request, CancellationToken cancellationToken)
+    internal static async Task<byte[]?> ReadBodyAsync(HttpRequest request, CancellationToken cancellationToken)
     {
         if (request.ContentLength > MaxBodyBytes)
         {
@@ -267,7 +283,7 @@ internal sealed class UcpPipeline(
         return buffer.ToArray();
     }
 
-    private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
+    private static string Hash(ReadOnlySpan<byte> bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 
     private static string Describe(JsonException exception) =>
         exception.Path is { Length: > 1 } path ? $"The request body is invalid at {path}." : "The request body is not valid JSON for this operation.";

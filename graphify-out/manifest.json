@@ -30,9 +30,9 @@
     "semantic_hash": "603af8080a0f6061e2d583a6a5666068"
   },
   "backend/ucp-integrator-api/src/Api/Extensions/PresentationExtensions.cs": {
-    "mtime": 1796494005.8648503,
-    "seen": 1796497753.160878,
-    "ast_hash": "991d0eb5f670ce656afae33f1953203c",
+    "mtime": 1796500593.962368,
+    "seen": 1796501266.5595415,
+    "ast_hash": "50c72e0ed48dd9607c7599a7825aff48",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Middleware/GlobalExceptionHandler.cs": {
@@ -54,27 +54,27 @@
     "semantic_hash": "c884df1d618898aef46860a268ff7368"
   },
   "backend/ucp-integrator-api/src/Api/UcpIntegrator.Api.csproj": {
-    "mtime": 1796495477.1409976,
-    "seen": 1796497753.1632373,
-    "ast_hash": "c924c6669f26196ae3d8470bd8fbe578",
+    "mtime": 1796500137.6248543,
+    "seen": 1796501266.5605438,
+    "ast_hash": "b0708442d271567b25abbfe8a0a36a83",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/appsettings.Development.json": {
-    "mtime": 1796496363.79004,
-    "seen": 1796497753.1654441,
+    "mtime": 1796500137.6272092,
+    "seen": 1796501266.561543,
     "ast_hash": "7914efed77ee31eeaaf0165334a3a1a9",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/appsettings.json": {
-    "mtime": 1796496363.7890394,
-    "seen": 1796497753.1654441,
+    "mtime": 1796500137.628208,
+    "seen": 1796501266.561543,
     "ast_hash": "61adf058d3a3a0a4a999ae42c7b1c041",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/DependencyInjection.cs": {
-    "mtime": 1796495000.5523777,
-    "seen": 1796497753.2368727,
-    "ast_hash": "b4fa254929742f89103eb28985c72c20",
+    "mtime": 1796500137.6410747,
+    "seen": 1796501266.607303,
+    "ast_hash": "c5fdc84ad6853a236790ca45ff9f95c5",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/UcpIntegrator.Application.csproj": {
@@ -138,9 +138,9 @@
     "semantic_hash": "7befde062ef6bc611d29d9cbda8df0f0"
   },
   "backend/ucp-integrator-api/src/Infrastructure/DependencyInjection.cs": {
-    "mtime": 1796495134.579829,
-    "seen": 1796497753.29647,
-    "ast_hash": "25acbd42d86c4dcb12febc0f609e624f",
+    "mtime": 1796500137.695819,
+    "seen": 1796501266.6617882,
+    "ast_hash": "46295c93001a99b549c9dd7facb26ca0",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/UcpIntegrator.Infrastructure.csproj": {
@@ -252,8 +252,8 @@
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/app/router.tsx": {
-    "mtime": 1796496762.37772,
-    "seen": 1796497753.38119,
+    "mtime": 1796500137.7293525,
+    "seen": 1796501266.722613,
     "ast_hash": "fe56fc4a7a73ef64014826d436f716d8",
     "semantic_hash": ""
   },
@@ -306,14 +306,14 @@
     "semantic_hash": "2185e40ab1411a84df37785290f1faef"
   },
   "frontend/ucp-integrator-ui/src/shared/i18n/locales/en.json": {
-    "mtime": 1796496755.6247814,
-    "seen": 1796497753.4172173,
+    "mtime": 1796500137.7466352,
+    "seen": 1796501266.7547464,
     "ast_hash": "101d12ab0147e178a597b0012a1881b2",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/shared/i18n/locales/ka.json": {
-    "mtime": 1796496755.6277826,
-    "seen": 1796497753.4172173,
+    "mtime": 1796500137.7471704,
+    "seen": 1796501266.7547464,
     "ast_hash": "2020bf33260293d8896632219e2f71a3",
     "semantic_hash": ""
   },
@@ -408,9 +408,9 @@
     "semantic_hash": "ac9d4a0ccf54e2754187eefbdd2bd172"
   },
   "docs/PLAN.md": {
-    "mtime": 1796497679.5178022,
-    "seen": 1796497753.435835,
-    "ast_hash": "c1a0e5f40e2b96d9d3595cbff20cf4cd",
+    "mtime": 1796501200.8406773,
+    "seen": 1796501266.776291,
+    "ast_hash": "56fb7f21f103754ececc96a1875109d4",
     "semantic_hash": ""
   },
   "docs/adr/0001-hybrid-connector-model.md": {
@@ -558,20 +558,20 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Authorization/AuthRateLimitOptions.cs": {
-    "mtime": 1796495707.44653,
-    "seen": 1796497753.1504383,
+    "mtime": 1796500137.600358,
+    "seen": 1796501266.5530255,
     "ast_hash": "c764a524ba83f331619cf117149899b9",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Authorization/AuthorizationPolicies.cs": {
-    "mtime": 1796495675.8435173,
-    "seen": 1796497753.1504383,
+    "mtime": 1796500137.60137,
+    "seen": 1796501266.5530255,
     "ast_hash": "f398e0be72a1f0b395202101e974b10c",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Authorization/RateLimitPolicies.cs": {
-    "mtime": 1796495675.8435173,
-    "seen": 1796497753.1504383,
+    "mtime": 1796500137.6023684,
+    "seen": 1796501266.5530255,
     "ast_hash": "18a36a1478ad95d49ac3e78751f36c36",
     "semantic_hash": ""
   },
@@ -612,8 +612,8 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Extensions/SecurityExtensions.cs": {
-    "mtime": 1796495675.844515,
-    "seen": 1796497753.160878,
+    "mtime": 1796500137.607551,
+    "seen": 1796501266.5595415,
     "ast_hash": "4ed723e57d823d2a7df51d1d336d3477",
     "semantic_hash": ""
   },
@@ -918,15 +918,15 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Persistence/Migrations/UcpIntegratorDbContextModelSnapshot.cs": {
-    "mtime": 1796495191.0029836,
-    "seen": 1796497753.312834,
-    "ast_hash": "6325bde39bd66a69f6adfffec21a5767",
+    "mtime": 1796500137.7077236,
+    "seen": 1796501266.674879,
+    "ast_hash": "21a9240d5bf3ba52b78230781d602246",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Persistence/UcpIntegratorDbContext.cs": {
-    "mtime": 1796495083.4120781,
-    "seen": 1796497753.312834,
-    "ast_hash": "19756bcb130c53ae9fac8a3f21ca6301",
+    "mtime": 1796500137.7077236,
+    "seen": 1796501266.674879,
+    "ast_hash": "e0ec68fa4f5d9640a647a1c495de7e5d",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Auth/ForcedPasswordChangeTests.cs": {
@@ -996,8 +996,8 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Behaviors/ValidatingCommandHandlerTests.cs": {
-    "mtime": 1796495830.6644843,
-    "seen": 1796497753.339469,
+    "mtime": 1796500137.7174706,
+    "seen": 1796501266.6949952,
     "ast_hash": "12df7bbf9b35bd147a2c96abc140b35d",
     "semantic_hash": ""
   },
@@ -1008,8 +1008,8 @@
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/e2e/console.spec.ts": {
-    "mtime": 1796498732.378535,
-    "seen": 1796499357.4775078,
+    "mtime": 1796500137.728352,
+    "seen": 1796501266.7195954,
     "ast_hash": "50f78ff12587e162b5fa0d60238902e0",
     "semantic_hash": ""
   },
@@ -1056,8 +1056,8 @@
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/app/shell/navigation.ts": {
-    "mtime": 1796496924.740152,
-    "seen": 1796497753.384201,
+    "mtime": 1796500137.7313523,
+    "seen": 1796501266.7236114,
     "ast_hash": "f4820fe1277a9c246c20b411158c6ab0",
     "semantic_hash": ""
   },
@@ -1242,8 +1242,8 @@
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/shared/api/generated/contract.zod.ts": {
-    "mtime": 1796496481.932078,
-    "seen": 1796497753.4152133,
+    "mtime": 1796500137.7439919,
+    "seen": 1796501266.7527406,
     "ast_hash": "e8e07501e87bfd3517a998e51c99c09d",
     "semantic_hash": ""
   },
@@ -4260,9 +4260,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Ucp/UcpEndpoints.cs": {
-    "mtime": 1796494005.8603418,
-    "seen": 1796497753.158873,
-    "ast_hash": "a36785754cc38023d43fc78b58ec2a05",
+    "mtime": 1796500478.576338,
+    "seen": 1796501266.5585337,
+    "ast_hash": "95e415de09115c90f0e746ae392256c1",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Ucp/WellKnownEndpoints.cs": {
@@ -4278,15 +4278,15 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Ucp/UcpHttpResponse.cs": {
-    "mtime": 1796495228.4173572,
-    "seen": 1796497753.1644447,
-    "ast_hash": "625508aa26b8106c4eaed56537ceab74",
+    "mtime": 1796501217.5061724,
+    "seen": 1796501266.5605438,
+    "ast_hash": "172590fcb2594014c687a03700e0b8cf",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Ucp/UcpPipeline.cs": {
-    "mtime": 1796498800.9617267,
-    "seen": 1796499357.1794198,
-    "ast_hash": "9f2d86433dd9722c74a815d8374684e6",
+    "mtime": 1796500391.3766737,
+    "seen": 1796501266.5605438,
+    "ast_hash": "6cfbb9f28c4fe364403e60241f9e55b8",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Ucp/UcpProtocolErrors.cs": {
@@ -4464,8 +4464,8 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Checkout/CheckoutAssembler.cs": {
-    "mtime": 1796498894.1096685,
-    "seen": 1796499357.2211852,
+    "mtime": 1796500137.6359656,
+    "seen": 1796501266.5937786,
     "ast_hash": "02a1658ff7bed2a65802502b977620a8",
     "semantic_hash": ""
   },
@@ -4482,9 +4482,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Checkout/CheckoutState.cs": {
-    "mtime": 1796494873.1535223,
-    "seen": 1796497753.2228832,
-    "ast_hash": "6267d5e8b41c2edfcf94ff6bfbbd74b3",
+    "mtime": 1796500137.637483,
+    "seen": 1796501266.5947785,
+    "ast_hash": "9fe55e9f4d5869c09d5c9a3119752228",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Checkout/CheckoutStatusNames.cs": {
@@ -4494,8 +4494,8 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Checkout/CheckoutWorkflow.cs": {
-    "mtime": 1796498908.738821,
-    "seen": 1796499357.22219,
+    "mtime": 1796500137.6400666,
+    "seen": 1796501266.5957785,
     "ast_hash": "5cac4af306035d424504f4b104a5a7e8",
     "semantic_hash": ""
   },
@@ -5028,21 +5028,21 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/Negotiation/UcpSession.cs": {
-    "mtime": 1796494817.329487,
-    "seen": 1796497753.2645836,
-    "ast_hash": "b58333fb73d334ea286c22aef1cfc6ce",
+    "mtime": 1796500137.6791859,
+    "seen": 1796501266.6323106,
+    "ast_hash": "639996522bedcf10cf4832e63649f2b8",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/Profile/BusinessCapabilities.cs": {
-    "mtime": 1796495209.8655622,
-    "seen": 1796497753.2645836,
-    "ast_hash": "f217ded9a4f2ba1d4cdcff0549930d86",
+    "mtime": 1796500137.6806917,
+    "seen": 1796501266.6323106,
+    "ast_hash": "0772ca1e2a778ce441a883c4d401add7",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/Profile/BusinessProfileBuilder.cs": {
-    "mtime": 1796495209.8665617,
-    "seen": 1796497753.2645836,
-    "ast_hash": "a96476953c947a8d10627f8edade442b",
+    "mtime": 1796500467.6846046,
+    "seen": 1796501266.6323106,
+    "ast_hash": "a17e69d9fd6e27b03913420080efe1b4",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/Profile/GetBusinessProfileQuery.cs": {
@@ -5052,9 +5052,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/Profile/GetBusinessProfileQueryHandler.cs": {
-    "mtime": 1796495209.8665617,
-    "seen": 1796497753.2655833,
-    "ast_hash": "ba8d3dd883b24973cfdc82ee753b89d8",
+    "mtime": 1796500137.682252,
+    "seen": 1796501266.6323106,
+    "ast_hash": "3ba32f1665167548ec92081fa49914da",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/Shopping/CartEditor.cs": {
@@ -5112,9 +5112,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/UcpProtocol.cs": {
-    "mtime": 1796495209.8655622,
-    "seen": 1796497753.2728627,
-    "ast_hash": "a943f327467f982ce0285d83751d7921",
+    "mtime": 1796500137.6832592,
+    "seen": 1796501266.6368244,
+    "ast_hash": "61ed833fe745169ba2178464be33d8e3",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Carts/CartErrors.cs": {
@@ -5394,9 +5394,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/DiscoveryTests.cs": {
-    "mtime": 1796494006.0518272,
-    "seen": 1796497753.332649,
-    "ast_hash": "0ef55885d4e6b05a299fde47fb677d17",
+    "mtime": 1796500681.6709788,
+    "seen": 1796501266.687992,
+    "ast_hash": "4dc6fecdc3e7192810839dfce51d3445",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/SettingsTests.cs": {
@@ -5640,9 +5640,9 @@
     "semantic_hash": ""
   },
   "docs/research/ucp.md": {
-    "mtime": 1796499258.031523,
-    "seen": 1796499357.5673406,
-    "ast_hash": "b930fa1d8cc2f08f5e7e27ed49fd4104",
+    "mtime": 1796501200.8396628,
+    "seen": 1796501266.7816966,
+    "ast_hash": "9ead92fa8b5fe9a7b6defb37c0d07fc4",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/.impeccable/surfaces/src-features-store.md": {
@@ -6288,9 +6288,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Security/Pii/PiiProtector.cs": {
-    "mtime": 1796495083.4029987,
-    "seen": 1796497753.3173428,
-    "ast_hash": "940cb24e0cf987176926b904b212633a",
+    "mtime": 1796500137.7091887,
+    "seen": 1796501266.6763897,
+    "ast_hash": "b9b82d511430da7e7dbd2cb3276a8acc",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Security/Pii/RetentionOptions.cs": {
@@ -6300,9 +6300,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Security/Pii/RetentionPurgeService.cs": {
-    "mtime": 1796495134.581192,
-    "seen": 1796497753.3173428,
-    "ast_hash": "3c31ed9e3d4178995aafa412bd2dda85",
+    "mtime": 1796500137.7106447,
+    "seen": 1796501266.6773999,
+    "ast_hash": "0e4527a71a340e325dfa3805cdc8bc91",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Security/SecurityPolicyRepository.cs": {
@@ -6360,9 +6360,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/AgentSecurityTests.cs": {
-    "mtime": 1796472379.6856887,
-    "seen": 1796476195.0042808,
-    "ast_hash": "7edc7611dfe43d4d1decaa185e43469f",
+    "mtime": 1796501082.7363787,
+    "seen": 1796501266.6869824,
+    "ast_hash": "dad1a9beeb68a197caf3d2f5e75d98a7",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/AgentSigner.cs": {
@@ -6672,8 +6672,8 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Abstractions/Identity/ILinkedIdentityResolver.cs": {
-    "mtime": 1796494817.266752,
-    "seen": 1796497753.18708,
+    "mtime": 1796500137.6292071,
+    "seen": 1796501266.5742426,
     "ast_hash": "018d20f2379a0fe160d1d101bc91cb89",
     "semantic_hash": ""
   },
@@ -7878,627 +7878,681 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Identity/Contracts/IdentityLinkingRequests.cs": {
-    "mtime": 1796495707.447543,
-    "seen": 1796497753.1548748,
+    "mtime": 1796500137.6043708,
+    "seen": 1796501266.5570261,
     "ast_hash": "abd18b796f0192f6f91811b25793eca2",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Identity/IdentityLinkingEndpoints.cs": {
-    "mtime": 1796495707.4520156,
-    "seen": 1796497753.1548748,
+    "mtime": 1796500137.6053703,
+    "seen": 1796501266.5570261,
     "ast_hash": "cd5fa265da8dc196f53982cc775bb9c3",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Identity/OAuthEndpoints.cs": {
-    "mtime": 1796495723.071925,
-    "seen": 1796497753.1548748,
+    "mtime": 1796500137.6063695,
+    "seen": 1796501266.5570261,
     "ast_hash": "fd7eddf710030e1f47a245abc82213ac",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Identity/SignInEndpoints.cs": {
-    "mtime": 1796495723.0729246,
-    "seen": 1796497753.1548748,
+    "mtime": 1796500137.6063695,
+    "seen": 1796501266.5570261,
     "ast_hash": "4a166e1386e3ae2557637d8c0f82b79f",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Linking/Assets/signin.js": {
-    "mtime": 1796495477.0761058,
-    "seen": 1796497753.160878,
+    "mtime": 1796500137.6138356,
+    "seen": 1796501266.5595415,
     "ast_hash": "1413d684384906c763d2bc2e220188d2",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Linking/SignInPage.cs": {
-    "mtime": 1796497487.6391392,
-    "seen": 1796497753.160878,
+    "mtime": 1796500137.6163137,
+    "seen": 1796501266.5595415,
     "ast_hash": "7e19c98074426936547d4d59cc0d248d",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Linking/SignInTexts.cs": {
-    "mtime": 1796495538.924329,
-    "seen": 1796497753.160878,
+    "mtime": 1796500137.6168232,
+    "seen": 1796501266.5595415,
     "ast_hash": "464625f8dc060bb962d57213f83ce397",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Abstractions/Linking/IIdentityLinkReadService.cs": {
-    "mtime": 1796494560.53201,
-    "seen": 1796497753.1880796,
+    "mtime": 1796500137.630207,
+    "seen": 1796501266.5752478,
     "ast_hash": "a5858800e560c913f15375b0ddf9b004",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Abstractions/Linking/ILinkingProtector.cs": {
-    "mtime": 1796494603.441022,
-    "seen": 1796497753.1880796,
+    "mtime": 1796500137.6317143,
+    "seen": 1796501266.5752478,
     "ast_hash": "5e8cd93c4332f44b41069ed626bc0904",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Abstractions/Linking/IOAuthTokenStore.cs": {
-    "mtime": 1796494560.4834304,
-    "seen": 1796497753.1880796,
+    "mtime": 1796500137.6327238,
+    "seen": 1796501266.5752478,
     "ast_hash": "2c415f1e97f6b0a9c478dce1ebfe5e46",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Abstractions/Linking/IPhoneThrottle.cs": {
-    "mtime": 1796494560.5084693,
-    "seen": 1796497753.1880796,
+    "mtime": 1796500137.6339452,
+    "seen": 1796501266.5752478,
     "ast_hash": "f755e5e91b376ab9282330ddaff21856",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Abstractions/Sms/ISmsSender.cs": {
-    "mtime": 1796494560.4317214,
-    "seen": 1796497753.1966789,
+    "mtime": 1796500137.6349552,
+    "seen": 1796501266.5782442,
     "ast_hash": "5d739b1883b3d47eb2683e353412ea96",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/RegisterOAuthClient/RegisterOAuthClientCommand.cs": {
-    "mtime": 1796495000.476861,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6433887,
+    "seen": 1796501266.607303,
     "ast_hash": "8236ac0a3aa6af548f574bf56913d2ad",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/RegisterOAuthClient/RegisterOAuthClientCommandHandler.cs": {
-    "mtime": 1796495000.4773948,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6444273,
+    "seen": 1796501266.607303,
     "ast_hash": "78de82f6b43a8bc62bfd7db984908f4f",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/RegisterOAuthClient/RegisterOAuthClientCommandValidator.cs": {
-    "mtime": 1796495000.478457,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6454427,
+    "seen": 1796501266.607303,
     "ast_hash": "5f23d6cd616087739471a98fc7e8bef8",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/RevokeIdentityLink/RevokeIdentityLinkCommand.cs": {
-    "mtime": 1796495000.4848795,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6464398,
+    "seen": 1796501266.607303,
     "ast_hash": "6cefe441e13b12dec42a00ffd50e8af2",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/RevokeIdentityLink/RevokeIdentityLinkCommandHandler.cs": {
-    "mtime": 1796495000.4863327,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.647441,
+    "seen": 1796501266.607303,
     "ast_hash": "6ea6c64ed8bfd9e8d872533cd1533630",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/RotateOAuthClientSecret/RotateOAuthClientSecretCommand.cs": {
-    "mtime": 1796495000.4827058,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6489162,
+    "seen": 1796501266.607303,
     "ast_hash": "f92b79c0cd5d9879ea929c7b4e406591",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/RotateOAuthClientSecret/RotateOAuthClientSecretCommandHandler.cs": {
-    "mtime": 1796495000.4837818,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6494343,
+    "seen": 1796501266.607303,
     "ast_hash": "9b4271fa6c62ae8cf96cfc97f19e4520",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/SendTestSms/SendTestSmsCommand.cs": {
-    "mtime": 1796495000.4677637,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6504488,
+    "seen": 1796501266.607303,
     "ast_hash": "aa62414e4f57c818e6022c8bcb7d9750",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/SendTestSms/SendTestSmsCommandHandler.cs": {
-    "mtime": 1796495000.4687724,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.65165,
+    "seen": 1796501266.607303,
     "ast_hash": "9eec8a820329814e2a4d7f446d8185f6",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/SendTestSms/SendTestSmsCommandValidator.cs": {
-    "mtime": 1796495000.4702768,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6526635,
+    "seen": 1796501266.607303,
     "ast_hash": "f5f7867a2f1c95b7365599cd4d92b619",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/UpdateIdentityLinkingSettings/UpdateIdentityLinkingSettingsCommand.cs": {
-    "mtime": 1796495000.463207,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.65394,
+    "seen": 1796501266.607303,
     "ast_hash": "cf897e70f8613f2bccfa3d801a22acbf",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/UpdateIdentityLinkingSettings/UpdateIdentityLinkingSettingsCommandHandler.cs": {
-    "mtime": 1796495000.4657228,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.65394,
+    "seen": 1796501266.607303,
     "ast_hash": "96dd21b18990a662ef70a3b895159b71",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/UpdateIdentityLinkingSettings/UpdateIdentityLinkingSettingsCommandValidator.cs": {
-    "mtime": 1796495000.4657228,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6549938,
+    "seen": 1796501266.607303,
     "ast_hash": "aca3c8dbb8e29fa74984cd42105f44ef",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/UpdateOAuthClient/UpdateOAuthClientCommand.cs": {
-    "mtime": 1796495000.48007,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.655999,
+    "seen": 1796501266.607303,
     "ast_hash": "fff26b8fd62465c44b6d03295196f781",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/UpdateOAuthClient/UpdateOAuthClientCommandHandler.cs": {
-    "mtime": 1796495000.4806077,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6569972,
+    "seen": 1796501266.607303,
     "ast_hash": "ac8c4d6da6211c73e3d7bf2ad1b407f4",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Commands/UpdateOAuthClient/UpdateOAuthClientCommandValidator.cs": {
-    "mtime": 1796495000.4821734,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6580696,
+    "seen": 1796501266.607303,
     "ast_hash": "9cab9991a95556d33c712cecc94edaa1",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Dtos/IdentityLinkingDtos.cs": {
-    "mtime": 1796495000.4545026,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6590886,
+    "seen": 1796501266.607303,
     "ast_hash": "370c674d731d16d190ed631da41bd7d8",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/HostedSignIn.cs": {
-    "mtime": 1796498849.4736185,
-    "seen": 1796499357.239342,
+    "mtime": 1796500137.6600847,
+    "seen": 1796501266.607303,
     "ast_hash": "d53efc2b2f11f53fbe25e8b180f63774",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/IdentityLinkingReadiness.cs": {
-    "mtime": 1796495000.452502,
-    "seen": 1796497753.2368727,
-    "ast_hash": "a59003470d9e265ba233e8d9ea9f7134",
+    "mtime": 1796500137.6600847,
+    "seen": 1796501266.607303,
+    "ast_hash": "490dce556d1ae95045268b821c418f04",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/IdentityLinkingSettingsProvider.cs": {
-    "mtime": 1796494603.561239,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.661096,
+    "seen": 1796501266.607303,
     "ast_hash": "93aa9ccda7f5dfd38bc360138f4e1d9f",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/IdentityLinkingSettingsView.cs": {
-    "mtime": 1796495000.456136,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.662099,
+    "seen": 1796501266.607303,
     "ast_hash": "87548d892bd26eebfb2b47fb0d77ac13",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/LinkedIdentityAuthenticator.cs": {
-    "mtime": 1796494902.9654374,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.663097,
+    "seen": 1796501266.607303,
     "ast_hash": "fdb944401c9a562105a7c016c8ac99bc",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/LinkedProfiles.cs": {
-    "mtime": 1796494603.523071,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.663097,
+    "seen": 1796501266.607303,
     "ast_hash": "db5dd71570c66821c930564ee607125a",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/LinkingCrypto.cs": {
-    "mtime": 1796494603.4915314,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6640956,
+    "seen": 1796501266.607303,
     "ast_hash": "adef2924e00d8d91d6a71cbaf5adb627",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/OAuthClientLookup.cs": {
-    "mtime": 1796495000.4795167,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6650953,
+    "seen": 1796501266.607303,
     "ast_hash": "3fbb0a719f8516fac5078e4fda8abf4e",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/OAuthIssuer.cs": {
-    "mtime": 1796494603.6587787,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6650953,
+    "seen": 1796501266.607303,
     "ast_hash": "1796fd9ef3d896f53d6705a7c923684a",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/OAuthModels.cs": {
-    "mtime": 1796494797.884488,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6663363,
+    "seen": 1796501266.607303,
     "ast_hash": "fc375e9edbff4678400c9cbc324547b2",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/OAuthTokenService.cs": {
-    "mtime": 1796494817.2308521,
-    "seen": 1796497753.2368727,
-    "ast_hash": "09d896ef3b57203a1a3e027381e7421a",
+    "mtime": 1796500137.6676638,
+    "seen": 1796501266.607303,
+    "ast_hash": "195a39aaf37937c97695619d98b241b3",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/PhoneNumbers.cs": {
-    "mtime": 1796494603.468822,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.668678,
+    "seen": 1796501266.607303,
     "ast_hash": "2bfd76aa143864995f9e85de3524748b",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Queries/GetIdentityLinkingSettings/GetIdentityLinkingSettingsQuery.cs": {
-    "mtime": 1796495000.4586508,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6696737,
+    "seen": 1796501266.607303,
     "ast_hash": "e57c7d88fc0aa2177b61d1236ca45fa6",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Queries/GetIdentityLinkingSettings/GetIdentityLinkingSettingsQueryHandler.cs": {
-    "mtime": 1796495000.46117,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.670675,
+    "seen": 1796501266.607303,
     "ast_hash": "b3982e6a908a9421a0bf6779730d7008",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Queries/ListIdentityLinks/ListIdentityLinksQuery.cs": {
-    "mtime": 1796495000.4745421,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.671673,
+    "seen": 1796501266.607303,
     "ast_hash": "e71587d45a0e651b222b3b763fc90752",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Queries/ListIdentityLinks/ListIdentityLinksQueryHandler.cs": {
-    "mtime": 1796495000.4756012,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6726744,
+    "seen": 1796501266.607303,
     "ast_hash": "dab4258b01913a215dede19a0514e8e1",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Queries/ListOAuthClients/ListOAuthClientsQuery.cs": {
-    "mtime": 1796495000.4707935,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.673674,
+    "seen": 1796501266.607303,
     "ast_hash": "ae1c92a8a457f9e0b11d874152edb656",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/Queries/ListOAuthClients/ListOAuthClientsQueryHandler.cs": {
-    "mtime": 1796495000.4728527,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.674673,
+    "seen": 1796501266.607303,
     "ast_hash": "98edd1e763dea1c259e9a640d3dd844e",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/SessionLinkedIdentity.cs": {
-    "mtime": 1796494797.9421256,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.674673,
+    "seen": 1796501266.607303,
     "ast_hash": "a9a6882bb9353c3e9962f1958da79d69",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/SignInLocales.cs": {
-    "mtime": 1796494693.2940202,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6761787,
+    "seen": 1796501266.607303,
     "ast_hash": "2f0149fbaa7389da933e12ae6921bb95",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/SignInModels.cs": {
-    "mtime": 1796495606.6314416,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6771858,
+    "seen": 1796501266.607303,
     "ast_hash": "4e48cd81554296cb2e7379e2ea2024fb",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/SmsSavedCardNotifier.cs": {
-    "mtime": 1796494817.231849,
-    "seen": 1796497753.2368727,
-    "ast_hash": "8f1c3ccf0cc36ce7b9e180c8b9b6484a",
+    "mtime": 1796500137.6771858,
+    "seen": 1796501266.607303,
+    "ast_hash": "68dc1359d1466e126cbc572dafe014a5",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Linking/SmsTexts.cs": {
-    "mtime": 1796494693.255831,
-    "seen": 1796497753.2368727,
+    "mtime": 1796500137.6781864,
+    "seen": 1796501266.607303,
     "ast_hash": "05baa3b9c3acb3047a9fb908ed584e27",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/AuthorizationRequest.cs": {
-    "mtime": 1796498822.4337935,
-    "seen": 1796499357.3135834,
+    "mtime": 1796500137.6838276,
+    "seen": 1796501266.6483555,
     "ast_hash": "b9e9444815058caa2d5b501e2946378d",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/AuthorizationRequestId.cs": {
-    "mtime": 1796494500.5387447,
-    "seen": 1796497753.2855132,
+    "mtime": 1796500137.6848357,
+    "seen": 1796501266.6483555,
     "ast_hash": "47bcfa9be7838785a2b3b7e3f5f36fde",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/AuthorizationRequestStatus.cs": {
-    "mtime": 1796494500.5655916,
-    "seen": 1796497753.2855132,
+    "mtime": 1796500137.685835,
+    "seen": 1796501266.6483555,
     "ast_hash": "d65fade525da41d94d2f99f9942f0bb3",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/IAuthorizationRequestRepository.cs": {
-    "mtime": 1796494500.653889,
-    "seen": 1796497753.2855132,
+    "mtime": 1796500137.6873426,
+    "seen": 1796501266.6483555,
     "ast_hash": "6ce2ce00163dc622cc91827092c03993",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/IIdentityLinkRepository.cs": {
-    "mtime": 1796494518.4199302,
-    "seen": 1796497753.2855132,
+    "mtime": 1796500137.6873426,
+    "seen": 1796501266.6483555,
     "ast_hash": "0b12b6f2b223f577f0b11daed1104b8e",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/IIdentityLinkingSettingsRepository.cs": {
-    "mtime": 1796494518.4486659,
-    "seen": 1796497753.2855132,
+    "mtime": 1796500137.688352,
+    "seen": 1796501266.6483555,
     "ast_hash": "312fd3fce4f24735cdb33c40195d3bde",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/IOAuthClientRepository.cs": {
-    "mtime": 1796494458.593477,
-    "seen": 1796497753.2855132,
+    "mtime": 1796500137.689351,
+    "seen": 1796501266.6483555,
     "ast_hash": "baff9bc6b2b99a2e69e6a7fc8f6af361",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/IdentityLink.cs": {
-    "mtime": 1796494887.5010135,
-    "seen": 1796497753.2855132,
+    "mtime": 1796500137.6903505,
+    "seen": 1796501266.6483555,
     "ast_hash": "a4cafbb1d01db09b12a0433d2ad460bc",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/IdentityLinkId.cs": {
-    "mtime": 1796494518.3565717,
-    "seen": 1796497753.2855132,
+    "mtime": 1796500137.6903505,
+    "seen": 1796501266.6483555,
     "ast_hash": "e512d9bbcb596ef83cff86e9adfabeb2",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/IdentityLinkingErrors.cs": {
-    "mtime": 1796494435.966287,
-    "seen": 1796497753.2855132,
+    "mtime": 1796500137.69135,
+    "seen": 1796501266.6483555,
     "ast_hash": "125266bda36311f6b5acec348761491e",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/IdentityLinkingSettings.cs": {
-    "mtime": 1796494435.9415667,
-    "seen": 1796497753.2855132,
+    "mtime": 1796500137.6923497,
+    "seen": 1796501266.6483555,
     "ast_hash": "3742a668a67a5218d78564ed2f743d44",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/LinkingFlowErrors.cs": {
-    "mtime": 1796494500.6262038,
-    "seen": 1796497753.2855132,
+    "mtime": 1796500137.6923497,
+    "seen": 1796501266.6483555,
     "ast_hash": "ec2c10751f8806668882bec2049e1d72",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/LinkingScopes.cs": {
-    "mtime": 1796494435.9174595,
-    "seen": 1796497753.2855132,
+    "mtime": 1796500137.6936605,
+    "seen": 1796501266.6483555,
     "ast_hash": "a15e4f0a8bf54859e2c95226f859ab62",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/OAuthClient.cs": {
-    "mtime": 1796494725.0081875,
-    "seen": 1796497753.2855132,
-    "ast_hash": "b5fcab685e80007d916910f3d39f3a40",
+    "mtime": 1796500137.6936605,
+    "seen": 1796501266.6483555,
+    "ast_hash": "ae9e05e79d5525a17c3aa9a6a1f05afa",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Linking/OAuthClientId.cs": {
-    "mtime": 1796494458.5373397,
-    "seen": 1796497753.2855132,
+    "mtime": 1796500137.6946745,
+    "seen": 1796501266.6483555,
     "ast_hash": "74f0bb60a803ad1859d1349386f29cd3",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Linking/IdentityLinkReadService.cs": {
-    "mtime": 1796496078.9539816,
-    "seen": 1796497753.298985,
+    "mtime": 1796500137.6968322,
+    "seen": 1796501266.6667888,
     "ast_hash": "3e232b4a930239367a5c2c61b195b024",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Linking/LinkingProtector.cs": {
-    "mtime": 1796495083.4039981,
-    "seen": 1796497753.298985,
+    "mtime": 1796500137.6978319,
+    "seen": 1796501266.6667888,
     "ast_hash": "68549960136a7b382f5463fa215549d8",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Linking/LinkingRepositories.cs": {
-    "mtime": 1796495083.4110844,
-    "seen": 1796497753.298985,
+    "mtime": 1796500137.6988425,
+    "seen": 1796501266.6667888,
     "ast_hash": "2e6e950a61261d828f6d0e54c0716647",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Linking/LinkingServiceCollectionExtensions.cs": {
-    "mtime": 1796495134.579829,
-    "seen": 1796497753.298985,
+    "mtime": 1796500137.699432,
+    "seen": 1796501266.6667888,
     "ast_hash": "bc1d2a1e5d569c43f1905a0f27782c80",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Linking/OAuthToken.cs": {
-    "mtime": 1796495178.883451,
-    "seen": 1796497753.298985,
-    "ast_hash": "329e67547072871866c05cee2e6ea47f",
+    "mtime": 1796500137.7004535,
+    "seen": 1796501266.6667888,
+    "ast_hash": "b9c6b00fca8bfd746100eb91ba5ddf45",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Linking/OAuthTokenStore.cs": {
-    "mtime": 1796495178.8844652,
-    "seen": 1796497753.298985,
-    "ast_hash": "0fb817fe543c065ad7d8c2e52cecaa40",
+    "mtime": 1796500137.7019174,
+    "seen": 1796501266.6667888,
+    "ast_hash": "ec1362421c10a24d61a5463de4871213",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Linking/PhoneEvent.cs": {
-    "mtime": 1796495083.4076493,
-    "seen": 1796497753.298985,
+    "mtime": 1796500137.7019174,
+    "seen": 1796501266.6667888,
     "ast_hash": "727da2c716bf3888045a3693ec1a00cc",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Linking/PhoneThrottle.cs": {
-    "mtime": 1796495083.4086556,
-    "seen": 1796497753.298985,
+    "mtime": 1796500137.7019174,
+    "seen": 1796501266.6667888,
     "ast_hash": "07d1cca96d03bfd6aed6c29ffc474404",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Persistence/Configurations/LinkingConfigurations.cs": {
-    "mtime": 1796495178.8844652,
-    "seen": 1796497753.3013139,
-    "ast_hash": "f365059cbf8e421203ad09ce51dc8d4a",
+    "mtime": 1796500137.7033672,
+    "seen": 1796501266.6703,
+    "ast_hash": "d8e0a0c8a25a86a482ffe0c7c78f9a26",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Persistence/Migrations/20261205182630_Phase7IdentityLinking.Designer.cs": {
-    "mtime": 1796495191.0009868,
-    "seen": 1796497753.312834,
-    "ast_hash": "a807e8148ceb666ba9346f7d43b8addc",
+    "mtime": 1796500137.7043767,
+    "seen": 1796501266.674879,
+    "ast_hash": "9eafa47bd7501fa16321a58739935315",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Persistence/Migrations/20261205182630_Phase7IdentityLinking.cs": {
-    "mtime": 1796495190.998984,
-    "seen": 1796497753.312834,
-    "ast_hash": "75a0ce75f79ca814687714977bfe77b4",
+    "mtime": 1796500137.7054567,
+    "seen": 1796501266.674879,
+    "ast_hash": "12680c5364154f36e5fe59bb8c332da2",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Sms/BrevoSmsSender.cs": {
-    "mtime": 1796495134.5766528,
-    "seen": 1796497753.3244507,
+    "mtime": 1796500137.7116587,
+    "seen": 1796501266.6794,
     "ast_hash": "945e26049494f8b0a86b3e08b59131a6",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Sms/LoggingSmsSender.cs": {
-    "mtime": 1796495134.5776567,
-    "seen": 1796497753.3244507,
+    "mtime": 1796500137.7126577,
+    "seen": 1796501266.6794,
     "ast_hash": "5213d5faa5ca61d438c1411bca149723",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Sms/SmsOptions.cs": {
-    "mtime": 1796495134.5756445,
-    "seen": 1796497753.3244507,
+    "mtime": 1796500137.7139301,
+    "seen": 1796501266.6794,
     "ast_hash": "80ccac11a1679ecd0ed38d1c32eb0b00",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Linking/IdentityLinkingTests.cs": {
-    "mtime": 1796498901.963837,
-    "seen": 1796499357.4209387,
-    "ast_hash": "e4ac026f84fdaef7685435b6694848b6",
+    "mtime": 1796500863.7480998,
+    "seen": 1796501266.6859813,
+    "ast_hash": "4eb4330f901e1a9a67783004abf384bb",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Linking/LinkingApiFactory.cs": {
-    "mtime": 1796496000.3646996,
-    "seen": 1796497753.3298721,
+    "mtime": 1796500137.7162912,
+    "seen": 1796501266.6859813,
     "ast_hash": "044935c56de01c578197fbd25dab8e2a",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Linking/LinkingCryptoTests.cs": {
-    "mtime": 1796496292.2311168,
-    "seen": 1796497753.3404648,
+    "mtime": 1796500137.7184856,
+    "seen": 1796501266.6969903,
     "ast_hash": "32c1e8f395321171573a0a1c7437181e",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Linking/PhoneNumbersTests.cs": {
-    "mtime": 1796496292.2311168,
-    "seen": 1796497753.3404648,
+    "mtime": 1796500137.7194858,
+    "seen": 1796501266.6969903,
     "ast_hash": "32bac664a8b27de5cba01309282634ca",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Domain.UnitTests/Linking/AuthorizationRequestTests.cs": {
-    "mtime": 1796498953.954702,
-    "seen": 1796499357.4474792,
+    "mtime": 1796500137.7204862,
+    "seen": 1796501266.7009895,
     "ast_hash": "884eece2eada367ba5d420c6c62aff8b",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Domain.UnitTests/Linking/IdentityLinkingSettingsTests.cs": {
-    "mtime": 1796496292.2301078,
-    "seen": 1796497753.35127,
+    "mtime": 1796500137.7218745,
+    "seen": 1796501266.7009895,
     "ast_hash": "76f553ce32fc710c30775ec0304daf52",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Domain.UnitTests/Linking/OAuthClientTests.cs": {
-    "mtime": 1796496292.226642,
-    "seen": 1796497753.35127,
+    "mtime": 1796500137.7228985,
+    "seen": 1796501266.7009895,
     "ast_hash": "7e62b648acf001926b91deb0a0292326",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Sms/BrevoSmsSenderTests.cs": {
-    "mtime": 1796496348.1700642,
-    "seen": 1796497753.3595936,
+    "mtime": 1796500137.7242007,
+    "seen": 1796501266.7076032,
     "ast_hash": "fa774282e3d8b5aa82ba98937a078a0f",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/features/identity/api/identityApi.ts": {
-    "mtime": 1796496924.3591342,
-    "seen": 1796497753.40616,
+    "mtime": 1796500137.7328627,
+    "seen": 1796501266.7361932,
     "ast_hash": "e7208fe06997b4de3129b51190a699b7",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/features/identity/api/identityQueries.ts": {
-    "mtime": 1796496924.3842735,
-    "seen": 1796497753.40616,
+    "mtime": 1796500137.7341175,
+    "seen": 1796501266.7361932,
     "ast_hash": "c4439688b377566a008e695f788a1f2c",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/features/identity/components/Choice.tsx": {
-    "mtime": 1796496598.2217257,
-    "seen": 1796497753.40616,
+    "mtime": 1796500137.7351294,
+    "seen": 1796501266.7361932,
     "ast_hash": "9a2c1d9034bf0092b909ae9b86c81869",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/features/identity/components/ClientsSheet.tsx": {
-    "mtime": 1796496679.9372916,
-    "seen": 1796497753.40616,
+    "mtime": 1796500137.7361288,
+    "seen": 1796501266.7361932,
     "ast_hash": "e6c7209119aa0f022bbe03c9f8749e42",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/features/identity/components/IdentityPage.test.tsx": {
-    "mtime": 1796497100.8593464,
-    "seen": 1796497753.40616,
+    "mtime": 1796500137.7371292,
+    "seen": 1796501266.7361932,
     "ast_hash": "c260f6bddf07b2d42937ba9200352fc1",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/features/identity/components/IdentityPage.tsx": {
-    "mtime": 1796496598.1615586,
-    "seen": 1796497753.40616,
+    "mtime": 1796500137.7371292,
+    "seen": 1796501266.7361932,
     "ast_hash": "83e2ef06734ed0c35d639227e26039c0",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/features/identity/components/LinksSheet.tsx": {
-    "mtime": 1796496679.9631605,
-    "seen": 1796497753.40616,
+    "mtime": 1796500137.73829,
+    "seen": 1796501266.7361932,
     "ast_hash": "2a235163f724a76f11d7687e71e9e161",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/features/identity/components/ReadinessSheet.tsx": {
-    "mtime": 1796496924.5534403,
-    "seen": 1796497753.40616,
+    "mtime": 1796500137.7393062,
+    "seen": 1796501266.7361932,
     "ast_hash": "a6ce86b19f4bc2a0b011eb09e6d6a65d",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/features/identity/components/SecretSlip.tsx": {
-    "mtime": 1796496679.9119911,
-    "seen": 1796497753.40616,
+    "mtime": 1796500137.7403052,
+    "seen": 1796501266.7361932,
     "ast_hash": "174665461c184a7a994012177842dd53",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/features/identity/components/SettingsSheet.tsx": {
-    "mtime": 1796496924.6123393,
-    "seen": 1796497753.40616,
+    "mtime": 1796500137.7403052,
+    "seen": 1796501266.7361932,
     "ast_hash": "093f594eeb6b33fc365f25d30fd4be90",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/features/identity/components/SmsSheet.tsx": {
-    "mtime": 1796496924.641157,
-    "seen": 1796497753.40616,
+    "mtime": 1796500137.7414765,
+    "seen": 1796501266.7361932,
     "ast_hash": "bd6cd9ea4d92f0fa8e276e93b3253eb6",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/features/identity/index.ts": {
-    "mtime": 1796496679.9651625,
-    "seen": 1796497753.40616,
+    "mtime": 1796500137.7424881,
+    "seen": 1796501266.7361932,
     "ast_hash": "ad351cf35bf66a20c01508675a95b19a",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/src/features/identity/model/identity.ts": {
-    "mtime": 1796496577.1687531,
-    "seen": 1796497753.40616,
+    "mtime": 1796500137.7424881,
+    "seen": 1796501266.7361932,
     "ast_hash": "f370fb7428892f9647bc5c8774a4622e",
     "semantic_hash": ""
   },
   "docs/adr/0015-identity-linking-oauth-server.md": {
-    "mtime": 1796499258.0149996,
-    "seen": 1796499357.5663414,
+    "mtime": 1796500137.7253392,
+    "seen": 1796501266.7811558,
     "ast_hash": "590845dbb89ef30cfb6edbf0bacedcb7",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/.impeccable/surfaces/src-features-identity.md": {
-    "mtime": 1796496525.320141,
-    "seen": 1796497753.4428365,
+    "mtime": 1796500137.7273521,
+    "seen": 1796501266.782241,
     "ast_hash": "3011095de8311333ba6d52792403c09f",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/src/Api/Endpoints/Ucp/McpEndpoints.cs": {
+    "mtime": 1796500593.9327068,
+    "seen": 1796501266.5585337,
+    "ast_hash": "8ecc0a54e04bf15b9bdf06756450e3b2",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/src/Api/Mcp/JsonRpc.cs": {
+    "mtime": 1796500485.5369678,
+    "seen": 1796501266.5595415,
+    "ast_hash": "e89cf50a23a0047f7fc2321a75deba2c",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/src/Api/Mcp/McpServer.cs": {
+    "mtime": 1796501099.3492608,
+    "seen": 1796501266.5595415,
+    "ast_hash": "9c48a25bf9aa29071d9a66e36a11afff",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/src/Api/Mcp/UcpTools.cs": {
+    "mtime": 1796501684.4433298,
+    "seen": 1796501761.637596,
+    "ast_hash": "41e02a6c8d3de8b86f041eb17d1ee549",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/src/Api/Ucp/UcpCall.cs": {
+    "mtime": 1796500391.40735,
+    "seen": 1796501266.5605438,
+    "ast_hash": "de17cb7dccd063552981abe9588d509b",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/src/Api/Ucp/UcpRoutes.cs": {
+    "mtime": 1796500478.490539,
+    "seen": 1796501266.561543,
+    "ast_hash": "eb1406bb5f7d9dd73ef68f344bdbca34",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/McpJsonClient.cs": {
+    "mtime": 1796500660.685329,
+    "seen": 1796501266.687992,
+    "ast_hash": "656a77b5cd660d6a030c932c67178d45",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/McpTests.cs": {
+    "mtime": 1796501684.4439268,
+    "seen": 1796501761.8967228,
+    "ast_hash": "ce813a37e23805564f640221f344d8fa",
+    "semantic_hash": ""
+  },
+  "docs/adr/0016-mcp-transport.md": {
+    "mtime": 1796501723.537328,
+    "seen": 1796501762.045676,
+    "ast_hash": "5036afbcb51b2ab703a278a7e260bf58",
     "semantic_hash": ""
   }
 }
