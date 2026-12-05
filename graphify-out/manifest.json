@@ -5610,9 +5610,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/conformance/README.md": {
-    "mtime": 1796506791.034874,
-    "seen": 1796507080.0477097,
-    "ast_hash": "2b13529eb5c4098723dbd1852fc45f64",
+    "mtime": 1796508157.945109,
+    "seen": 1796508793.3139355,
+    "ast_hash": "34a4756e7357a4dbee8a36005e55ebd1",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/conformance/expected_failures.txt": {
@@ -8556,9 +8556,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/conformance/woocommerce/conformance_input.json": {
-    "mtime": 1796504858.5802262,
-    "seen": 1796507079.6748817,
-    "ast_hash": "c327cd0f3f3136de99761528934de0a3",
+    "mtime": 1796508157.8605971,
+    "seen": 1796508792.7297645,
+    "ast_hash": "0c96f5aae5ae704a557c00ff9ad92d49",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/conformance/woocommerce/test_fixtures.json": {
@@ -8574,9 +8574,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/Fixtures/woocommerce-exchanges.json": {
-    "mtime": 1796505591.4669302,
-    "seen": 1796507079.963542,
-    "ast_hash": "2e0db80c73e3084f1276b4d8b5175096",
+    "mtime": 1796508323.3933754,
+    "seen": 1796508793.1607552,
+    "ast_hash": "8247ac77644d6f38a1b0f77c20d85d99",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/WooCommerce/ExchangeRecorder.cs": {
@@ -8610,15 +8610,15 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-woocommerce-plugin/dev/mu-plugins/ucp-test-gateway.php": {
-    "mtime": 1796504818.6222224,
-    "seen": 1796507079.9800713,
-    "ast_hash": "c3606fbea138f5bdf857e4bec3f030f7",
+    "mtime": 1796508224.1506102,
+    "seen": 1796508793.1777904,
+    "ast_hash": "2fa514339a6bd16f5affb0727d1db4c9",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-woocommerce-plugin/dev/setup.sh": {
-    "mtime": 1796504762.7685032,
-    "seen": 1796507079.9800713,
-    "ast_hash": "78be70514651f5f22d14fc78ae8f29ea",
+    "mtime": 1796508074.837647,
+    "seen": 1796508793.1777904,
+    "ast_hash": "4350bab75516577b1a803b4fb15aaea4",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-woocommerce-plugin/plugin/src/AddressLocale.php": {
@@ -8628,9 +8628,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-woocommerce-plugin/plugin/src/ChangeCursor.php": {
-    "mtime": 1796503169.3016236,
-    "seen": 1796507079.9800713,
-    "ast_hash": "f1d12207cb0ad03843964975c508d23e",
+    "mtime": 1796508207.2626207,
+    "seen": 1796508793.1777904,
+    "ast_hash": "91a74e6d2cff232d3b30205d1987b845",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-woocommerce-plugin/plugin/src/Customers.php": {
@@ -8652,9 +8652,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-woocommerce-plugin/plugin/src/Orders.php": {
-    "mtime": 1796505461.557963,
-    "seen": 1796507079.9800713,
-    "ast_hash": "7d67475a1eac3341105327c9a50eaa3c",
+    "mtime": 1796508207.3232896,
+    "seen": 1796508793.1787972,
+    "ast_hash": "a350590296b72d89f84caa81d2e5a991",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-woocommerce-plugin/plugin/src/PaymentResult.php": {
@@ -8706,9 +8706,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-woocommerce-plugin/plugin/src/Webhooks.php": {
-    "mtime": 1796503365.8908324,
-    "seen": 1796507079.9800713,
-    "ast_hash": "45cacb930d3de2a8af261de39dbb464f",
+    "mtime": 1796508224.1085365,
+    "seen": 1796508793.1833699,
+    "ast_hash": "8ac3f7ce99d185a0ebe533b7a6c3528b",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-woocommerce-plugin/plugin/src/autoload.php": {
@@ -8730,9 +8730,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-woocommerce-plugin/tests/Unit/ChangeCursorTest.php": {
-    "mtime": 1796504183.0184379,
-    "seen": 1796507079.9800713,
-    "ast_hash": "26e05afba99e161bcae636a3cd14c05f",
+    "mtime": 1796508207.3463328,
+    "seen": 1796508793.1843827,
+    "ast_hash": "fcd2566d75dded27c33eb96ff92fba2f",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-woocommerce-plugin/tests/Unit/MoneyTest.php": {
@@ -8814,9 +8814,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-woocommerce-plugin/README.md": {
-    "mtime": 1796506791.0520835,
-    "seen": 1796507080.0494087,
-    "ast_hash": "69cc5e8ac850cba59bb01fe474f77349",
+    "mtime": 1796508725.8127794,
+    "seen": 1796508793.3159535,
+    "ast_hash": "aea887b3b826c75cb7fa084ba061d556",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-woocommerce-plugin/dev/docker-compose.yml": {
@@ -8847,6 +8847,12 @@
     "mtime": 1796506791.039732,
     "seen": 1796507080.053769,
     "ast_hash": "e0c33b61c229e68bab51ddf8a6a6ea46",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-woocommerce-plugin/bin/build-zip.sh": {
+    "mtime": 1796504378.1193714,
+    "seen": 1796508793.1767936,
+    "ast_hash": "3cbcaaa8b6d310bc33cfdffe5a61cf7e",
     "semantic_hash": ""
   }
 }
