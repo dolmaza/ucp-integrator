@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { ErrorRule } from '../../api/connectorApi'
 import { CodeInput, SelectField } from '../parts/Fields'
 import { Sheet } from '../parts/Sheet'
+import { sectionId } from './sections'
 
 const codes = [
   'notFound',
@@ -40,7 +41,13 @@ export function ErrorRulesEditor({ rules, onChange, readOnly }: ErrorRulesEditor
   }
 
   return (
-    <Sheet level={3} title={t('connector.errorRules.title')} intro={t('connector.errorRules.intro')}>
+    <Sheet
+      flush
+      id={sectionId('errors')}
+      level={3}
+      title={t('connector.errorRules.title')}
+      intro={t('connector.errorRules.intro')}
+    >
       {rules.length === 0 && (
         <p className="px-5 py-4 text-sm text-ink-muted sm:px-6">{t('connector.errorRules.none')}</p>
       )}
@@ -50,10 +57,14 @@ export function ErrorRulesEditor({ rules, onChange, readOnly }: ErrorRulesEditor
             key={index}
             className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-2 border-b border-rule-soft px-5 py-4 last:border-0 sm:px-6"
           >
-            <span className="pt-8 text-lg font-extrabold tabular-nums [font-stretch:75%]">{index + 1}</span>
+            <span className="pt-[1.625rem] text-lg leading-11 font-extrabold tabular-nums [font-stretch:75%]">
+              {index + 1}
+            </span>
             <fieldset className="flex min-w-0 flex-col gap-3">
               <legend className="sr-only">{t('connector.errorRules.rule', { number: index + 1 })}</legend>
-              <div className="grid gap-3 sm:grid-cols-[7rem_minmax(0,1fr)_minmax(0,1fr)]">
+              <div
+                className={`grid gap-3 ${readOnly ? 'sm:grid-cols-[7rem_minmax(0,1fr)_minmax(0,1fr)]' : 'sm:grid-cols-[7rem_minmax(0,1fr)_minmax(0,1fr)_auto]'}`}
+              >
                 <CodeInput
                   label={t('connector.errorRules.status')}
                   hint={index === 0 ? t('connector.errorRules.statusHint') : undefined}
@@ -75,6 +86,30 @@ export function ErrorRulesEditor({ rules, onChange, readOnly }: ErrorRulesEditor
                   readOnly={readOnly}
                   onChange={(event) => set(index, { ...rule, message: event.target.value || null })}
                 />
+                {!readOnly && (
+                  <div className="flex gap-1 sm:mt-[1.625rem] sm:self-start">
+                    <IconButton
+                      label={t('connector.errorRules.moveUp', { number: index + 1 })}
+                      disabled={index === 0}
+                      onClick={() => move(index, -1)}
+                    >
+                      <ArrowUp aria-hidden className="size-4" strokeWidth={2} />
+                    </IconButton>
+                    <IconButton
+                      label={t('connector.errorRules.moveDown', { number: index + 1 })}
+                      disabled={index === rules.length - 1}
+                      onClick={() => move(index, 1)}
+                    >
+                      <ArrowDown aria-hidden className="size-4" strokeWidth={2} />
+                    </IconButton>
+                    <IconButton
+                      label={t('connector.errorRules.remove', { number: index + 1 })}
+                      onClick={() => onChange(rules.filter((_, at) => at !== index))}
+                    >
+                      <X aria-hidden className="size-4" strokeWidth={2} />
+                    </IconButton>
+                  </div>
+                )}
               </div>
               {rule.when ? (
                 <div className="grid gap-3 border-l border-dashed border-rule pl-3 sm:grid-cols-[minmax(0,1fr)_10rem_minmax(0,1fr)_auto]">
@@ -116,7 +151,7 @@ export function ErrorRulesEditor({ rules, onChange, readOnly }: ErrorRulesEditor
                     <button
                       type="button"
                       onClick={() => set(index, { ...rule, when: null })}
-                      className="min-h-11 self-end text-sm underline decoration-rule hover:decoration-ink"
+                      className="min-h-11 self-end justify-self-start text-sm underline decoration-rule hover:decoration-ink"
                     >
                       {t('connector.errorRules.removeCondition')}
                     </button>
@@ -133,30 +168,6 @@ export function ErrorRulesEditor({ rules, onChange, readOnly }: ErrorRulesEditor
                     {t('connector.errorRules.addCondition')}
                   </button>
                 )
-              )}
-              {!readOnly && (
-                <div className="flex gap-1">
-                  <IconButton
-                    label={t('connector.errorRules.moveUp', { number: index + 1 })}
-                    disabled={index === 0}
-                    onClick={() => move(index, -1)}
-                  >
-                    <ArrowUp aria-hidden className="size-4" strokeWidth={2} />
-                  </IconButton>
-                  <IconButton
-                    label={t('connector.errorRules.moveDown', { number: index + 1 })}
-                    disabled={index === rules.length - 1}
-                    onClick={() => move(index, 1)}
-                  >
-                    <ArrowDown aria-hidden className="size-4" strokeWidth={2} />
-                  </IconButton>
-                  <IconButton
-                    label={t('connector.errorRules.remove', { number: index + 1 })}
-                    onClick={() => onChange(rules.filter((_, at) => at !== index))}
-                  >
-                    <X aria-hidden className="size-4" strokeWidth={2} />
-                  </IconButton>
-                </div>
               )}
             </fieldset>
           </li>

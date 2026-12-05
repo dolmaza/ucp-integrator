@@ -1,65 +1,26 @@
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
-import {
-  useDiscardDraft,
-  usePublish,
-  useRollBack,
-  useRunTest,
-  useSaveDraft,
-  useStartDraft,
-} from '../api/connectorQueries'
-import { actionErrorKey } from '../model/errors'
+import { Stamp } from '@/components/Stamp'
+import { useDiscardDraft, usePublish, useRollBack, useStartDraft } from '../api/connectorQueries'
 import { ConfirmButton } from './parts/ConfirmButton'
+import { PublishSummary } from './PublishSummary'
 import { StageStrip, VersionStamp } from './VersionStamp'
 import { useWorkspace } from './workspace'
 
 /** The version being worked on: what it is, where it stands, and the one next step it allows. */
 export function ConnectorHeader() {
   const { t, i18n } = useTranslation()
-  const { connector, version, definition, dirty, clearEdits, canEdit, editable, runs, search, go } = useWorkspace()
-  const save = useSaveDraft()
-  const test = useRunTest()
+  const { connector, version, dirty, canEdit, editable, runs, search, go, act, testAll, testing, notice, error } =
+    useWorkspace()
   const publish = usePublish()
   const discard = useDiscardDraft()
   const startDraft = useStartDraft()
   const rollBack = useRollBack()
-  const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
-
-  const busy = [save, test, publish, discard, startDraft, rollBack].some((m) => m.isPending)
+  const busy = testing || [publish, discard, startDraft, rollBack].some((m) => m.isPending)
   const lastFull = runs.find((run) => run.kind === 'full')
   const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
-
-  async function act(action: () => Promise<unknown>, done?: string) {
-    setError(null)
-    setNotice(null)
-    try {
-      await action()
-      if (done) setNotice(done)
-    } catch (failure) {
-      setError(t(actionErrorKey(failure)))
-    }
-  }
-
-  const saveNow = async () => {
-    await save.mutateAsync({ number: version.number, revision: version.definitionRevision, definition })
-    clearEdits()
-  }
-
-  const testAll = () =>
-    act(async () => {
-      if (dirty) await saveNow()
-      const result = await test.mutateAsync({ number: version.number, operationKey: null })
-      const failed = result.run.results.filter((r) => !r.passed).length
-      setNotice(
-        result.run.passed
-          ? t('connector.header.testPassed', { count: result.run.results.length })
-          : t('connector.header.testFailed', { failed, count: result.run.results.length }),
-      )
-    })
 
   return (
     <header className="border border-rule bg-sheet">
@@ -91,7 +52,11 @@ export function ConnectorHeader() {
             )}
           </label>
         </div>
-        <VersionStamp status={version.status} isActive={version.isActive} hasProblems={version.problems.length > 0} />
+        {dirty ? (
+          <Stamp tone="void">{t('connector.stamps.unsaved')}</Stamp>
+        ) : (
+          <VersionStamp status={version.status} isActive={version.isActive} hasProblems={version.problems.length > 0} />
+        )}
       </div>
 
       <div className="flex flex-col gap-4 px-5 pb-5 sm:px-6">
@@ -120,44 +85,42 @@ export function ConnectorHeader() {
       {canEdit && (
         <>
           <div aria-hidden className="border-t-2 border-dashed border-rule" />
-          <div className="flex flex-wrap items-center gap-2 px-5 py-4 sm:px-6">
+          <div className="flex flex-wrap items-start gap-2 px-5 py-4 sm:px-6">
             {editable ? (
               <>
-                {dirty && (
+                {dirty ? (
+                  <p className="py-3 text-sm text-pretty text-ink-muted">{t('connector.header.unsavedHint')}</p>
+                ) : (
                   <>
-                    <Button disabled={busy} onClick={() => act(saveNow, t('connector.header.saved'))}>
-                      {save.isPending ? t('connector.header.saving') : t('connector.header.save')}
+                    <Button
+                      variant={version.status === 'tested' ? 'secondary' : 'primary'}
+                      disabled={busy}
+                      onClick={() => void testAll()}
+                    >
+                      {testing ? t('connector.header.testing') : t('connector.header.testAll')}
                     </Button>
-                    <Button variant="quiet" disabled={busy} onClick={clearEdits}>
-                      {t('connector.header.revert')}
-                    </Button>
+                    {version.status === 'tested' && (
+                      <ConfirmButton
+                        variant="primary"
+                        disabled={busy}
+                        label={t('connector.header.publish')}
+                        question={t('connector.header.publishQuestion', { number: version.number })}
+                        confirmLabel={t('connector.header.publishConfirm')}
+                        detail={<PublishSummary />}
+                        onConfirm={() =>
+                          act(
+                            () => publish.mutateAsync(version.number),
+                            t('connector.header.published', { number: version.number }),
+                          )
+                        }
+                      />
+                    )}
                   </>
                 )}
-                <Button
-                  variant={dirty || version.status === 'tested' ? 'secondary' : 'primary'}
-                  disabled={busy}
-                  onClick={testAll}
-                >
-                  {test.isPending
-                    ? t('connector.header.testing')
-                    : t(dirty ? 'connector.header.saveAndTest' : 'connector.header.testAll')}
-                </Button>
-                {version.status === 'tested' && !dirty && (
-                  <ConfirmButton
-                    variant="primary"
-                    disabled={busy}
-                    label={t('connector.header.publish')}
-                    question={t('connector.header.publishQuestion', { number: version.number })}
-                    confirmLabel={t('connector.header.publishConfirm')}
-                    onConfirm={() =>
-                      act(
-                        () => publish.mutateAsync(version.number),
-                        t('connector.header.published', { number: version.number }),
-                      )
-                    }
-                  />
-                )}
                 <ConfirmButton
+                  variant="quiet"
+                  tone="danger"
+                  className="ml-auto"
                   disabled={busy}
                   label={t('connector.header.discard')}
                   question={t('connector.header.discardQuestion', { number: version.number })}
@@ -219,7 +182,7 @@ export function ConnectorHeader() {
         </div>
       )}
       <p role="status" className="px-5 text-sm font-semibold empty:hidden sm:px-6 [&:not(:empty)]:pb-5">
-        {test.isPending ? t('connector.header.testingDetail') : (notice ?? '')}
+        {testing ? t('connector.header.testingDetail') : (notice ?? '')}
       </p>
     </header>
   )

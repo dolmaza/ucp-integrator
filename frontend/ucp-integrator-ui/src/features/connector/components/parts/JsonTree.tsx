@@ -6,17 +6,20 @@ type JsonTreeProps = {
   /** When given, every value is a button that hands its path back: the click-to-map gesture. */
   onPick?: (segments: Segment[]) => void
   label: string
+  /** Inside a frame of its own (a disclosure): no border, no inset. */
+  bare?: boolean
+  className?: string
 }
 
 const shownItems = 25
 
 /** A JSON document as an indented, ruled outline; keys in ink, values in their own weight. */
-export function JsonTree({ value, onPick, label }: JsonTreeProps) {
+export function JsonTree({ value, onPick, label, bare = false, className = 'max-h-[32rem]' }: JsonTreeProps) {
   return (
     <div
       role="group"
       aria-label={label}
-      className="relative max-h-[32rem] overflow-auto border border-rule-soft bg-paper px-3 py-2.5 font-mono text-xs leading-6"
+      className={`relative overflow-auto bg-paper font-mono text-xs leading-6 ${bare ? 'px-3 py-2.5' : 'border border-rule-soft px-3 py-2.5'} ${className}`}
     >
       <Node value={value} at={[]} onPick={onPick} />
     </div>

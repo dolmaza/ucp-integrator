@@ -17,6 +17,7 @@
   --color-rule-soft: #e3e5e9;
   --color-ink: #1d2b4f;
   --color-ink-muted: #4f5a70;
+  --color-ink-faint: #626a7e;
 
   --color-cleared: #2e6b4f;
   --color-cleared-wash: #e5efe8;
@@ -83,6 +84,12 @@
   input,
   textarea {
     caret-color: var(--color-pending);
+  }
+
+  /* A placeholder still has to be read: 4.9:1 on paper, 5.4:1 on white, and lighter than entered ink. */
+  ::placeholder {
+    color: var(--color-ink-faint);
+    opacity: 1;
   }
 
   :focus-visible {

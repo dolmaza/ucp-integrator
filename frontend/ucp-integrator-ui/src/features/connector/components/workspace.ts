@@ -19,6 +19,13 @@ export type Workspace = {
   runs: readonly TestRun[]
   search: ConnectorSearch
   go: (search: ConnectorSearch) => void
+  /** Runs a header-level action, reporting failure as `error` and success as `notice`; true when it worked. */
+  act: (action: () => Promise<unknown>, done?: string) => Promise<boolean>
+  /** Runs every operation in order and reports the verdict as a notice. */
+  testAll: () => Promise<boolean>
+  testing: boolean
+  notice: string | null
+  error: string | null
 }
 
 export const WorkspaceContext = createContext<Workspace | null>(null)

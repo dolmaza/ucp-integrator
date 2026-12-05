@@ -126,6 +126,40 @@ describe('ConnectorPage', () => {
     })
   })
 
+  it('holds unsaved edits in a bar wherever the engineer is, until saved or reverted', async () => {
+    gateway()
+    await renderWithRouter(Page, { path: '/connector?tab=operations&op=catalog.search' })
+
+    const title = await screen.findByRole('textbox', { name: 'JSONPath for title' })
+    await userEvent.type(title, '$.name')
+
+    const bar = screen.getByRole('region', { name: 'Unsaved changes' })
+    expect(bar).toHaveTextContent('Saving writes them to draft v2.')
+    expect(screen.getByText('Unsaved')).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /catalog\.search.*edited, not saved/ }).length).toBeGreaterThan(0)
+
+    await userEvent.click(within(bar).getByRole('button', { name: 'Revert' }))
+    expect(screen.queryByRole('region', { name: 'Unsaved changes' })).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'JSONPath for title' })).toHaveValue('')
+  })
+
+  it('shows what publishing changes against the live version before it is confirmed', async () => {
+    gateway()
+    server.use(
+      http.get(api('/admin/connector/versions/:number'), ({ params }) =>
+        HttpResponse.json(Number(params.number) === 2 ? { ...versions[2], status: 'tested' } : versions[1]),
+      ),
+    )
+    await renderWithRouter(Page, { path: '/connector' })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Publish' }))
+
+    const confirm = screen.getByRole('group', { name: /Publish v2\?/ })
+    expect(await within(confirm).findByText(/Changed lines since live v1: 1\./)).toBeInTheDocument()
+    expect(within(confirm).getByText(/Agents keep the same capabilities\./)).toBeInTheDocument()
+    expect(within(confirm).getByRole('button', { name: 'Publish now' })).toBeInTheDocument()
+  })
+
   it("shows the operation's last result and what changed since the run before", async () => {
     gateway()
     await renderWithRouter(Page, { path: '/connector?tab=operations&op=catalog.search' })

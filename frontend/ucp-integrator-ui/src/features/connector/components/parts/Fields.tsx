@@ -8,8 +8,10 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const box =
-  'border border-rule bg-sheet text-ink transition-colors duration-150 hover:border-navy-700 focus:border-navy-900 read-only:bg-paper read-only:hover:border-rule disabled:bg-paper disabled:text-ink-muted'
+const frame =
+  'border border-rule bg-sheet text-ink transition-colors duration-150 hover:border-navy-700 focus:border-navy-900 disabled:bg-paper disabled:text-ink-muted disabled:hover:border-rule'
+/** Text fields go paper when read-only. Not selects: Chromium matches every <select> as :read-only. */
+const box = `${frame} read-only:bg-paper read-only:hover:border-rule`
 
 type LabelledProps = {
   label: string
@@ -88,7 +90,7 @@ export function SelectField({ label, hint, options, className = '', ...select }:
         <select
           id={id}
           aria-describedby={hintId}
-          className={`min-h-11 w-full min-w-0 px-2.5 text-sm outline-none ${box}`}
+          className={`min-h-11 w-full min-w-0 px-2.5 text-sm outline-none ${frame}`}
           {...select}
         >
           {options.map((option) => (
@@ -121,6 +123,7 @@ export function KeyValueEditor({ label, hint, value, onChange, readOnly, keyLabe
   return (
     <fieldset className="flex min-w-0 flex-col gap-1.5">
       <legend className="mb-1.5 text-sm font-semibold">{label}</legend>
+      {hint && <p className="-mt-1.5 mb-1 text-xs text-pretty text-ink-muted">{hint}</p>}
       {rows.length === 0 && <p className="text-sm text-ink-muted">{t('connector.common.none')}</p>}
       {rows.map(([key, text], index) => (
         <div key={index} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] gap-1.5">
@@ -162,7 +165,6 @@ export function KeyValueEditor({ label, hint, value, onChange, readOnly, keyLabe
           {t('connector.common.addRow')}
         </button>
       )}
-      {hint && <p className="text-xs text-pretty text-ink-muted">{hint}</p>}
     </fieldset>
   )
 }

@@ -26,16 +26,16 @@ export function CapabilityMatrix({ manifest, contracts, title, intro }: Capabili
       <table className="w-full border-collapse text-sm">
         <thead className="sr-only md:not-sr-only">
           <tr className="border-b border-rule-soft text-left text-xs text-ink-muted">
-            <th scope="col" className="px-5 py-2.5 font-semibold sm:px-6">
+            <th scope="col" className="w-[30%] px-5 py-2.5 font-semibold sm:px-6">
               {t('connector.capabilities.port')}
             </th>
-            <th scope="col" className="px-2 py-2.5 font-semibold">
+            <th scope="col" className="w-32 px-2 py-2.5 font-semibold">
               {t('connector.capabilities.coverage')}
             </th>
-            <th scope="col" className="px-2 py-2.5 text-right font-semibold">
+            <th scope="col" className="w-24 px-2 py-2.5 text-right font-semibold">
               {t('connector.capabilities.mapped')}
             </th>
-            <th scope="col" className="px-5 py-2.5 font-semibold sm:px-6">
+            <th scope="col" className="py-2.5 pr-5 pl-10 font-semibold sm:pr-6">
               {t('connector.capabilities.missing')}
             </th>
           </tr>
@@ -46,7 +46,7 @@ export function CapabilityMatrix({ manifest, contracts, title, intro }: Capabili
             return (
               <tr
                 key={port.port}
-                className="grid grid-cols-[1fr_auto] gap-x-3 border-b border-rule-soft px-5 py-3.5 last:border-0 sm:px-6 md:table-row md:p-0"
+                className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-b border-rule-soft px-5 py-3.5 last:border-0 sm:px-6 md:table-row md:p-0"
               >
                 <th scope="row" className="text-left font-semibold md:px-6 md:py-3.5">
                   {t(`connector.ports.${port.port}`)}
@@ -61,10 +61,16 @@ export function CapabilityMatrix({ manifest, contracts, title, intro }: Capabili
                     {t(`connector.levels.${port.level}`)}
                   </span>
                 </td>
-                <td className="text-ink-muted tabular-nums md:px-2 md:py-3.5 md:text-right">
+                <td className="col-span-2 text-ink-muted tabular-nums md:px-2 md:py-3.5 md:text-right">
+                  <span aria-hidden className="md:hidden">
+                    {t('connector.capabilities.mapped')}:{' '}
+                  </span>
                   {t('connector.capabilities.ofTotal', { mapped: port.operations.length, total })}
                 </td>
-                <td className="col-span-2 pt-1 md:px-6 md:py-3.5">
+                <td className="col-span-2 md:py-3.5 md:pr-6 md:pl-10">
+                  <span aria-hidden className="text-ink-muted md:hidden">
+                    {t('connector.capabilities.missing')}:{' '}
+                  </span>
                   {port.missingOperations.length === 0 ? (
                     <span className="text-ink-muted">{t('connector.common.none')}</span>
                   ) : (

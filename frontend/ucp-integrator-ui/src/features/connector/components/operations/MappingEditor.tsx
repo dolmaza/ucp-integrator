@@ -13,6 +13,7 @@ import {
 } from '../../model/mapping'
 import { JsonTree } from '../parts/JsonTree'
 import { Sheet } from '../parts/Sheet'
+import { sectionId } from './sections'
 
 type MappingEditorProps = {
   schema: SchemaNode
@@ -56,6 +57,8 @@ export function MappingEditor({ schema, response, onChange, readOnly, sample }: 
 
   return (
     <Sheet
+      flush
+      id={sectionId('mapping')}
       level={3}
       title={t('connector.mapping.title')}
       intro={t(readOnly ? 'connector.mapping.introReadOnly' : 'connector.mapping.intro')}
@@ -90,7 +93,7 @@ export function MappingEditor({ schema, response, onChange, readOnly, sample }: 
           </ul>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-2 xl:sticky xl:top-20 xl:self-start">
+        <div className="flex min-w-0 flex-col gap-2 xl:sticky xl:top-52 xl:self-start">
           <h4 className="text-sm font-bold">{t('connector.mapping.sample')}</h4>
           {sample === undefined ? (
             <p className="border border-dashed border-rule px-3 py-3 text-sm text-pretty text-ink-muted">
@@ -105,7 +108,12 @@ export function MappingEditor({ schema, response, onChange, readOnly, sample }: 
                     ? t('connector.mapping.sampleTarget', { name: target.name })
                     : t('connector.mapping.sampleHint')}
               </p>
-              <JsonTree value={sample} label={t('connector.mapping.sample')} onPick={readOnly ? undefined : pick} />
+              <JsonTree
+                value={sample}
+                label={t('connector.mapping.sample')}
+                onPick={readOnly ? undefined : pick}
+                className="max-h-[32rem] xl:max-h-[calc(100dvh-20rem)]"
+              />
             </>
           )}
           <p role="status" className="text-sm font-semibold text-pretty">
@@ -191,15 +199,19 @@ function MappingRow({ row, readOnly, target, onTarget, onChange }: MappingRowPro
         )}
       </div>
       {row.kind === 'value' && (showTemplate || (readOnly && row.mapping?.template)) && (
-        <input
-          aria-label={t('connector.mapping.templateFor', { name: row.name })}
-          value={row.mapping?.template ?? ''}
-          readOnly={readOnly}
-          spellCheck={false}
-          placeholder="{{ value }}"
-          onChange={(event) => onChange(row.address, { template: event.target.value })}
-          className="mt-2 min-h-11 w-full border border-rule bg-sheet px-3 font-mono text-sm outline-none hover:border-navy-700 focus:border-navy-900 read-only:bg-paper"
-        />
+        <div className="mt-2 flex gap-2">
+          <input
+            aria-label={t('connector.mapping.templateFor', { name: row.name })}
+            value={row.mapping?.template ?? ''}
+            readOnly={readOnly}
+            spellCheck={false}
+            placeholder="{{ value }}"
+            onChange={(event) => onChange(row.address, { template: event.target.value })}
+            className="min-h-11 w-full min-w-0 border border-rule bg-sheet px-3 font-mono text-sm outline-none hover:border-navy-700 focus:border-navy-900 read-only:bg-paper"
+          />
+          {/* Keeps the template's right edge on the path's, beside the template button above. */}
+          {!readOnly && <span aria-hidden className="w-11 shrink-0" />}
+        </div>
       )}
 
       {row.element && (

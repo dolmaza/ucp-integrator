@@ -10,7 +10,7 @@ export function WorkspaceTabs({ current }: { current: ConnectorTab }) {
   const problemCount = version.problems.length
 
   return (
-    <nav aria-label={t('connector.tabs.label')} className="relative -mb-6 overflow-x-auto">
+    <nav aria-label={t('connector.tabs.label')} className="relative overflow-x-auto">
       <ul className="flex min-w-max border-b border-rule">
         {connectorTabs.map((tab) => {
           const active = tab === current

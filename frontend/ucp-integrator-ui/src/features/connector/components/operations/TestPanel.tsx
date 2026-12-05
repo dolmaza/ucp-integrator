@@ -12,6 +12,7 @@ import { ChangeList } from '../parts/ChangeList'
 import { CodeArea } from '../parts/Fields'
 import { JsonTree } from '../parts/JsonTree'
 import { Sheet } from '../parts/Sheet'
+import { sectionId } from './sections'
 import { useWorkspace } from '../workspace'
 
 type TestPanelProps = { contract: OperationContract }
@@ -45,6 +46,8 @@ export function TestPanel({ contract }: TestPanelProps) {
 
   return (
     <Sheet
+      flush
+      id={sectionId('test')}
       level={3}
       title={t('connector.test.title')}
       intro={contract.changesPlatformState ? t('connector.test.changesState') : t('connector.test.readOnlyCall')}
@@ -133,9 +136,12 @@ function ResultView({
           <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold">
             {t('connector.test.output')}
           </summary>
-          <div className="px-3 pb-3">
-            <JsonTree value={result.output} label={t('connector.test.output')} />
-          </div>
+          <JsonTree
+            value={result.output}
+            label={t('connector.test.output')}
+            bare
+            className="max-h-[32rem] border-t border-rule-soft"
+          />
         </details>
       )}
 
@@ -181,15 +187,17 @@ function TraceBlock({
   const { t } = useTranslation()
   return (
     <div className="border border-rule-soft bg-paper">
-      <p className="border-b border-rule-soft px-3 py-2 font-semibold break-all">{title}</p>
-      <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 px-3 py-2">
-        {Object.entries(headers).map(([name, value]) => (
-          <div key={name} className="contents">
-            <dt className="text-ink-muted">{name}</dt>
-            <dd className="break-all">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <p className="px-3 py-2 font-semibold break-all">{title}</p>
+      {Object.keys(headers).length > 0 && (
+        <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 border-t border-rule-soft px-3 py-2">
+          {Object.entries(headers).map(([name, value]) => (
+            <div key={name} className="contents">
+              <dt className="text-ink-muted">{name}</dt>
+              <dd className="break-all">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {body && (
         <pre className="max-h-80 overflow-auto border-t border-rule-soft px-3 py-2 whitespace-pre-wrap break-all">
           {pretty(body)}

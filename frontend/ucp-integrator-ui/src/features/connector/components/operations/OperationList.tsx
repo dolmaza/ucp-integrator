@@ -1,12 +1,14 @@
 import { Link } from '@tanstack/react-router'
-import { Check, Circle, CircleAlert, CircleDashed, X } from 'lucide-react'
+import { Check, Circle, CircleAlert, CircleDashed, PencilLine, X } from 'lucide-react'
+import { jsonDiff } from '../../model/jsonDiff'
 import { useTranslation } from 'react-i18next'
 import { byPort, latestResults, problemsOf } from '../../model/operations'
 import { useWorkspace } from '../workspace'
 
-type OperationState = 'unmapped' | 'problems' | 'passed' | 'failed' | 'stale' | 'untested'
+type OperationState = 'edited' | 'unmapped' | 'problems' | 'passed' | 'failed' | 'stale' | 'untested'
 
 const states = {
+  edited: { icon: PencilLine, ink: 'text-pending' },
   unmapped: { icon: CircleDashed, ink: 'text-ink-muted' },
   problems: { icon: CircleAlert, ink: 'text-refused' },
   passed: { icon: Check, ink: 'text-cleared' },
@@ -22,7 +24,10 @@ export function OperationList({ selected }: { selected: string }) {
   const latest = latestResults(runs, version.definitionRevision)
 
   function stateOf(key: string): OperationState {
-    if (!definition.operations?.[key]) return 'unmapped'
+    const edited = definition.operations?.[key]
+    const saved = version.definition.operations?.[key]
+    if (edited !== saved && jsonDiff(saved ?? null, edited ?? null).length > 0) return 'edited'
+    if (!edited) return 'unmapped'
     if (problemsOf(version, key).length > 0) return 'problems'
     const result = latest.get(key)
     if (!result) return 'untested'
@@ -34,7 +39,7 @@ export function OperationList({ selected }: { selected: string }) {
     <nav aria-label={t('connector.operations.listLabel')}>
       {byPort(contracts).map((group) => (
         <div key={group.port} className="border-b border-rule-soft last:border-0">
-          <h3 className="px-4 pt-3.5 pb-1 text-xs font-bold text-ink-muted">{t(`connector.ports.${group.port}`)}</h3>
+          <h3 className="px-5 pt-4 pb-1 text-xs font-bold text-ink-muted">{t(`connector.ports.${group.port}`)}</h3>
           <ul className="pb-2">
             {group.operations.map((contract) => {
               const state = stateOf(contract.key)
@@ -46,7 +51,7 @@ export function OperationList({ selected }: { selected: string }) {
                     to="/connector"
                     search={{ ...search, tab: 'operations', op: contract.key }}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex min-h-11 items-center gap-2.5 px-4 py-1.5 text-sm transition-colors duration-150 ${
+                    className={`flex min-h-11 items-center gap-2.5 px-5 py-1.5 text-sm transition-colors duration-150 ${
                       active ? 'bg-navy-900 text-white' : 'hover:bg-paper'
                     }`}
                   >

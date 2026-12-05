@@ -64,7 +64,7 @@ export function CredentialsSheet() {
         {stored.map((secret) => (
           <li
             key={secret.name}
-            className="flex flex-wrap items-center justify-between gap-3 border-b border-rule-soft px-5 py-3 sm:px-6"
+            className="flex flex-wrap items-center justify-between gap-3 border-b border-rule-soft px-5 py-3 last:border-b-0 sm:px-6"
           >
             <div className="min-w-0">
               <p className="font-mono text-sm font-semibold break-all">{secret.name}</p>
@@ -74,6 +74,7 @@ export function CredentialsSheet() {
             </div>
             {canEdit && (
               <ConfirmButton
+                tone="danger"
                 label={t('connector.credentials.delete')}
                 question={t('connector.credentials.deleteQuestion', { name: secret.name })}
                 confirmLabel={t('connector.credentials.deleteConfirm')}
@@ -89,7 +90,7 @@ export function CredentialsSheet() {
         {[...referenced].map((missing) => (
           <li
             key={missing}
-            className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-pending px-5 py-3 sm:px-6"
+            className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-pending px-5 py-3 last:border-b-0 sm:px-6"
           >
             <p className="font-mono text-sm font-semibold break-all">{missing}</p>
             <span className="text-sm text-pending">{t('connector.credentials.missing')}</span>

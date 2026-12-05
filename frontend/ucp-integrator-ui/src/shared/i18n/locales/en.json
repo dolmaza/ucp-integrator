@@ -169,7 +169,8 @@
       "published": "Published",
       "live": "Live",
       "superseded": "Superseded",
-      "problems": "Problems"
+      "problems": "Problems",
+      "unsaved": "Unsaved"
     },
     "stages": {
       "label": "Version lifecycle",
@@ -226,7 +227,8 @@
       "rollBack": "Make v{{number}} live again",
       "rollBackQuestion": "Make v{{number}} live again? Agents switch to it from the next request.",
       "rollBackConfirm": "Roll back",
-      "rolledBack": "v{{number}} is live again."
+      "rolledBack": "v{{number}} is live again.",
+      "unsavedHint": "Save or revert your changes below to test or publish this draft."
     },
     "capabilities": {
       "title": "What v{{number}} can do",
@@ -299,7 +301,8 @@
         "passed": "passed",
         "failed": "failed",
         "stale": "edited since its last test",
-        "untested": "not tested"
+        "untested": "not tested",
+        "edited": "edited, not saved"
       },
       "resultName": "result name",
       "problems": "Problems to fix before testing: {{count}}",
@@ -308,7 +311,15 @@
       "unmapConfirm": "Remove",
       "unmapped": "This operation isn't mapped. Agents won't be offered what depends on it.",
       "unmappedRequired": "This operation is required and isn't mapped. The version can't be published without it.",
-      "map": "Map this operation"
+      "map": "Map this operation",
+      "sections": "Sections of this operation",
+      "section": {
+        "request": "Request",
+        "mapping": "Response mapping",
+        "errors": "Error rules",
+        "test": "Test"
+      },
+      "verdictStale": "Edited since its last test"
     },
     "request": {
       "title": "Request",
@@ -506,6 +517,21 @@
       "OperationNotDefined": "This version doesn't map that operation yet.",
       "TemplateNotFound": "That template no longer exists. Reload and pick another.",
       "VersionNotFound": "That version no longer exists. Reload the page."
+    },
+    "unsaved": {
+      "label": "Unsaved changes",
+      "title": "Unsaved changes.",
+      "detail": "Saving writes them to draft v{{number}}.",
+      "leaveQuestion": "Leave without saving? Your changes to this draft will be lost.",
+      "leave": "Leave without saving",
+      "stay": "Keep editing"
+    },
+    "publish": {
+      "first": "Nothing is live yet: agents get their first capabilities from this version.",
+      "noChanges": "Same definition as live v{{live}}.",
+      "changes": "Changed lines since live v{{live}}: {{count}}.",
+      "capabilitiesSame": "Agents keep the same capabilities.",
+      "showChanges": "Show the changed lines"
     }
   }
 }

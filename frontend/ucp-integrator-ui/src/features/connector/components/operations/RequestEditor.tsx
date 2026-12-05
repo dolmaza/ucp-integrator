@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { OperationDefinition } from '../../api/connectorApi'
 import { CodeArea, CodeInput, KeyValueEditor, SelectField } from '../parts/Fields'
 import { Sheet } from '../parts/Sheet'
+import { sectionId } from './sections'
 
 const methods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const
 
@@ -17,7 +18,13 @@ export function RequestEditor({ operation, onChange, readOnly }: RequestEditorPr
   const method = (operation.method ?? 'GET').toUpperCase()
 
   return (
-    <Sheet level={3} title={t('connector.request.title')} intro={t('connector.request.intro')}>
+    <Sheet
+      flush
+      id={sectionId('request')}
+      level={3}
+      title={t('connector.request.title')}
+      intro={t('connector.request.intro')}
+    >
       <div className="flex flex-col gap-5 px-5 py-5 sm:px-6">
         <div className="grid gap-x-3 gap-y-5 sm:grid-cols-[8rem_minmax(0,1fr)_7rem]">
           <SelectField
