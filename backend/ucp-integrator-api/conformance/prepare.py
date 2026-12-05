@@ -1,12 +1,16 @@
-"""Publishes the mock-shop connector on a fresh gateway so the conformance suite has a store to shop at.
+"""Publishes a connector on a fresh gateway so the conformance suite has a store to shop at.
 
 Usage: python prepare.py [api_url]   (default http://localhost:8080)
+
+CONNECTOR_TEMPLATE picks the store: mock-shop (default) or woocommerce, the WooCommerce dev shop of
+backend/ucp-integrator-woocommerce-plugin/dev (secret: UCP_WOO_SECRET, default the dev shop's).
 
 Uses the development admin account seeded in Development. Idempotent: a gateway that already has a
 published connector is left as it is.
 """
 
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -14,7 +18,18 @@ import urllib.request
 
 API = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080").rstrip("/")
 ADMIN = {"email": "admin@local.dev", "password": "Dev!Passw0rd"}
-MOCK_SHOP_API_KEY = "mock-shop-dev-key"
+TEMPLATE = os.environ.get("CONNECTOR_TEMPLATE", "mock-shop")
+# Per template: the connector's name, the secrets its definition names, and payment paths to add to the template's
+# own (the WooCommerce template offers only the paths every shop has; the dev shop's test gateway takes wallet tokens).
+STORES = {
+    "mock-shop": {"name": "Mock shop", "secrets": {"mock-shop-api-key": "mock-shop-dev-key"}, "extra_paths": []},
+    "woocommerce": {
+        "name": "WooCommerce dev shop",
+        "secrets": {"woocommerce-connector-secret": os.environ.get("UCP_WOO_SECRET", "ucp-woo-dev-secret-0123456789abcdef0123456789")},
+        "extra_paths": ["walletToken"],
+    },
+}
+STORE = STORES[TEMPLATE]
 
 
 def parse(text):
@@ -66,11 +81,13 @@ def main():
         return
 
     if status == 404:
-        status, body = call("POST", "/admin/connector", {"name": "Mock shop", "templateKey": "mock-shop"}, token)
+        status, body = call("POST", "/admin/connector", {"name": STORE["name"], "templateKey": TEMPLATE}, token)
         if status != 201:
             sys.exit(f"Creating the connector failed: {status} {body}")
 
-    call("PUT", "/admin/secrets/mock-shop-api-key", {"value": MOCK_SHOP_API_KEY}, token)
+    for name, value in STORE["secrets"].items():
+        call("PUT", f"/admin/secrets/{name}", {"value": value}, token)
+    add_payment_paths(token, STORE["extra_paths"])
     status, run = call("POST", "/admin/connector/versions/1/test-runs", {}, token)
     if status != 200 or not run["run"]["passed"]:
         sys.exit(f"The connector's test run failed: {status} {json.dumps(run)[:2000]}")
@@ -78,7 +95,24 @@ def main():
     status, body = call("POST", "/admin/connector/versions/1/publish", token=token)
     if status != 204:
         sys.exit(f"Publishing failed: {status} {body}")
-    print("Published the mock-shop connector.")
+    print(f"Published the {TEMPLATE} connector.")
+
+
+def add_payment_paths(token, paths):
+    if not paths:
+        return
+    status, version = call("GET", "/admin/connector/versions/1", token=token)
+    if status != 200:
+        sys.exit(f"Reading the draft failed: {status} {version}")
+    definition = version["definition"]
+    missing = [p for p in paths if p not in definition["paymentPaths"]]
+    if not missing:
+        return
+    definition["paymentPaths"] += missing
+    status, body = call("PUT", "/admin/connector/versions/1/definition",
+                        {"definitionRevision": version["definitionRevision"], "definition": definition}, token)
+    if status != 200:
+        sys.exit(f"Adding payment paths failed: {status} {body}")
 
 
 def open_to_unsigned_agents(token):

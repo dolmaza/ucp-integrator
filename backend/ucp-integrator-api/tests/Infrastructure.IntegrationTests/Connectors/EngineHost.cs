@@ -15,13 +15,19 @@ internal sealed class EngineHost : IDisposable
     private readonly ServiceProvider _provider;
     private readonly IServiceScope _scope;
 
-    public EngineHost(bool allowPrivateNetworks = true, int? maxResponseBytes = null, string? mockShopBaseUrl = null)
+    public EngineHost(
+        bool allowPrivateNetworks = true,
+        int? maxResponseBytes = null,
+        string? mockShopBaseUrl = null,
+        string? wooCommerceBaseUrl = null,
+        Action<IServiceCollection>? configure = null)
     {
         Dictionary<string, string?> settings = new()
         {
             ["Connectors:Outbound:AllowPrivateNetworks"] = allowPrivateNetworks.ToString(CultureInfo.InvariantCulture),
             ["Connectors:Outbound:MaxResponseBytes"] = maxResponseBytes?.ToString(CultureInfo.InvariantCulture),
             ["Connectors:Templates:MockShopBaseUrl"] = mockShopBaseUrl,
+            ["Connectors:Templates:WooCommerceBaseUrl"] = wooCommerceBaseUrl,
         };
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings.Where(s => s.Value is not null)).Build();
 
@@ -30,6 +36,7 @@ internal sealed class EngineHost : IDisposable
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IKeyVault>(Vault);
         services.AddConnectors(configuration);
+        configure?.Invoke(services);
         _provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
         _scope = _provider.CreateScope();
     }

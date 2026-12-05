@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Runs the official UCP conformance suite against a gateway with the mock-shop connector published,
-# then gates the result on expected_failures.txt.
+# Runs the official UCP conformance suite against a gateway with a connector published, then gates the result on
+# the store's expected_failures.txt.
+#   CONFORMANCE_STORE  mock-shop (default; files in this folder) or woocommerce (files in woocommerce/, the
+#                      WooCommerce dev shop; gateway from docker-compose.woocommerce.yml, API_URL=http://localhost:8081)
 #   CONFORMANCE_DIR    a checkout of github.com/Universal-Commerce-Protocol/conformance (required)
 #   API_URL            the gateway (default http://localhost:8080)
 #   AGENT_PROFILE_URL  where the gateway reaches the suite's mock agent profile
@@ -16,7 +18,14 @@ agent_profile_url="${AGENT_PROFILE_URL:-http://host.docker.internal:8285/profile
 webhook_base_url="${WEBHOOK_BASE_URL:-http://host.docker.internal:8284}"
 : "${CONFORMANCE_DIR:?set CONFORMANCE_DIR to a checkout of the conformance suite}"
 
-python3 "$here/prepare.py" "$api_url"
+store="${CONFORMANCE_STORE:-mock-shop}"
+case "$store" in
+  mock-shop) store_dir="$here" ;;
+  woocommerce) store_dir="$here/woocommerce" ;;
+  *) echo "Unknown CONFORMANCE_STORE: $store" >&2; exit 2 ;;
+esac
+
+CONNECTOR_TEMPLATE="$store" python3 "$here/prepare.py" "$api_url"
 
 log="$(mktemp)"
 # --no-sources: use the published ucp-sdk the suite pins, not a sibling checkout of python-sdk.
@@ -24,10 +33,10 @@ log="$(mktemp)"
   --server_url="$api_url" \
   --agent_profile_url="$agent_profile_url" \
   --webhook_base_url="$webhook_base_url" \
-  --conformance_input="$here/conformance_input.json" \
-  --fixture_config="$here/test_fixtures.json" \
+  --conformance_input="$store_dir/conformance_input.json" \
+  --fixture_config="$store_dir/test_fixtures.json" \
   --test_data_dir="$here/test_data" \
   --suite="${SUITE:-core,shopping}" \
   "$@") 2>&1 | tee "$log" || true
 
-python3 "$here/check_results.py" "$log"
+python3 "$here/check_results.py" "$log" "$store_dir/expected_failures.txt"

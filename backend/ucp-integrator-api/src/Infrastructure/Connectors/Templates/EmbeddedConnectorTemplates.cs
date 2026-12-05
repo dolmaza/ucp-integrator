@@ -10,6 +10,7 @@ namespace UcpIntegrator.Infrastructure.Connectors.Templates;
 internal sealed class EmbeddedConnectorTemplates(IOptions<ConnectorTemplateOptions> options) : IConnectorTemplates
 {
     private const string MockShopUrlPlaceholder = "${MOCK_SHOP_URL}";
+    private const string WooCommerceUrlPlaceholder = "${WOOCOMMERCE_URL}";
 
     private readonly Lazy<IReadOnlyList<ConnectorTemplate>> _templates = new(() => Load(options.Value));
 
@@ -28,7 +29,9 @@ internal sealed class EmbeddedConnectorTemplates(IOptions<ConnectorTemplateOptio
                 .Select(name =>
                 {
                     using var reader = new StreamReader(assembly.GetManifestResourceStream(name)!);
-                    var json = reader.ReadToEnd().Replace(MockShopUrlPlaceholder, options.MockShopBaseUrl.TrimEnd('/'), StringComparison.Ordinal);
+                    var json = reader.ReadToEnd()
+                        .Replace(MockShopUrlPlaceholder, options.MockShopBaseUrl.TrimEnd('/'), StringComparison.Ordinal)
+                        .Replace(WooCommerceUrlPlaceholder, options.WooCommerceBaseUrl.TrimEnd('/'), StringComparison.Ordinal);
                     var file = JsonSerializer.Deserialize<TemplateFile>(json, ConnectorJson.Options)!;
                     return new ConnectorTemplate(file.Key, file.Name, file.Description, file.Definition);
                 }),

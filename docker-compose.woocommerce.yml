@@ -1,0 +1,26 @@
+# The gateway against the WooCommerce dev shop (backend/ucp-integrator-woocommerce-plugin/dev) instead of the mock
+# shop: for the conformance run against WooCommerce (PLAN Phase 9). Use it as its own project so it can run beside
+# the main stack, with the api on http://localhost:8081:
+#   docker compose -p ucp-integrator-woo -f docker-compose.yml -f docker-compose.woocommerce.yml \
+#     up -d --build --wait postgres redis rabbitmq api worker
+# Only the api is published on the host; the other services keep to the project's network.
+services:
+  api:
+    environment:
+      Connectors__Templates__WooCommerceBaseUrl: http://host.docker.internal:8095
+      Ucp__PublicBaseUrl: http://localhost:8081
+      # The plugin signs its order webhooks with the shared secret (dev/setup.sh), as X-UCP-Signature: sha256=<hex>.
+      PlatformWebhooks__DevelopmentSecret: ucp-woo-dev-secret-0123456789abcdef0123456789
+      PlatformWebhooks__SignatureHeader: X-UCP-Signature
+    ports: !override ["8081:8080"]
+  worker:
+    environment:
+      Connectors__Templates__WooCommerceBaseUrl: http://host.docker.internal:8095
+      Ucp__PublicBaseUrl: http://localhost:8081
+    ports: !override []
+  postgres:
+    ports: !override []
+  redis:
+    ports: !override []
+  rabbitmq:
+    ports: !override []

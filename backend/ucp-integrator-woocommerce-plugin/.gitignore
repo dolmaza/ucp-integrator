@@ -1,0 +1,7 @@
+/vendor/
+/build/
+/.phpunit.cache/
+.phpunit.result.cache
+
+# The root .gitignore ignores bin/ (.NET); this one holds the zip build script.
+!bin/

@@ -1,0 +1,300 @@
+{
+  "items": [
+    {
+      "key": "c20ad4d76fe97759aa27a0c99bff6710",
+      "parent_item_key": null,
+      "id": 12,
+      "type": "simple",
+      "quantity": 2,
+      "quantity_limits": {
+        "minimum": 1,
+        "maximum": 194,
+        "multiple_of": 1,
+        "editable": true
+      },
+      "name": "Churchkhela",
+      "short_description": "",
+      "description": "",
+      "sku": "CHURCH-1",
+      "low_stock_remaining": null,
+      "backorders_allowed": false,
+      "show_backorder_badge": false,
+      "sold_individually": false,
+      "permalink": "http://localhost:8095/product/churchkhela/",
+      "images": [],
+      "variation": [],
+      "item_data": [],
+      "prices": {
+        "price": "600",
+        "regular_price": "600",
+        "sale_price": "600",
+        "price_range": null,
+        "currency_code": "GEL",
+        "currency_symbol": "₾",
+        "currency_minor_unit": 2,
+        "currency_decimal_separator": ".",
+        "currency_thousand_separator": ",",
+        "currency_prefix": "₾",
+        "currency_suffix": "",
+        "raw_prices": {
+          "precision": 6,
+          "price": "6000000",
+          "regular_price": "6000000",
+          "sale_price": "6000000"
+        }
+      },
+      "totals": {
+        "line_subtotal": "1200",
+        "line_subtotal_tax": "0",
+        "line_total": "1080",
+        "line_total_tax": "0",
+        "currency_code": "GEL",
+        "currency_symbol": "₾",
+        "currency_minor_unit": 2,
+        "currency_decimal_separator": ".",
+        "currency_thousand_separator": ",",
+        "currency_prefix": "₾",
+        "currency_suffix": ""
+      },
+      "catalog_visibility": "visible",
+      "extensions": {
+        "ucp-integrator": {
+          "product_id": "12",
+          "variation_id": null
+        }
+      }
+    },
+    {
+      "key": "f64565e0d2cdad78d6e068eb31019e36",
+      "parent_item_key": null,
+      "id": 14,
+      "type": "variation",
+      "quantity": 1,
+      "quantity_limits": {
+        "minimum": 1,
+        "maximum": 8,
+        "multiple_of": 1,
+        "editable": true
+      },
+      "name": "Saperavi Wine",
+      "short_description": "",
+      "description": "",
+      "sku": "SAPERAVI-2021",
+      "low_stock_remaining": null,
+      "backorders_allowed": false,
+      "show_backorder_badge": false,
+      "sold_individually": false,
+      "permalink": "http://localhost:8095/product/saperavi-wine/?attribute_vintage=2021",
+      "images": [],
+      "variation": [
+        {
+          "raw_attribute": "attribute_vintage",
+          "attribute": "Vintage",
+          "value": "2021"
+        }
+      ],
+      "item_data": [],
+      "prices": {
+        "price": "4500",
+        "regular_price": "4500",
+        "sale_price": "4500",
+        "price_range": null,
+        "currency_code": "GEL",
+        "currency_symbol": "₾",
+        "currency_minor_unit": 2,
+        "currency_decimal_separator": ".",
+        "currency_thousand_separator": ",",
+        "currency_prefix": "₾",
+        "currency_suffix": "",
+        "raw_prices": {
+          "precision": 6,
+          "price": "45000000",
+          "regular_price": "45000000",
+          "sale_price": "45000000"
+        }
+      },
+      "totals": {
+        "line_subtotal": "4500",
+        "line_subtotal_tax": "0",
+        "line_total": "4050",
+        "line_total_tax": "0",
+        "currency_code": "GEL",
+        "currency_symbol": "₾",
+        "currency_minor_unit": 2,
+        "currency_decimal_separator": ".",
+        "currency_thousand_separator": ",",
+        "currency_prefix": "₾",
+        "currency_suffix": ""
+      },
+      "catalog_visibility": "visible",
+      "extensions": {
+        "ucp-integrator": {
+          "product_id": "13",
+          "variation_id": "14"
+        }
+      }
+    }
+  ],
+  "coupons": [
+    {
+      "code": "welcome10",
+      "discount_type": "percent",
+      "totals": {
+        "total_discount": "570",
+        "total_discount_tax": "0",
+        "currency_code": "GEL",
+        "currency_symbol": "₾",
+        "currency_minor_unit": 2,
+        "currency_decimal_separator": ".",
+        "currency_thousand_separator": ",",
+        "currency_prefix": "₾",
+        "currency_suffix": ""
+      }
+    }
+  ],
+  "fees": [],
+  "totals": {
+    "total_items": "5700",
+    "total_items_tax": "0",
+    "total_fees": "0",
+    "total_fees_tax": "0",
+    "total_discount": "570",
+    "total_discount_tax": "0",
+    "total_shipping": "500",
+    "total_shipping_tax": "0",
+    "total_price": "5630",
+    "total_tax": "0",
+    "tax_lines": [],
+    "currency_code": "GEL",
+    "currency_symbol": "₾",
+    "currency_minor_unit": 2,
+    "currency_decimal_separator": ".",
+    "currency_thousand_separator": ",",
+    "currency_prefix": "₾",
+    "currency_suffix": ""
+  },
+  "shipping_address": {
+    "first_name": "Nino",
+    "last_name": "Beridze",
+    "company": "",
+    "address_1": "12 Rustaveli Ave",
+    "address_2": "",
+    "city": "Tbilisi",
+    "state": "",
+    "postcode": "",
+    "country": "GE",
+    "phone": "+995555123456"
+  },
+  "billing_address": {
+    "first_name": "Nino",
+    "last_name": "Beridze",
+    "company": "",
+    "address_1": "12 Rustaveli Ave",
+    "address_2": "",
+    "city": "Tbilisi",
+    "state": "",
+    "postcode": "",
+    "country": "GE",
+    "email": "nino@example.ge",
+    "phone": "+995555123456"
+  },
+  "needs_payment": true,
+  "needs_shipping": true,
+  "payment_requirements": [
+    "products"
+  ],
+  "has_calculated_shipping": true,
+  "shipping_rates": [
+    {
+      "package_id": 0,
+      "name": "Shipment",
+      "destination": {
+        "address_1": "12 Rustaveli Ave",
+        "address_2": "",
+        "city": "Tbilisi",
+        "state": "",
+        "postcode": "",
+        "country": "GE"
+      },
+      "items": [
+        {
+          "key": "c20ad4d76fe97759aa27a0c99bff6710",
+          "name": "Churchkhela",
+          "quantity": 2
+        },
+        {
+          "key": "f64565e0d2cdad78d6e068eb31019e36",
+          "name": "Saperavi Wine - 2021",
+          "quantity": 1
+        }
+      ],
+      "shipping_rates": [
+        {
+          "rate_id": "flat_rate:1",
+          "name": "Courier",
+          "description": "",
+          "delivery_time": "",
+          "price": "500",
+          "taxes": "0",
+          "instance_id": 1,
+          "method_id": "flat_rate",
+          "meta_data": [
+            {
+              "key": "Items",
+              "value": "Churchkhela &times; 2, Saperavi Wine - 2021 &times; 1"
+            }
+          ],
+          "selected": true,
+          "currency_code": "GEL",
+          "currency_symbol": "₾",
+          "currency_minor_unit": 2,
+          "currency_decimal_separator": ".",
+          "currency_thousand_separator": ",",
+          "currency_prefix": "₾",
+          "currency_suffix": ""
+        },
+        {
+          "rate_id": "local_pickup:2",
+          "name": "Pickup in Tbilisi",
+          "description": "",
+          "delivery_time": "",
+          "price": "0",
+          "taxes": "0",
+          "instance_id": 2,
+          "method_id": "local_pickup",
+          "meta_data": [
+            {
+              "key": "Items",
+              "value": "Churchkhela &times; 2, Saperavi Wine - 2021 &times; 1"
+            }
+          ],
+          "selected": false,
+          "currency_code": "GEL",
+          "currency_symbol": "₾",
+          "currency_minor_unit": 2,
+          "currency_decimal_separator": ".",
+          "currency_thousand_separator": ",",
+          "currency_prefix": "₾",
+          "currency_suffix": ""
+        }
+      ]
+    }
+  ],
+  "items_count": 3,
+  "items_weight": 0,
+  "cross_sells": [],
+  "errors": [],
+  "payment_methods": [
+    "cheque",
+    "cod",
+    "ucp_test_card"
+  ],
+  "extensions": {
+    "ucp-integrator": {
+      "personal_id": "01001012345",
+      "passport_no": null,
+      "district": "Mtatsminda",
+      "landmark": null
+    }
+  }
+}

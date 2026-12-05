@@ -1,6 +1,6 @@
 """Gates a conformance run on expected_failures.txt.
 
-Usage: python check_results.py <runner output log>
+Usage: python check_results.py <runner output log> [expected_failures.txt]
 Exits non-zero when a test fails that is not listed, or a listed test no longer fails.
 """
 
@@ -13,7 +13,7 @@ log = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
 
 expected = {
     line.strip()
-    for line in (here / "expected_failures.txt").read_text(encoding="utf-8").splitlines()
+    for line in (pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else here / "expected_failures.txt").read_text(encoding="utf-8").splitlines()
     if line.strip() and not line.startswith("#")
 }
 # Python 3.11 prints `test (module.Class)`; 3.12 and later print `test (module.Class.test)`.

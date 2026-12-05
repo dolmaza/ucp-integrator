@@ -68,6 +68,32 @@ public sealed class OperationExecutorTests : IDisposable
     }
 
     [Fact]
+    public async Task Execute_MappingsReadResponseHeaders_ByLowerCaseName()
+    {
+        // A WooCommerce Store API cart is named only by the Cart-Token response header.
+        _platform.Given(Request.Create().WithPath("/api/cart").UsingGet())
+            .RespondWith(Response.Create().WithHeader("Cart-Token", "eyJ.cart.token").WithHeader("Content-Type", "application/json").WithBodyAsJson(new { items = Array.Empty<object>() }));
+        var definition = Definition(new OperationDefinition
+        {
+            Path = "/cart",
+            Response = new FieldMapping
+            {
+                Fields = new Dictionary<string, FieldMapping>
+                {
+                    ["ref"] = new() { Template = "{{ headers['cart-token'] }}" },
+                    ["type"] = new() { Template = "{{ headers['content-type'] }}" },
+                },
+            },
+        });
+
+        var execution = await _engine.ExecuteAsync(definition, OperationKeys.CartCreate);
+
+        execution.Failure.Should().BeNull();
+        execution.Output!["ref"]!.GetValue<string>().Should().Be("eyJ.cart.token");
+        execution.Output["type"]!.GetValue<string>().Should().StartWith("application/json");
+    }
+
+    [Fact]
     public async Task Execute_ApiKeyInAHeader_IsSentAndRedactedFromTheTrace()
     {
         _platform.Given(Request.Create().WithPath("/api/ping").WithHeader("X-Api-Key", Secret))

@@ -93,8 +93,68 @@ jobs:
       - if: failure()
         run: docker compose logs api worker mock-shop
 
+  # The WooCommerce companion plugin: lint, unit tests and the installable zip.
+  woocommerce-plugin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/ucp-integrator-woocommerce-plugin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress
+      - run: composer lint
+      - run: composer test
+      - run: sh bin/build-zip.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ucp-integrator-connector
+          path: backend/ucp-integrator-woocommerce-plugin/build/*.zip
+
+  # The WooCommerce template against a real shop (WordPress 7.1, WooCommerce 11.3.1 and the plugin, from the plugin's
+  # dev stack): the connector's live tests, then the official conformance suite through a gateway that sells from it
+  # (docker-compose.woocommerce.yml). Gated on conformance/woocommerce/expected_failures.txt.
+  woocommerce:
+    runs-on: ubuntu-latest
+    env:
+      CONFORMANCE_REF: 8eae71b8e6c01d4ddd223aca5d4dc25e9728cbaf
+      CONFORMANCE_DIR: ${{ github.workspace }}/.conformance
+      WOO_DEV: backend/ucp-integrator-woocommerce-plugin/dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Universal-Commerce-Protocol/conformance
+          ref: ${{ env.CONFORMANCE_REF }}
+          path: .conformance
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: astral-sh/setup-uv@v6
+      - name: Start the shop
+        run: |
+          docker compose -f $WOO_DEV/docker-compose.yml up -d --wait
+          timeout 120 sh -c 'until curl -sf -o /dev/null http://localhost:8095/wp-admin/install.php; do sleep 2; done'
+          docker compose -f $WOO_DEV/docker-compose.yml run --rm             -e UCP_WEBHOOK_URL=http://host.docker.internal:8081/platform/webhooks/orders cli sh /setup.sh
+      - name: Live connector tests
+        working-directory: backend/ucp-integrator-api
+        env:
+          UCP_WOO_URL: http://localhost:8095
+        run: dotnet test tests/Infrastructure.IntegrationTests -c Release --filter Category=WooCommerceLive
+      - name: Conformance against WooCommerce
+        run: |
+          docker compose -p ucp-integrator-woo -f docker-compose.yml -f docker-compose.woocommerce.yml             up -d --build --wait postgres redis rabbitmq api worker
+          CONFORMANCE_STORE=woocommerce API_URL=http://localhost:8081 bash backend/ucp-integrator-api/conformance/run.sh
+      - if: failure()
+        run: |
+          docker compose -p ucp-integrator-woo -f docker-compose.yml -f docker-compose.woocommerce.yml logs api worker
+          docker compose -f $WOO_DEV/docker-compose.yml logs wordpress
+
   images:
-    needs: [backend, mock-shop, frontend, conformance]
+    needs: [backend, mock-shop, frontend, conformance, woocommerce-plugin, woocommerce]
     runs-on: ubuntu-latest
     strategy:
       matrix:

@@ -84,7 +84,7 @@ internal sealed partial class OperationExecutor(
             }
         }
 
-        scope = scope.With("root", ScriptValues.From(body));
+        scope = scope.With("root", ScriptValues.From(body)).With("headers", ScriptValues.ObjectFrom(headers));
         var failure = errors.Match(operation.Errors, status, body, scope, cancellationToken);
         if (failure.IsFailure)
         {
@@ -107,7 +107,7 @@ internal sealed partial class OperationExecutor(
             : Finish(new(FailureStage.Mapping, mapped.Error.Code, mapped.Error.Message), exchange: exchange);
     }
 
-    private async Task<Result<(int Status, HttpResponseHeaders Headers, string Body)>> SendAsync(
+    private async Task<Result<(int Status, IReadOnlyDictionary<string, string> Headers, string Body)>> SendAsync(
         HttpRequestMessage request, TimeSpan timeout, CancellationToken cancellationToken)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -119,7 +119,7 @@ internal sealed partial class OperationExecutor(
             var body = await ReadCappedAsync(response.Content, deadline.Token);
             return body is null
                 ? Error.Failure("Transport.ResponseTooLarge", $"The response is larger than {options.Value.MaxResponseBytes} bytes.")
-                : ((int)response.StatusCode, response.Headers, body);
+                : ((int)response.StatusCode, HeadersOf(response), body);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -130,6 +130,12 @@ internal sealed partial class OperationExecutor(
             return Error.Failure("Transport.Failed", exception.Message);
         }
     }
+
+    /// <summary>The response's headers by lower-case name, as templates see them under <c>headers</c> (a Cart-Token, a Location).</summary>
+    private static Dictionary<string, string> HeadersOf(HttpResponseMessage response) =>
+        response.Headers.Concat(response.Content.Headers)
+            .GroupBy(h => h.Key.ToLowerInvariant(), StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => string.Join(", ", g.SelectMany(h => h.Value)), StringComparer.Ordinal);
 
     private async Task<string?> ReadCappedAsync(HttpContent content, CancellationToken cancellationToken)
     {
@@ -179,11 +185,11 @@ internal sealed partial class OperationExecutor(
         return new(request.Method.Method, redactor.Redact(request.RequestUri!.ToString()), headers, prepared.Body is null ? null : redactor.Redact(prepared.Body));
     }
 
-    private HttpResponseRecord TraceResponse(int status, HttpResponseHeaders headers, string body, SecretRedactor redactor)
+    private HttpResponseRecord TraceResponse(int status, IReadOnlyDictionary<string, string> headers, string body, SecretRedactor redactor)
     {
         var kept = headers
             .Where(h => TracedResponseHeaders.Contains(h.Key, StringComparer.OrdinalIgnoreCase))
-            .ToDictionary(h => h.Key, h => string.Join(", ", h.Value), StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(h => h.Key, h => h.Value, StringComparer.OrdinalIgnoreCase);
         var limit = options.Value.TraceBodyBytes;
         var truncated = body.Length > limit;
         return new(status, kept, redactor.Redact(truncated ? body[..limit] : body), truncated);

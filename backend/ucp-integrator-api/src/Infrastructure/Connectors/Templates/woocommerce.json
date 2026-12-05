@@ -1,0 +1,2987 @@
+{
+  "key": "woocommerce",
+  "name": "WooCommerce (Store API + companion plugin)",
+  "description": "A WooCommerce shop with the UCP Integrator Connector plugin: the public Store API for catalog and cart, the plugin's signed API for orders, payments, customers and order changes. Set the base URL to the shop's /wp-json and store the plugin's shared secret as woocommerce-connector-secret.",
+  "definition": {
+    "baseUrl": "${WOOCOMMERCE_URL}/wp-json",
+    "auth": {
+      "scheme": "hmac",
+      "secretRef": "woocommerce-connector-secret",
+      "headerName": "X-UCP-Signature",
+      "timestampHeader": "X-UCP-Timestamp",
+      "payloadTemplate": "{{ timestamp }}.{{ method }}.{{ path }}.{{ query }}.{{ body }}",
+      "encoding": "hex"
+    },
+    "variables": {
+      "currency": "GEL"
+    },
+    "paymentPaths": [
+      "hostedPage",
+      "cashOnDelivery"
+    ],
+    "timeoutSeconds": 15,
+    "operations": {
+      "catalog.search": {
+        "method": "GET",
+        "path": "/wc/store/v1/products",
+        "query": {
+          "search": "{{ input.query }}",
+          "category": "{{ input.category }}",
+          "page": "{{ input.cursor ?? '1' }}",
+          "per_page": "{{ input.pageSize }}"
+        },
+        "response": {
+          "fields": {
+            "items": {
+              "path": "$[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.id",
+                    "template": "{{ if value != null && value != '' }}\"{{ value }}\"{{ end }}"
+                  },
+                  "title": {
+                    "template": "{{ x = item.extensions['ucp-integrator'] }}{{ ((x && x.title) ? x.title : (item.name | html.strip)) | object.to_json }}"
+                  },
+                  "price": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.prices.price",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.prices.currency_code"
+                      }
+                    }
+                  },
+                  "available": {
+                    "template": "{{ item.is_in_stock && item.is_purchasable }}"
+                  },
+                  "description": {
+                    "path": "$.extensions['ucp-integrator'].description",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "url": {
+                    "path": "$.permalink",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "imageUrls": {
+                    "path": "$.images[*]",
+                    "items": {
+                      "path": "$.src"
+                    }
+                  },
+                  "compareAtPrice": {
+                    "template": "{{ if item.on_sale && item.prices.regular_price != item.prices.price }}{ \"amountMinor\": {{ item.prices.regular_price | string.to_long }}, \"currency\": {{ item.prices.currency_code | object.to_json }} }{{ end }}"
+                  },
+                  "category": {
+                    "template": "{{ if item.categories && item.categories.size > 0 }}{{ item.categories[0].name | html.strip | object.to_json }}{{ end }}"
+                  },
+                  "sku": {
+                    "path": "$.sku",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "variants": {
+                    "path": "$.extensions['ucp-integrator'].variations[*]",
+                    "items": {
+                      "fields": {
+                        "id": {
+                          "path": "$.id"
+                        },
+                        "title": {
+                          "path": "$.title",
+                          "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                        },
+                        "available": {
+                          "path": "$.in_stock"
+                        },
+                        "price": {
+                          "path": "$.price",
+                          "fields": {
+                            "amountMinor": {
+                              "path": "$.amount_minor"
+                            },
+                            "currency": {
+                              "path": "$.currency"
+                            }
+                          }
+                        },
+                        "sku": {
+                          "path": "$.sku"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "nextCursor": {
+              "template": "{{ p = (input.cursor ?? '1') | string.to_int; total = (headers['x-wp-totalpages'] ?? '1') | string.to_int }}{{ if p < total }}\"{{ p + 1 }}\"{{ end }}"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "403",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_partially_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_cart_coupon_error"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "429",
+            "code": "rateLimited"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "catalog.lookup": {
+        "method": "GET",
+        "path": "/wc/store/v1/products",
+        "query": {
+          "include": "{{ input.ids | array.join ',' }}",
+          "per_page": "100"
+        },
+        "response": {
+          "fields": {
+            "items": {
+              "path": "$[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.id",
+                    "template": "{{ if value != null && value != '' }}\"{{ value }}\"{{ end }}"
+                  },
+                  "title": {
+                    "template": "{{ x = item.extensions['ucp-integrator'] }}{{ ((x && x.title) ? x.title : (item.name | html.strip)) | object.to_json }}"
+                  },
+                  "price": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.prices.price",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.prices.currency_code"
+                      }
+                    }
+                  },
+                  "available": {
+                    "template": "{{ item.is_in_stock && item.is_purchasable }}"
+                  },
+                  "description": {
+                    "path": "$.extensions['ucp-integrator'].description",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "url": {
+                    "path": "$.permalink",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "imageUrls": {
+                    "path": "$.images[*]",
+                    "items": {
+                      "path": "$.src"
+                    }
+                  },
+                  "compareAtPrice": {
+                    "template": "{{ if item.on_sale && item.prices.regular_price != item.prices.price }}{ \"amountMinor\": {{ item.prices.regular_price | string.to_long }}, \"currency\": {{ item.prices.currency_code | object.to_json }} }{{ end }}"
+                  },
+                  "category": {
+                    "template": "{{ if item.categories && item.categories.size > 0 }}{{ item.categories[0].name | html.strip | object.to_json }}{{ end }}"
+                  },
+                  "sku": {
+                    "path": "$.sku",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "variants": {
+                    "path": "$.extensions['ucp-integrator'].variations[*]",
+                    "items": {
+                      "fields": {
+                        "id": {
+                          "path": "$.id"
+                        },
+                        "title": {
+                          "path": "$.title",
+                          "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                        },
+                        "available": {
+                          "path": "$.in_stock"
+                        },
+                        "price": {
+                          "path": "$.price",
+                          "fields": {
+                            "amountMinor": {
+                              "path": "$.amount_minor"
+                            },
+                            "currency": {
+                              "path": "$.currency"
+                            }
+                          }
+                        },
+                        "sku": {
+                          "path": "$.sku"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "403",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_partially_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_cart_coupon_error"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "429",
+            "code": "rateLimited"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "cart.create": {
+        "method": "GET",
+        "path": "/wc/store/v1/cart",
+        "response": {
+          "fields": {
+            "ref": {
+              "template": "{{ headers['cart-token'] | object.to_json }}"
+            },
+            "currency": {
+              "path": "$.totals.currency_code"
+            },
+            "lines": {
+              "path": "$.items[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.key",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "productId": {
+                    "path": "$.extensions['ucp-integrator'].product_id"
+                  },
+                  "variantId": {
+                    "path": "$.extensions['ucp-integrator'].variation_id",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "title": {
+                    "template": "{{ x = item.extensions['ucp-integrator']; t = (x && x.title) ? x.title : (item.name | html.strip) }}{{ t | object.to_json }}"
+                  },
+                  "quantity": {
+                    "path": "$.quantity"
+                  },
+                  "unitPrice": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.prices.price",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.prices.currency_code"
+                      }
+                    }
+                  },
+                  "lineTotal": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.totals.line_subtotal",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.totals.currency_code"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "subtotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_items",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_price",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "discountTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_discount",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "shippingTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_shipping",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "taxTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_tax",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "discounts": {
+              "path": "$.coupons[*]",
+              "items": {
+                "fields": {
+                  "code": {
+                    "path": "$.code",
+                    "template": "{{ c = root.responses ? (root.responses | array.last).body : root; x = c.extensions['ucp-integrator']; s = value }}{{ if x && x.coupon_codes }}{{ for k in x.coupon_codes }}{{ if (k | string.downcase) == (value | string.downcase) }}{{ s = k; break }}{{ end }}{{ end }}{{ end }}{{ s | object.to_json }}"
+                  },
+                  "amount": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.totals.total_discount",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.totals.currency_code"
+                      }
+                    }
+                  },
+                  "title": {
+                    "path": "$.label",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  }
+                }
+              }
+            },
+            "buyer": {
+              "template": "{{ func opt(x); if x == null || x == ''; ret null; end; ret x; end }}{{ b = item.billing_address; x = item.extensions['ucp-integrator'] }}{{ name = opt ((b.first_name + ' ' + b.last_name) | string.strip) }}{{ if name || opt(b.email) || opt(b.phone) || (x && (x.personal_id || x.passport_no)) }}{ \"fullName\": {{ name | object.to_json }}, \"email\": {{ opt b.email | object.to_json }}, \"phone\": {{ opt b.phone | object.to_json }}, \"personalId\": {{ opt (x ? x.personal_id : null) | object.to_json }}, \"passportNo\": {{ opt (x ? x.passport_no : null) | object.to_json }} }{{ end }}"
+            },
+            "shippingAddress": {
+              "template": "{{ func opt(x); if x == null || x == ''; ret null; end; ret x; end }}{{ a = item.shipping_address; x = item.extensions['ucp-integrator'] }}{{ if a && a.address_1 != '' && a.city != '' }}{ \"line1\": {{ a.address_1 | object.to_json }}, \"line2\": {{ opt a.address_2 | object.to_json }}, \"city\": {{ a.city | object.to_json }}, \"countryCode\": {{ a.country | object.to_json }}, \"fullName\": {{ opt ((a.first_name + ' ' + a.last_name) | string.strip) | object.to_json }}, \"phone\": {{ opt a.phone | object.to_json }}, \"region\": {{ opt a.state | object.to_json }}, \"postalCode\": {{ opt a.postcode | object.to_json }}, \"district\": {{ opt (x ? x.district : null) | object.to_json }}, \"landmark\": {{ opt (x ? x.landmark : null) | object.to_json }} }{{ end }}"
+            },
+            "selectedFulfillmentOptionId": {
+              "template": "{{ for p in item.shipping_rates }}{{ for r in p.shipping_rates }}{{ if r.selected }}{{ r.rate_id | object.to_json }}{{ break }}{{ end }}{{ end }}{{ break }}{{ end }}"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "403",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_partially_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_cart_coupon_error"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "429",
+            "code": "rateLimited"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "cart.get": {
+        "method": "GET",
+        "path": "/wc/store/v1/cart",
+        "headers": {
+          "Cart-Token": "{{ input.cartRef }}"
+        },
+        "response": {
+          "fields": {
+            "ref": {
+              "template": "{{ input.cartRef | object.to_json }}"
+            },
+            "currency": {
+              "path": "$.totals.currency_code"
+            },
+            "lines": {
+              "path": "$.items[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.key",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "productId": {
+                    "path": "$.extensions['ucp-integrator'].product_id"
+                  },
+                  "variantId": {
+                    "path": "$.extensions['ucp-integrator'].variation_id",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "title": {
+                    "template": "{{ x = item.extensions['ucp-integrator']; t = (x && x.title) ? x.title : (item.name | html.strip) }}{{ t | object.to_json }}"
+                  },
+                  "quantity": {
+                    "path": "$.quantity"
+                  },
+                  "unitPrice": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.prices.price",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.prices.currency_code"
+                      }
+                    }
+                  },
+                  "lineTotal": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.totals.line_subtotal",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.totals.currency_code"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "subtotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_items",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_price",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "discountTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_discount",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "shippingTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_shipping",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "taxTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_tax",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "discounts": {
+              "path": "$.coupons[*]",
+              "items": {
+                "fields": {
+                  "code": {
+                    "path": "$.code",
+                    "template": "{{ c = root.responses ? (root.responses | array.last).body : root; x = c.extensions['ucp-integrator']; s = value }}{{ if x && x.coupon_codes }}{{ for k in x.coupon_codes }}{{ if (k | string.downcase) == (value | string.downcase) }}{{ s = k; break }}{{ end }}{{ end }}{{ end }}{{ s | object.to_json }}"
+                  },
+                  "amount": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.totals.total_discount",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.totals.currency_code"
+                      }
+                    }
+                  },
+                  "title": {
+                    "path": "$.label",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  }
+                }
+              }
+            },
+            "buyer": {
+              "template": "{{ func opt(x); if x == null || x == ''; ret null; end; ret x; end }}{{ b = item.billing_address; x = item.extensions['ucp-integrator'] }}{{ name = opt ((b.first_name + ' ' + b.last_name) | string.strip) }}{{ if name || opt(b.email) || opt(b.phone) || (x && (x.personal_id || x.passport_no)) }}{ \"fullName\": {{ name | object.to_json }}, \"email\": {{ opt b.email | object.to_json }}, \"phone\": {{ opt b.phone | object.to_json }}, \"personalId\": {{ opt (x ? x.personal_id : null) | object.to_json }}, \"passportNo\": {{ opt (x ? x.passport_no : null) | object.to_json }} }{{ end }}"
+            },
+            "shippingAddress": {
+              "template": "{{ func opt(x); if x == null || x == ''; ret null; end; ret x; end }}{{ a = item.shipping_address; x = item.extensions['ucp-integrator'] }}{{ if a && a.address_1 != '' && a.city != '' }}{ \"line1\": {{ a.address_1 | object.to_json }}, \"line2\": {{ opt a.address_2 | object.to_json }}, \"city\": {{ a.city | object.to_json }}, \"countryCode\": {{ a.country | object.to_json }}, \"fullName\": {{ opt ((a.first_name + ' ' + a.last_name) | string.strip) | object.to_json }}, \"phone\": {{ opt a.phone | object.to_json }}, \"region\": {{ opt a.state | object.to_json }}, \"postalCode\": {{ opt a.postcode | object.to_json }}, \"district\": {{ opt (x ? x.district : null) | object.to_json }}, \"landmark\": {{ opt (x ? x.landmark : null) | object.to_json }} }{{ end }}"
+            },
+            "selectedFulfillmentOptionId": {
+              "template": "{{ for p in item.shipping_rates }}{{ for r in p.shipping_rates }}{{ if r.selected }}{{ r.rate_id | object.to_json }}{{ break }}{{ end }}{{ end }}{{ break }}{{ end }}"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "403",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_partially_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_cart_coupon_error"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "429",
+            "code": "rateLimited"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "cart.setLines": {
+        "method": "POST",
+        "path": "/wc/store/v1/batch",
+        "headers": {
+          "Cart-Token": "{{ input.cartRef }}"
+        },
+        "response": {
+          "path": "$.responses[-1].body",
+          "fields": {
+            "ref": {
+              "template": "{{ input.cartRef | object.to_json }}"
+            },
+            "currency": {
+              "path": "$.totals.currency_code"
+            },
+            "lines": {
+              "path": "$.items[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.key",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "productId": {
+                    "path": "$.extensions['ucp-integrator'].product_id"
+                  },
+                  "variantId": {
+                    "path": "$.extensions['ucp-integrator'].variation_id",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "title": {
+                    "template": "{{ x = item.extensions['ucp-integrator']; t = (x && x.title) ? x.title : (item.name | html.strip) }}{{ t | object.to_json }}"
+                  },
+                  "quantity": {
+                    "path": "$.quantity"
+                  },
+                  "unitPrice": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.prices.price",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.prices.currency_code"
+                      }
+                    }
+                  },
+                  "lineTotal": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.totals.line_subtotal",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.totals.currency_code"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "subtotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_items",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_price",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "discountTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_discount",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "shippingTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_shipping",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "taxTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_tax",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "discounts": {
+              "path": "$.coupons[*]",
+              "items": {
+                "fields": {
+                  "code": {
+                    "path": "$.code",
+                    "template": "{{ c = root.responses ? (root.responses | array.last).body : root; x = c.extensions['ucp-integrator']; s = value }}{{ if x && x.coupon_codes }}{{ for k in x.coupon_codes }}{{ if (k | string.downcase) == (value | string.downcase) }}{{ s = k; break }}{{ end }}{{ end }}{{ end }}{{ s | object.to_json }}"
+                  },
+                  "amount": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.totals.total_discount",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.totals.currency_code"
+                      }
+                    }
+                  },
+                  "title": {
+                    "path": "$.label",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  }
+                }
+              }
+            },
+            "buyer": {
+              "template": "{{ func opt(x); if x == null || x == ''; ret null; end; ret x; end }}{{ b = item.billing_address; x = item.extensions['ucp-integrator'] }}{{ name = opt ((b.first_name + ' ' + b.last_name) | string.strip) }}{{ if name || opt(b.email) || opt(b.phone) || (x && (x.personal_id || x.passport_no)) }}{ \"fullName\": {{ name | object.to_json }}, \"email\": {{ opt b.email | object.to_json }}, \"phone\": {{ opt b.phone | object.to_json }}, \"personalId\": {{ opt (x ? x.personal_id : null) | object.to_json }}, \"passportNo\": {{ opt (x ? x.passport_no : null) | object.to_json }} }{{ end }}"
+            },
+            "shippingAddress": {
+              "template": "{{ func opt(x); if x == null || x == ''; ret null; end; ret x; end }}{{ a = item.shipping_address; x = item.extensions['ucp-integrator'] }}{{ if a && a.address_1 != '' && a.city != '' }}{ \"line1\": {{ a.address_1 | object.to_json }}, \"line2\": {{ opt a.address_2 | object.to_json }}, \"city\": {{ a.city | object.to_json }}, \"countryCode\": {{ a.country | object.to_json }}, \"fullName\": {{ opt ((a.first_name + ' ' + a.last_name) | string.strip) | object.to_json }}, \"phone\": {{ opt a.phone | object.to_json }}, \"region\": {{ opt a.state | object.to_json }}, \"postalCode\": {{ opt a.postcode | object.to_json }}, \"district\": {{ opt (x ? x.district : null) | object.to_json }}, \"landmark\": {{ opt (x ? x.landmark : null) | object.to_json }} }{{ end }}"
+            },
+            "selectedFulfillmentOptionId": {
+              "template": "{{ for p in item.shipping_rates }}{{ for r in p.shipping_rates }}{{ if r.selected }}{{ r.rate_id | object.to_json }}{{ break }}{{ end }}{{ end }}{{ break }}{{ end }}"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "207",
+            "when": {
+              "path": "$.responses[?search(@.body.code, 'stock')]",
+              "operator": "exists"
+            },
+            "code": "outOfStock",
+            "message": "{{ for r in root.responses }}{{ if r.status >= 400 }}{{ r.body.message | html.strip }} {{ end }}{{ end }}"
+          },
+          {
+            "status": "207",
+            "when": {
+              "path": "$.responses[?@.status >= 400]",
+              "operator": "exists"
+            },
+            "code": "invalidInput",
+            "message": "{{ for r in root.responses }}{{ if r.status >= 400 }}{{ r.body.message | html.strip }} {{ end }}{{ end }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "403",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_partially_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_cart_coupon_error"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "429",
+            "code": "rateLimited"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "body": "{ \"requests\": [ { \"method\": \"DELETE\", \"path\": \"/wc/store/v1/cart/items\" }, {{ for line in input.lines }}{ \"method\": \"POST\", \"path\": \"/wc/store/v1/cart/add-item\", \"body\": { \"id\": {{ (line.variantId ?? line.productId) | string.to_int }}, \"quantity\": {{ line.quantity }} } }, {{ end }}{ \"method\": \"POST\", \"path\": \"/wc/store/v1/cart/update-customer\", \"body\": {} } ] }"
+      },
+      "cart.setBuyer": {
+        "method": "POST",
+        "path": "/wc/store/v1/batch",
+        "headers": {
+          "Cart-Token": "{{ input.cartRef }}"
+        },
+        "response": {
+          "path": "$.responses[-1].body",
+          "fields": {
+            "ref": {
+              "template": "{{ input.cartRef | object.to_json }}"
+            },
+            "currency": {
+              "path": "$.totals.currency_code"
+            },
+            "lines": {
+              "path": "$.items[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.key",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "productId": {
+                    "path": "$.extensions['ucp-integrator'].product_id"
+                  },
+                  "variantId": {
+                    "path": "$.extensions['ucp-integrator'].variation_id",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "title": {
+                    "template": "{{ x = item.extensions['ucp-integrator']; t = (x && x.title) ? x.title : (item.name | html.strip) }}{{ t | object.to_json }}"
+                  },
+                  "quantity": {
+                    "path": "$.quantity"
+                  },
+                  "unitPrice": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.prices.price",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.prices.currency_code"
+                      }
+                    }
+                  },
+                  "lineTotal": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.totals.line_subtotal",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.totals.currency_code"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "subtotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_items",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_price",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "discountTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_discount",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "shippingTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_shipping",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "taxTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_tax",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "discounts": {
+              "path": "$.coupons[*]",
+              "items": {
+                "fields": {
+                  "code": {
+                    "path": "$.code",
+                    "template": "{{ c = root.responses ? (root.responses | array.last).body : root; x = c.extensions['ucp-integrator']; s = value }}{{ if x && x.coupon_codes }}{{ for k in x.coupon_codes }}{{ if (k | string.downcase) == (value | string.downcase) }}{{ s = k; break }}{{ end }}{{ end }}{{ end }}{{ s | object.to_json }}"
+                  },
+                  "amount": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.totals.total_discount",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.totals.currency_code"
+                      }
+                    }
+                  },
+                  "title": {
+                    "path": "$.label",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  }
+                }
+              }
+            },
+            "buyer": {
+              "template": "{{ func opt(x); if x == null || x == ''; ret null; end; ret x; end }}{{ b = item.billing_address; x = item.extensions['ucp-integrator'] }}{{ name = opt ((b.first_name + ' ' + b.last_name) | string.strip) }}{{ if name || opt(b.email) || opt(b.phone) || (x && (x.personal_id || x.passport_no)) }}{ \"fullName\": {{ name | object.to_json }}, \"email\": {{ opt b.email | object.to_json }}, \"phone\": {{ opt b.phone | object.to_json }}, \"personalId\": {{ opt (x ? x.personal_id : null) | object.to_json }}, \"passportNo\": {{ opt (x ? x.passport_no : null) | object.to_json }} }{{ end }}"
+            },
+            "shippingAddress": {
+              "template": "{{ func opt(x); if x == null || x == ''; ret null; end; ret x; end }}{{ a = item.shipping_address; x = item.extensions['ucp-integrator'] }}{{ if a && a.address_1 != '' && a.city != '' }}{ \"line1\": {{ a.address_1 | object.to_json }}, \"line2\": {{ opt a.address_2 | object.to_json }}, \"city\": {{ a.city | object.to_json }}, \"countryCode\": {{ a.country | object.to_json }}, \"fullName\": {{ opt ((a.first_name + ' ' + a.last_name) | string.strip) | object.to_json }}, \"phone\": {{ opt a.phone | object.to_json }}, \"region\": {{ opt a.state | object.to_json }}, \"postalCode\": {{ opt a.postcode | object.to_json }}, \"district\": {{ opt (x ? x.district : null) | object.to_json }}, \"landmark\": {{ opt (x ? x.landmark : null) | object.to_json }} }{{ end }}"
+            },
+            "selectedFulfillmentOptionId": {
+              "template": "{{ for p in item.shipping_rates }}{{ for r in p.shipping_rates }}{{ if r.selected }}{{ r.rate_id | object.to_json }}{{ break }}{{ end }}{{ end }}{{ break }}{{ end }}"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "207",
+            "when": {
+              "path": "$.responses[?search(@.body.code, 'stock')]",
+              "operator": "exists"
+            },
+            "code": "outOfStock",
+            "message": "{{ for r in root.responses }}{{ if r.status >= 400 }}{{ r.body.message | html.strip }} {{ end }}{{ end }}"
+          },
+          {
+            "status": "207",
+            "when": {
+              "path": "$.responses[?@.status >= 400]",
+              "operator": "exists"
+            },
+            "code": "invalidInput",
+            "message": "{{ for r in root.responses }}{{ if r.status >= 400 }}{{ r.body.message | html.strip }} {{ end }}{{ end }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "403",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_partially_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_cart_coupon_error"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "429",
+            "code": "rateLimited"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "body": "{ \"requests\": [ {{ b = input.buyer; n = (b.fullName ?? '') | string.strip; parts = n | string.split ' '; first = parts.size > 0 ? parts[0] : ''; last = parts.size > 1 ? (parts | array.offset 1 | array.join ' ') : '' }}{ \"method\": \"POST\", \"path\": \"/wc/store/v1/cart/update-customer\", \"body\": { \"billing_address\": { \"first_name\": {{ first | object.to_json }}, \"last_name\": {{ last | object.to_json }}, \"email\": {{ (b.email ?? '') | object.to_json }}, \"phone\": {{ (b.phone ?? '') | object.to_json }} } } }, { \"method\": \"POST\", \"path\": \"/wc/store/v1/cart/extensions\", \"body\": { \"namespace\": \"ucp-integrator\", \"data\": { \"personal_id\": {{ (b.personalId ?? '') | object.to_json }}, \"passport_no\": {{ (b.passportNo ?? '') | object.to_json }} } } } ] }"
+      },
+      "cart.setShippingAddress": {
+        "method": "POST",
+        "path": "/wc/store/v1/batch",
+        "headers": {
+          "Cart-Token": "{{ input.cartRef }}"
+        },
+        "response": {
+          "path": "$.responses[-1].body",
+          "fields": {
+            "ref": {
+              "template": "{{ input.cartRef | object.to_json }}"
+            },
+            "currency": {
+              "path": "$.totals.currency_code"
+            },
+            "lines": {
+              "path": "$.items[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.key",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "productId": {
+                    "path": "$.extensions['ucp-integrator'].product_id"
+                  },
+                  "variantId": {
+                    "path": "$.extensions['ucp-integrator'].variation_id",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "title": {
+                    "template": "{{ x = item.extensions['ucp-integrator']; t = (x && x.title) ? x.title : (item.name | html.strip) }}{{ t | object.to_json }}"
+                  },
+                  "quantity": {
+                    "path": "$.quantity"
+                  },
+                  "unitPrice": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.prices.price",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.prices.currency_code"
+                      }
+                    }
+                  },
+                  "lineTotal": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.totals.line_subtotal",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.totals.currency_code"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "subtotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_items",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_price",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "discountTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_discount",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "shippingTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_shipping",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "taxTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_tax",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "discounts": {
+              "path": "$.coupons[*]",
+              "items": {
+                "fields": {
+                  "code": {
+                    "path": "$.code",
+                    "template": "{{ c = root.responses ? (root.responses | array.last).body : root; x = c.extensions['ucp-integrator']; s = value }}{{ if x && x.coupon_codes }}{{ for k in x.coupon_codes }}{{ if (k | string.downcase) == (value | string.downcase) }}{{ s = k; break }}{{ end }}{{ end }}{{ end }}{{ s | object.to_json }}"
+                  },
+                  "amount": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.totals.total_discount",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.totals.currency_code"
+                      }
+                    }
+                  },
+                  "title": {
+                    "path": "$.label",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  }
+                }
+              }
+            },
+            "buyer": {
+              "template": "{{ func opt(x); if x == null || x == ''; ret null; end; ret x; end }}{{ b = item.billing_address; x = item.extensions['ucp-integrator'] }}{{ name = opt ((b.first_name + ' ' + b.last_name) | string.strip) }}{{ if name || opt(b.email) || opt(b.phone) || (x && (x.personal_id || x.passport_no)) }}{ \"fullName\": {{ name | object.to_json }}, \"email\": {{ opt b.email | object.to_json }}, \"phone\": {{ opt b.phone | object.to_json }}, \"personalId\": {{ opt (x ? x.personal_id : null) | object.to_json }}, \"passportNo\": {{ opt (x ? x.passport_no : null) | object.to_json }} }{{ end }}"
+            },
+            "shippingAddress": {
+              "template": "{{ func opt(x); if x == null || x == ''; ret null; end; ret x; end }}{{ a = item.shipping_address; x = item.extensions['ucp-integrator'] }}{{ if a && a.address_1 != '' && a.city != '' }}{ \"line1\": {{ a.address_1 | object.to_json }}, \"line2\": {{ opt a.address_2 | object.to_json }}, \"city\": {{ a.city | object.to_json }}, \"countryCode\": {{ a.country | object.to_json }}, \"fullName\": {{ opt ((a.first_name + ' ' + a.last_name) | string.strip) | object.to_json }}, \"phone\": {{ opt a.phone | object.to_json }}, \"region\": {{ opt a.state | object.to_json }}, \"postalCode\": {{ opt a.postcode | object.to_json }}, \"district\": {{ opt (x ? x.district : null) | object.to_json }}, \"landmark\": {{ opt (x ? x.landmark : null) | object.to_json }} }{{ end }}"
+            },
+            "selectedFulfillmentOptionId": {
+              "template": "{{ for p in item.shipping_rates }}{{ for r in p.shipping_rates }}{{ if r.selected }}{{ r.rate_id | object.to_json }}{{ break }}{{ end }}{{ end }}{{ break }}{{ end }}"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "207",
+            "when": {
+              "path": "$.responses[?search(@.body.code, 'stock')]",
+              "operator": "exists"
+            },
+            "code": "outOfStock",
+            "message": "{{ for r in root.responses }}{{ if r.status >= 400 }}{{ r.body.message | html.strip }} {{ end }}{{ end }}"
+          },
+          {
+            "status": "207",
+            "when": {
+              "path": "$.responses[?@.status >= 400]",
+              "operator": "exists"
+            },
+            "code": "invalidInput",
+            "message": "{{ for r in root.responses }}{{ if r.status >= 400 }}{{ r.body.message | html.strip }} {{ end }}{{ end }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "403",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_partially_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_cart_coupon_error"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "429",
+            "code": "rateLimited"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "body": "{ \"requests\": [ {{ a = input.address; n = (a.fullName ?? '') | string.strip; parts = n | string.split ' '; first = parts.size > 0 ? parts[0] : ''; last = parts.size > 1 ? (parts | array.offset 1 | array.join ' ') : '' }}{{ fields = '\"address_1\": ' + (a.line1 | object.to_json) + ', \"address_2\": ' + ((a.line2 ?? '') | object.to_json) + ', \"city\": ' + (a.city | object.to_json) + ', \"state\": ' + ((a.region ?? '') | object.to_json) + ', \"postcode\": ' + ((a.postalCode ?? '') | object.to_json) + ', \"country\": ' + (a.countryCode | object.to_json) }}{ \"method\": \"POST\", \"path\": \"/wc/store/v1/cart/update-customer\", \"body\": { \"shipping_address\": { \"first_name\": {{ first | object.to_json }}, \"last_name\": {{ last | object.to_json }}, \"phone\": {{ (a.phone ?? '') | object.to_json }}, {{ fields }} }, \"billing_address\": { {{ fields }} } } }, { \"method\": \"POST\", \"path\": \"/wc/store/v1/cart/extensions\", \"body\": { \"namespace\": \"ucp-integrator\", \"data\": { \"district\": {{ (a.district ?? '') | object.to_json }}, \"landmark\": {{ (a.landmark ?? '') | object.to_json }} } } } ] }"
+      },
+      "fulfillment.getOptions": {
+        "method": "GET",
+        "path": "/wc/store/v1/cart",
+        "headers": {
+          "Cart-Token": "{{ input.cartRef }}"
+        },
+        "response": {
+          "fields": {
+            "options": {
+              "path": "$.shipping_rates[*].shipping_rates[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.rate_id"
+                  },
+                  "title": {
+                    "path": "$.name",
+                    "template": "{{ value | html.strip | object.to_json }}"
+                  },
+                  "kind": {
+                    "path": "$.method_id",
+                    "template": "{{ if value == 'local_pickup' || value == 'pickup_location' }}pickup{{ else }}shipping{{ end }}"
+                  },
+                  "price": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.price",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.currency_code"
+                      }
+                    }
+                  },
+                  "estimate": {
+                    "path": "$.delivery_time",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "403",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_partially_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_cart_coupon_error"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "429",
+            "code": "rateLimited"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "cart.selectFulfillmentOption": {
+        "method": "POST",
+        "path": "/wc/store/v1/cart/select-shipping-rate",
+        "headers": {
+          "Cart-Token": "{{ input.cartRef }}"
+        },
+        "response": {
+          "fields": {
+            "ref": {
+              "template": "{{ input.cartRef | object.to_json }}"
+            },
+            "currency": {
+              "path": "$.totals.currency_code"
+            },
+            "lines": {
+              "path": "$.items[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.key",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "productId": {
+                    "path": "$.extensions['ucp-integrator'].product_id"
+                  },
+                  "variantId": {
+                    "path": "$.extensions['ucp-integrator'].variation_id",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "title": {
+                    "template": "{{ x = item.extensions['ucp-integrator']; t = (x && x.title) ? x.title : (item.name | html.strip) }}{{ t | object.to_json }}"
+                  },
+                  "quantity": {
+                    "path": "$.quantity"
+                  },
+                  "unitPrice": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.prices.price",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.prices.currency_code"
+                      }
+                    }
+                  },
+                  "lineTotal": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.totals.line_subtotal",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.totals.currency_code"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "subtotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_items",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_price",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "discountTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_discount",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "shippingTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_shipping",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "taxTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_tax",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "discounts": {
+              "path": "$.coupons[*]",
+              "items": {
+                "fields": {
+                  "code": {
+                    "path": "$.code",
+                    "template": "{{ c = root.responses ? (root.responses | array.last).body : root; x = c.extensions['ucp-integrator']; s = value }}{{ if x && x.coupon_codes }}{{ for k in x.coupon_codes }}{{ if (k | string.downcase) == (value | string.downcase) }}{{ s = k; break }}{{ end }}{{ end }}{{ end }}{{ s | object.to_json }}"
+                  },
+                  "amount": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.totals.total_discount",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.totals.currency_code"
+                      }
+                    }
+                  },
+                  "title": {
+                    "path": "$.label",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  }
+                }
+              }
+            },
+            "buyer": {
+              "template": "{{ func opt(x); if x == null || x == ''; ret null; end; ret x; end }}{{ b = item.billing_address; x = item.extensions['ucp-integrator'] }}{{ name = opt ((b.first_name + ' ' + b.last_name) | string.strip) }}{{ if name || opt(b.email) || opt(b.phone) || (x && (x.personal_id || x.passport_no)) }}{ \"fullName\": {{ name | object.to_json }}, \"email\": {{ opt b.email | object.to_json }}, \"phone\": {{ opt b.phone | object.to_json }}, \"personalId\": {{ opt (x ? x.personal_id : null) | object.to_json }}, \"passportNo\": {{ opt (x ? x.passport_no : null) | object.to_json }} }{{ end }}"
+            },
+            "shippingAddress": {
+              "template": "{{ func opt(x); if x == null || x == ''; ret null; end; ret x; end }}{{ a = item.shipping_address; x = item.extensions['ucp-integrator'] }}{{ if a && a.address_1 != '' && a.city != '' }}{ \"line1\": {{ a.address_1 | object.to_json }}, \"line2\": {{ opt a.address_2 | object.to_json }}, \"city\": {{ a.city | object.to_json }}, \"countryCode\": {{ a.country | object.to_json }}, \"fullName\": {{ opt ((a.first_name + ' ' + a.last_name) | string.strip) | object.to_json }}, \"phone\": {{ opt a.phone | object.to_json }}, \"region\": {{ opt a.state | object.to_json }}, \"postalCode\": {{ opt a.postcode | object.to_json }}, \"district\": {{ opt (x ? x.district : null) | object.to_json }}, \"landmark\": {{ opt (x ? x.landmark : null) | object.to_json }} }{{ end }}"
+            },
+            "selectedFulfillmentOptionId": {
+              "template": "{{ for p in item.shipping_rates }}{{ for r in p.shipping_rates }}{{ if r.selected }}{{ r.rate_id | object.to_json }}{{ break }}{{ end }}{{ end }}{{ break }}{{ end }}"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "403",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_partially_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_cart_coupon_error"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "429",
+            "code": "rateLimited"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "body": "{ \"package_id\": 0, \"rate_id\": {{ input.optionId | object.to_json }} }"
+      },
+      "cart.applyDiscountCodes": {
+        "method": "POST",
+        "path": "/wc/store/v1/batch",
+        "headers": {
+          "Cart-Token": "{{ input.cartRef }}"
+        },
+        "response": {
+          "path": "$.responses[-1].body",
+          "fields": {
+            "ref": {
+              "template": "{{ input.cartRef | object.to_json }}"
+            },
+            "currency": {
+              "path": "$.totals.currency_code"
+            },
+            "lines": {
+              "path": "$.items[*]",
+              "items": {
+                "fields": {
+                  "id": {
+                    "path": "$.key",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "productId": {
+                    "path": "$.extensions['ucp-integrator'].product_id"
+                  },
+                  "variantId": {
+                    "path": "$.extensions['ucp-integrator'].variation_id",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "title": {
+                    "template": "{{ x = item.extensions['ucp-integrator']; t = (x && x.title) ? x.title : (item.name | html.strip) }}{{ t | object.to_json }}"
+                  },
+                  "quantity": {
+                    "path": "$.quantity"
+                  },
+                  "unitPrice": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.prices.price",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.prices.currency_code"
+                      }
+                    }
+                  },
+                  "lineTotal": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.totals.line_subtotal",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.totals.currency_code"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "subtotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_items",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "total": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_price",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "discountTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_discount",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "shippingTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_shipping",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "taxTotal": {
+              "fields": {
+                "amountMinor": {
+                  "path": "$.totals.total_tax",
+                  "template": "{{ (value ?? '0') | string.to_long }}"
+                },
+                "currency": {
+                  "path": "$.totals.currency_code"
+                }
+              }
+            },
+            "discounts": {
+              "path": "$.coupons[*]",
+              "items": {
+                "fields": {
+                  "code": {
+                    "path": "$.code",
+                    "template": "{{ c = root.responses ? (root.responses | array.last).body : root; x = c.extensions['ucp-integrator']; s = value }}{{ if x && x.coupon_codes }}{{ for k in x.coupon_codes }}{{ if (k | string.downcase) == (value | string.downcase) }}{{ s = k; break }}{{ end }}{{ end }}{{ end }}{{ s | object.to_json }}"
+                  },
+                  "amount": {
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.totals.total_discount",
+                        "template": "{{ (value ?? '0') | string.to_long }}"
+                      },
+                      "currency": {
+                        "path": "$.totals.currency_code"
+                      }
+                    }
+                  },
+                  "title": {
+                    "path": "$.label",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  }
+                }
+              }
+            },
+            "buyer": {
+              "template": "{{ func opt(x); if x == null || x == ''; ret null; end; ret x; end }}{{ b = item.billing_address; x = item.extensions['ucp-integrator'] }}{{ name = opt ((b.first_name + ' ' + b.last_name) | string.strip) }}{{ if name || opt(b.email) || opt(b.phone) || (x && (x.personal_id || x.passport_no)) }}{ \"fullName\": {{ name | object.to_json }}, \"email\": {{ opt b.email | object.to_json }}, \"phone\": {{ opt b.phone | object.to_json }}, \"personalId\": {{ opt (x ? x.personal_id : null) | object.to_json }}, \"passportNo\": {{ opt (x ? x.passport_no : null) | object.to_json }} }{{ end }}"
+            },
+            "shippingAddress": {
+              "template": "{{ func opt(x); if x == null || x == ''; ret null; end; ret x; end }}{{ a = item.shipping_address; x = item.extensions['ucp-integrator'] }}{{ if a && a.address_1 != '' && a.city != '' }}{ \"line1\": {{ a.address_1 | object.to_json }}, \"line2\": {{ opt a.address_2 | object.to_json }}, \"city\": {{ a.city | object.to_json }}, \"countryCode\": {{ a.country | object.to_json }}, \"fullName\": {{ opt ((a.first_name + ' ' + a.last_name) | string.strip) | object.to_json }}, \"phone\": {{ opt a.phone | object.to_json }}, \"region\": {{ opt a.state | object.to_json }}, \"postalCode\": {{ opt a.postcode | object.to_json }}, \"district\": {{ opt (x ? x.district : null) | object.to_json }}, \"landmark\": {{ opt (x ? x.landmark : null) | object.to_json }} }{{ end }}"
+            },
+            "selectedFulfillmentOptionId": {
+              "template": "{{ for p in item.shipping_rates }}{{ for r in p.shipping_rates }}{{ if r.selected }}{{ r.rate_id | object.to_json }}{{ break }}{{ end }}{{ end }}{{ break }}{{ end }}"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "207",
+            "when": {
+              "path": "$.responses[?search(@.body.code, 'stock')]",
+              "operator": "exists"
+            },
+            "code": "outOfStock",
+            "message": "{{ for r in root.responses }}{{ if r.status >= 400 }}{{ r.body.message | html.strip }} {{ end }}{{ end }}"
+          },
+          {
+            "status": "207",
+            "when": {
+              "path": "$.responses[?@.status >= 400]",
+              "operator": "exists"
+            },
+            "code": "discountInvalid",
+            "message": "{{ for r in root.responses }}{{ if r.status >= 400 }}{{ r.body.message | html.strip }} {{ end }}{{ end }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "403",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_product_partially_out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "woocommerce_rest_cart_coupon_error"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "429",
+            "code": "rateLimited"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message | html.strip }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ],
+        "body": "{ \"requests\": [ { \"method\": \"DELETE\", \"path\": \"/wc/store/v1/cart/coupons\" }, {{ for code in input.codes }}{ \"method\": \"POST\", \"path\": \"/wc/store/v1/cart/coupons\", \"body\": { \"code\": {{ code | object.to_json }} } }, {{ end }}{ \"method\": \"POST\", \"path\": \"/wc/store/v1/cart/extensions\", \"body\": { \"namespace\": \"ucp-integrator\", \"data\": { \"coupon_codes\": {{ input.codes | object.to_json }} } } }, { \"method\": \"POST\", \"path\": \"/wc/store/v1/cart/update-customer\", \"body\": {} } ] }"
+      },
+      "order.placePending": {
+        "method": "POST",
+        "path": "/ucp-integrator/v1/orders",
+        "headers": {
+          "Cart-Token": "{{ input.cartRef }}"
+        },
+        "body": "{}",
+        "response": {
+          "fields": {
+            "ref": {
+              "path": "$.id"
+            },
+            "status": {
+              "path": "$.status",
+              "template": "{{ case value }}{{ when 'pending' }}pending{{ when 'checkout-draft' }}pending{{ when 'on-hold' }}onHold{{ when 'processing' }}{{ if item.paid }}paid{{ else }}processing{{ end }}{{ when 'completed' }}completed{{ when 'cancelled' }}cancelled{{ when 'refunded' }}refunded{{ when 'failed' }}failed{{ when 'shipped' }}shipped{{ else }}processing{{ end }}"
+            },
+            "total": {
+              "path": "$.total",
+              "fields": {
+                "amountMinor": {
+                  "path": "$.amount_minor"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "number": {
+              "path": "$.number"
+            },
+            "customerRef": {
+              "path": "$.customer_id"
+            },
+            "createdAt": {
+              "path": "$.created_at"
+            },
+            "url": {
+              "path": "$.url"
+            },
+            "shipment": {
+              "path": "$.shipment",
+              "fields": {
+                "carrier": {
+                  "path": "$.carrier"
+                },
+                "trackingNumber": {
+                  "path": "$.tracking_number"
+                },
+                "trackingUrl": {
+                  "path": "$.tracking_url"
+                }
+              }
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "503",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "not_configured"
+            },
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "order.get": {
+        "method": "GET",
+        "path": "/ucp-integrator/v1/orders/{{ input.orderRef }}",
+        "response": {
+          "fields": {
+            "ref": {
+              "path": "$.id"
+            },
+            "status": {
+              "path": "$.status",
+              "template": "{{ case value }}{{ when 'pending' }}pending{{ when 'checkout-draft' }}pending{{ when 'on-hold' }}onHold{{ when 'processing' }}{{ if item.paid }}paid{{ else }}processing{{ end }}{{ when 'completed' }}completed{{ when 'cancelled' }}cancelled{{ when 'refunded' }}refunded{{ when 'failed' }}failed{{ when 'shipped' }}shipped{{ else }}processing{{ end }}"
+            },
+            "total": {
+              "path": "$.total",
+              "fields": {
+                "amountMinor": {
+                  "path": "$.amount_minor"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "number": {
+              "path": "$.number"
+            },
+            "customerRef": {
+              "path": "$.customer_id"
+            },
+            "createdAt": {
+              "path": "$.created_at"
+            },
+            "url": {
+              "path": "$.url"
+            },
+            "shipment": {
+              "path": "$.shipment",
+              "fields": {
+                "carrier": {
+                  "path": "$.carrier"
+                },
+                "trackingNumber": {
+                  "path": "$.tracking_number"
+                },
+                "trackingUrl": {
+                  "path": "$.tracking_url"
+                }
+              }
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "503",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "not_configured"
+            },
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "order.cancel": {
+        "method": "POST",
+        "path": "/ucp-integrator/v1/orders/{{ input.orderRef }}/cancel",
+        "body": "{}",
+        "response": {
+          "fields": {
+            "ref": {
+              "path": "$.id"
+            },
+            "status": {
+              "path": "$.status",
+              "template": "{{ case value }}{{ when 'pending' }}pending{{ when 'checkout-draft' }}pending{{ when 'on-hold' }}onHold{{ when 'processing' }}{{ if item.paid }}paid{{ else }}processing{{ end }}{{ when 'completed' }}completed{{ when 'cancelled' }}cancelled{{ when 'refunded' }}refunded{{ when 'failed' }}failed{{ when 'shipped' }}shipped{{ else }}processing{{ end }}"
+            },
+            "total": {
+              "path": "$.total",
+              "fields": {
+                "amountMinor": {
+                  "path": "$.amount_minor"
+                },
+                "currency": {
+                  "path": "$.currency"
+                }
+              }
+            },
+            "number": {
+              "path": "$.number"
+            },
+            "customerRef": {
+              "path": "$.customer_id"
+            },
+            "createdAt": {
+              "path": "$.created_at"
+            },
+            "url": {
+              "path": "$.url"
+            },
+            "shipment": {
+              "path": "$.shipment",
+              "fields": {
+                "carrier": {
+                  "path": "$.carrier"
+                },
+                "trackingNumber": {
+                  "path": "$.tracking_number"
+                },
+                "trackingUrl": {
+                  "path": "$.tracking_url"
+                }
+              }
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "503",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "not_configured"
+            },
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "order.listForCustomer": {
+        "method": "GET",
+        "path": "/ucp-integrator/v1/orders",
+        "query": {
+          "customer": "{{ input.customerRef }}",
+          "page": "{{ input.cursor ?? '1' }}",
+          "per_page": "{{ input.pageSize }}"
+        },
+        "response": {
+          "fields": {
+            "items": {
+              "path": "$.orders[*]",
+              "items": {
+                "fields": {
+                  "ref": {
+                    "path": "$.id"
+                  },
+                  "status": {
+                    "path": "$.status",
+                    "template": "{{ case value }}{{ when 'pending' }}pending{{ when 'checkout-draft' }}pending{{ when 'on-hold' }}onHold{{ when 'processing' }}{{ if item.paid }}paid{{ else }}processing{{ end }}{{ when 'completed' }}completed{{ when 'cancelled' }}cancelled{{ when 'refunded' }}refunded{{ when 'failed' }}failed{{ when 'shipped' }}shipped{{ else }}processing{{ end }}"
+                  },
+                  "total": {
+                    "path": "$.total",
+                    "fields": {
+                      "amountMinor": {
+                        "path": "$.amount_minor"
+                      },
+                      "currency": {
+                        "path": "$.currency"
+                      }
+                    }
+                  },
+                  "number": {
+                    "path": "$.number"
+                  },
+                  "customerRef": {
+                    "path": "$.customer_id"
+                  },
+                  "createdAt": {
+                    "path": "$.created_at"
+                  },
+                  "url": {
+                    "path": "$.url"
+                  },
+                  "shipment": {
+                    "path": "$.shipment",
+                    "fields": {
+                      "carrier": {
+                        "path": "$.carrier"
+                      },
+                      "trackingNumber": {
+                        "path": "$.tracking_number"
+                      },
+                      "trackingUrl": {
+                        "path": "$.tracking_url"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "nextCursor": {
+              "path": "$.next_page"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "503",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "not_configured"
+            },
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "payment.pay": {
+        "method": "POST",
+        "path": "/ucp-integrator/v1/orders/{{ input.orderRef }}/pay",
+        "body": "{ \"type\": {{ input.instrument.type | object.to_json }}, \"token\": {{ input.instrument.token | object.to_json }}, \"provider\": {{ input.instrument.provider | object.to_json }}, \"return_url\": {{ input.returnUrl | object.to_json }} }",
+        "response": {
+          "fields": {
+            "status": {
+              "path": "$.status"
+            },
+            "redirectUrl": {
+              "path": "$.redirect_url"
+            },
+            "paymentRef": {
+              "path": "$.transaction_id"
+            },
+            "failureReason": {
+              "path": "$.message"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "503",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "not_configured"
+            },
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "payment.payWithSavedToken": {
+        "method": "POST",
+        "path": "/ucp-integrator/v1/orders/{{ input.orderRef }}/pay-with-token",
+        "body": "{ \"token_id\": {{ input.tokenRef | object.to_json }} }",
+        "response": {
+          "fields": {
+            "status": {
+              "path": "$.status"
+            },
+            "redirectUrl": {
+              "path": "$.redirect_url"
+            },
+            "paymentRef": {
+              "path": "$.transaction_id"
+            },
+            "failureReason": {
+              "path": "$.message"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "503",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "not_configured"
+            },
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "customer.findByPhone": {
+        "method": "GET",
+        "path": "/ucp-integrator/v1/customers",
+        "query": {
+          "phone": "{{ input.phone }}"
+        },
+        "response": {
+          "fields": {
+            "ref": {
+              "path": "$.id"
+            },
+            "phone": {
+              "path": "$.phone"
+            },
+            "fullName": {
+              "path": "$.name",
+              "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+            },
+            "email": {
+              "path": "$.email",
+              "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "503",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "not_configured"
+            },
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "customer.getAddresses": {
+        "method": "GET",
+        "path": "/ucp-integrator/v1/customers/{{ input.customerRef }}/addresses",
+        "response": {
+          "fields": {
+            "addresses": {
+              "path": "$.addresses[*]",
+              "items": {
+                "fields": {
+                  "line1": {
+                    "path": "$.address_1"
+                  },
+                  "line2": {
+                    "path": "$.address_2",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "city": {
+                    "path": "$.city"
+                  },
+                  "countryCode": {
+                    "path": "$.country"
+                  },
+                  "fullName": {
+                    "template": "{{ n = (item.first_name + ' ' + item.last_name) | string.strip }}{{ if n != '' }}{{ n | object.to_json }}{{ end }}"
+                  },
+                  "phone": {
+                    "path": "$.phone",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "region": {
+                    "path": "$.state",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "district": {
+                    "path": "$.district",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "postalCode": {
+                    "path": "$.postcode",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "landmark": {
+                    "path": "$.landmark",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "503",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "not_configured"
+            },
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "customer.listSavedPaymentTokens": {
+        "method": "GET",
+        "path": "/ucp-integrator/v1/customers/{{ input.customerRef }}/payment-tokens",
+        "response": {
+          "fields": {
+            "tokens": {
+              "path": "$.tokens[*]",
+              "items": {
+                "fields": {
+                  "ref": {
+                    "path": "$.id"
+                  },
+                  "brand": {
+                    "path": "$.brand",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "last4": {
+                    "path": "$.last4",
+                    "template": "{{ if value != null && value != '' }}{{ value | object.to_json }}{{ end }}"
+                  },
+                  "expiryMonth": {
+                    "path": "$.expiry_month"
+                  },
+                  "expiryYear": {
+                    "path": "$.expiry_year"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "503",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "not_configured"
+            },
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      },
+      "orderEvents.pollChangedSince": {
+        "method": "GET",
+        "path": "/ucp-integrator/v1/orders/changes",
+        "query": {
+          "since": "{{ input.cursor }}"
+        },
+        "response": {
+          "fields": {
+            "changes": {
+              "path": "$.changes[*]",
+              "items": {
+                "fields": {
+                  "orderRef": {
+                    "path": "$.order_id"
+                  },
+                  "status": {
+                    "path": "$.status",
+                    "template": "{{ case value }}{{ when 'pending' }}pending{{ when 'checkout-draft' }}pending{{ when 'on-hold' }}onHold{{ when 'processing' }}processing{{ when 'completed' }}completed{{ when 'cancelled' }}cancelled{{ when 'refunded' }}refunded{{ when 'failed' }}failed{{ when 'shipped' }}shipped{{ else }}processing{{ end }}"
+                  },
+                  "changedAt": {
+                    "path": "$.changed_at"
+                  }
+                }
+              }
+            },
+            "nextCursor": {
+              "path": "$.next_cursor"
+            }
+          }
+        },
+        "errors": [
+          {
+            "status": "401",
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "404",
+            "code": "notFound",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "out_of_stock"
+            },
+            "code": "outOfStock",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "invalid_coupon"
+            },
+            "code": "discountInvalid",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "409",
+            "code": "conflict",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "4xx",
+            "code": "invalidInput",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "503",
+            "when": {
+              "path": "$.code",
+              "operator": "equalTo",
+              "value": "not_configured"
+            },
+            "code": "unauthorized",
+            "message": "{{ root.message }}"
+          },
+          {
+            "status": "5xx",
+            "code": "unavailable"
+          }
+        ]
+      }
+    },
+    "sampleInputs": {
+      "catalog.search": "{ \"query\": \"\", \"pageSize\": 5 }",
+      "cart.setLines": "{{ p = results.catalog_search.items | array.filter @(do; ret $0.available; end) | array.first }}{ \"cartRef\": {{ results.cart_create.ref | object.to_json }}, \"lines\": [{ \"productId\": {{ p.id | object.to_json }}, \"variantId\": {{ (p.variants && p.variants.size > 0 ? p.variants[0].id : null) | object.to_json }}, \"quantity\": 1 }] }"
+    }
+  }
+}
