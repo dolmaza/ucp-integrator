@@ -199,7 +199,7 @@ internal sealed class ShopStore(TimeProvider clock)
 
     public ShopResult<Order> Cancel(int id) => UpdateOrder<Order>(id, order =>
     {
-        if (order.Status is "completed" or "cancelled")
+        if (order.Status is "completed" or "cancelled" or "shipped")
         {
             return new ShopError(StatusCodes.Status409Conflict, "not_cancellable", $"A {order.Status} order can't be cancelled.");
         }
@@ -211,6 +211,23 @@ internal sealed class ShopStore(TimeProvider clock)
 
         return Transition(order, "cancelled");
     });
+
+    public ShopResult<Order> Ship(int id, string carrier, string? trackingNumber) => UpdateOrder<Order>(id, order =>
+    {
+        if (order.Status is not ("processing" or "on-hold" or "shipped"))
+        {
+            return new ShopError(StatusCodes.Status409Conflict, "not_shippable", $"A {order.Status} order can't be shipped.");
+        }
+
+        var number = trackingNumber ?? $"TRK{order.Id:D8}";
+        order.Shipment = new Shipment(carrier, number, $"https://tracking.example/{Uri.EscapeDataString(number)}");
+        return Transition(order, "shipped");
+    });
+
+    public ShopResult<Order> Complete(int id) => UpdateOrder<Order>(id, order =>
+        order.Status is "processing" or "on-hold" or "shipped"
+            ? Transition(order, "completed")
+            : new ShopError(StatusCodes.Status409Conflict, "not_completable", $"A {order.Status} order can't be completed."));
 
     /// <summary>Paying an order that is already paid answers success again, as gateways do for retried requests.</summary>
     public ShopResult<PaymentAttempt> Pay(int id, string method, string? token) => UpdateOrder<PaymentAttempt>(id, order =>
@@ -268,19 +285,28 @@ internal sealed class ShopStore(TimeProvider clock)
         return new PaymentAttempt("success", order, order.TransactionId, null);
     });
 
-    public ShopResult<Order> CompleteHostedPayment(int id, bool approved) => UpdateOrder<Order>(id, order =>
+    /// <summary>
+    /// The buyer's choice on the payment page: <c>approve</c> pays, <c>later</c> leaves the order on hold for a bank
+    /// transfer (WooCommerce BACS), anything else declines.
+    /// </summary>
+    public ShopResult<Order> CompleteHostedPayment(int id, string outcome) => UpdateOrder<Order>(id, order =>
     {
         if (order.Status != "pending")
         {
             return order;
         }
 
-        if (approved)
+        switch (outcome)
         {
-            order.TransactionId = NewTransactionId();
+            case "approve":
+                order.TransactionId = NewTransactionId();
+                return Transition(order, "processing");
+            case "later":
+                order.PaymentMethod = "bacs";
+                return Transition(order, "on-hold");
+            default:
+                return Transition(order, "failed");
         }
-
-        return Transition(order, approved ? "processing" : "failed");
     });
 
     public IReadOnlyList<Customer> CustomersByPhone(string phone)

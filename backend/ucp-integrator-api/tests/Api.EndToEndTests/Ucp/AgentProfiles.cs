@@ -13,6 +13,7 @@ public sealed class AgentProfiles : IDisposable
     public const string NoExtensions = "no-extensions";
     public const string OldVersion = "old-version";
     public const string Missing = "missing";
+    public const string OtherOrders = "other-orders";
 
     private const string Version = "2026-08-25";
 
@@ -22,8 +23,9 @@ public sealed class AgentProfiles : IDisposable
     {
         Serve(Full, Version,
             "dev.ucp.shopping.checkout", "dev.ucp.shopping.cart", "dev.ucp.shopping.catalog.search", "dev.ucp.shopping.catalog.lookup",
-            "dev.ucp.shopping.fulfillment", "dev.ucp.shopping.discount",
+            "dev.ucp.shopping.order", "dev.ucp.shopping.fulfillment", "dev.ucp.shopping.discount",
             "com.ucpintegration.shopping.buyer_identity", "com.ucpintegration.shopping.address_details");
+        Serve(OtherOrders, Version, "dev.ucp.shopping.checkout", "dev.ucp.shopping.order");
         Serve(CatalogOnly, Version, "dev.ucp.shopping.catalog.search", "dev.ucp.shopping.catalog.lookup");
         Serve(NoExtensions, Version, "dev.ucp.shopping.checkout", "dev.ucp.shopping.cart");
         Serve(OldVersion, "2025-01-01", "dev.ucp.shopping.checkout");
@@ -69,6 +71,12 @@ public sealed class AgentProfiles : IDisposable
                 ["spec"] = $"{host}/{Version}/specification/{capability}/",
                 ["schema"] = $"{host}/{Version}/schemas/{capability}.json",
             };
+            if (capability == "dev.ucp.shopping.order")
+            {
+                // Where the business sends order events (order.md); nothing listens, as the API tests run no Worker.
+                declaration["config"] = new JsonObject { ["webhook_url"] = $"{_server.Url}/webhooks/{name}/orders" };
+            }
+
             if (capability == "dev.ucp.common.payment.ap2_mandate")
             {
                 declaration["extends"] = "dev.ucp.shopping.checkout";

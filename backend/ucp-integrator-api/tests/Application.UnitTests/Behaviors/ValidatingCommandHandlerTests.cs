@@ -3,6 +3,12 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
+using UcpIntegrator.Application.Abstractions.Orders;
+using UcpIntegrator.Application.Abstractions.Webhooks;
+using UcpIntegrator.Application.Orders;
+using UcpIntegrator.Application.Webhooks;
+using UcpIntegrator.Domain.Orders;
+using UcpIntegrator.Domain.Webhooks;
 using UcpIntegrator.Application.Checkout;
 using UcpIntegrator.Domain.Payments;
 using UcpIntegrator.Application.Abstractions.Agents;
@@ -98,6 +104,16 @@ public sealed class ValidatingCommandHandlerTests
         .AddSingleton(Mock.Of<IAgentRateLimiter>())
         .AddSingleton(Mock.Of<IPaymentSettingsRepository>())
         .AddSingleton(Mock.Of<IOrderSnapshotStore>())
+        .AddSingleton(Mock.Of<IOrderRepository>())
+        .AddSingleton(Mock.Of<IOrderPollCursorStore>())
+        .AddSingleton(Mock.Of<IPlatformWebhookVerifier>())
+        .AddSingleton(Mock.Of<IOutbox>())
+        .AddSingleton(Mock.Of<IWebhookDeliveryRepository>())
+        .AddSingleton(Mock.Of<IWebhookPayloadStore>())
+        .AddSingleton(Mock.Of<IWebhookDeliveryReadService>())
+        .AddSingleton(Mock.Of<IWebhookSender>())
+        .AddSingleton(Options.Create(new OrderOptions()))
+        .AddSingleton(Options.Create(new WebhookOptions()))
         .AddSingleton(Options.Create(new SigningKeyOptions()))
         .AddSingleton(Options.Create(new UcpOptions()))
         .AddSingleton(TimeProvider.System)

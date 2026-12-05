@@ -18,5 +18,14 @@ public interface ICheckoutSessionRepository
     Task<long> SumChargedAsync(
         string linkedIdentityId, PaymentPath path, DateTimeOffset since, CheckoutSessionId? excluding, CancellationToken cancellationToken);
 
+    /// <summary>The session that placed the platform order, if this gateway placed it.</summary>
+    Task<CheckoutSession?> FindByPlatformOrderRefAsync(string platformOrderRef, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Sessions whose placed order has waited unpaid since before <paramref name="cutoff"/>: the buyer is away on the
+    /// payment page, or the payment failed and nobody paid another way.
+    /// </summary>
+    Task<IReadOnlyList<CheckoutSession>> ListStalePendingAsync(DateTimeOffset cutoff, int limit, CancellationToken cancellationToken);
+
     void Add(CheckoutSession session);
 }

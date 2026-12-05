@@ -7,6 +7,95 @@
 import * as zod from 'zod';
 
 /**
+ * @summary Order events sent to agents, newest first; filter by status pending, delivered or dead_lettered.
+ */
+export const listWebhookDeliveriesQueryParams = zod.object({
+  "status": zod.string().optional(),
+  "page": zod.number().optional(),
+  "pageSize": zod.number().optional()
+})
+
+export const listWebhookDeliveriesResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.uuid(),
+  "orderRef": zod.string(),
+  "orderRevision": zod.number(),
+  "agentProfileUrl": zod.string(),
+  "agentName": zod.string().nullable(),
+  "url": zod.string(),
+  "status": zod.string(),
+  "attempts": zod.number(),
+  "occurredAt": zod.iso.datetime({"offset":true}),
+  "nextAttemptAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lastAttemptAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lastStatusCode": zod.number().nullable(),
+  "lastError": zod.string().nullable(),
+  "deliveredAt": zod.iso.datetime({"offset":true}).nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "revision": zod.number()
+})),
+  "total": zod.number(),
+  "page": zod.number(),
+  "pageSize": zod.number(),
+  "counts": zod.record(zod.string(), zod.number())
+})
+
+
+/**
+ * @summary One order event and its last attempt.
+ */
+export const getWebhookDeliveryParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const getWebhookDeliveryResponse = zod.object({
+  "id": zod.uuid(),
+  "orderRef": zod.string(),
+  "orderRevision": zod.number(),
+  "agentProfileUrl": zod.string(),
+  "agentName": zod.string().nullable(),
+  "url": zod.string(),
+  "status": zod.string(),
+  "attempts": zod.number(),
+  "occurredAt": zod.iso.datetime({"offset":true}),
+  "nextAttemptAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lastAttemptAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lastStatusCode": zod.number().nullable(),
+  "lastError": zod.string().nullable(),
+  "deliveredAt": zod.iso.datetime({"offset":true}).nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "revision": zod.number()
+})
+
+
+/**
+ * @summary Send a dead-lettered event again, as the same event, with a fresh round of retries.
+ */
+export const replayWebhookDeliveryParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const replayWebhookDeliveryResponse = zod.object({
+  "id": zod.uuid(),
+  "orderRef": zod.string(),
+  "orderRevision": zod.number(),
+  "agentProfileUrl": zod.string(),
+  "agentName": zod.string().nullable(),
+  "url": zod.string(),
+  "status": zod.string(),
+  "attempts": zod.number(),
+  "occurredAt": zod.iso.datetime({"offset":true}),
+  "nextAttemptAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lastAttemptAt": zod.iso.datetime({"offset":true}).nullable(),
+  "lastStatusCode": zod.number().nullable(),
+  "lastError": zod.string().nullable(),
+  "deliveredAt": zod.iso.datetime({"offset":true}).nullable(),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "revision": zod.number()
+})
+
+
+/**
  * @summary The store's profile and buyer-field requirements; defaults until first saved.
  */
 export const getStoreSettingsResponse = zod.object({

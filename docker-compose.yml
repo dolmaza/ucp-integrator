@@ -16,6 +16,10 @@ services:
       # Local agents (the conformance suite's mock agent) serve their profile over http on private addresses.
       Ucp__AllowInsecureProfileUrls: "true"
       Ucp__PublicBaseUrl: http://localhost:8080
+      # The mock shop's order webhooks (MockShop__Webhooks__* below) land here; the secret is the mock shop's default.
+      PlatformWebhooks__Enabled: "true"
+      PlatformWebhooks__DevelopmentSecret: mock-shop-webhook-secret
+      PlatformWebhooks__SignaturePrefix: sha256=
     ports: ["8080:8080"]
     # Lets the api reach agents on the host (the conformance suite's mock agent); built in on Docker Desktop, needed on Linux.
     extra_hosts: ["host.docker.internal:host-gateway"]
@@ -23,12 +27,43 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
 
+  # Background work (PLAN Phase 6): the outbox relay, order webhooks to agents with their retries, the platform order
+  # polling fallback, the pending-order timeout and the retention purge. Serves only /alive and /health.
+  worker:
+    build: { context: ./backend/ucp-integrator-api, dockerfile: src/Worker/Dockerfile }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=ucp_integrator;Username=ucp;Password=ucp
+      Otel__Endpoint: http://otel-collector:4317
+      Connectors__Outbound__AllowPrivateNetworks: "true"
+      Connectors__Templates__MockShopBaseUrl: http://mock-shop:8080
+      Redis__ConnectionString: redis:6379
+      RabbitMq__ConnectionString: amqp://ucp:ucp@rabbitmq:5672
+      Ucp__AllowInsecureProfileUrls: "true"
+      Ucp__PublicBaseUrl: http://localhost:8080
+    ports: ["8090:8080"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      # The api migrates the database; the worker starts once it is up.
+      api: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  # The Worker's message bus. Management UI on http://localhost:15672 (ucp / ucp).
+  rabbitmq:
+    image: rabbitmq:4.2-management-alpine
+    environment: { RABBITMQ_DEFAULT_USER: ucp, RABBITMQ_DEFAULT_PASS: ucp }
+    ports: ["5672:5672", "15672:15672"]
+    volumes: ["rabbitmq:/var/lib/rabbitmq"]
+    healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 10s, retries: 10 }
+
   # Reference store for building and testing connectors. API key: mock-shop-dev-key.
   mock-shop:
     build: { context: ./backend/ucp-integrator-mock-shop, dockerfile: src/MockShop/Dockerfile }
     environment:
       # Browser-reachable, for the hosted payment page links it hands out.
       MockShop__PublicBaseUrl: http://localhost:5080
+      # Order changes are pushed to the gateway, signed with the mock shop's default secret.
+      MockShop__Webhooks__Url: http://api:8080/platform/webhooks/orders
     ports: ["5080:8080"]
 
   postgres:
@@ -102,6 +137,7 @@ services:
 
 volumes:
   pgdata: {}
+  rabbitmq: {}
   tempo: {}
   loki: {}
   prometheus: {}

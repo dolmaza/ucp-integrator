@@ -57,6 +57,18 @@ public sealed class CheckoutCompletionTests
     }
 
     [Fact]
+    public void Complete_AnnouncesTheOrderToFollow()
+    {
+        var session = Placed();
+        session.DequeueDomainEvents();
+
+        session.Complete(PaymentPath.CashOnDelivery, "cash_on_delivery", 3450, null, Now);
+
+        session.DequeueDomainEvents().OfType<CheckoutCompleted>().Should().ContainSingle().Which.Should().Be(new CheckoutCompleted(
+            session.Id, "101", "https://agent.example/profile", "GEL", 3450, "GE-101", "https://shop.test/orders/101", Now));
+    }
+
+    [Fact]
     public void AwaitPayment_EscalatesUntilThePlatformConfirmsIt()
     {
         var session = Placed();
@@ -85,6 +97,28 @@ public sealed class CheckoutCompletionTests
         session.HasOrder.Should().BeTrue();
         session.IsAssessable.Should().BeFalse("the cart is gone; the order's snapshot stands");
         session.BeginCompletion(Now).IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public void AnOrderWhosePaymentFailed_IsCompletedWhenThePlatformReportsItSettled()
+    {
+        var session = Placed();
+        session.PaymentFailed(Now);
+        session.HasUnsettledOrder.Should().BeTrue();
+
+        session.ConfirmPayment(3450, Now).IsSuccess.Should().BeTrue();
+
+        session.Status.Should().Be(CheckoutStatus.Completed);
+        session.HasUnsettledOrder.Should().BeFalse();
+    }
+
+    [Fact]
+    public void BeforeAnOrder_NoPaymentCanBeConfirmed()
+    {
+        var session = Ready();
+
+        session.ConfirmPayment(3450, Now).Error.Should().Be(CheckoutErrors.NotCompleting);
+        session.HasUnsettledOrder.Should().BeFalse();
     }
 
     [Fact]

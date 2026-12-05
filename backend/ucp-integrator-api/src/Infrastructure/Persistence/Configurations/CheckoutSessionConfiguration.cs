@@ -43,6 +43,7 @@ internal sealed class CheckoutSessionConfiguration : IEntityTypeConfiguration<Ch
         builder.HasIndex(s => s.CartId);
         builder.HasIndex(s => s.OpenCartId).IsUnique();
         builder.HasIndex(s => s.ExpiresAt);
+        builder.HasIndex(s => s.PlatformOrderRef).HasFilter("platform_order_ref IS NOT NULL");
         builder.HasIndex(s => new { s.LinkedIdentityId, s.CompletedAt }).HasFilter("linked_identity_id IS NOT NULL");
     }
 }

@@ -9,6 +9,7 @@ public sealed class LayerDependencyTests
     private const string Application = "UcpIntegrator.Application";
     private const string Infrastructure = "UcpIntegrator.Infrastructure";
     private const string Api = "UcpIntegrator.Api";
+    private const string Worker = "UcpIntegrator.Worker";
 
     private static readonly Assembly DomainAssembly = Assembly.Load(Domain);
     private static readonly Assembly ApplicationAssembly = typeof(Application.DependencyInjection).Assembly;
@@ -16,11 +17,11 @@ public sealed class LayerDependencyTests
 
     [Fact]
     public void BuildingBlocks_DependsOnNoOtherLayer() =>
-        AssertNoDependency(BuildingBlocksAssembly, Domain, Application, Infrastructure, Api);
+        AssertNoDependency(BuildingBlocksAssembly, Domain, Application, Infrastructure, Api, Worker);
 
     [Fact]
     public void Domain_DependsOnlyOnBuildingBlocks() =>
-        AssertNoDependency(DomainAssembly, Application, Infrastructure, Api);
+        AssertNoDependency(DomainAssembly, Application, Infrastructure, Api, Worker);
 
     [Fact]
     public void Domain_HasNoFrameworkDependencies() =>
@@ -28,7 +29,18 @@ public sealed class LayerDependencyTests
 
     [Fact]
     public void Application_DoesNotDependOnInfrastructureOrApi() =>
-        AssertNoDependency(ApplicationAssembly, Infrastructure, Api);
+        AssertNoDependency(ApplicationAssembly, Infrastructure, Api, Worker);
+
+    [Fact]
+    public void Infrastructure_KnowsNeitherHost() =>
+        AssertNoDependency(typeof(Infrastructure.DependencyInjection).Assembly, Api, Worker);
+
+    [Fact]
+    public void TheHosts_AreIndependent()
+    {
+        AssertNoDependency(typeof(UcpIntegrator.Api.Extensions.EndpointExtensions).Assembly, Worker);
+        AssertNoDependency(typeof(UcpIntegrator.Worker.Jobs.PeriodicJob).Assembly, Api);
+    }
 
     [Fact]
     public void Application_DoesNotReferenceEfCore() =>

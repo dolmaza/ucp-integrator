@@ -1,3 +1,4 @@
+using UcpIntegrator.Infrastructure.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 using UcpIntegrator.Domain.Carts;
 using UcpIntegrator.Domain.Checkout;
@@ -60,7 +61,7 @@ public sealed class SessionPersistenceTests(PostgresDatabase database)
             CheckoutSession.Start("cart-race", "GEL", "https://agent.example/p", cart.Id, Now, TimeSpan.FromHours(6)));
         await first.SaveChangesAsync();
 
-        (await new UnitOfWork(second).SaveChangesAsync(CheckoutErrors.ChangedConcurrently, default)).Error
+        (await new UnitOfWork(second, NoDomainEvents.Dispatcher).SaveChangesAsync(CheckoutErrors.ChangedConcurrently, default)).Error
             .Should().Be(CheckoutErrors.ChangedConcurrently);
 
         await using var after = database.CreateDb();

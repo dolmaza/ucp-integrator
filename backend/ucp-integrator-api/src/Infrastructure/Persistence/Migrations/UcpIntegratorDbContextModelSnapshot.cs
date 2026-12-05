@@ -493,6 +493,10 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_checkout_sessions_open_cart_id");
 
+                    b.HasIndex("PlatformOrderRef")
+                        .HasDatabaseName("ix_checkout_sessions_platform_order_ref")
+                        .HasFilter("platform_order_ref IS NOT NULL");
+
                     b.HasIndex("LinkedIdentityId", "CompletedAt")
                         .HasDatabaseName("ix_checkout_sessions_linked_identity_id_completed_at")
                         .HasFilter("linked_identity_id IS NOT NULL");
@@ -588,6 +592,97 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_connector_versions_connector_id_number");
 
                     b.ToTable("connector_versions", (string)null);
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Domain.Orders.Order", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AgentProfileUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("agent_profile_url");
+
+                    b.Property<DateTimeOffset?>("CanceledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("canceled_at");
+
+                    b.Property<string>("CheckoutSessionId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("checkout_session_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<DateTimeOffset?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivered_at");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("label");
+
+                    b.Property<string>("PlatformOrderRef")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("platform_order_ref");
+
+                    b.Property<DateTimeOffset?>("RefundedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("refunded_at");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<DateTimeOffset?>("ShippedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("shipped_at");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("state");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("Url")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("url");
+
+                    b.HasKey("Id")
+                        .HasName("pk_orders");
+
+                    b.HasIndex("CheckoutSessionId")
+                        .HasDatabaseName("ix_orders_checkout_session_id");
+
+                    b.HasIndex("PlatformOrderRef")
+                        .IsUnique()
+                        .HasDatabaseName("ix_orders_platform_order_ref");
+
+                    b.HasIndex("UpdatedAt")
+                        .HasDatabaseName("ix_orders_updated_at");
+
+                    b.ToTable("orders", (string)null);
                 });
 
             modelBuilder.Entity("UcpIntegrator.Domain.Payments.PaymentSettings", b =>
@@ -865,6 +960,103 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                     b.ToTable("store_settings", (string)null);
                 });
 
+            modelBuilder.Entity("UcpIntegrator.Domain.Webhooks.WebhookDelivery", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AgentProfileUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("agent_profile_url");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivered_at");
+
+                    b.Property<DateTimeOffset?>("LastAttemptAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_attempt_at");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("last_error");
+
+                    b.Property<int?>("LastStatusCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("last_status_code");
+
+                    b.Property<DateTimeOffset?>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_attempt_at");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<int>("OrderRevision")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_revision");
+
+                    b.Property<string>("PlatformOrderRef")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("platform_order_ref");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("url");
+
+                    b.HasKey("Id")
+                        .HasName("pk_webhook_deliveries");
+
+                    b.HasIndex("NextAttemptAt")
+                        .HasDatabaseName("ix_webhook_deliveries_next_attempt_at")
+                        .HasFilter("status = 'Pending'");
+
+                    b.HasIndex("OrderId", "OrderRevision")
+                        .IsUnique()
+                        .HasDatabaseName("ix_webhook_deliveries_order_id_order_revision");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("ix_webhook_deliveries_status_created_at");
+
+                    b.ToTable("webhook_deliveries", (string)null);
+                });
+
             modelBuilder.Entity("UcpIntegrator.Infrastructure.Connectors.Persistence.StoredTestRun", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1062,6 +1254,76 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                     b.ToTable("refresh_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("UcpIntegrator.Infrastructure.Messaging.OutboxMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_outbox_messages");
+
+                    b.HasIndex("Id")
+                        .HasDatabaseName("ix_outbox_messages_unpublished")
+                        .HasFilter("published_at IS NULL");
+
+                    b.HasIndex("MessageId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_outbox_messages_message_id");
+
+                    b.HasIndex("PublishedAt")
+                        .HasDatabaseName("ix_outbox_messages_published_at");
+
+                    b.ToTable("outbox_messages", (string)null);
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Infrastructure.Orders.OrderPollCursor", b =>
+                {
+                    b.Property<int>("ConnectorVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("connector_version");
+
+                    b.Property<string>("Cursor")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("cursor");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("ConnectorVersion")
+                        .HasName("pk_order_poll_cursors");
+
+                    b.ToTable("order_poll_cursors", (string)null);
+                });
+
             modelBuilder.Entity("UcpIntegrator.Infrastructure.Security.KeyVault.VaultSecret", b =>
                 {
                     b.Property<string>("Name")
@@ -1114,6 +1376,23 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasName("pk_checkout_order_snapshots");
 
                     b.ToTable("checkout_order_snapshots", (string)null);
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Infrastructure.Webhooks.StoredWebhookPayload", b =>
+                {
+                    b.Property<Guid>("DeliveryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("delivery_id");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("content");
+
+                    b.HasKey("DeliveryId")
+                        .HasName("pk_webhook_payloads");
+
+                    b.ToTable("webhook_payloads", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -1193,6 +1472,51 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_connector_versions_connectors_connector_id");
                 });
 
+            modelBuilder.Entity("UcpIntegrator.Domain.Orders.Order", b =>
+                {
+                    b.OwnsOne("UcpIntegrator.Domain.Orders.Shipment", "Shipment", b1 =>
+                        {
+                            b1.Property<Guid>("OrderId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<string>("Carrier")
+                                .HasMaxLength(128)
+                                .HasColumnType("character varying(128)")
+                                .HasColumnName("shipment_carrier");
+
+                            b1.Property<string>("TrackingNumber")
+                                .HasMaxLength(256)
+                                .HasColumnType("character varying(256)")
+                                .HasColumnName("shipment_tracking_number");
+
+                            b1.Property<string>("TrackingUrl")
+                                .HasMaxLength(2048)
+                                .HasColumnType("character varying(2048)")
+                                .HasColumnName("shipment_tracking_url");
+
+                            b1.HasKey("OrderId");
+
+                            b1.ToTable("orders");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OrderId")
+                                .HasConstraintName("fk_orders_orders_id");
+                        });
+
+                    b.Navigation("Shipment");
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Domain.Webhooks.WebhookDelivery", b =>
+                {
+                    b.HasOne("UcpIntegrator.Domain.Orders.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_webhook_deliveries_orders_order_id");
+                });
+
             modelBuilder.Entity("UcpIntegrator.Infrastructure.Connectors.Persistence.StoredTestRun", b =>
                 {
                     b.HasOne("UcpIntegrator.Domain.Connectors.ConnectorVersion", null)
@@ -1221,6 +1545,16 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_checkout_order_snapshots_checkout_sessions_checkout_session");
+                });
+
+            modelBuilder.Entity("UcpIntegrator.Infrastructure.Webhooks.StoredWebhookPayload", b =>
+                {
+                    b.HasOne("UcpIntegrator.Domain.Webhooks.WebhookDelivery", null)
+                        .WithOne()
+                        .HasForeignKey("UcpIntegrator.Infrastructure.Webhooks.StoredWebhookPayload", "DeliveryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_webhook_payloads_webhook_deliveries_delivery_id");
                 });
 
             modelBuilder.Entity("UcpIntegrator.Domain.Agents.Agent", b =>

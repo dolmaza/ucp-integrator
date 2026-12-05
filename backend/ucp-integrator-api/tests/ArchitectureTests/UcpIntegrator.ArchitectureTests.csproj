@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Api\UcpIntegrator.Api.csproj" />
+    <ProjectReference Include="..\..\src\Worker\UcpIntegrator.Worker.csproj" />
   </ItemGroup>
 
 </Project>

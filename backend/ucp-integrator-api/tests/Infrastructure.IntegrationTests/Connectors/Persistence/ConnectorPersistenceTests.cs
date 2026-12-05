@@ -1,3 +1,4 @@
+using UcpIntegrator.Infrastructure.IntegrationTests.Support;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Options;
@@ -72,8 +73,8 @@ public sealed class ConnectorPersistenceTests(PostgresDatabase database) : IAsyn
         a.UpdateDraft(1, Complete with { TimeoutSeconds = 20 }, Now).IsSuccess.Should().BeTrue();
         b.UpdateDraft(1, Complete with { TimeoutSeconds = 30 }, Now).IsSuccess.Should().BeTrue();
 
-        (await new UnitOfWork(first).SaveChangesAsync(Conflict, CancellationToken.None)).IsSuccess.Should().BeTrue();
-        (await new UnitOfWork(second).SaveChangesAsync(Conflict, CancellationToken.None)).Error.Should().Be(Conflict);
+        (await new UnitOfWork(first, NoDomainEvents.Dispatcher).SaveChangesAsync(Conflict, CancellationToken.None)).IsSuccess.Should().BeTrue();
+        (await new UnitOfWork(second, NoDomainEvents.Dispatcher).SaveChangesAsync(Conflict, CancellationToken.None)).Error.Should().Be(Conflict);
     }
 
     [Fact]
@@ -147,7 +148,7 @@ public sealed class ConnectorPersistenceTests(PostgresDatabase database) : IAsyn
         await using var db = database.CreateDb();
         var connector = Connector.Create("Shop", Complete, Now).Value;
         new ConnectorRepository(db).Add(connector);
-        (await new UnitOfWork(db).SaveChangesAsync(Conflict, CancellationToken.None)).IsSuccess.Should().BeTrue();
+        (await new UnitOfWork(db, NoDomainEvents.Dispatcher).SaveChangesAsync(Conflict, CancellationToken.None)).IsSuccess.Should().BeTrue();
         return connector.Find(1)!.Id;
     }
 
@@ -162,7 +163,7 @@ public sealed class ConnectorPersistenceTests(PostgresDatabase database) : IAsyn
         await using var db = database.CreateDb();
         var connector = (await new ConnectorRepository(db).GetAsync(CancellationToken.None))!;
         change(connector).IsSuccess.Should().BeTrue();
-        (await new UnitOfWork(db).SaveChangesAsync(Conflict, CancellationToken.None)).IsSuccess.Should().BeTrue();
+        (await new UnitOfWork(db, NoDomainEvents.Dispatcher).SaveChangesAsync(Conflict, CancellationToken.None)).IsSuccess.Should().BeTrue();
     }
 
 }

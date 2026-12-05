@@ -6,10 +6,14 @@ using UcpIntegrator.Application.Abstractions.Persistence;
 using UcpIntegrator.Infrastructure.Caching;
 using UcpIntegrator.Infrastructure.Connectors;
 using UcpIntegrator.Infrastructure.Identity;
+using UcpIntegrator.Infrastructure.Messaging;
+using UcpIntegrator.Infrastructure.Orders;
 using UcpIntegrator.Infrastructure.Persistence;
 using UcpIntegrator.Infrastructure.ReadServices;
 using UcpIntegrator.Infrastructure.Security;
 using UcpIntegrator.Infrastructure.Security.KeyVault;
+using UcpIntegrator.Infrastructure.Security.Pii;
+using UcpIntegrator.Infrastructure.Security.SigningKeys;
 using UcpIntegrator.Infrastructure.Ucp;
 
 namespace UcpIntegrator.Infrastructure;
@@ -26,7 +30,7 @@ public static class DependencyInjection
             .UseNpgsql(connectionString)
             .UseSnakeCaseNamingConvention());
         services.Configure<DatabaseOptions>(configuration.GetSection(DatabaseOptions.SectionName));
-        services.AddHostedService<DatabaseInitializer>();
+        services.AddScoped<DomainEventDispatcher>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddHealthChecks().AddDbContextCheck<UcpIntegratorDbContext>("database");
 
@@ -39,6 +43,33 @@ public static class DependencyInjection
             .AddAgentSecurity(configuration)
             .AddConnectors(configuration)
             .AddRedis(configuration)
-            .AddUcp(configuration);
+            .AddUcp(configuration)
+            .AddOrders(configuration);
+    }
+
+    /// <summary>
+    /// What the API does as it starts: migrate the database (when configured) and seed the admin, then make sure the
+    /// gateway has a signing key. Only the API runs them; the Worker starts after it.
+    /// </summary>
+    public static IServiceCollection AddApiStartupTasks(this IServiceCollection services)
+    {
+        services.AddHostedService<DatabaseInitializer>();
+        services.AddHostedService<SigningKeyBootstrapper>();
+        return services;
+    }
+
+    /// <summary>
+    /// The Worker's infrastructure (PLAN Phase 6): the RabbitMQ connection, the outbox relay and the message consumer,
+    /// and the retention purge, which moved here from the API.
+    /// </summary>
+    public static IServiceCollection AddWorkerInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<RabbitMqOptions>(configuration.GetSection(RabbitMqOptions.SectionName));
+        services.AddSingleton<RabbitMqConnection>();
+        services.AddHostedService<OutboxRelay>();
+        services.AddHostedService<MessageConsumer>();
+        services.AddHostedService<RetentionPurgeService>();
+        services.AddHealthChecks().AddCheck<RabbitMqHealthCheck>("rabbitmq");
+        return services;
     }
 }

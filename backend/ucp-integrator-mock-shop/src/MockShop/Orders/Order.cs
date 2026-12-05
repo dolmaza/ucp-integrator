@@ -22,4 +22,6 @@ internal sealed class Order
     public string? PaymentMethod { get; set; }
 
     public string? TransactionId { get; set; }
+
+    public Shipment? Shipment { get; set; }
 }
