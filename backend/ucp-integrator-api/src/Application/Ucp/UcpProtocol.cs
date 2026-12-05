@@ -29,6 +29,9 @@ public static class UcpProtocol
 
         /// <summary>AP2 mandates (payment/extensions/ap2-mandates): signed checkouts and buyer-signed checkout mandates.</summary>
         public const string Ap2Mandate = "dev.ucp.common.payment.ap2_mandate";
+
+        /// <summary>Identity linking (common/identity-linking): OAuth 2.0 account linking, ADR-0008.</summary>
+        public const string IdentityLinking = "dev.ucp.common.identity_linking";
     }
 
     public static string SpecUrl(string path) => $"https://ucp.dev/{Version}/specification/{path}";

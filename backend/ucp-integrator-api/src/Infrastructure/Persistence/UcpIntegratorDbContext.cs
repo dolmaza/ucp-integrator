@@ -5,6 +5,7 @@ using UcpIntegrator.Domain.Agents;
 using UcpIntegrator.Domain.Carts;
 using UcpIntegrator.Domain.Checkout;
 using UcpIntegrator.Domain.Connectors;
+using UcpIntegrator.Domain.Linking;
 using UcpIntegrator.Domain.Orders;
 using UcpIntegrator.Domain.Webhooks;
 using UcpIntegrator.Domain.Payments;
@@ -15,6 +16,7 @@ using UcpIntegrator.Domain.Store;
 using UcpIntegrator.Infrastructure.Connectors.Persistence;
 using UcpIntegrator.Infrastructure.Identity;
 using UcpIntegrator.Infrastructure.Identity.RefreshTokens;
+using UcpIntegrator.Infrastructure.Linking;
 using UcpIntegrator.Infrastructure.Messaging;
 using UcpIntegrator.Infrastructure.Orders;
 using UcpIntegrator.Infrastructure.Persistence.Configurations;
@@ -62,6 +64,18 @@ public sealed class UcpIntegratorDbContext(DbContextOptions<UcpIntegratorDbConte
     internal DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     internal DbSet<OrderPollCursor> OrderPollCursors => Set<OrderPollCursor>();
+
+    public DbSet<IdentityLinkingSettings> IdentityLinkingSettings => Set<IdentityLinkingSettings>();
+
+    public DbSet<OAuthClient> OAuthClients => Set<OAuthClient>();
+
+    public DbSet<AuthorizationRequest> AuthorizationRequests => Set<AuthorizationRequest>();
+
+    public DbSet<IdentityLink> IdentityLinks => Set<IdentityLink>();
+
+    internal DbSet<OAuthToken> OAuthTokens => Set<OAuthToken>();
+
+    internal DbSet<PhoneEvent> PhoneEvents => Set<PhoneEvent>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

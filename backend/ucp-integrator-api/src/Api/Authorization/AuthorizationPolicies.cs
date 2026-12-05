@@ -16,4 +16,7 @@ public static class AuthorizationPolicies
 
     /// <summary>Change how agents pay: the payment paths and the saved-card guardrails and liability. Admins only.</summary>
     public const string ManagePayments = nameof(ManagePayments);
+
+    /// <summary>Change identity linking: its settings, SMS, OAuth clients, and revoking linked identities. Admins only.</summary>
+    public const string ManageIdentityLinking = nameof(ManageIdentityLinking);
 }

@@ -26,6 +26,9 @@ public static class SecurityExtensions
                 .RequireRole(AdminRoles.Admin))
             .AddPolicy(AuthorizationPolicies.ManagePayments, p => p
                 .Combine(fullyAuthenticated)
+                .RequireRole(AdminRoles.Admin))
+            .AddPolicy(AuthorizationPolicies.ManageIdentityLinking, p => p
+                .Combine(fullyAuthenticated)
                 .RequireRole(AdminRoles.Admin));
 
         var limits = configuration.GetSection(AuthRateLimitOptions.SectionName).Get<AuthRateLimitOptions>() ?? new();
@@ -35,6 +38,9 @@ public static class SecurityExtensions
             o.AddPolicy(RateLimitPolicies.Auth, ctx => RateLimitPartition.GetFixedWindowLimiter(
                 ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.PermitLimit, Window = limits.Window }));
+            o.AddPolicy(RateLimitPolicies.OAuth, ctx => RateLimitPartition.GetFixedWindowLimiter(
+                ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.OAuthPermitLimit, Window = TimeSpan.FromMinutes(1) }));
         });
 
         return services;

@@ -6,6 +6,8 @@ using UcpIntegrator.Application.Ap2;
 using UcpIntegrator.Application.Abstractions.Commerce;
 using UcpIntegrator.Application.Abstractions.Commerce.Inputs;
 using UcpIntegrator.Application.Abstractions.Commerce.Models;
+using UcpIntegrator.Application.Abstractions.Identity;
+using UcpIntegrator.Application.Linking;
 using UcpIntegrator.Application.Abstractions.Persistence;
 using UcpIntegrator.Application.Store;
 using UcpIntegrator.Application.Ucp;
@@ -17,6 +19,7 @@ using UcpIntegrator.Application.Ucp.Shopping;
 using UcpIntegrator.BuildingBlocks.Results;
 using UcpIntegrator.Domain.Checkout;
 using UcpIntegrator.Domain.Connectors.Definitions;
+using UcpIntegrator.Domain.Connectors.Operations;
 using C = UcpIntegrator.Application.Ucp.UcpProtocol.Capabilities;
 
 namespace UcpIntegrator.Application.Checkout;
@@ -25,6 +28,7 @@ namespace UcpIntegrator.Application.Checkout;
 internal sealed partial class CheckoutWorkflow(
     CartEditor editor,
     FulfillmentQuoter quoter,
+    ILinkedIdentityResolver identities,
     StoreSettingsProvider settings,
     IOrderSnapshotStore snapshots,
     MerchantAuthorization merchantAuthorization,
@@ -71,7 +75,9 @@ internal sealed partial class CheckoutWorkflow(
             current = lined.Value;
         }
 
-        var withBuyer = await editor.SetBuyerAsync(ucp.Ports.Cart, current, request.Buyer, ucp.Has(C.BuyerIdentity), messages, cancellationToken);
+        var linked = await identities.ResolveAsync(ucp, cancellationToken);
+        var buyer = linked?.Profile is { } profile ? Prefill(request.Buyer, profile, current.Buyer) : request.Buyer;
+        var withBuyer = await editor.SetBuyerAsync(ucp.Ports.Cart, current, buyer, ucp.Has(C.BuyerIdentity), messages, cancellationToken);
         if (withBuyer.IsFailure)
         {
             return withBuyer.Error;
@@ -97,7 +103,7 @@ internal sealed partial class CheckoutWorkflow(
             requestedCodes = normalized.Value;
         }
 
-        var fulfilled = await ApplyFulfillmentAsync(ucp, session, current, request.Fulfillment, messages, cancellationToken);
+        var fulfilled = await ApplyFulfillmentAsync(ucp, session, current, request.Fulfillment, linked, messages, cancellationToken);
         return fulfilled.IsFailure
             ? fulfilled.Error
             : new CheckoutState(session, fulfilled.Value.Cart, fulfilled.Value.Options, requestedCodes);
@@ -209,6 +215,12 @@ internal sealed partial class CheckoutWorkflow(
             return saved.Error;
         }
 
+        if (!state.Session.HasOrder && ucp.Has(C.Fulfillment) && state.Session.FulfillmentMethod != FulfillmentMethodType.Pickup
+            && await identities.ResolveAsync(ucp, cancellationToken) is { } linked)
+        {
+            state = state with { SavedAddresses = await SavedAddressesAsync(ucp, linked, cancellationToken) };
+        }
+
         var response = CheckoutAssembler.Build(ucp, state, store, all);
         return ucp.Has(C.Ap2Mandate) ? await AuthorizeAsync(response, cancellationToken) : response;
     }
@@ -286,11 +298,69 @@ internal sealed partial class CheckoutWorkflow(
                         ? UcpMessage.Error(UcpErrorCodes.InvalidState, "This checkout is not ready to complete.", UcpSeverity.Recoverable, CheckoutPaths.Status)
                         : UcpMessage.Error(UcpErrorCodes.InvalidState, "The order is being placed; this checkout cannot change now.", UcpSeverity.Recoverable, CheckoutPaths.Status);
 
+    /// <summary>The prefix of the ids saved addresses are offered under: <c>saved_</c> and a digest of the address (<see cref="SavedAddressId"/>).</summary>
+    public const string SavedAddressPrefix = "saved_";
+
+    /// <summary>
+    /// The agent's buyer with what it left out taken from the linked account (identity linking, Business-populated
+    /// values). Nothing the agent sent is overridden, and a cart that already has a buyer is left alone.
+    /// </summary>
+    private static UcpBuyer? Prefill(UcpBuyer? requested, LinkedProfile profile, BuyerIdentity? onCart)
+    {
+        if (requested is null && (onCart?.Email is not null || onCart?.Phone is not null || onCart?.FullName is not null))
+        {
+            return null;
+        }
+
+        var buyer = requested ?? new UcpBuyer();
+        var (first, last) = BuyerMapping.SplitName(profile.FullName);
+        var named = !string.IsNullOrWhiteSpace(buyer.FirstName) || !string.IsNullOrWhiteSpace(buyer.LastName);
+        return buyer with
+        {
+            FirstName = named ? buyer.FirstName : first,
+            LastName = named ? buyer.LastName : last,
+            Email = string.IsNullOrWhiteSpace(buyer.Email) ? profile.Email : buyer.Email,
+            PhoneNumber = string.IsNullOrWhiteSpace(buyer.PhoneNumber) ? profile.Phone : buyer.PhoneNumber,
+        };
+    }
+
+    /// <summary>
+    /// The id a saved address is offered under: <c>saved_</c> and a digest of the address itself, so it names the same
+    /// address however the account's list is reordered, and no address at all once that one is changed or removed.
+    /// </summary>
+    public static string SavedAddressId(CanonicalAddress address)
+    {
+        var text = string.Join('|', address.Line1, address.Line2, address.City, address.District, address.Region, address.PostalCode,
+            address.CountryCode, address.FullName, address.Phone, address.Landmark);
+        return SavedAddressPrefix + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)))[..16];
+    }
+
+    /// <summary>The linked buyer's addresses on the platform; none when the connector cannot list them or the store does not answer.</summary>
+    private async Task<IReadOnlyList<CanonicalAddress>> SavedAddressesAsync(UcpSession ucp, LinkedIdentity linked, CancellationToken cancellationToken)
+    {
+        if (ucp.Ports.Customer is not { } customers || !ucp.Ports.Manifest.Supports(OperationKeys.CustomerGetAddresses))
+        {
+            return [];
+        }
+
+        var addresses = await customers.GetAddressesAsync(new CustomerRefInput(linked.CustomerRef), cancellationToken);
+        if (addresses.IsFailure)
+        {
+            LogSavedAddressesUnavailable(logger, addresses.Error.Code);
+            return [];
+        }
+
+        return [.. addresses.Value.Addresses.Take(50)];
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The linked buyer's saved addresses could not be read: {Code}")]
+    private static partial void LogSavedAddressesUnavailable(ILogger logger, string code);
+
     [LoggerMessage(Level = LogLevel.Error, Message = "AP2 is negotiated but the gateway has no active signing key; the checkout goes out unsigned")]
     private static partial void LogNoSigningKey(ILogger logger);
 
     private async Task<Result<(CanonicalCart Cart, IReadOnlyList<FulfillmentOption> Options)>> ApplyFulfillmentAsync(
-        UcpSession ucp, CheckoutSession session, CanonicalCart cart, FulfillmentRequest? request, List<UcpMessage> messages,
+        UcpSession ucp, CheckoutSession session, CanonicalCart cart, FulfillmentRequest? request, LinkedIdentity? linked, List<UcpMessage> messages,
         CancellationToken cancellationToken)
     {
         if (!ucp.Has(C.Fulfillment))
@@ -335,6 +405,36 @@ internal sealed partial class CheckoutWorkflow(
             }
 
             current = addressed.Value;
+        }
+        else if (method is not null && session.FulfillmentMethod == FulfillmentMethodType.Shipping
+                 && method.SelectedDestinationId is { } destinationId && destinationId.StartsWith(SavedAddressPrefix, StringComparison.Ordinal)
+                 && linked is not null)
+        {
+            // A saved address of the linked buyer, picked by the id it was offered under.
+            var savedAddress = (await SavedAddressesAsync(ucp, linked, cancellationToken))
+                .FirstOrDefault(a => string.Equals(SavedAddressId(a), destinationId, StringComparison.Ordinal));
+            if (savedAddress is null)
+            {
+                messages.Add(UcpMessage.Error(
+                    UcpErrorCodes.InvalidRequest, "That saved address is no longer on the buyer's account.", UcpSeverity.Recoverable,
+                    CheckoutPaths.Method + ".selected_destination_id"));
+            }
+            else
+            {
+                var named = session.NameShippingDestination(destinationId, Now);
+                if (named.IsFailure)
+                {
+                    return UcpErrors.InvalidRequest(named.Error.Message);
+                }
+
+                var addressed = await SetAddressAsync(ucp, current, AddressMapping.ToPostalAddress(savedAddress, withDetails: true), messages, cancellationToken);
+                if (addressed.IsFailure)
+                {
+                    return addressed.Error;
+                }
+
+                current = addressed.Value;
+            }
         }
 
         var quoted = await quoter.OptionsAsync(ucp.Ports, current, cancellationToken);

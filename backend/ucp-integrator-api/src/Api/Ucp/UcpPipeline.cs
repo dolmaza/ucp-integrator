@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Options;
 using UcpIntegrator.Application.Abstractions.Idempotency;
 using UcpIntegrator.Application.Agents;
+using UcpIntegrator.Application.Linking;
 using UcpIntegrator.Application.Ucp;
 using UcpIntegrator.Application.Ucp.Models.Common;
 using UcpIntegrator.Application.Ucp.Negotiation;
@@ -13,10 +14,17 @@ namespace UcpIntegrator.Api.Ucp;
 
 /// <summary>
 /// What every UCP REST call goes through: Request-Id echo, negotiation from <c>UCP-Agent</c>, agent admission
-/// (body digest, signature or API key, registry status, rate limit), the capability check, <c>Idempotency-Key</c>
+/// (body digest, signature or API key, registry status, rate limit), the buyer's identity token if any (identity
+/// linking), the capability check, <c>Idempotency-Key</c>
 /// replay protection, body binding and the mapping of outcomes onto HTTP.
 /// </summary>
-internal sealed class UcpPipeline(UcpNegotiator negotiator, AgentAuthenticator agents, IIdempotencyStore idempotency, IOptions<UcpOptions> options)
+internal sealed class UcpPipeline(
+    UcpNegotiator negotiator,
+    AgentAuthenticator agents,
+    LinkedIdentityAuthenticator linkedIdentities,
+    OAuthIssuer issuer,
+    IIdempotencyStore idempotency,
+    IOptions<UcpOptions> options)
 {
     private const int MaxBodyBytes = 1024 * 1024;
     private const int MaxIdempotencyKeyLength = 255;
@@ -72,6 +80,13 @@ internal sealed class UcpPipeline(UcpNegotiator negotiator, AgentAuthenticator a
             return (UcpProtocolErrors.From(admission.Error!) with { RetryAfter = admission.RetryAfter }).ToResult(context);
         }
 
+        var bearer = await linkedIdentities.AuthenticateAsync(context.Request.Headers.Authorization, admission.Agent!.Value, cancellationToken);
+        if (bearer.Rejected)
+        {
+            return IdentityRequired(context, ucp, route);
+        }
+
+        ucp = ucp with { Buyer = bearer.Identity };
         if (!ucp.Has(route.Capability))
         {
             return UcpHttpResponse.Json(StatusCodes.Status200OK, ucp.Refusal(route.Capability, UcpMessage.Error(
@@ -90,7 +105,9 @@ internal sealed class UcpPipeline(UcpNegotiator negotiator, AgentAuthenticator a
             return UcpProtocolErrors.Of(StatusCodes.Status400BadRequest, UcpErrorCodes.InvalidRequest, "The Idempotency-Key is too long.").ToResult(context);
         }
 
-        var scope = Hash(Encoding.UTF8.GetBytes($"{ucp.AgentProfileUrl}\n{context.Request.Method}\n{context.Request.Path}\n{key}"));
+        // The linked buyer is part of the scope: a key reused under another buyer's token must not replay the first buyer's checkout.
+        var scope = Hash(Encoding.UTF8.GetBytes(
+            $"{ucp.AgentProfileUrl}\n{ucp.Buyer?.Id ?? "guest"}\n{context.Request.Method}\n{context.Request.Path}\n{key}"));
         var requestHash = Hash(body);
         var claim = await idempotency.ClaimAsync(scope, requestHash, Lease, cancellationToken);
         switch (claim.Outcome)
@@ -141,6 +158,22 @@ internal sealed class UcpPipeline(UcpNegotiator negotiator, AgentAuthenticator a
         }
 
         return response.ToResult(context);
+    }
+
+    /// <summary>
+    /// A bearer token that is not good: 401 with a Bearer challenge naming this authorization server (identity linking,
+    /// Error Handling), so the agent refreshes it or links the buyer again.
+    /// </summary>
+    private IResult IdentityRequired(HttpContext context, UcpSession ucp, UcpRoute route)
+    {
+        var realm = issuer.For($"{context.Request.Scheme}://{context.Request.Host}");
+        var body = ucp.Refusal(route.Capability, UcpMessage.Error(
+            UcpErrorCodes.IdentityRequired, "The identity token is invalid, expired or revoked. Refresh it or link the buyer's account again.",
+            UcpSeverity.RequiresBuyerReview), null);
+        return (UcpHttpResponse.Json(StatusCodes.Status401Unauthorized, body) with
+        {
+            Challenge = $"Bearer realm=\"{realm}\", error=\"invalid_token\", resource_metadata=\"{realm}/.well-known/oauth-protected-resource\"",
+        }).ToResult(context);
     }
 
     /// <summary>Renews the claim while the request runs, so a slow request keeps its key from a retry.</summary>

@@ -3,6 +3,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
+using UcpIntegrator.Application.Abstractions.Linking;
+using UcpIntegrator.Application.Abstractions.Sms;
+using UcpIntegrator.Domain.Linking;
 using UcpIntegrator.Application.Abstractions.Orders;
 using UcpIntegrator.Application.Abstractions.Webhooks;
 using UcpIntegrator.Application.Orders;
@@ -112,6 +115,15 @@ public sealed class ValidatingCommandHandlerTests
         .AddSingleton(Mock.Of<IWebhookPayloadStore>())
         .AddSingleton(Mock.Of<IWebhookDeliveryReadService>())
         .AddSingleton(Mock.Of<IWebhookSender>())
+        .AddSingleton(Mock.Of<IIdentityLinkingSettingsRepository>())
+        .AddSingleton(Mock.Of<IOAuthClientRepository>())
+        .AddSingleton(Mock.Of<IAuthorizationRequestRepository>())
+        .AddSingleton(Mock.Of<IIdentityLinkRepository>())
+        .AddSingleton(Mock.Of<IIdentityLinkReadService>())
+        .AddSingleton(Mock.Of<IOAuthTokenStore>())
+        .AddSingleton(Mock.Of<IPhoneThrottle>())
+        .AddSingleton(Mock.Of<ILinkingProtector>())
+        .AddSingleton(Mock.Of<ISmsSender>())
         .AddSingleton(Options.Create(new OrderOptions()))
         .AddSingleton(Options.Create(new WebhookOptions()))
         .AddSingleton(Options.Create(new SigningKeyOptions()))

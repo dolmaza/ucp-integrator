@@ -1,4 +1,5 @@
 using UcpIntegrator.Application.Abstractions.Commerce;
+using UcpIntegrator.Application.Abstractions.Identity;
 using UcpIntegrator.Application.Payments;
 using UcpIntegrator.Application.Ucp.Models.Common;
 using UcpIntegrator.Application.Ucp.Models.Profile;
@@ -15,6 +16,9 @@ public sealed record UcpSession(
     IReadOnlyList<OfferedHandler>? Handlers = null)
 {
     public IReadOnlyList<OfferedHandler> PaymentHandlers => Handlers ?? [];
+
+    /// <summary>The buyer whose linked account the request's bearer token names; null for a guest (ADR-0008).</summary>
+    public LinkedIdentity? Buyer { get; init; }
 
     public bool Has(string capability) => Capabilities.ContainsKey(capability);
 

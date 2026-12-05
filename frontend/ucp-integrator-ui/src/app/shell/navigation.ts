@@ -13,7 +13,18 @@ import {
 } from 'lucide-react'
 
 export type NavArea = { key: string; icon: LucideIcon } & (
-  | { to: '/' | '/connector' | '/payments' | '/fulfillment' | '/agents' | '/security' | '/monitoring' | '/settings' }
+  | {
+      to:
+        | '/'
+        | '/connector'
+        | '/payments'
+        | '/fulfillment'
+        | '/agents'
+        | '/security'
+        | '/identity'
+        | '/monitoring'
+        | '/settings'
+    }
   | { phase: number }
 )
 
@@ -25,7 +36,7 @@ export const navAreas: readonly NavArea[] = [
   { key: 'fulfillment', icon: Truck, to: '/fulfillment' },
   { key: 'agents', icon: Bot, to: '/agents' },
   { key: 'security', icon: KeyRound, to: '/security' },
-  { key: 'identity', icon: Fingerprint, phase: 7 },
+  { key: 'identity', icon: Fingerprint, to: '/identity' },
   { key: 'monitoring', icon: Activity, to: '/monitoring' },
   { key: 'audit', icon: ScrollText, phase: 10 },
   { key: 'settings', icon: Settings, to: '/settings' },

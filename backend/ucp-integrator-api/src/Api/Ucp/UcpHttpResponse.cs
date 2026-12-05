@@ -10,6 +10,9 @@ namespace UcpIntegrator.Api.Ucp;
 /// </summary>
 internal sealed record UcpHttpResponse(int StatusCode, byte[] Body, string? Location = null, TimeSpan? RetryAfter = null) : IResult
 {
+    /// <summary>The challenge of a 401; agent authentication's <c>Signature</c> unless set (a bearer token's, for identity linking).</summary>
+    public string? Challenge { get; init; }
+
     public const string ContentType = "application/json";
 
     public static UcpHttpResponse Json<T>(int statusCode, T body, string? location = null) =>
@@ -39,7 +42,7 @@ internal sealed record UcpHttpResponse(int StatusCode, byte[] Body, string? Loca
 
         if (StatusCode == StatusCodes.Status401Unauthorized)
         {
-            response.Headers.WWWAuthenticate = "Signature realm=\"ucp\"";
+            response.Headers.WWWAuthenticate = Challenge ?? "Signature realm=\"ucp\"";
         }
 
         await SignAsync(httpContext);

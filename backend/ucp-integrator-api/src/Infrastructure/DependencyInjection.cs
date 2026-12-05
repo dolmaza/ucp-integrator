@@ -6,6 +6,7 @@ using UcpIntegrator.Application.Abstractions.Persistence;
 using UcpIntegrator.Infrastructure.Caching;
 using UcpIntegrator.Infrastructure.Connectors;
 using UcpIntegrator.Infrastructure.Identity;
+using UcpIntegrator.Infrastructure.Linking;
 using UcpIntegrator.Infrastructure.Messaging;
 using UcpIntegrator.Infrastructure.Orders;
 using UcpIntegrator.Infrastructure.Persistence;
@@ -44,7 +45,8 @@ public static class DependencyInjection
             .AddConnectors(configuration)
             .AddRedis(configuration)
             .AddUcp(configuration)
-            .AddOrders(configuration);
+            .AddOrders(configuration)
+            .AddIdentityLinking(configuration);
     }
 
     /// <summary>
