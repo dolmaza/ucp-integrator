@@ -298,7 +298,7 @@ internal sealed partial class CheckoutWorkflow(
                         ? UcpMessage.Error(UcpErrorCodes.InvalidState, "This checkout is not ready to complete.", UcpSeverity.Recoverable, CheckoutPaths.Status)
                         : UcpMessage.Error(UcpErrorCodes.InvalidState, "The order is being placed; this checkout cannot change now.", UcpSeverity.Recoverable, CheckoutPaths.Status);
 
-    /// <summary>The prefix of the ids saved addresses are offered under: <c>saved_1</c>, <c>saved_2</c>, …</summary>
+    /// <summary>The prefix of the ids saved addresses are offered under: <c>saved_</c> and a digest of the address (<see cref="SavedAddressId"/>).</summary>
     public const string SavedAddressPrefix = "saved_";
 
     /// <summary>
@@ -324,11 +324,16 @@ internal sealed partial class CheckoutWorkflow(
         };
     }
 
-    private static int? SavedAddressIndex(string destinationId) =>
-        destinationId.StartsWith(SavedAddressPrefix, StringComparison.Ordinal)
-        && int.TryParse(destinationId.AsSpan(SavedAddressPrefix.Length), System.Globalization.NumberStyles.None, null, out var n) && n is >= 1 and <= 50
-            ? n - 1
-            : null;
+    /// <summary>
+    /// The id a saved address is offered under: <c>saved_</c> and a digest of the address itself, so it names the same
+    /// address however the account's list is reordered, and no address at all once that one is changed or removed.
+    /// </summary>
+    public static string SavedAddressId(CanonicalAddress address)
+    {
+        var text = string.Join('|', address.Line1, address.Line2, address.City, address.District, address.Region, address.PostalCode,
+            address.CountryCode, address.FullName, address.Phone, address.Landmark);
+        return SavedAddressPrefix + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)))[..16];
+    }
 
     /// <summary>The linked buyer's addresses on the platform; none when the connector cannot list them or the store does not answer.</summary>
     private async Task<IReadOnlyList<CanonicalAddress>> SavedAddressesAsync(UcpSession ucp, LinkedIdentity linked, CancellationToken cancellationToken)
@@ -402,11 +407,13 @@ internal sealed partial class CheckoutWorkflow(
             current = addressed.Value;
         }
         else if (method is not null && session.FulfillmentMethod == FulfillmentMethodType.Shipping
-                 && method.SelectedDestinationId is { } destinationId && SavedAddressIndex(destinationId) is { } index && linked is not null)
+                 && method.SelectedDestinationId is { } destinationId && destinationId.StartsWith(SavedAddressPrefix, StringComparison.Ordinal)
+                 && linked is not null)
         {
             // A saved address of the linked buyer, picked by the id it was offered under.
-            var saved = await SavedAddressesAsync(ucp, linked, cancellationToken);
-            if (index >= saved.Count)
+            var savedAddress = (await SavedAddressesAsync(ucp, linked, cancellationToken))
+                .FirstOrDefault(a => string.Equals(SavedAddressId(a), destinationId, StringComparison.Ordinal));
+            if (savedAddress is null)
             {
                 messages.Add(UcpMessage.Error(
                     UcpErrorCodes.InvalidRequest, "That saved address is no longer on the buyer's account.", UcpSeverity.Recoverable,
@@ -420,7 +427,7 @@ internal sealed partial class CheckoutWorkflow(
                     return UcpErrors.InvalidRequest(named.Error.Message);
                 }
 
-                var addressed = await SetAddressAsync(ucp, current, AddressMapping.ToPostalAddress(saved[index], withDetails: true), messages, cancellationToken);
+                var addressed = await SetAddressAsync(ucp, current, AddressMapping.ToPostalAddress(savedAddress, withDetails: true), messages, cancellationToken);
                 if (addressed.IsFailure)
                 {
                     return addressed.Error;

@@ -167,6 +167,19 @@ public sealed class AuthorizationRequest : AggregateRoot<AuthorizationRequestId>
         return Result.Success();
     }
 
+    /// <summary>
+    /// The code recorded by <see cref="CodeSent"/> was never delivered: it can no longer be used and the shopper is back
+    /// at the phone step, free to try again at once. The send still counts towards <see cref="MaxCodesPerRequest"/>.
+    /// </summary>
+    public void CodeNotDelivered(DateTimeOffset now)
+    {
+        OtpHash = null;
+        OtpSentAt = null;
+        OtpExpiresAt = null;
+        Status = AuthorizationRequestStatus.AwaitingPhone;
+        Touch(now);
+    }
+
     /// <summary>Checks the code the shopper typed. Each wrong code counts; after <paramref name="maxAttempts"/> the sign-in fails.</summary>
     public Result VerifyCode(string otpHash, int maxAttempts, DateTimeOffset now)
     {

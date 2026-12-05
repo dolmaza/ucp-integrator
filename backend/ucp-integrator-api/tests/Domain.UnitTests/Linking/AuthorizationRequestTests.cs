@@ -54,6 +54,18 @@ public sealed class AuthorizationRequestTests
     }
 
     [Fact]
+    public void ACodeNotDelivered_CannotBeUsed_AndAnotherMayBeSentAtOnce_ButStillCounts()
+    {
+        var request = WithCode();
+        request.CodeNotDelivered(Now);
+
+        request.Status.Should().Be(AuthorizationRequestStatus.AwaitingPhone);
+        request.VerifyCode("otp", maxAttempts: 5, Now).IsFailure.Should().BeTrue();
+        request.CanSendCode("phone", Cooldown, Now).IsSuccess.Should().BeTrue();
+        request.OtpSends.Should().Be(1);
+    }
+
+    [Fact]
     public void WrongCodes_EndTheSignIn_AtTheLimit()
     {
         var request = WithCode();

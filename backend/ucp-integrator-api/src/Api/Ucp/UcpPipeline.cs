@@ -105,7 +105,9 @@ internal sealed class UcpPipeline(
             return UcpProtocolErrors.Of(StatusCodes.Status400BadRequest, UcpErrorCodes.InvalidRequest, "The Idempotency-Key is too long.").ToResult(context);
         }
 
-        var scope = Hash(Encoding.UTF8.GetBytes($"{ucp.AgentProfileUrl}\n{context.Request.Method}\n{context.Request.Path}\n{key}"));
+        // The linked buyer is part of the scope: a key reused under another buyer's token must not replay the first buyer's checkout.
+        var scope = Hash(Encoding.UTF8.GetBytes(
+            $"{ucp.AgentProfileUrl}\n{ucp.Buyer?.Id ?? "guest"}\n{context.Request.Method}\n{context.Request.Path}\n{key}"));
         var requestHash = Hash(body);
         var claim = await idempotency.ClaimAsync(scope, requestHash, Lease, cancellationToken);
         switch (claim.Outcome)

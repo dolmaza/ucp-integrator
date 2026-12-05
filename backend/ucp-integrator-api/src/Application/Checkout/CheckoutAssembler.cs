@@ -113,7 +113,7 @@ internal static class CheckoutAssembler
         return new FulfillmentState([method], available);
     }
 
-    /// <summary>The cart's address first, then each saved address of a linked buyer that is not that one, as <c>saved_{n}</c>.</summary>
+    /// <summary>The cart's address first, then each saved address of a linked buyer that is not that one, under <see cref="CheckoutWorkflow.SavedAddressId"/>.</summary>
     private static IEnumerable<FulfillmentDestination> Destinations(
         FulfillmentDestination? current, CanonicalAddress? currentAddress, IReadOnlyList<CanonicalAddress> saved, bool withDetails)
     {
@@ -122,11 +122,12 @@ internal static class CheckoutAssembler
             yield return current;
         }
 
-        for (var i = 0; i < saved.Count; i++)
+        var offered = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var address in saved)
         {
-            if (!AddressMapping.Same(currentAddress, saved[i]))
+            if (!AddressMapping.Same(currentAddress, address) && offered.Add(CheckoutWorkflow.SavedAddressId(address)))
             {
-                yield return AddressMapping.ToShippingDestination(CheckoutWorkflow.SavedAddressPrefix + (i + 1), saved[i], withDetails);
+                yield return AddressMapping.ToShippingDestination(CheckoutWorkflow.SavedAddressId(address), address, withDetails);
             }
         }
     }

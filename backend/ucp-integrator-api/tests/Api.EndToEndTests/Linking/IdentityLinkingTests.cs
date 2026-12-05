@@ -89,11 +89,12 @@ public sealed partial class IdentityLinkingTests(LinkingApiFactory factory)
         created.StatusCode.Should().Be(HttpStatusCode.Created, checkout.ToJsonString());
         checkout["buyer"]!["email"].Str().Should().Be("nino@example.ge");
         var destinations = checkout["fulfillment"]!["methods"]![0]!["destinations"]!.AsArray();
-        destinations.Select(d => d!["id"].Str()).Should().Contain("saved_1", checkout.ToJsonString());
+        var savedId = destinations.Select(d => d!["id"].Str()).SingleOrDefault(id => id.StartsWith("saved_", StringComparison.Ordinal));
+        savedId.Should().NotBeNull(checkout.ToJsonString());
 
         var (picked, withSaved) = await linked.PutJsonAsync($"{Checkouts}/{checkout["id"].Str()}", CheckoutTests.Body(fulfillment: new
         {
-            methods = new[] { new { type = "shipping", selected_destination_id = "saved_1" } },
+            methods = new[] { new { type = "shipping", selected_destination_id = savedId } },
         }));
         picked.StatusCode.Should().Be(HttpStatusCode.OK, withSaved.ToJsonString());
         withSaved["fulfillment"]!["methods"]![0]!["groups"]![0]!["options"]!.AsArray().Should().NotBeEmpty(withSaved.ToJsonString());

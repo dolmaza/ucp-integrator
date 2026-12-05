@@ -145,17 +145,10 @@ public sealed partial class HostedSignIn(
             return await RenderAsync(request, SignInProblem.From(allowed.Error), cancellationToken);
         }
 
-        // Texted first, recorded after: a code that never left changes nothing, so the shopper can simply try again.
+        // Recorded first, texted after. Saving the code is checked against the sign-in's revision, so of two sends racing
+        // on one sign-in only one gets through; the phone's event is recorded before the hourly cap is counted again, so
+        // racing sign-ins for one phone cannot pass it together either. A code that is not delivered is withdrawn.
         var otp = LinkingCrypto.NewOtp(settings.CodeLength);
-        var store = (await storeSettings.GetAsync(cancellationToken))?.Profile ?? StoreProfile.Default;
-        var text = SmsTexts.Otp(request.Locale, store.Name, otp, (int)Math.Ceiling(settings.CodeLifetime.TotalMinutes));
-        var sent = await sms.SendAsync(new SmsMessage(phone, settings.SmsSender!, text, "otp"), cancellationToken);
-        if (sent.IsFailure)
-        {
-            LogSmsFailed(logger, sent.Error.Code);
-            return await RenderAsync(request, SignInProblem.SmsFailed, cancellationToken);
-        }
-
         var recorded = request.CodeSent(
             phoneHash, protector.Seal(phone, LinkedProfiles.PhonePurpose), PhoneNumbers.Mask(phone), OtpHash(request.Id, otp), settings.CodeLifetime,
             settings.ResendCooldown, now);
@@ -164,9 +157,34 @@ public sealed partial class HostedSignIn(
             return await RenderAsync(request, SignInProblem.From(recorded.Error), cancellationToken);
         }
 
+        if ((await unitOfWork.SaveChangesAsync(LinkingFlowErrors.ResendTooSoon, cancellationToken)).IsFailure)
+        {
+            return await RenderAsync(request, SignInProblem.From(LinkingFlowErrors.ResendTooSoon), cancellationToken);
+        }
+
         await throttle.RecordAsync(phoneHash, PhoneEventKind.CodeSent, now, cancellationToken);
-        await unitOfWork.SaveChangesAsync(LinkingFlowErrors.NotOpen, cancellationToken);
+        if (await throttle.CountAsync(phoneHash, PhoneEventKind.CodeSent, since, cancellationToken) > settings.MaxCodesPerPhonePerHour)
+        {
+            return await WithdrawCodeAsync(request, SignInProblem.PhoneThrottled, cancellationToken);
+        }
+
+        var store = (await storeSettings.GetAsync(cancellationToken))?.Profile ?? StoreProfile.Default;
+        var text = SmsTexts.Otp(request.Locale, store.Name, otp, (int)Math.Ceiling(settings.CodeLifetime.TotalMinutes));
+        var sent = await sms.SendAsync(new SmsMessage(phone, settings.SmsSender!, text, "otp"), cancellationToken);
+        if (sent.IsFailure)
+        {
+            LogSmsFailed(logger, sent.Error.Code);
+            return await WithdrawCodeAsync(request, SignInProblem.SmsFailed, cancellationToken);
+        }
+
         return await RenderAsync(request, problem: null, cancellationToken);
+    }
+
+    private async Task<SignInView> WithdrawCodeAsync(AuthorizationRequest request, SignInProblem problem, CancellationToken cancellationToken)
+    {
+        request.CodeNotDelivered(clock.GetUtcNow());
+        await unitOfWork.SaveChangesAsync(LinkingFlowErrors.NotOpen, cancellationToken);
+        return await RenderAsync(request, problem, cancellationToken);
     }
 
     public async Task<SignInView?> VerifyCodeAsync(AuthorizationRequestId id, string browserBindingHash, string? codeInput, CancellationToken cancellationToken)

@@ -21,17 +21,18 @@ ADR-0008 chose to host the OAuth 2.0 authorization server for UCP identity linki
 - Revoking a refresh token revokes the access tokens of its link; revoking an access token revokes only it. Revocation answers 200 whatever the token.
 - Lifetimes are settings: access 5 min to 24 h (default 60 min), refresh 1 to 365 days (default 90).
 - Linking the same customer through the same client again replaces the link's tokens rather than adding a second link.
+- An Idempotency-Key is scoped to the linked buyer as well as the agent, so a key reused under another buyer's token never replays the first buyer's checkout.
 
 **Sign-in.** The hosted pages are plain server-rendered HTML in English and Georgian, styled in the console's Checkpoint world and led by the store's name.
 - A sign-in is bound to the browser that started it: a random `HttpOnly`, `SameSite=Lax` cookie scoped to `/oauth`, whose hash is stored on the request. A form posted from elsewhere finds no sign-in, which is also the CSRF defence. The page's CSP allows form posts only to itself and the client's redirect origin.
 - Phone numbers are normalised to E.164 (a bare Georgian mobile number gets +995).
 - The code (4 to 8 digits, default 6) is an HMAC keyed from the vault master key, valid 60 to 900 s, with 3 to 10 wrong tries before the sign-in fails. A new code waits for a cooldown. A sign-in sends at most five codes, and a phone gets at most 1 to 20 codes an hour across sign-ins (wrong codes count too).
-- The text is sent before anything is recorded, so a failed send changes nothing.
+- A code is recorded before it is texted. Saving it is checked against the sign-in's revision, so racing sends on one sign-in cannot both pass the cooldown or the cap; the phone's send is recorded before its hourly cap is counted again, so racing sign-ins cannot pass it together either. A code that is refused at that point, or that Brevo does not accept, is withdrawn and the shopper may try again at once; the send still counts.
 - After the phone is proven the connector looks the customer up. No account: the shopper may try another number. The consent page names the agent and what it may do. Deny returns `access_denied`; every response carries `state` and `iss` (RFC 9207). Until the client and redirect URI are known good, errors are shown on a page and never redirected.
 
 **SMS.** `ISmsSender` with a Brevo transactional SMS adapter (`POST /v3/transactionalSMS/sms`). The API key is the vault secret `brevo-api-key`, read on each send. Georgian text is sent as Unicode. In Development `Sms:Provider=Log` writes texts to the log instead.
 
-**What a link gives the agent.** The bearer's buyer is prefilled from the store profile captured at linking; the shopper's saved addresses are offered as shipping destinations `saved_1..n` and chosen with `selected_destination_id`; saved cards work through payment path d (ADR-0013), with an SMS to the linked phone after each charge when enabled.
+**What a link gives the agent.** The bearer's buyer is prefilled from the store profile captured at linking; the shopper's saved addresses are offered as shipping destinations `saved_<digest>`, an id derived from the address itself so it survives reordering and stops matching once the address is changed or removed, and chosen with `selected_destination_id`; saved cards work through payment path d (ADR-0013), with an SMS to the linked phone after each charge when enabled.
 
 **Privacy.** The phone and the profile are sealed with the PII protector (ADR-0007); lookups use an HMAC of the phone. The console shows phones masked (`+995 ••• ••• •56`). The retention purge removes sign-ins a day after they expire, phone throttle events after a day, tokens a day after they expire or are revoked, and revoked links after the retention period.
 
