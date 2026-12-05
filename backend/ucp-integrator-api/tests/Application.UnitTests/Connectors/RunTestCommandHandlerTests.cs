@@ -97,7 +97,7 @@ public sealed class RunTestCommandHandlerTests
         _connector.StartDraft(null, Now);
         var earlier = new TestRun(Guid.NewGuid(), Guid.NewGuid(), 1, 1, TestRunKind.Full, true, Now, Now,
         [
-            new(OperationKeys.CartCreate, true, null, ConnectorFixtures.Recorded[OperationKeys.CartCreate].Output, null, null, 1),
+            CartCreated("http://shop.test/api/v1/carts"),
         ]);
         _reads.Setup(r => r.ListTestRunsAsync(1, null, It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([earlier]);
         IReadOnlyDictionary<string, JsonNode>? seen = null;
@@ -110,6 +110,34 @@ public sealed class RunTestCommandHandlerTests
         result.Value.Run.Passed.Should().BeTrue();
         seen.Should().ContainKey("cart_create");
     }
+
+    [Fact]
+    public async Task SingleOperation_DoesNotReuseResultsRecordedAgainstAnotherShop()
+    {
+        var earlier = new TestRun(Guid.NewGuid(), Guid.NewGuid(), 1, 1, TestRunKind.Full, true, Now, Now,
+        [
+            CartCreated("https://old-shop.example/api/v1/carts"),
+        ]);
+        _reads.Setup(r => r.ListTestRunsAsync(1, null, It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([earlier]);
+        IReadOnlyDictionary<string, JsonNode>? seen = null;
+        _renderer.Setup(r => r.Render(It.IsAny<string>(), It.IsAny<IReadOnlyDictionary<string, JsonNode>>(), It.IsAny<CancellationToken>()))
+            .Callback((string _, IReadOnlyDictionary<string, JsonNode> results, CancellationToken _) => seen = results)
+            .Returns(Result.Success((JsonObject)ConnectorFixtures.Recorded[OperationKeys.CartGet].Input.DeepClone()));
+
+        await Handle(new RunTestCommand(1, OperationKeys.CartGet));
+
+        seen.Should().NotContainKey("cart_create");
+    }
+
+    [Theory]
+    [InlineData("http://shop.test/api/v1/carts", true)]
+    [InlineData("http://shop.test/api/v1", true)]
+    [InlineData("http://shop.test/api/v10/carts", false)]
+    [InlineData("https://shop.test/api/v1/carts", false)]
+    [InlineData("http://shop.test:8080/api/v1/carts", false)]
+    [InlineData(null, false)]
+    public void RecordedUrl_BelongsToTheCurrentTarget_OnlyUnderTheBaseUrl(string? url, bool under) =>
+        RunTestCommandHandler.IsUnder(url, "http://shop.test/api/v1").Should().Be(under);
 
     [Fact]
     public async Task DefinitionWithProblems_IsNotRun()
@@ -135,6 +163,10 @@ public sealed class RunTestCommandHandlerTests
 
         result.Error.Should().Be(ConnectorUseCaseErrors.OperationNotDefined);
     }
+
+    private static OperationTestResult CartCreated(string url) =>
+        new(OperationKeys.CartCreate, true, null, ConnectorFixtures.Recorded[OperationKeys.CartCreate].Output, null,
+            new HttpExchange(new HttpRequestRecord("POST", url, new Dictionary<string, string>(), null), null), 1);
 
     private static string KeyOf(string template) =>
         UcpIntegrator.Application.Connectors.Canonical.OperationContracts.All.First(c => c.DefaultSampleInput == template).Key;

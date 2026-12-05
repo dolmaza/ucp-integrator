@@ -17,6 +17,11 @@ public sealed class DefinitionRulesTests
             .Should().ContainSingle().Which.Location.Should().Be("/baseUrl");
 
     [Fact]
+    public void UndefinedAuthScheme_IsAProblem_SoItCanNeverBeTestedOrPublished() =>
+        (TestDefinitions.Complete() with { Auth = new ConnectorAuth { Scheme = (AuthScheme)99, SecretRef = "key" } })
+            .FindProblems().Should().ContainSingle().Which.Location.Should().Be("/auth/scheme");
+
+    [Fact]
     public void UnknownOperation_IsReportedAtItsKey()
     {
         var definition = TestDefinitions.Complete() with

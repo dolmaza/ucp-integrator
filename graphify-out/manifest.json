@@ -2178,9 +2178,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Connectors/Commands/RunTest/RunTestCommandHandler.cs": {
-    "mtime": 1796418429.403159,
-    "seen": 1796423272.6434286,
-    "ast_hash": "d2af061778c4ac2d967c14d7b64655b0",
+    "mtime": 1796458000.537578,
+    "seen": 1796458081.5029693,
+    "ast_hash": "e2136e2f426d63519ba89095dd49b0be",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Connectors/Commands/SaveDraft/SaveDraftCommand.cs": {
@@ -2496,9 +2496,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Connectors/Definitions/DefinitionRules.cs": {
-    "mtime": 1796416847.7934682,
-    "seen": 1796423272.6439798,
-    "ast_hash": "0740840e354177f9c31bd7eb18f9f753",
+    "mtime": 1796458000.537578,
+    "seen": 1796458081.5149803,
+    "ast_hash": "14a9923adefc6d9152c068ca9e612e59",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Connectors/Definitions/ErrorCondition.cs": {
@@ -2604,9 +2604,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Connectors/Declarative/Auth/RequestAuthenticator.cs": {
-    "mtime": 1796417439.453955,
-    "seen": 1796423272.6439798,
-    "ast_hash": "1b3c9ffee4598ec14c95ad1cd2e4ad4c",
+    "mtime": 1796458000.542016,
+    "seen": 1796458081.5179791,
+    "ast_hash": "f6c887959c512f6d56fd0000c93a91d5",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Connectors/Declarative/Auth/SecretRedactor.cs": {
@@ -2874,9 +2874,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Connectors/RunTestCommandHandlerTests.cs": {
-    "mtime": 1796419066.4157417,
-    "seen": 1796423272.6439798,
-    "ast_hash": "2b555040f72c537ad8c047bdc9bd309b",
+    "mtime": 1796458025.2865002,
+    "seen": 1796458081.544412,
+    "ast_hash": "86aa99faadf4c4a7509adbdcf2be9145",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Connectors/TestRunnerTests.cs": {
@@ -2898,9 +2898,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Domain.UnitTests/Connectors/DefinitionRulesTests.cs": {
-    "mtime": 1796416699.2980301,
-    "seen": 1796423272.6439798,
-    "ast_hash": "17ad9b26941447d03dea54be74ad057d",
+    "mtime": 1796458025.285495,
+    "seen": 1796458081.544412,
+    "ast_hash": "10e463d8b54166ef7dc6157a522a3799",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Domain.UnitTests/Connectors/TestDefinitions.cs": {

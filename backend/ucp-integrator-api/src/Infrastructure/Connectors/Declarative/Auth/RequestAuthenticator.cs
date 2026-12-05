@@ -13,6 +13,7 @@ namespace UcpIntegrator.Infrastructure.Connectors.Declarative.Auth;
 internal sealed class RequestAuthenticator(IKeyVault vault, OAuth2TokenCache oauth, ScribanSandbox templates, TimeProvider clock)
 {
     public const string MissingSecretCode = "Auth.SecretMissing";
+    public const string UnknownSchemeCode = "Auth.UnknownScheme";
 
     public async Task<Result> ApplyAsync(
         HttpRequestMessage request, PreparedRequest prepared, ConnectorDefinition definition, SecretRedactor redactor, CancellationToken cancellationToken)
@@ -55,6 +56,9 @@ internal sealed class RequestAuthenticator(IKeyVault vault, OAuth2TokenCache oau
                 break;
             case AuthScheme.Hmac:
                 return Sign(request, prepared, auth, secret, redactor, cancellationToken);
+            default:
+                // Fail closed: a scheme this engine doesn't know must never become an unauthenticated request.
+                return Result.Failure(Error.Validation(UnknownSchemeCode, $"'{auth.Scheme}' is not an authentication scheme."));
         }
 
         return Result.Success();

@@ -73,6 +73,12 @@ internal static partial class DefinitionRules
             }
         }
 
+        if (!Enum.IsDefined(auth.Scheme))
+        {
+            add($"'{auth.Scheme}' is not an authentication scheme.", ["auth", "scheme"]);
+            return;
+        }
+
         if (auth.Scheme != AuthScheme.None)
         {
             Require(auth.SecretRef, "secretRef", "Choose the vault secret that holds the credential.");

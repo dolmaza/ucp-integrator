@@ -55,7 +55,7 @@ internal sealed class RunTestCommandHandler(
             ? [key]
             : OperationCatalog.All.Select(o => o.Key).Where(definition.Operations.ContainsKey);
         var earlier = kind == TestRunKind.Operation
-            ? await EarlierResultsAsync(version.Number, version.BasedOn, cancellationToken)
+            ? await EarlierResultsAsync(version.Number, version.BasedOn, definition.BaseUrl, cancellationToken)
             : new Dictionary<string, JsonNode>();
 
         var startedAt = clock.GetUtcNow();
@@ -87,19 +87,40 @@ internal sealed class RunTestCommandHandler(
     /// <summary>
     /// The latest passing output of each operation, for a single operation's sample input to build on: from this
     /// version's runs, else from the version it was copied from, so a fresh draft can test one operation at once.
+    /// Only outputs recorded against the platform the definition targets now are reused: after the base URL moves to
+    /// another shop, an old cart or order ref could name a real record there, and a mutating test would change it.
     /// </summary>
-    private async Task<Dictionary<string, JsonNode>> EarlierResultsAsync(int versionNumber, int? basedOn, CancellationToken cancellationToken)
+    private async Task<Dictionary<string, JsonNode>> EarlierResultsAsync(
+        int versionNumber, int? basedOn, string baseUrl, CancellationToken cancellationToken)
     {
         var results = new Dictionary<string, JsonNode>(StringComparer.Ordinal);
         foreach (var number in basedOn is { } source ? [versionNumber, source] : new[] { versionNumber })
         {
             var runs = await reads.ListTestRunsAsync(number, operationKey: null, RunsSearchedForEarlierResults, cancellationToken);
-            foreach (var result in runs.SelectMany(r => r.Results).Where(r => r is { Passed: true, Output: not null }))
+            foreach (var result in runs.SelectMany(r => r.Results)
+                         .Where(r => r is { Passed: true, Output: not null } && IsUnder(r.Exchange?.Request.Url, baseUrl)))
             {
                 results.TryAdd(OperationContract.ResultNameOf(result.OperationKey), result.Output!);
             }
         }
 
         return results;
+    }
+
+    /// <summary>The recorded request went to the same scheme, host and port, under the base URL's path.</summary>
+    internal static bool IsUnder(string? recordedUrl, string baseUrl)
+    {
+        if (!Uri.TryCreate(recordedUrl, UriKind.Absolute, out var url) || !Uri.TryCreate(baseUrl, UriKind.Absolute, out var root))
+        {
+            return false;
+        }
+
+        var rootPath = root.AbsolutePath.TrimEnd('/');
+        return string.Equals(url.Scheme, root.Scheme, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(url.IdnHost, root.IdnHost, StringComparison.OrdinalIgnoreCase)
+            && url.Port == root.Port
+            && (rootPath.Length == 0
+                || url.AbsolutePath.Equals(rootPath, StringComparison.Ordinal)
+                || url.AbsolutePath.StartsWith(rootPath + "/", StringComparison.Ordinal));
     }
 }
