@@ -115,9 +115,13 @@ With `dev.ucp.common.payment.ap2_mandate` negotiated:
 - Changes reach the gateway through HMAC-signed platform webhooks, with polling as the fallback.
 - `PUT /orders/{id}` and `/testing/simulate-shipping` are not offered: they answer 405 and 404.
 
+## Identity linking
+
+`dev.ucp.common.identity_linking` is advertised once linking is active (ADR-0015), with `config.scopes` empty so nothing requires a linked buyer. The gateway is the OAuth 2.0 authorization server: RFC 8414 metadata at `/.well-known/oauth-authorization-server` (S256 PKCE, `iss` in responses), RFC 9728 at `/.well-known/oauth-protected-resource`, opaque rotating tokens, RFC 7009 revocation. The shopper signs in on hosted pages with an SMS code. A bearer token the gateway will not honour gets 401, `WWW-Authenticate: Bearer ... resource_metadata=...` and an `identity_required` message. A linked buyer is prefilled and offered saved addresses as destinations `saved_1..n`.
+
 ## Not yet
 
-- Identity linking, and with it known-customer stored addresses: Phase 7.
+- Dynamic client registration (RFC 7591) for identity linking: clients are registered by an Admin (ADR-0015).
 
 ## Conformance
 

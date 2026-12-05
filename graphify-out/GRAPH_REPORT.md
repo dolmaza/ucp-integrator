@@ -1,17 +1,17 @@
 # Graph Report - ucp-integrator  (2026-12-05)
 
 ## Corpus Check
-- 1306 files · ~398,877 words
+- 1409 files · ~431,278 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 28 file(s) not represented in the graph (top: (none) 17, .props 4, .csv 2)
+- Unclassified: 31 file(s) not represented in the graph (top: (none) 17, .props 4, .csv 2)
 
 ## Summary
-- 7557 nodes · 22003 edges · 268 communities (234 shown, 34 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 1592 edges (avg confidence: 0.84)
+- 8382 nodes · 24793 edges · 290 communities (251 shown, 39 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 1856 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7b6329b3`
+- Built from commit: `602a0233`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -27,7 +27,7 @@
 - Clean Architecture Layers
 - PaymentsForm.tsx
 - TS Node Compiler Options
-- .CreateAgentClient
+- UcpApiFactory
 - Auth and State Layers
 - Solution and Domain Projects
 - CancellationToken
@@ -37,7 +37,7 @@
 - UcpIntegrator.Api.csproj
 - Frontend Runtime Dependencies
 - API Launch Settings
-- CheckoutSessionId
+- StoredOrderSnapshot
 - Components
 - UcpIntegrator.Domain.Connectors.Definitions
 - contract.zod.ts
@@ -47,7 +47,7 @@
 - .HandleAsync
 - Application Test Project
 - Integration Test Project
-- ConnectorDefinition
+- JsonNode
 - UcpIntegrator.Application.csproj
 - .VerifyAsync
 - live-browser.js
@@ -74,22 +74,22 @@
 - UcpIntegrator.Api.Extensions
 - live.md
 - system_text_json_nodes
-- PlatformProfileFetcherTests
+- IDisposable
 - UcpIntegrator.Domain.Agents
 - Responsive Design
 - agentsApi.ts
 - audit.native.md
 - SKILL.md
-- NetworkGuard.cs
+- .ConnectCallback
 - createLiveBrowserDomHelpers
 - UcpIntegrator.Application.Abstractions.Messaging
 - animate.md
-- IUnitOfWork
+- .AddConnectors
 - Impeccable Asset Producer
-- IReadOnlyList
+- .HandleAsync
 - createLiveBrowserSessionState
 - captureElementToBlob
-- UcpIntegrator.Application.Abstractions.Security
+- SecurityEndpoints.cs
 - ApiFactory
 - EntityTypeBuilder
 - Generate Report
@@ -99,14 +99,14 @@
 - .RunCoreAsync
 - New visual work
 - StoreSettings
-- RunTestCommandHandlerTests
-- Fact
+- ConnectorDefinition
+- .ExecuteAsync
 - StoredTestRun
 - critique.md
 - Scan mode (approach C: auto-extract, then confirm descriptive language)
 - ADR-0005: Platform performs payment; pending order first
 - PaymentSettings
-- IReadOnlyDictionary
+- .SaveChangesAsync
 - Simplify the Design
 - Hardening Dimensions
 - Mobile Clients Support (PKCE exchange, device tokens)
@@ -116,7 +116,7 @@
 - clarify.md
 - Generate Combined Critique Report
 - Nielsen's 10 Heuristics
-- WebhookDeliveryDto
+- Alert
 - Theory
 - onboard.md
 - polish.md
@@ -125,10 +125,10 @@
 - Init flow
 - Contributing Guide
 - StructuredFields
-- RefreshTokenStoreTests
+- UcpIntegrator.Domain.Linking
 - Common Cognitive Load Violations
 - .Parse
-- StoreSettings
+- CanonicalCart
 - Order
 - Shape
 - TimeSpan
@@ -148,7 +148,7 @@
 - JsonObject
 - Impeccable Manual Edit Applier
 - live-browser-ignores.js
-- OrderStatus
+- OrderState
 - Impeccable Motion Reviewer
 - CanonicalErrorCode
 - .VerifyAsync
@@ -160,7 +160,7 @@
 - The Toolkit
 - .Place
 - ConnectorAuth
-- Task
+- CancellationToken
 - Scoring the report
 - Admin console shell, sign-in and overview (Phase 1)
 - CLAUDE.md
@@ -172,35 +172,35 @@
 - Android platform
 - ProductView
 - TestRunRecord
-- IServiceCollection
+- ShopOptions
 - UcpIntegrator.MockShop.Tests.csproj
 - doctor.md
 - UcpIntegrator.Api.Endpoints.Connector.Contracts
 - .TransformAsync
-- CheckoutResponse
+- IReadOnlyList
 - .Verify
 - Row
 - .PayAsync
 - CartEndpoints
-- OutboundOptions
+- .AddApplication
 - MerchantAuthorizationTests
 - Handle `generate`
-- UcpPostalAddress
+- FulfillmentDestination
 - Reader
 - UcpIntegrator.BuildingBlocks.Results
 - StoredTestRun
 - UCP in the gateway
 - .For
-- CatalogSearchRequest
+- IdentityLinkingSettings
 - SfItem
-- .AddAdminIdentity
+- AuthorizationRequest
 - fixtures.ts
 - Connector workspace (Phase 2)
 - hasTextRows
 - UcpIntegrator.Domain.Store
-- OperationExecutorTests
+- Fact
 - TimeSpan
-- EndpointExtensions.cs
+- MappingEditor.tsx
 - prepare.py
 - Ap2Failure
 - CartResponse
@@ -211,50 +211,50 @@
 - /impeccable hooks
 - scripts
 - WebhookDeliveryTests
-- .Complete
-- i18n.ts
+- Connector
+- Uri
 - Order
 - .UsePresentationPipeline
 - AgentRecord
 - iOS platform
 - IdempotencyClaimOutcome
-- .ToView
-- VariantView
+- OAuthClient
+- IdentityLinkingTests
 - FulfillmentMethodRequest
 - UcpSchemas
-- AgentApiKey
+- OAuthClientDto
 - ILogger
 - ADR-0011: Hand-written UCP wire models, checked against the vendored schemas
-- .StartSession
+- CheckoutResponse
 - RulesRecord
-- CanonicalProduct
+- IdentityLink
 - Operate mode depth (and Read notes)
 - PaymentTests
 - run.sh
 - ucp/README.md
 - ucpintegration/README.md
-- .Resolve
+- UcpResponseMetadata
 - KeyRecord
 - UcpIntegrator.Api.Endpoints.Agents.Contracts
 - ShopStore
 - CapabilityNegotiatorTests
 - ShopStore
 - .From
-- CancellationToken
+- .NegotiateAsync
 - ConnectorManifest
 - CommercePort
 - OutboxMessage
-- AccessRecord
-- UcpOptions
-- .AdmitAsync
+- MockShopTemplateTests.cs
+- HttpContext
+- ApiKeys
 - Result
 - MigrationBuilder
 - Agents (Phase 4)
 - Security (Phase 4)
 - SignatureVerification
 - CheckoutSessionRepository
-- WalletHandler
-- FailureStage
+- SignInPage
+- .Match
 - Persuade and Experience
 - JsonArray
 - PlatformWebhookOptions
@@ -270,41 +270,62 @@
 - ConnectorRecord
 - UcpIntegrator.Domain.UnitTests.csproj
 - main.tsx
-- ProbeEndpoints.cs
-- IResult
+- connectorFixtures.ts
+- .Map
 - MappingContractCheckerTests
-- .Compute
-- LinkedIdentity
-- UcpIntegrator.Api.Endpoints.Auth.Contracts
-- PriceRangeView
-- MessageTypes.cs
-- ShippingRate
-- .Format
+- AgentSigner
+- ADR-0013: Complete Checkout, payment paths and the AP2 binding
+- UcpIntegrator.Application.Abstractions.Identity
+- SigningKey
+- OrderStatus
+- ShippingRuleSet
+- EmbeddedConnectorTemplates
 - Monitoring: order webhooks (Phase 6)
+- OAuthToken
+- ClientRow
+- LinkRow
+- DefinitionProblem
+- CheckoutStatus
+- AuthorizationRequestStatus
+- PhoneEvent
+- DateTimeOffsetHandler
+- GrantRow
+- OrderPollCursor
+- OrderAssemblerTests
+- Entity
+- FieldMappingShape
+- SmsOptions
+- AuthRateLimitOptions
+- .HandleAsync
+- ADR-0015: The identity linking authorization server, its clients, tokens and SMS sign-in
+- CartSessionStatus
+- .ToHttpResult
+- SignInLocales
+- Identity (Phase 7)
 
 ## God Nodes (most connected - your core abstractions)
-1. `Result` - 249 edges
-2. `UcpIntegrator.BuildingBlocks.Results` - 162 edges
-3. `UcpIntegrator.Application.Abstractions.Messaging` - 103 edges
-4. `CheckoutSession` - 87 edges
-5. `UcpIntegrator.Domain.Connectors.Definitions` - 80 edges
-6. `UcpIntegratorDbContext` - 71 edges
-7. `UcpIntegrator.Application.Abstractions.Commerce.Models` - 70 edges
-8. `ConnectorDefinition` - 68 edges
-9. `react-i18next` - 66 edges
-10. `UcpIntegrator.Application.Ucp.Models.Common` - 64 edges
+1. `Result` - 275 edges
+2. `UcpIntegrator.BuildingBlocks.Results` - 182 edges
+3. `UcpIntegrator.Application.Abstractions.Messaging` - 114 edges
+4. `CheckoutSession` - 88 edges
+5. `UcpIntegratorDbContext` - 88 edges
+6. `UcpIntegrator.Domain.Connectors.Definitions` - 80 edges
+7. `react-i18next` - 73 edges
+8. `UcpIntegrator.Application.Abstractions.Commerce.Models` - 71 edges
+9. `ConnectorDefinition` - 68 edges
+10. `AuthorizationRequest` - 68 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Context` --references--> `IKeyVault`  [INFERRED]
   docs/adr/0012-agent-authentication.md → backend/ucp-integrator-api/src/Application/Abstractions/Security/IKeyVault.cs
+- `Decision` --references--> `ISmsSender`  [INFERRED]
+  docs/adr/0015-identity-linking-oauth-server.md → backend/ucp-integrator-api/src/Application/Abstractions/Sms/ISmsSender.cs
 - `Write the config` --references--> `path()`  [INFERRED]
   .claude/skills/impeccable/reference/live-setup.md → frontend/ucp-integrator-ui/src/features/payments/components/PaymentsPage.test.tsx
-- `Decision` --references--> `IKeyVault`  [INFERRED]
-  docs/adr/0012-agent-authentication.md → backend/ucp-integrator-api/src/Application/Abstractions/Security/IKeyVault.cs
-- `Decision` --references--> `CheckoutMandateVerifier`  [INFERRED]
-  docs/adr/0013-payments-and-ap2-binding.md → backend/ucp-integrator-api/src/Application/Ap2/CheckoutMandateVerifier.cs
-- `Decision` --references--> `WebhookDelivery`  [INFERRED]
-  docs/adr/0014-orders-outbox-worker-webhooks.md → backend/ucp-integrator-api/src/Domain/Webhooks/WebhookDelivery.cs
+- `Decision` --references--> `ILinkedIdentityResolver`  [INFERRED]
+  docs/adr/0013-payments-and-ap2-binding.md → backend/ucp-integrator-api/src/Application/Abstractions/Identity/ILinkedIdentityResolver.cs
+- `Decision` --references--> `AgentAuthenticator`  [INFERRED]
+  docs/adr/0012-agent-authentication.md → backend/ucp-integrator-api/src/Application/Agents/AgentAuthenticator.cs
 
 ## Import Cycles
 - None detected.
@@ -320,15 +341,15 @@
 - **Rotating Refresh Token Flow across Backend, Web and Mobile** — docs_backend_architecture_jwt_refresh_rotation, docs_frontend_architecture_auth_feature, docs_mobile_architecture_single_flight_refresh, docs_mobile_architecture_secure_token_storage [EXTRACTED 1.00]
 - **OpenAPI Document as Single Source of the API Contract** — docs_backend_architecture_swagger_ui, docs_frontend_architecture_generated_api_contract, docs_mobile_architecture_generated_api_contract [INFERRED 0.85]
 
-## Communities (268 total, 34 thin omitted)
+## Communities (290 total, 39 thin omitted)
 
 ### Community 0 - "ADR Decision Process"
 Cohesion: 0.20
 Nodes (14): ADR-0001: Hybrid connector model behind a canonical contract, ADR-0002: Code adapters compiled into the image, ADR-0006: Saved-card human-not-present guardrails, ADR-0009: WooCommerce companion plugin (PHP), ADR-0010: Single-tenant deployment, VPS first; in-app monitoring, Audit Log, C# Code Adapters, ConnectorConfiguration Aggregate (Draft/Tested/Published) (+6 more)
 
 ### Community 1 - "CheckoutSession"
-Cohesion: 0.04
-Nodes (47): CartSession, AgentProfileUrl, CreatedAt, Currency, ExpiresAt, PlatformCartRef, Revision, Status (+39 more)
+Cohesion: 0.05
+Nodes (39): CheckoutSession, AgentProfileUrl, CanceledAt, CartId, ChargedAmountMinor, CompletedAt, CompletionStartedAt, CreatedAt (+31 more)
 
 ### Community 2 - "CI and Telemetry Pipeline"
 Cohesion: 0.07
@@ -339,8 +360,8 @@ Cohesion: 0.16
 Nodes (14): Backend Architecture Constitution, Modern C# Code Style, Repository Layout (backend/frontend/mobile/docs), Backend Testing Pyramid (xUnit/Moq/WireMock/Testcontainers), Frontend Architecture Constitution, ESLint Boundary Rules, Feature Public API (index.ts barrel), Mobile-First Responsive Design (+6 more)
 
 ### Community 4 - "AggregateRoot"
-Cohesion: 0.11
-Nodes (10): AggregateRoot, DomainEvents, Entity, Id, IHasDomainEvents, AggregateRootTests, OtherAggregate, SampleAggregate (+2 more)
+Cohesion: 0.14
+Nodes (10): AggregateRoot, DomainEvents, IDomainEvent, OccurredAt, IHasDomainEvents, AggregateRootTests, OtherAggregate, SampleAggregate (+2 more)
 
 ### Community 5 - "package.json"
 Cohesion: 0.08
@@ -366,9 +387,9 @@ Nodes (39): fetchPaymentSettings(), PaymentPath, PaymentPathStatus, PaymentSetti
 Cohesion: 0.11
 Nodes (17): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib, module, moduleDetection, noEmit, noFallthroughCasesInSwitch (+9 more)
 
-### Community 11 - ".CreateAgentClient"
-Cohesion: 0.04
-Nodes (23): ApiTestGroup, AgentSecurityTests, AgentSigner, Jwk, KeyId, CartTests, CatalogTests, CheckoutTests (+15 more)
+### Community 11 - "UcpApiFactory"
+Cohesion: 0.06
+Nodes (16): ApiTestGroup, LinkingApiFactory, Texts, LinkingApiTestGroup, CartTests, OrderTests, UnknownLengthContent, SecuredUcpApiFactory (+8 more)
 
 ### Community 12 - "Auth and State Layers"
 Cohesion: 0.19
@@ -380,15 +401,15 @@ Nodes (3): Microsoft.NET.Sdk, Microsoft.NET.Sdk, docker-compose
 
 ### Community 14 - "CancellationToken"
 Cohesion: 0.05
-Nodes (35): CommercePorts, ICartPort, ICatalogPort, ICustomerPort, IFulfillmentPort, ApplyDiscountCodesInput, CartLineInput, CartRefInput (+27 more)
+Nodes (31): CommercePorts, ICartPort, ICatalogPort, ICustomerPort, IFulfillmentPort, CartRefInput, CatalogLookupInput, CatalogSearchInput (+23 more)
 
 ### Community 15 - "UcpSession"
-Cohesion: 0.07
-Nodes (43): CartWorkflow, Now, Options, CancelCartCommand, CancelCartCommandHandler, CreateCartCommand, CreateCartCommandHandler, UpdateCartCommand (+35 more)
+Cohesion: 0.06
+Nodes (45): CartWorkflow, Now, Options, CancelCartCommand, CancelCartCommandHandler, CreateCartCommand, CreateCartCommandHandler, UpdateCartCommand (+37 more)
 
 ### Community 16 - "Alert"
-Cohesion: 0.11
-Nodes (41): Alert(), PageHeading(), ReadOnlyNote(), useCurrentAdmin(), Delivery, DeliveryFilter, DeliveryStatus, deliveryStatuses (+33 more)
+Cohesion: 0.12
+Nodes (36): Delivery, DeliveryFilter, DeliveryPage, DeliveryStatus, deliveryStatuses, fetchDeliveries(), fetchDelivery(), one() (+28 more)
 
 ### Community 18 - "UcpIntegrator.Api.csproj"
 Cohesion: 0.17
@@ -402,9 +423,9 @@ Nodes (15): dependencies, @fontsource-variable/noto-sans, @fontsource-variable/n
 Cohesion: 0.20
 Nodes (9): applicationUrl, commandName, environmentVariables, launchBrowser, launchUrl, ASPNETCORE_ENVIRONMENT, profiles, Api (+1 more)
 
-### Community 21 - "CheckoutSessionId"
-Cohesion: 0.23
-Nodes (7): OrderSnapshot, CheckoutSessionId, OrderSnapshotConfiguration, StoredOrderSnapshot, CheckoutSessionId, Content, CreatedAt
+### Community 21 - "StoredOrderSnapshot"
+Cohesion: 0.40
+Nodes (5): OrderSnapshotConfiguration, StoredOrderSnapshot, CheckoutSessionId, Content, CreatedAt
 
 ### Community 22 - "Components"
 Cohesion: 0.06
@@ -412,11 +433,11 @@ Nodes (30): Account Menu, Alert, Buttons, Colors, Components, Design System: UCP
 
 ### Community 23 - "UcpIntegrator.Domain.Connectors.Definitions"
 Cohesion: 0.03
-Nodes (31): ConnectorUseCaseErrors, ConnectorErrors, OperationKeys, UcpIntegrator.Application.Connectors.Queries.GetOperationContracts, UcpIntegrator.Domain.Connectors.Operations, UcpIntegrator.Domain.UnitTests.Connectors, UcpIntegrator.Application.Connectors.Queries.GetConnectorVersion, UcpIntegrator.Application.Connectors.Commands.DiscardDraft (+23 more)
+Nodes (37): ConnectorUseCaseErrors, OperationKeys, ConnectorServiceCollectionExtensions, UcpIntegrator.Application.Connectors.Queries.GetOperationContracts, UcpIntegrator.Infrastructure.IntegrationTests.Connectors.Engine, UcpIntegrator.Domain.Connectors.Operations, UcpIntegrator.Domain.UnitTests.Connectors, UcpIntegrator.Infrastructure.Connectors (+29 more)
 
 ### Community 24 - "contract.zod.ts"
 Cohesion: 0.06
-Nodes (67): BuyerFields, ContactRequirement, fetchShippingRules(), fetchStoreSettings(), RateKind, saveShippingRules(), saveStoreSettings(), ShippingRate (+59 more)
+Nodes (75): PageHeading(), ReadOnlyNote(), useCurrentAdmin(), PaymentsPage(), canManagePayments(), SecurityPage(), canManageSecurity(), BuyerFields (+67 more)
 
 ### Community 25 - "E2E Test Project"
 Cohesion: 0.17
@@ -431,8 +452,8 @@ Cohesion: 0.29
 Nodes (6): BuildingBlocks Shared Kernel, Dapper Read Persistence, EF Core Write Persistence, FluentValidation Pre-Handler Behavior, Repository Pattern + IUnitOfWork, Serilog Structured Logging
 
 ### Community 28 - ".HandleAsync"
-Cohesion: 0.07
-Nodes (27): AgentAccess, IAgentDirectory, IAgentRateLimiter, IAgentReadService, AgentAuthenticator, AgentChanges, ChangeAgentStatusCommand, ChangeAgentStatusCommandHandler (+19 more)
+Cohesion: 0.05
+Nodes (41): AgentAccess, AgentAuthMethod, ApiKey, None, Signature, IAgentDirectory, IAgentReadService, AgentAdmission (+33 more)
 
 ### Community 29 - "Application Test Project"
 Cohesion: 0.22
@@ -442,17 +463,17 @@ Nodes (8): coverlet.collector, FluentAssertions, Microsoft.NET.Test.Sdk, xunit, 
 Cohesion: 0.18
 Nodes (10): coverlet.collector, FluentAssertions, Microsoft.NET.Test.Sdk, Testcontainers.PostgreSql, Testcontainers.Redis, WireMock.Net, xunit, xunit.runner.visualstudio (+2 more)
 
-### Community 31 - "ConnectorDefinition"
-Cohesion: 0.04
-Nodes (47): IOperationExecutor, ISampleInputRenderer, OperationExecution, Succeeded, OperationFailure, IPlatformProfileFetcher, TestRunner, AgentWebhookTarget (+39 more)
+### Community 31 - "JsonNode"
+Cohesion: 0.08
+Nodes (14): ProfileKeys, FieldMapping, Fields, Items, Path, Template, ResponseMapper, JsonPathQuery (+6 more)
 
 ### Community 32 - "UcpIntegrator.Application.csproj"
 Cohesion: 0.14
 Nodes (12): Microsoft.NET.Sdk, OpenTelemetry.Exporter.OpenTelemetryProtocol, OpenTelemetry.Extensions.Hosting, OpenTelemetry.Instrumentation.Http, OpenTelemetry.Instrumentation.Runtime, Serilog.AspNetCore, Serilog.Sinks.OpenTelemetry, Microsoft.NET.Sdk.Web (+4 more)
 
 ### Community 33 - ".VerifyAsync"
-Cohesion: 0.19
-Nodes (5): CheckoutMandateVerifierTests, MandateKey, KeyId, PublicJwk, Mandates
+Cohesion: 0.16
+Nodes (7): CheckoutMandateVerifierTests, MandateKey, KeyId, PublicJwk, Mandates, RecordedExchanges, All
 
 ### Community 34 - "live-browser.js"
 Cohesion: 0.03
@@ -463,16 +484,16 @@ Cohesion: 0.40
 Nodes (4): printWidth, semi, singleQuote, trailingComma
 
 ### Community 36 - "Error"
-Cohesion: 0.12
-Nodes (12): AuthErrors, PlatformWebhookErrors, UcpErrors, Error, CartErrors, CheckoutErrors, PaymentSettingsErrors, ShippingRuleErrors (+4 more)
+Cohesion: 0.10
+Nodes (15): AuthErrors, PlatformWebhookErrors, UcpErrors, Error, AgentErrors, CartErrors, CheckoutErrors, ConnectorErrors (+7 more)
 
 ### Community 37 - "Metrics to Prometheus"
 Cohesion: 0.50
 Nodes (4): Grafana datasource: Prometheus (default), metrics pipeline -> Prometheus remote write, grafana service, prometheus service
 
 ### Community 38 - "RabbitMqConnection"
-Cohesion: 0.07
-Nodes (26): IIntegrationMessage, MessageType, IMessageHandler, MessageRetryException, Error, SyncPlatformOrderCommand, OrderChangedMessage, MessageType (+18 more)
+Cohesion: 0.05
+Nodes (38): IIntegrationMessage, MessageType, IMessageHandler, MessageRetryException, Error, SyncPlatformOrderCommand, SyncPlatformOrderCommandHandler, OrderChangedMessage (+30 more)
 
 ### Community 44 - "connectSSE"
 Cohesion: 0.06
@@ -491,12 +512,12 @@ Cohesion: 0.08
 Nodes (75): applyLiveBarPreference(), beginNewLiveConfiguration(), cancelEditing(), cancelEditingToPicking(), cancelInsertConfigure(), cleanup(), cleanupAcceptedSession(), clearAnnotations() (+67 more)
 
 ### Community 48 - "UcpMessage"
-Cohesion: 0.11
-Nodes (16): CheckoutReadiness, CheckoutState, CheckoutWorkflow, Now, Options, CompleteCheckoutCommand, CompleteCheckoutCommandHandler, CompletionRefusals (+8 more)
+Cohesion: 0.12
+Nodes (12): CompleteCheckoutCommand, CompleteCheckoutCommandHandler, CompletionRefusals, SavedCardGuard, OrderSnapshot, UcpMessage, Code, Content (+4 more)
 
 ### Community 49 - "ConnectorPage.tsx"
-Cohesion: 0.04
-Nodes (106): CodeArea(), CodeAreaProps, CodeInput(), CodeInputProps, KeyValueEditor(), KeyValueEditorProps, Labelled(), LabelledProps (+98 more)
+Cohesion: 0.05
+Nodes (92): CodeArea(), CodeAreaProps, CodeInput(), CodeInputProps, KeyValueEditor(), KeyValueEditorProps, Labelled(), LabelledProps (+84 more)
 
 ### Community 50 - "initPageChat"
 Cohesion: 0.07
@@ -511,24 +532,24 @@ Cohesion: 0.09
 Nodes (38): abandonForeignSession(), abandonSupersededGo(), applyEditing(), buildLocatorForLeaf(), collectEditableTextRows(), visit(), copyEditContainerContext(), copyEditLeafContext() (+30 more)
 
 ### Community 53 - "PolicySheet.tsx"
-Cohesion: 0.04
-Nodes (80): fetchSecurityPolicy(), fetchSigningKeys(), NewAgentStatus, revokeSigningKey(), rotateSigningKey(), saveSecurityPolicy(), SecurityPolicy, SecurityPolicyInput (+72 more)
+Cohesion: 0.03
+Nodes (108): AgentOption, brevoKeySecret, IdentityLink, OAuthClient, OAuthClientInput, OAuthClientUpdate, saveIdentitySettings(), fetchSecurityPolicy() (+100 more)
 
 ### Community 54 - "UcpIntegratorDbContext"
-Cohesion: 0.05
-Nodes (43): ISigningKeyMaterial, ISigningKeyReadService, RevokeSigningKeyCommand, RevokeSigningKeyCommandHandler, RotateSigningKeyCommand, RotateSigningKeyCommandHandler, SigningKeyDto, ListSigningKeysQuery (+35 more)
+Cohesion: 0.06
+Nodes (29): IShippingRuleSetRepository, IStoreSettingsRepository, UcpIntegratorDbContext, Agents, AuthorizationRequests, CartSessions, CheckoutSessions, Connectors (+21 more)
 
 ### Community 55 - "Guid"
-Cohesion: 0.09
-Nodes (20): AuthSessionResponse, AdminAccount, IAccessTokenIssuer, ICurrentUser, Id, IIdentityService, IssuedToken, ChangePasswordCommand (+12 more)
+Cohesion: 0.04
+Nodes (47): AuthEndpoints, AuthSessionResponse, RefreshTokenCookie, AdminAccount, IAccessTokenIssuer, ICurrentUser, Id, IIdentityService (+39 more)
 
 ### Community 56 - "mountSvelteComponentVariant"
 Cohesion: 0.18
 Nodes (17): acceptedDomAlreadyClean(), clearHandledWrapperReloadStamp(), commitAcceptedSvelteComponentToDom(), commitAcceptedVariantToDom(), deferredRecoverySuperseded(), ensureAcceptedDomClean(), findAcceptedRuntimeWrappers(), handledWrapperReloadKey() (+9 more)
 
 ### Community 57 - "UcpIntegrator.Api.Extensions"
-Cohesion: 0.06
-Nodes (17): AuthorizationPolicies, RateLimitPolicies, SetSecretRequest, UcpIntegrator.Api.Endpoints.Secrets, UcpIntegrator.Application.Abstractions.Idempotency, UcpIntegrator.Application.Secrets.Queries.ListSecrets, UcpIntegrator.Api.Authorization, UcpIntegrator.Application.Abstractions.Caching (+9 more)
+Cohesion: 0.05
+Nodes (15): UcpHeaders, UcpResponseLog, RedisServiceCollectionExtensions, ProbeExtensions, UcpIntegrator.Application.Abstractions.Idempotency, UcpIntegrator.Api.Ucp, UcpIntegrator.Application.Abstractions.Caching, UcpIntegrator.Infrastructure.Idempotency (+7 more)
 
 ### Community 58 - "live.md"
 Cohesion: 0.07
@@ -536,23 +557,23 @@ Nodes (26): Step 1: Parse the request, Step 2: Reuse the page, then start, Step 
 
 ### Community 59 - "system_text_json_nodes"
 Cohesion: 0.03
-Nodes (28): UcpHeaders, UcpTime, AuthorityBinding, SignedResponseHeaders, ConnectorHttp, UcpIntegrator.Api.EndToEndTests.Infrastructure, UcpIntegrator.Infrastructure.IntegrationTests.Connectors.Engine, UcpIntegrator.Infrastructure.Connectors.Declarative.Requests (+20 more)
+Nodes (25): UcpTime, SignedResponseHeaders, SigningKeyErrors, ConnectorHttp, SecurityServiceCollectionExtensions, UcpIntegrator.Api.EndToEndTests.Infrastructure, UcpIntegrator.Domain.SigningKeys, UcpIntegrator.Infrastructure.Connectors.Declarative.Requests (+17 more)
 
-### Community 60 - "PlatformProfileFetcherTests"
-Cohesion: 0.17
-Nodes (4): RecordedShop, Url, AgentProfiles, PlatformProfileFetcherTests
+### Community 60 - "IDisposable"
+Cohesion: 0.07
+Nodes (10): JwtSigningKey, SecurityKey, RecordedShop, Url, AgentProfiles, EngineHost, Vault, MockShopTemplateTests (+2 more)
 
 ### Community 61 - "UcpIntegrator.Domain.Agents"
-Cohesion: 0.04
-Nodes (36): UpdateSecurityPolicyRequest, ChangeAgentStatusCommandValidator, IssueApiKeyCommandValidator, RegisterAgentCommandValidator, UpdateAgentCommandValidator, ChangePasswordCommandValidator, LoginCommandValidator, ValidationFailure (+28 more)
+Cohesion: 0.03
+Nodes (39): ChangeAgentStatusCommandValidator, IssueApiKeyCommand, IssueApiKeyCommandValidator, RegisterAgentCommandValidator, UpdateAgentCommandValidator, ValidationFailure, CreateConnectorCommandValidator, SaveDraftCommandValidator (+31 more)
 
 ### Community 62 - "Responsive Design"
 Cohesion: 0.06
 Nodes (32): Assess Adaptation Challenge, Breakpoints: Content-Driven, Content Adaptation, Desktop Adaptation (Mobile → Desktop), Detect Input Method, Not Just Screen Size, Email Adaptation (Web → Email), Implement Adaptations, Layout Adaptation Patterns (+24 more)
 
 ### Community 63 - "agentsApi.ts"
-Cohesion: 0.07
-Nodes (66): Direction contract, Store settings and fulfillment (Phase 3), Button(), ButtonProps, Variant, variants, ConfirmButton(), ConfirmButtonProps (+58 more)
+Cohesion: 0.09
+Nodes (54): Button(), ButtonProps, Variant, variants, agent(), AgentDetails, AgentStatus, AgentSummary (+46 more)
 
 ### Community 64 - "audit.native.md"
 Cohesion: 0.12
@@ -568,23 +589,23 @@ Nodes (15): createLiveBrowserDomHelpers(), activeElementDeep(), cloneWithoutChro
 
 ### Community 68 - "UcpIntegrator.Application.Abstractions.Messaging"
 Cohesion: 0.03
-Nodes (35): AdminClaims, AdminRoles, All, ICommandHandler, UcpIntegrator.Application.Webhooks.Commands.DeliverWebhook, UcpIntegrator.Application.Webhooks.Dtos, UcpIntegrator.Application.Webhooks.Queries.ListWebhookDeliveries, UcpIntegrator.Application.Webhooks.Queries.GetWebhookDelivery (+27 more)
+Nodes (28): SetSecretRequest, ICommandHandler, JobExtensions, UcpIntegrator.Api.Endpoints.Secrets, UcpIntegrator.Application.Webhooks.Commands.DeliverWebhook, UcpIntegrator.Application.Webhooks.Dtos, UcpIntegrator.Application.Webhooks.Queries.ListWebhookDeliveries, UcpIntegrator.Application.Secrets.Queries.ListSecrets (+20 more)
 
 ### Community 69 - "animate.md"
 Cohesion: 0.09
 Nodes (20): Accessibility and control, Choose material by meaning, Find the job, Hover, Implement to the runtime, Set the motion thesis, Timing and easing, Verify (+12 more)
 
-### Community 70 - "IUnitOfWork"
-Cohesion: 0.12
-Nodes (21): IUnitOfWork, CreateConnectorCommand, CreateConnectorCommandHandler, DiscardDraftCommand, DiscardDraftCommandHandler, PublishVersionCommand, PublishVersionCommandHandler, RollBackCommand (+13 more)
+### Community 70 - ".AddConnectors"
+Cohesion: 0.06
+Nodes (28): IConnectorReadService, IDefinitionSyntaxChecker, ITestRunStore, RunTestCommandHandler, DefinitionDiagnostics, ConnectorRow, TestRunResultDto, VersionRow (+20 more)
 
 ### Community 71 - "Impeccable Asset Producer"
 Cohesion: 0.10
 Nodes (18): Core Rule, Decision Comps, Impeccable Asset Producer, Input Contract, Output Contract, Review handoff, The job, Act on the receipt (+10 more)
 
-### Community 72 - "IReadOnlyList"
-Cohesion: 0.05
-Nodes (44): AgentEndpoints, AuthEndpoints, ConnectorEndpoints, IEndpointGroup, PaymentEndpoints, SecretEndpoints, SecurityEndpoints, SettingsEndpoints (+36 more)
+### Community 72 - ".HandleAsync"
+Cohesion: 0.03
+Nodes (67): AgentEndpoints, ConnectorEndpoints, IdentityLinkingEndpoints, IEndpointGroup, PaymentEndpoints, SecretEndpoints, SettingsEndpoints, WellKnownEndpoints (+59 more)
 
 ### Community 73 - "createLiveBrowserSessionState"
 Cohesion: 0.19
@@ -594,17 +615,17 @@ Nodes (17): createLiveBrowserSessionState(), clearHandled(), clearScrollY(), cle
 Cohesion: 0.09
 Nodes (34): applyPlaceholderDimensions(), averageRgb01(), beginEditPin(), buildAnnotationsForCapture(), buildPinElement(), cancelEditingPin(), captureElementFromRenderedAncestor(), captureElementToBlob() (+26 more)
 
-### Community 75 - "UcpIntegrator.Application.Abstractions.Security"
-Cohesion: 0.04
-Nodes (23): ConnectorServiceCollectionExtensions, SecurityServiceCollectionExtensions, ProfileFetchLimits, UcpServiceCollectionExtensions, UcpIntegrator.Domain.SigningKeys, UcpIntegrator.Domain.UnitTests.SigningKeys, UcpIntegrator.Application.Abstractions.Persistence, UcpIntegrator.Infrastructure.Connectors (+15 more)
+### Community 75 - "SecurityEndpoints.cs"
+Cohesion: 0.12
+Nodes (8): UpdateSecurityPolicyRequest, SecurityEndpoints, UcpIntegrator.Application.SigningKeys.Commands.RotateSigningKey, UcpIntegrator.Application.SigningKeys.Commands.RevokeSigningKey, UcpIntegrator.Api.Endpoints.Security, UcpIntegrator.Api.Endpoints.Security.Contracts, UcpIntegrator.Application.SigningKeys.Dtos, UcpIntegrator.Application.SigningKeys.Queries.ListSigningKeys
 
 ### Community 76 - "ApiFactory"
-Cohesion: 0.09
-Nodes (8): ForcedPasswordChangeTests, LoginTests, SessionTests, ApiFactory, Shop, ProfileBody, SessionBody, LivenessProbeTests
+Cohesion: 0.08
+Nodes (10): ForcedPasswordChangeTests, LoginTests, SessionTests, ConnectorLifecycleTests, ApiFactory, Shop, ProfileBody, SessionBody (+2 more)
 
 ### Community 77 - "EntityTypeBuilder"
-Cohesion: 0.08
-Nodes (18): ConnectorId, OrderPollCursor, ConnectorVersion, Cursor, UpdatedAt, CheckoutSessionConfiguration, ConnectorConfiguration, ConnectorVersionConfiguration (+10 more)
+Cohesion: 0.11
+Nodes (15): AgentApiKeyConfiguration, CheckoutSessionConfiguration, AuthorizationRequestConfiguration, IdentityLinkConfiguration, IdentityLinkingSettingsConfiguration, OAuthClientConfiguration, OrderConfiguration, PaymentSettingsConfiguration (+7 more)
 
 ### Community 78 - "Generate Report"
 Cohesion: 0.12
@@ -624,7 +645,7 @@ Nodes (11): Authorization: Roles + Scopes + Resource-based, Containerization & G
 
 ### Community 82 - ".RunCoreAsync"
 Cohesion: 0.18
-Nodes (5): UcpHttpResponse, UcpPipeline, UcpProtocolErrors, UcpRoute, UcpProtocolError
+Nodes (6): UcpHttpResponse, Challenge, UcpPipeline, UcpProtocolErrors, UcpRoute, UcpProtocolError
 
 ### Community 83 - "New visual work"
 Cohesion: 0.14
@@ -634,13 +655,13 @@ Nodes (14): 1. Decide what is already true, 2. Ask what will change the work, 3.
 Cohesion: 0.16
 Nodes (9): StoreProfile, StoreSettings, BuyerFields, Profile, Revision, UpdatedAt, StoreSettingsConfiguration, StoreSettingsTests (+1 more)
 
-### Community 85 - "RunTestCommandHandlerTests"
-Cohesion: 0.10
-Nodes (17): HttpExchange, HttpRequestRecord, HttpResponseRecord, IConnectorReadService, IDefinitionSyntaxChecker, ITestRunStore, RunTestCommand, RunTestCommandHandler (+9 more)
+### Community 85 - "ConnectorDefinition"
+Cohesion: 0.07
+Nodes (26): HttpExchange, HttpRequestRecord, HttpResponseRecord, ISampleInputRenderer, OperationExecution, Succeeded, RunTestCommand, OperationTestResult (+18 more)
 
-### Community 86 - "Fact"
-Cohesion: 0.04
-Nodes (13): SdJwtTests, CanonicalJsonTests, LayerDependencyTests, AgentTests, ResultTests, CheckoutSessionTests, SecurityPolicyTests, ShippingRuleSetTests (+5 more)
+### Community 86 - ".ExecuteAsync"
+Cohesion: 0.09
+Nodes (10): SecretRedactor, OperationExecutor, OutboundOptions, AllowPrivateNetworks, MaxResponseBytes, TraceBodyBytes, PreparedRequest, RequestBuilder (+2 more)
 
 ### Community 87 - "StoredTestRun"
 Cohesion: 0.18
@@ -660,11 +681,11 @@ Nodes (13): ADR-0005: Platform performs payment; pending order first, ADR-0008: 
 
 ### Community 91 - "PaymentSettings"
 Cohesion: 0.07
-Nodes (31): UpdatePaymentSettingsCommandHandler, PaymentPathDto, PaymentSettingsDto, SavedCardPolicyDto, WalletHandlerDto, PaymentSettingsProvider, PaymentSettingsView, GetPaymentSettingsQuery (+23 more)
+Nodes (18): AuthorityBinding, PlatformProfile, PaymentSettings, CashOnDeliveryEnabled, HostedPageEnabled, LiabilityAcceptedAt, LiabilityAcceptedBy, Revision (+10 more)
 
-### Community 92 - "IReadOnlyDictionary"
-Cohesion: 0.21
-Nodes (5): AppliedCoupon, CartTotals, Pricing, ShippingMethod, UcpIntegrator.MockShop.Carts
+### Community 92 - ".SaveChangesAsync"
+Cohesion: 0.03
+Nodes (69): ILinkingProtector, AccessGrant, IOAuthTokenStore, IssuedTokenPair, Redeemed, RefreshRedemption, Rejected, Reused (+61 more)
 
 ### Community 93 - "Simplify the Design"
 Cohesion: 0.17
@@ -683,12 +704,12 @@ Cohesion: 0.21
 Nodes (10): Canonical Models (CanonicalProduct, CanonicalCart, Money, CanonicalAddress, BuyerIdentity), Version & Capability Negotiation, Fulfillment Fallback Rules, ICatalogPort, IFulfillmentPort, IOrderPort, MCP Transport, UCP Integrator Gateway (+2 more)
 
 ### Community 98 - "UcpIntegrator.MockShop.Store"
-Cohesion: 0.06
-Nodes (22): CatalogEndpoints, NewPrice, CatalogSeed, CustomerEndpoints, NewOrder, OrderEndpoints, ShipOrder, HostedPaymentPage (+14 more)
+Cohesion: 0.08
+Nodes (15): CatalogEndpoints, NewPrice, CatalogSeed, CustomerEndpoints, NewOrder, OrderEndpoints, ShipOrder, HostedPaymentPage (+7 more)
 
 ### Community 99 - "List"
-Cohesion: 0.04
-Nodes (49): CartLine, OrderAssembler, LineItemMapping, DescriptionView, FulfillmentOptionView, UcpItem, UcpLineItem, UcpTotal (+41 more)
+Cohesion: 0.05
+Nodes (47): CartLine, OrderAssembler, LineItemMapping, UcpItem, UcpLineItem, UcpTotal, LineItemQuantity, OrderAdjustment (+39 more)
 
 ### Community 100 - "clarify.md"
 Cohesion: 0.18
@@ -702,13 +723,13 @@ Nodes (11): All Findings, Design Health Score, Design Specificity Verdict, Gener
 Cohesion: 0.18
 Nodes (11): 10. Help and Documentation, 1. Visibility of System Status, 2. Match Between System and Real World, 3. User Control and Freedom, 4. Consistency and Standards, 5. Error Prevention, 6. Recognition Rather Than Recall, 7. Flexibility and Efficiency of Use (+3 more)
 
-### Community 103 - "WebhookDeliveryDto"
-Cohesion: 0.14
-Nodes (15): IWebhookDeliveryReadService, ReplayWebhookCommand, ReplayWebhookCommandHandler, WebhookDeliveryDto, WebhookDeliveryPageDto, GetWebhookDeliveryQuery, GetWebhookDeliveryQueryHandler, ListWebhookDeliveriesQuery (+7 more)
+### Community 103 - "Alert"
+Cohesion: 0.06
+Nodes (86): Direction contract, Store settings and fulfillment (Phase 3), Alert(), ConfirmButton(), ConfirmButtonProps, PasswordField(), PasswordFieldProps, Sheet() (+78 more)
 
 ### Community 104 - "Theory"
-Cohesion: 0.10
-Nodes (6): UcpAgentHeader, OpenApiExposureTests, AuthorityBindingTests, UcpAgentHeaderTests, OutboundGuardTests, RequestBuilderTests
+Cohesion: 0.05
+Nodes (14): LinkingCrypto, PhoneNumbers, OtpPolicy, TokenPolicy, LinkingCryptoTests, PhoneNumbersTests, AuthorityBindingTests, UcpAgentHeaderTests (+6 more)
 
 ### Community 105 - "onboard.md"
 Cohesion: 0.09
@@ -734,33 +755,33 @@ Nodes (10): Completion gate, Init flow, Step 1: Load current state, Step 2: Expl
 Cohesion: 0.20
 Nodes (9): CI Gates (backend, frontend, images), Contributing Guide, Conventional Commits, Admin Auth (Identity, JWT, roles Admin/Integrator/Viewer), Admin UI (React 19, en/ka), impeccable skill (UI workflow), ucp-integrator-mock-shop, Phased Delivery (Phase 0-11) (+1 more)
 
-### Community 112 - "RefreshTokenStoreTests"
-Cohesion: 0.11
-Nodes (12): IRefreshTokenStore, Redeemed, RefreshTokenRedemption, Rejected, Reused, ActiveRecord, Definition, Id (+4 more)
+### Community 112 - "UcpIntegrator.Domain.Linking"
+Cohesion: 0.04
+Nodes (22): AuthorizationPolicies, RateLimitPolicies, SecurityExtensions, LinkingServiceCollectionExtensions, UcpIntegrator.Application.Abstractions.Linking, UcpIntegrator.Infrastructure.Sms, UcpIntegrator.Application.Linking, UcpIntegrator.Application.Linking.Queries.ListIdentityLinks (+14 more)
 
 ### Community 113 - "Common Cognitive Load Violations"
 Cohesion: 0.22
 Nodes (9): 1. The Wall of Options, 2. The Memory Bridge, 3. The Hidden Navigation, 4. The Jargon Barrier, 5. The Visual Noise Floor, 6. The Inconsistent Pattern, 7. The Multi-Task Demand, 8. The Context Switch (+1 more)
 
 ### Community 114 - ".Parse"
-Cohesion: 0.22
-Nodes (6): DefinitionRules, FieldMappingShape, Ambiguous, Fields, List, Value
+Cohesion: 0.27
+Nodes (3): SignInTexts, Keys, DefinitionRules
 
-### Community 115 - "StoreSettings"
+### Community 115 - "CanonicalCart"
 Cohesion: 0.08
-Nodes (19): ISettingsReadService, SaveShippingRulesCommandHandler, ShippingRulesDto, GetShippingRulesQuery, GetShippingRulesQueryHandler, UpdateStoreSettingsCommand, UpdateStoreSettingsCommandHandler, BuyerFieldsDto (+11 more)
+Nodes (17): ApplyDiscountCodesInput, CartLineInput, SelectFulfillmentOptionInput, SetCartBuyerInput, SetCartLinesInput, AppliedDiscount, BuyerIdentity, CanonicalCart (+9 more)
 
 ### Community 116 - "Order"
 Cohesion: 0.10
-Nodes (19): IOrderRepository, Order, AgentProfileUrl, CanceledAt, CheckoutSessionId, CreatedAt, Currency, DeliveredAt (+11 more)
+Nodes (17): Order, AgentProfileUrl, CanceledAt, CheckoutSessionId, CreatedAt, Currency, DeliveredAt, Label (+9 more)
 
 ### Community 117 - "Shape"
 Cohesion: 0.22
 Nodes (8): Cadence, Confirm and stop, Phase 1: Discovery interview, Phase 2: Resolve the design direction, Phase 3: Write the brief, Round 1: purpose, people, and outcome, Round 2: material, behavior, and boundaries, Shape
 
 ### Community 118 - "TimeSpan"
-Cohesion: 0.04
-Nodes (32): IIdempotencyStore, IPlatformWebhookVerifier, ISigningKeyProvider, IWebhookPayloadStore, IWebhookSender, WebhookSendResult, Succeeded, IOrderSnapshotStore (+24 more)
+Cohesion: 0.03
+Nodes (67): IOperationExecutor, IWebhookPayloadStore, IWebhookSender, IOrderSnapshotStore, OAuthIssuer, PollOrderChangesCommand, PollOrderChangesCommandHandler, IOrderPollCursorStore (+59 more)
 
 ### Community 119 - "/complete Checkout Pipeline"
 Cohesion: 0.42
@@ -771,12 +792,12 @@ Cohesion: 0.17
 Nodes (9): Product, Category, Description, Id, Names, Price, RegularPrice, Sku (+1 more)
 
 ### Community 121 - "connectorApi.ts"
-Cohesion: 0.05
-Nodes (82): connectorRoute, PasswordField(), PasswordFieldProps, Stamp(), StampProps, StampTone, tones, TextField() (+74 more)
+Cohesion: 0.08
+Nodes (50): Connector, ConnectorTemplate, createConnector(), deleteSecret(), discardDraft(), ErrorRule, fetchConnector(), fetchOperationContracts() (+42 more)
 
 ### Community 122 - "router.tsx"
 Cohesion: 0.07
-Nodes (43): changePassword(), fetchCurrentAdmin(), signIn(), signOut(), authKeys, currentAdminQuery, useChangePassword(), useSignIn() (+35 more)
+Nodes (42): UserMenu(), changePassword(), fetchCurrentAdmin(), signIn(), signOut(), authKeys, currentAdminQuery, useChangePassword() (+34 more)
 
 ### Community 123 - "Persona-Based Design Testing"
 Cohesion: 0.25
@@ -804,7 +825,7 @@ Nodes (7): CanonicalJson, Options, LenientStringConverter, UcpJson, Options, Con
 
 ### Community 129 - "microsoft_entityframeworkcore"
 Cohesion: 0.04
-Nodes (26): OrderServiceCollectionExtensions, NoDomainEvents, Dispatcher, UcpIntegrator.Infrastructure.IntegrationTests.Identity, UcpIntegrator.Infrastructure.Persistence.Configurations, UcpIntegrator.Domain.Webhooks, UcpIntegrator.Infrastructure.IntegrationTests, UcpIntegrator.Infrastructure.Identity.Seeding (+18 more)
+Nodes (33): OrderServiceCollectionExtensions, PostgresTestGroup, NoDomainEvents, Dispatcher, UcpIntegrator.Infrastructure.IntegrationTests.Identity, UcpIntegrator.Infrastructure.Persistence.Configurations, UcpIntegrator.Domain.Webhooks, UcpIntegrator.Infrastructure.IntegrationTests (+25 more)
 
 ### Community 130 - "Impeccable Finish Reviewer"
 Cohesion: 0.29
@@ -815,8 +836,8 @@ Cohesion: 0.29
 Nodes (6): Checks, Entry Atomicity, Impeccable Manual Edit Applier, Input Contract, Output Contract, Workflow
 
 ### Community 132 - "JsonObject"
-Cohesion: 0.09
-Nodes (10): ProfileKeys, ConnectorLifecycleTests, AuthClientExtensions, UcpJsonClient, ConnectorFixtures, MockShop, Recorded, RecordedExchanges (+2 more)
+Cohesion: 0.17
+Nodes (3): AuthClientExtensions, UcpJsonClient, ShopApiTests
 
 ### Community 133 - "Impeccable Manual Edit Applier"
 Cohesion: 0.29
@@ -826,57 +847,57 @@ Nodes (6): Checks, Entry Atomicity, Impeccable Manual Edit Applier, Input Contra
 Cohesion: 0.52
 Nodes (6): globToRegex(), matchesScope(), normalizeIgnoreRule(), normalizeIgnoreValue(), pageCandidates(), resolveDetectIgnores()
 
-### Community 135 - "OrderStatus"
-Cohesion: 0.08
-Nodes (19): CanonicalShipment, OrderStatus, Cancelled, Completed, Failed, OnHold, Paid, Pending (+11 more)
+### Community 135 - "OrderState"
+Cohesion: 0.18
+Nodes (8): CanonicalShipment, OrderStates, OrderState, Canceled, Confirmed, Delivered, Refunded, Shipped
 
 ### Community 136 - "Impeccable Motion Reviewer"
 Cohesion: 0.33
 Nodes (5): Checks, in order, Impeccable Motion Reviewer, Input Contract, Output Contract, Verdict Pass
 
 ### Community 137 - "CanonicalErrorCode"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (12): PlatformErrorCodes, CanonicalErrorCode, Conflict, DiscountInvalid, InvalidInput, NotFound, OutOfStock, PaymentDeclined (+4 more)
 
 ### Community 138 - ".VerifyAsync"
-Cohesion: 0.21
+Cohesion: 0.25
 Nodes (4): RequestSignatureVerifierTests, TestSigner, Jwk, KeyId
 
 ### Community 139 - "CheckoutCompleted"
-Cohesion: 0.15
-Nodes (15): IDomainEventSubscriber, IOutbox, PlaceOrderOnCheckoutCompleted, PublishOrderChanges, IDomainEvent, OccurredAt, CheckoutCompleted, OrderCreated (+7 more)
+Cohesion: 0.19
+Nodes (12): IDomainEventSubscriber, IOutbox, PlaceOrderOnCheckoutCompleted, PublishOrderChanges, CheckoutCompleted, OrderCreated, OrderUpdated, Outbox (+4 more)
 
 ### Community 140 - "Customer"
 Cohesion: 0.10
-Nodes (11): Customer, Addresses, Cards, Email, Id, Name, Phone, CustomerSeed (+3 more)
+Nodes (12): Address, Customer, Addresses, Cards, Email, Id, Name, Phone (+4 more)
 
 ### Community 141 - "react-i18next"
-Cohesion: 0.06
-Nodes (56): App(), Providers(), queryClient, agentRoute, agentsRoute, changePasswordRoute, deliveryRoute, fulfillmentRoute (+48 more)
+Cohesion: 0.05
+Nodes (55): App(), Providers(), queryClient, agentRoute, agentsRoute, changePasswordRoute, connectorRoute, deliveryRoute (+47 more)
 
 ### Community 142 - "Impeccable Documenter"
 Cohesion: 0.40
 Nodes (4): Impeccable Documenter, Input Contract, Output Contract, Workflow
 
 ### Community 143 - "ConnectorPage.test.tsx"
-Cohesion: 0.06
-Nodes (61): AgentDetails, agent, gateway(), key, renderAgent(), partner, waitingAgent, agentSummary() (+53 more)
+Cohesion: 0.07
+Nodes (53): agent, gateway(), key, renderAgent(), partner, waitingAgent, agentSummary(), api() (+45 more)
 
 ### Community 144 - "The Toolkit"
 Cohesion: 0.10
 Nodes (20): Animate complex properties, Assess What "Extraordinary" Means Here, For data-heavy interfaces, For functional UI, For performance-critical UI, For visual/marketing surfaces, Implement with Discipline, Interact with the device (+12 more)
 
 ### Community 145 - ".Place"
-Cohesion: 0.20
-Nodes (4): Shipment, IsEmpty, OrderAssemblerTests, OrderTests
+Cohesion: 0.29
+Nodes (3): Shipment, IsEmpty, OrderTests
 
 ### Community 146 - "ConnectorAuth"
 Cohesion: 0.08
 Nodes (21): AuthScheme, ApiKey, Basic, Hmac, None, OAuth2ClientCredentials, ConnectorAuth, ClientId (+13 more)
 
-### Community 147 - "Task"
+### Community 147 - "CancellationToken"
 Cohesion: 0.05
-Nodes (23): GeneratedSigningKey, IKeyVault, ConnectorRow, VersionRow, DeleteSecretCommand, DeleteSecretCommandHandler, SetSecretCommand, SetSecretCommandHandler (+15 more)
+Nodes (25): IPlatformWebhookVerifier, IKeyVault, SecretMetadata, WebhookSendResult, Succeeded, IngestPlatformWebhookCommand, IngestPlatformWebhookCommandHandler, DeleteSecretCommand (+17 more)
 
 ### Community 148 - "Scoring the report"
 Cohesion: 0.50
@@ -888,35 +909,35 @@ Nodes (13): HttpMessageView, Authority, Body, HasBody, Headers, Method, Path, Qu
 
 ### Community 152 - "UcpIntegrator.Domain.Payments"
 Cohesion: 0.11
-Nodes (10): SavedCardPolicyInput, UpdatePaymentSettingsCommand, WalletHandlerInput, UpdatePaymentSettingsCommandValidator, UcpIntegrator.Domain.Payments, UcpIntegrator.Application.Payments.Commands.UpdatePaymentSettings, UcpIntegrator.Api.Endpoints.Payments, UcpIntegrator.Domain.UnitTests.Payments (+2 more)
+Nodes (11): SavedCardPolicyInput, UpdatePaymentSettingsCommand, WalletHandlerInput, UpdatePaymentSettingsCommandValidator, UcpIntegrator.Domain.Payments, UcpIntegrator.Application.Payments, UcpIntegrator.Application.Payments.Commands.UpdatePaymentSettings, UcpIntegrator.Api.Endpoints.Payments (+3 more)
 
 ### Community 153 - "WebhookDelivery"
-Cohesion: 0.09
-Nodes (19): OrderId, WebhookDelivery, AgentProfileUrl, Attempts, CreatedAt, DeliveredAt, LastAttemptAt, LastError (+11 more)
+Cohesion: 0.11
+Nodes (18): WebhookDelivery, AgentProfileUrl, Attempts, CreatedAt, DeliveredAt, LastAttemptAt, LastError, LastStatusCode (+10 more)
 
 ### Community 154 - "VersionRecord"
 Cohesion: 0.17
 Nodes (12): VersionRecord, BasedOn, CreatedAt, Definition, DefinitionRevision, Id, IsActive, Number (+4 more)
 
 ### Community 155 - "SecurityPolicy"
-Cohesion: 0.08
-Nodes (22): ISecurityPolicySource, SecurityPolicySnapshot, UpdateSecurityPolicyCommand, UpdateSecurityPolicyCommandHandler, SecurityPolicyDto, GetSecurityPolicyQuery, GetSecurityPolicyQueryHandler, ISecurityPolicyRepository (+14 more)
+Cohesion: 0.13
+Nodes (12): ISecurityPolicySource, SecurityPolicySnapshot, UpdateSecurityPolicyCommand, UpdateSecurityPolicyCommandHandler, SecurityPolicyDto, GetSecurityPolicyQuery, GetSecurityPolicyQueryHandler, ISecurityPolicyRepository (+4 more)
 
 ### Community 156 - "Android platform"
 Cohesion: 0.25
 Nodes (8): Android platform, Color & theming, Components & motion, Layout & structure, The Android slop test, Touch targets, Typography, Verifying the build
 
 ### Community 157 - "ProductView"
-Cohesion: 0.15
-Nodes (11): CategoryView, ProductView, Categories, Description, Id, ListPriceRange, Media, PriceRange (+3 more)
+Cohesion: 0.05
+Nodes (38): CanonicalProduct, CanonicalVariant, LookupResolver, LookupCatalogQuery, LookupCatalogQueryHandler, SearchFilter, PushedDownCategory, ItemReference (+30 more)
 
 ### Community 158 - "TestRunRecord"
 Cohesion: 0.20
 Nodes (10): TestRunRecord, DefinitionRevision, FinishedAt, Id, Kind, Passed, Results, StartedAt (+2 more)
 
-### Community 159 - "IServiceCollection"
-Cohesion: 0.05
-Nodes (24): AuthRateLimitOptions, PermitLimit, Window, SecurityExtensions, DependencyInjection, RabbitMqHealthCheck, RabbitMqOptions, ConnectionString (+16 more)
+### Community 159 - "ShopOptions"
+Cohesion: 0.14
+Nodes (11): ApiKeyFilter, ShopOptions, ApiKey, PublicBaseUrl, Webhooks, ShopServiceCollectionExtensions, WebhookOptions, Secret (+3 more)
 
 ### Community 160 - "UcpIntegrator.MockShop.Tests.csproj"
 Cohesion: 0.20
@@ -930,17 +951,17 @@ Nodes (19): Monorepo notes, Opting out of the boot check, Step 1: Run the pass, 
 Cohesion: 0.22
 Nodes (5): CreateConnectorRequest, RunTestRequest, SaveDraftRequest, StartDraftRequest, UcpIntegrator.Api.Endpoints.Connector.Contracts
 
-### Community 164 - "CheckoutResponse"
-Cohesion: 0.03
-Nodes (57): CheckoutAssembler, CheckoutStatusNames, TotalsMapping, CheckoutResponse, Ap2, Buyer, ContinueUrl, Currency (+49 more)
+### Community 164 - "IReadOnlyList"
+Cohesion: 0.06
+Nodes (37): RegisterOAuthClientRequest, SendTestSmsRequest, UpdateOAuthClientRequest, AdminRoles, All, ILinkedIdentityResolver, LinkedIdentity, CheckoutAssembler (+29 more)
 
 ### Community 165 - ".Verify"
 Cohesion: 0.07
-Nodes (17): IActiveSigningKey, KeyId, IJwkSignatureVerifier, JwkVerification, Invalid, Unsupported, Valid, ContentDigest (+9 more)
+Nodes (15): IActiveSigningKey, KeyId, JwkVerification, Invalid, Unsupported, Valid, ContentDigest, JwkSignatureVerifier (+7 more)
 
 ### Community 166 - "Row"
-Cohesion: 0.12
-Nodes (17): Row, AgentName, AgentProfileUrl, Attempts, CreatedAt, DeliveredAt, Id, LastAttemptAt (+9 more)
+Cohesion: 0.08
+Nodes (22): WebhookDeliveryStatusNames, WebhookDeliveryStatus, DeadLettered, Delivered, Pending, Row, AgentName, AgentProfileUrl (+14 more)
 
 ### Community 167 - ".PayAsync"
 Cohesion: 0.06
@@ -950,29 +971,29 @@ Nodes (32): PayInput, PayWithSavedTokenInput, PaymentInstrument, PaymentInstrume
 Cohesion: 0.25
 Nodes (6): CartEndpoints, CartItemRequest, CartItems, CouponCodes, NewCart, ShippingChoice
 
-### Community 169 - "OutboundOptions"
-Cohesion: 0.40
-Nodes (4): OutboundOptions, AllowPrivateNetworks, MaxResponseBytes, TraceBodyBytes
+### Community 169 - ".AddApplication"
+Cohesion: 0.08
+Nodes (19): GeneratedSigningKey, ISigningKeyMaterial, ISigningKeyProvider, ISigningKeyReadService, EnsureActiveSigningKeyCommand, EnsureActiveSigningKeyCommandHandler, RevokeSigningKeyCommand, RevokeSigningKeyCommandHandler (+11 more)
 
 ### Community 170 - "MerchantAuthorizationTests"
-Cohesion: 0.12
-Nodes (9): MerchantAuthorization, SigningKeyStatus, Active, Retired, Revoked, FixedClock, Now, JcsTests (+1 more)
+Cohesion: 0.20
+Nodes (4): MerchantAuthorization, BusinessProfileBuilder, JcsTests, MerchantAuthorizationTests
 
 ### Community 171 - "Handle `generate`"
 Cohesion: 0.12
 Nodes (16): 1. Read the screenshot (if present), 2. Wrap the element, 3. Load the action's reference, 4. Plan three variants: identity first, then mode, then axes, 5. Apply the freeform prompt (if present), 6. Deliver variants, 7. Parameters (composition-sized, 0-4 per variant), 8. Signal done (+8 more)
 
-### Community 172 - "UcpPostalAddress"
-Cohesion: 0.07
-Nodes (21): BuyerIdentity, CanonicalAddress, FulfillmentKind, Pickup, Shipping, FulfillmentOption, AddressMapping, BuyerMapping (+13 more)
+### Community 172 - "FulfillmentDestination"
+Cohesion: 0.05
+Nodes (39): CanonicalAddress, LinkedProfile, AddressMapping, BuyerMapping, FulfillmentDestination, Address, AddressCountry, AddressLocality (+31 more)
 
 ### Community 173 - "Reader"
 Cohesion: 0.15
 Nodes (5): SfToken, Reader, AtEnd, Peek, StructuredFieldsTests
 
 ### Community 174 - "UcpIntegrator.BuildingBlocks.Results"
-Cohesion: 0.04
-Nodes (41): CheckoutPaths, GatewayRoutes, UcpSeverity, UcpErrorCodes, UcpIntegrator.Application.Checkout.Commands.CompleteCheckout, UcpIntegrator.Application.Abstractions.Commerce, UcpIntegrator.Application.Ucp.Negotiation, UcpIntegrator.Application.Carts.Queries.GetCart (+33 more)
+Cohesion: 0.03
+Nodes (48): CheckoutPaths, GatewayRoutes, UcpSeverity, UcpAgentHeader, UcpErrorCodes, UcpServiceCollectionExtensions, UcpIntegrator.Application.Checkout.Commands.CompleteCheckout, UcpIntegrator.Application.Abstractions.Commerce (+40 more)
 
 ### Community 175 - "StoredTestRun"
 Cohesion: 0.15
@@ -980,63 +1001,63 @@ Nodes (12): StoredTestRun, DefinitionRevision, FinishedAt, Id, Kind, OperationKe
 
 ### Community 176 - "UCP in the gateway"
 Cohesion: 0.12
-Nodes (15): Agent authentication, Buyer fields, Catalog cache, Catalog search filters, Complete Checkout and payments, Conformance, Contract, Errors (+7 more)
+Nodes (16): Agent authentication, Buyer fields, Catalog cache, Catalog search filters, Complete Checkout and payments, Conformance, Contract, Errors (+8 more)
 
 ### Community 177 - ".For"
-Cohesion: 0.11
-Nodes (13): OfferedHandler, PaymentHandlers, CapabilityDeclaration, Config, ExtendsOnWire, IsExtension, ProfileMetadata, ServiceDeclaration (+5 more)
+Cohesion: 0.13
+Nodes (12): OfferedHandler, PaymentHandlers, CapabilityDeclaration, Config, ExtendsOnWire, IsExtension, ProfileMetadata, ServiceDeclaration (+4 more)
 
-### Community 178 - "CatalogSearchRequest"
-Cohesion: 0.22
-Nodes (8): CatalogSearchFilters, PriceFilter, CatalogSearchRequest, Context, Filters, Pagination, Query, PaginationRequest
+### Community 178 - "IdentityLinkingSettings"
+Cohesion: 0.08
+Nodes (30): UpdateIdentityLinkingSettingsRequest, UpdateIdentityLinkingSettingsCommand, UpdateIdentityLinkingSettingsCommandHandler, IdentityLinkingSettingsDto, IdentityLinkingStatusDto, OtpPolicyDto, TokenPolicyDto, IdentityLinkingSettingsProvider (+22 more)
 
 ### Community 179 - "SfItem"
 Cohesion: 0.24
 Nodes (5): SfItem, InnerList, Text, InputCheck, RequestSignatureVerifier
 
-### Community 180 - ".AddAdminIdentity"
+### Community 180 - "AuthorizationRequest"
 Cohesion: 0.06
-Nodes (20): AdminUser, MustChangePassword, CurrentUser, Id, IdentityService, IdentityServiceCollectionExtensions, AdminAccountSeeder, BootstrapAdminOptions (+12 more)
+Nodes (29): AuthorizationRequest, AgentId, BrowserBindingHash, ClientId, CodeChallenge, CodeExpiresAt, CodeHash, CreatedAt (+21 more)
 
 ### Community 181 - "fixtures.ts"
-Cohesion: 0.18
-Nodes (12): admin, mockGateway(), session(), signIn(), counts, deadLetters, delivery(), ledger (+4 more)
+Cohesion: 0.16
+Nodes (13): admin, mockGateway(), session(), signIn(), counts, deadLetters, delivery(), ledger (+5 more)
 
 ### Community 184 - "UcpIntegrator.Domain.Store"
-Cohesion: 0.08
-Nodes (16): SaveShippingRulesRequest, UpdateStoreSettingsRequest, SaveShippingRulesCommand, SaveShippingRulesCommandValidator, UpdateStoreSettingsCommandValidator, UcpIntegrator.Application.Store.Dtos, UcpIntegrator.Application.Store.Commands.UpdateStoreSettings, UcpIntegrator.Application.Shipping.Queries.GetShippingRules (+8 more)
+Cohesion: 0.11
+Nodes (10): SaveShippingRulesRequest, UpdateStoreSettingsRequest, UcpIntegrator.Application.Store.Dtos, UcpIntegrator.Application.Store.Commands.UpdateStoreSettings, UcpIntegrator.Application.Shipping.Queries.GetShippingRules, UcpIntegrator.Application.Shipping.Commands.SaveShippingRules, UcpIntegrator.Application.Shipping.Dtos, UcpIntegrator.Api.Endpoints.Settings (+2 more)
 
-### Community 185 - "OperationExecutorTests"
-Cohesion: 0.06
-Nodes (27): ConditionOperator, EqualTo, Exists, Missing, NotEqualTo, ErrorCondition, Operator, Path (+19 more)
+### Community 185 - "Fact"
+Cohesion: 0.07
+Nodes (14): OperationDefinition, Body, Errors, Headers, Method, Path, Query, Response (+6 more)
 
 ### Community 186 - "TimeSpan"
-Cohesion: 0.10
-Nodes (12): IdempotencyClaim, StoredResponse, RedisCacheStore, RedisHealthCheck, RedisOptions, ConnectionString, KeyPrefix, RedisServiceCollectionExtensions (+4 more)
+Cohesion: 0.07
+Nodes (18): ICacheStore, IdempotencyClaim, IIdempotencyStore, StoredResponse, RedisCacheStore, RedisHealthCheck, RedisOptions, ConnectionString (+10 more)
 
-### Community 187 - "EndpointExtensions.cs"
-Cohesion: 0.15
-Nodes (4): EndpointExtensions, JobExtensions, ProbeExtensions, UcpIntegrator.Worker.Extensions
+### Community 187 - "MappingEditor.tsx"
+Cohesion: 0.11
+Nodes (36): countMapped(), MappingEditor(), pick(), MappingEditorProps, MappingRow(), MappingRowProps, PathField(), PathFieldProps (+28 more)
 
 ### Community 188 - "prepare.py"
 Cohesion: 0.20
 Nodes (6): call(), enable_wallet(), main(), open_to_unsigned_agents(), parse(), wait_until_healthy()
 
 ### Community 189 - "Ap2Failure"
-Cohesion: 0.07
-Nodes (15): Ap2ErrorCodes, Ap2Failure, CheckoutMandateVerifier, VerifiedCheckoutMandate, IsAutonomous, CompactJws, Algorithm, KeyId (+7 more)
+Cohesion: 0.08
+Nodes (17): IJwkSignatureVerifier, Ap2ErrorCodes, Ap2Failure, CheckoutMandateVerifier, VerifiedCheckoutMandate, IsAutonomous, CompactJws, Algorithm (+9 more)
 
 ### Community 190 - "CartResponse"
 Cohesion: 0.04
-Nodes (50): UcpEndpoints, GetProductQuery, GetProductQueryHandler, CartRequest, Buyer, Context, Discounts, LineItems (+42 more)
+Nodes (48): SearchCatalogQuery, SearchCatalogQueryHandler, CartRequest, Buyer, Context, Discounts, LineItems, CartResponse (+40 more)
 
 ### Community 191 - "IEnumerable"
-Cohesion: 0.29
-Nodes (4): MappingContractChecker, DependencyInjection, DefinitionProblem, MessageTypes
+Cohesion: 0.32
+Nodes (3): MappingContractChecker, DependencyInjection, MessageTypes
 
 ### Community 192 - "PiiProtector"
-Cohesion: 0.11
-Nodes (14): KeyVaultOptions, MasterKey, KeyVaultServiceCollectionExtensions, HostingEnvironment, ApplicationName, ContentRootFileProvider, ContentRootPath, EnvironmentName (+6 more)
+Cohesion: 0.17
+Nodes (11): HostingEnvironment, ApplicationName, ContentRootFileProvider, ContentRootPath, EnvironmentName, ProductionEnvironment, ApplicationName, ContentRootFileProvider (+3 more)
 
 ### Community 193 - "SecretErrors.cs"
 Cohesion: 0.25
@@ -1055,24 +1076,24 @@ Cohesion: 0.17
 Nodes (12): scripts, api:generate, build, dev, e2e, format, format:check, lint (+4 more)
 
 ### Community 197 - "WebhookDeliveryTests"
-Cohesion: 0.24
+Cohesion: 0.22
 Nodes (4): WebhookRetryPolicy, Default, MaxAttempts, WebhookDeliveryTests
 
-### Community 198 - ".Complete"
-Cohesion: 0.10
-Nodes (5): DefinitionPointer, ConnectorManifestTests, ConnectorTests, DefinitionRulesTests, TestDefinitions
+### Community 198 - "Connector"
+Cohesion: 0.05
+Nodes (26): Connector, ActiveVersion, ActiveVersionNumber, CreatedAt, Name, OpenDraft, Revision, Versions (+18 more)
 
-### Community 199 - "i18n.ts"
-Cohesion: 0.24
-Nodes (6): i18n, initialLocale(), isLocale(), Locale, supportedLocales, keysOf()
+### Community 199 - "Uri"
+Cohesion: 0.13
+Nodes (8): IPlatformProfileFetcher, AgentWebhookTarget, AgentWebhookTargets, PlatformProfileFetcher, FakeProfiles, Live, Refreshes, PlatformProfileFetcherTests
 
 ### Community 200 - "Order"
-Cohesion: 0.15
-Nodes (12): Order, CreatedAt, Currency, CustomerId, Id, Items, PaymentMethod, Shipment (+4 more)
+Cohesion: 0.12
+Nodes (14): Order, CreatedAt, Currency, CustomerId, Id, Items, PaymentMethod, Shipment (+6 more)
 
 ### Community 201 - ".UsePresentationPipeline"
-Cohesion: 0.20
-Nodes (4): PresentationExtensions, SecurityHeadersMiddleware, UnmatchedRouteMiddleware, UcpIntegrator.Api.Middleware
+Cohesion: 0.14
+Nodes (5): EndpointExtensions, PresentationExtensions, SecurityHeadersMiddleware, UnmatchedRouteMiddleware, UcpIntegrator.Api.Middleware
 
 ### Community 202 - "AgentRecord"
 Cohesion: 0.15
@@ -1086,49 +1107,49 @@ Nodes (9): Color & materials, Components & controls, iOS platform, Layout & stru
 Cohesion: 0.29
 Nodes (6): IdempotencyClaimOutcome, Claimed, InProgress, PayloadMismatch, Replay, StoreUnavailable
 
-### Community 205 - ".ToView"
-Cohesion: 0.38
-Nodes (3): ProductMapping, AvailabilityView, MediaView
-
-### Community 206 - "VariantView"
-Cohesion: 0.18
-Nodes (10): VariantView, Availability, Description, Id, Inputs, ListPrice, Media, Price (+2 more)
+### Community 205 - "OAuthClient"
+Cohesion: 0.11
+Nodes (12): OAuthClient, AgentId, Confidential, CreatedAt, DisabledAt, IsActive, Name, RedirectUris (+4 more)
 
 ### Community 207 - "FulfillmentMethodRequest"
-Cohesion: 0.15
-Nodes (10): FulfillmentGroupRequest, FulfillmentMethodRequest, Destinations, Groups, Id, SelectedDestinationId, Type, FulfillmentRequest (+2 more)
-
-### Community 209 - "AgentApiKey"
 Cohesion: 0.18
-Nodes (9): AgentApiKey, AgentId, CreatedAt, Hash, IsActive, Label, Prefix, RevokedAt (+1 more)
+Nodes (9): FulfillmentGroupRequest, FulfillmentMethodRequest, Destinations, Groups, Id, SelectedDestinationId, Type, ShippingDestinationRequest (+1 more)
+
+### Community 209 - "OAuthClientDto"
+Cohesion: 0.15
+Nodes (10): IdentityLinkRow, IIdentityLinkReadService, OAuthClientRow, IdentityLinkDto, OAuthClientDto, ListIdentityLinksQuery, ListIdentityLinksQueryHandler, ListOAuthClientsQuery (+2 more)
 
 ### Community 210 - "ILogger"
-Cohesion: 0.05
-Nodes (25): GlobalExceptionHandler, UcpResponseLog, RateLimitDecision, Admit, LoggingSavedCardNotifier, RedisAgentRateLimiter, MessageConsumer, UnknownMessageException (+17 more)
+Cohesion: 0.03
+Nodes (38): GlobalExceptionHandler, IAgentRateLimiter, RateLimitDecision, Admit, ISmsSender, SmsErrors, SmsMessage, SmsReceipt (+30 more)
 
 ### Community 211 - "ADR-0011: Hand-written UCP wire models, checked against the vendored schemas"
 Cohesion: 0.40
 Nodes (4): ADR-0011: Hand-written UCP wire models, checked against the vendored schemas, Consequences, Context, Decision
 
+### Community 212 - "CheckoutResponse"
+Cohesion: 0.11
+Nodes (18): CheckoutResponse, Ap2, Buyer, ContinueUrl, Currency, Discounts, ExpiresAt, Fulfillment (+10 more)
+
 ### Community 213 - "RulesRecord"
 Cohesion: 0.50
 Nodes (4): RulesRecord, Currency, Rates, Revision
 
-### Community 214 - "CanonicalProduct"
-Cohesion: 0.24
-Nodes (4): CanonicalProduct, CanonicalVariant, SearchFilter, PushedDownCategory
+### Community 214 - "IdentityLink"
+Cohesion: 0.11
+Nodes (16): IdentityLink, AgentId, ClientId, CreatedAt, CustomerRef, IsActive, LastUsedAt, LinkedAt (+8 more)
 
 ### Community 215 - "Operate mode depth (and Read notes)"
 Cohesion: 0.22
 Nodes (9): Color, Components, Layout, Motion, Operate mode depth (and Read notes), Product constraints, Product permissions, The product slop test (+1 more)
 
 ### Community 216 - "PaymentTests"
-Cohesion: 0.16
-Nodes (5): The `common` suite (payments), UCP conformance, MandateIssuer, PlatformJwk, PaymentTests
+Cohesion: 0.12
+Nodes (6): The `common` suite (payments), UCP conformance, CatalogTests, MandateIssuer, PlatformJwk, PaymentTests
 
-### Community 220 - ".Resolve"
-Cohesion: 0.33
-Nodes (3): LookupResolver, InputCorrelation, LookupResolverTests
+### Community 220 - "UcpResponseMetadata"
+Cohesion: 0.14
+Nodes (13): GetProductQuery, GetProductQueryHandler, GetProductResponse, CapabilityVersion, UcpErrorResponse, ContinueUrl, Messages, Ucp (+5 more)
 
 ### Community 221 - "KeyRecord"
 Cohesion: 0.22
@@ -1139,19 +1160,19 @@ Cohesion: 0.29
 Nodes (4): IssueApiKeyRequest, RegisterAgentRequest, UpdateAgentRequest, UcpIntegrator.Api.Endpoints.Agents.Contracts
 
 ### Community 223 - "ShopStore"
-Cohesion: 0.17
-Nodes (11): Cart, Coupons, Currency, Customer, Items, ShippingAddress, ShippingMethodId, Token (+3 more)
+Cohesion: 0.11
+Nodes (15): AppliedCoupon, Cart, Coupons, Currency, Customer, Items, ShippingAddress, ShippingMethodId (+7 more)
 
 ### Community 225 - "ShopStore"
-Cohesion: 0.18
-Nodes (7): OrderChange, PaymentAttempt, ShopError, ShopResult, ShopStore, Changes, Products
+Cohesion: 0.20
+Nodes (6): OrderChange, ShopError, ShopResult, ShopStore, Changes, Products
 
-### Community 227 - "CancellationToken"
-Cohesion: 0.06
-Nodes (24): ICacheStore, IActiveConnector, CatalogLookupInput, CatalogSearchInput, OrderRefInput, CatalogLookupResult, CatalogPage, ICommandHandler (+16 more)
+### Community 227 - ".NegotiateAsync"
+Cohesion: 0.12
+Nodes (16): IActiveConnector, UpdatePaymentSettingsCommandHandler, PaymentPathDto, PaymentSettingsDto, SavedCardPolicyDto, WalletHandlerDto, PaymentSettingsProvider, PaymentSettingsView (+8 more)
 
 ### Community 228 - "ConnectorManifest"
-Cohesion: 0.21
+Cohesion: 0.18
 Nodes (7): ConnectorManifest, IsComplete, PortSupport, PortSupportLevel, Full, None, Partial
 
 ### Community 229 - "CommercePort"
@@ -1162,37 +1183,29 @@ Nodes (11): CommercePort, Cart, Catalog, Customer, Fulfillment, Order, OrderEven
 Cohesion: 0.22
 Nodes (8): OutboxMessage, CreatedAt, Id, MessageId, Payload, PublishedAt, Type, OutboxMessageConfiguration
 
-### Community 231 - "AccessRecord"
-Cohesion: 0.40
-Nodes (5): AccessRecord, Id, ProfileUrl, RateLimitPerMinute, Status
+### Community 231 - "MockShopTemplateTests.cs"
+Cohesion: 0.18
+Nodes (5): ProfileFetchLimits, UcpIntegrator.Infrastructure.IntegrationTests.Connectors, UcpIntegrator.Infrastructure.IntegrationTests.Ucp, UcpIntegrator.Infrastructure.IntegrationTests.Sms, UcpIntegrator.Infrastructure.Ucp
 
-### Community 232 - "UcpOptions"
-Cohesion: 0.12
-Nodes (16): OrderPermalinks, UcpOptions, AllowInsecureProfileUrls, CartLifetime, CatalogCacheTtl, CheckoutLifetime, IdempotencyRetention, MaxDiscountCodes (+8 more)
-
-### Community 233 - ".AdmitAsync"
-Cohesion: 0.14
-Nodes (11): AgentAuthMethod, ApiKey, None, Signature, AgentAdmission, Admitted, Agent, Error (+3 more)
+### Community 232 - "HttpContext"
+Cohesion: 0.19
+Nodes (3): ChallengeJson, OAuthEndpoints, UcpEndpoints
 
 ### Community 234 - "Result"
 Cohesion: 0.04
-Nodes (47): FindCustomerByPhoneInput, CanonicalCustomer, ValidatingCommandHandler, ValidatingCommandHandler, Result, Error, IsFailure, IsSuccess (+39 more)
+Nodes (46): FindCustomerByPhoneInput, CanonicalCustomer, Result, Error, IsFailure, IsSuccess, Agent, ApiKeys (+38 more)
 
 ### Community 235 - "MigrationBuilder"
-Cohesion: 0.10
-Nodes (8): InitialAdminIdentity, ConnectorsAndVault, UcpSessionsAndSettings, AgentSecurity, Phase5Payments, Phase6OrdersWebhooks, UcpIntegratorDbContextModelSnapshot, UcpIntegrator.Infrastructure.Persistence.Migrations
+Cohesion: 0.07
+Nodes (10): IdentityTableNames, InitialAdminIdentity, ConnectorsAndVault, UcpSessionsAndSettings, AgentSecurity, Phase5Payments, Phase6OrdersWebhooks, Phase7IdentityLinking (+2 more)
 
 ### Community 238 - "SignatureVerification"
-Cohesion: 0.17
+Cohesion: 0.15
 Nodes (9): SignatureOutcome, Failed, NotSigned, Verified, SignatureVerification, Error, KeyId, NotSigned (+1 more)
 
-### Community 240 - "WalletHandler"
-Cohesion: 0.19
-Nodes (3): PlatformProfile, WalletHandler, TemplateOutput
-
-### Community 241 - "FailureStage"
-Cohesion: 0.22
-Nodes (8): FailureStage, Configuration, Contract, Input, Mapping, Platform, Request, Transport
+### Community 241 - ".Match"
+Cohesion: 0.07
+Nodes (25): FailureStage, Configuration, Contract, Input, Mapping, Platform, Request, Transport (+17 more)
 
 ### Community 242 - "Persuade and Experience"
 Cohesion: 0.50
@@ -1215,7 +1228,7 @@ Cohesion: 0.29
 Nodes (5): agents, daysFromNow(), keys, mockSecurity(), partner
 
 ### Community 249 - "OperationContract"
-Cohesion: 0.33
+Cohesion: 0.28
 Nodes (5): OperationContract, Key, ResultName, OperationContracts, All
 
 ### Community 250 - "ErrorType"
@@ -1246,42 +1259,118 @@ Nodes (6): coverlet.collector, FluentAssertions, Microsoft.NET.Test.Sdk, xunit, 
 Cohesion: 0.29
 Nodes (5): root, @fontsource-variable/noto-sans, @fontsource-variable/noto-sans-georgian, @fontsource-variable/noto-sans-mono, react-dom
 
-### Community 261 - "LinkedIdentity"
-Cohesion: 0.16
-Nodes (11): ILinkedIdentityResolver, LinkedIdentity, NoLinkedIdentity, ISavedCardNotifier, TestLinkedIdentities, Identity, ProfileUrl, ADR-0013: Complete Checkout, payment paths and the AP2 binding (+3 more)
+### Community 257 - "connectorFixtures.ts"
+Cohesion: 0.18
+Nodes (12): at(), connector, contracts, definition(), errors, manifest, money, runs (+4 more)
 
-### Community 262 - "UcpIntegrator.Api.Endpoints.Auth.Contracts"
+### Community 260 - "AgentSigner"
+Cohesion: 0.13
+Nodes (8): JwkThumbprint, AgentSecurityTests, AgentSigner, Jwk, KeyId, ADR-0012: Agent authentication, signing keys and PII at rest, Consequences, Context
+
+### Community 261 - "ADR-0013: Complete Checkout, payment paths and the AP2 binding"
+Cohesion: 0.50
+Nodes (3): ADR-0013: Complete Checkout, payment paths and the AP2 binding, Consequences, Context
+
+### Community 262 - "UcpIntegrator.Application.Abstractions.Identity"
+Cohesion: 0.08
+Nodes (15): ChangePasswordRequest, LoginRequest, AdminClaims, ChangePasswordCommandValidator, UcpIntegrator.Application.Auth.Commands.ChangePassword, UcpIntegrator.Api.Endpoints.Auth.Contracts, UcpIntegrator.Application.Auth.Commands.Logout, UcpIntegrator.Api.Endpoints.Auth (+7 more)
+
+### Community 263 - "SigningKey"
+Cohesion: 0.14
+Nodes (13): SigningKey, CreatedAt, PublishedUntil, RetiredAt, Revision, RevokedAt, Status, X (+5 more)
+
+### Community 264 - "OrderStatus"
+Cohesion: 0.15
+Nodes (11): OrderStatus, Cancelled, Completed, Failed, OnHold, Paid, Pending, Processing (+3 more)
+
+### Community 265 - "ShippingRuleSet"
+Cohesion: 0.10
+Nodes (13): ShippingRateDto, ShippingQuote, ShippingRate, ShippingRateKind, Delivery, Pickup, ShippingRuleSet, Currency (+5 more)
+
+### Community 266 - "EmbeddedConnectorTemplates"
+Cohesion: 0.23
+Nodes (5): ConnectorTemplate, ConnectorTemplateOptions, MockShopBaseUrl, EmbeddedConnectorTemplates, TemplateFile
+
+### Community 268 - "OAuthToken"
+Cohesion: 0.17
+Nodes (12): OAuthToken, ClientId, ConsumedAt, CreatedAt, ExpiresAt, Id, Kind, LinkId (+4 more)
+
+### Community 269 - "ClientRow"
+Cohesion: 0.17
+Nodes (12): ClientRow, ActiveLinks, AgentId, AgentName, AgentProfileUrl, Confidential, CreatedAt, DisabledAt (+4 more)
+
+### Community 270 - "LinkRow"
+Cohesion: 0.17
+Nodes (12): LinkRow, AgentName, ClientId, ClientName, CustomerRef, Id, LastUsedAt, LinkedAt (+4 more)
+
+### Community 272 - "CheckoutStatus"
+Cohesion: 0.20
+Nodes (8): CheckoutStatusNames, CheckoutStatus, Canceled, Completed, CompleteInProgress, Incomplete, ReadyForComplete, RequiresEscalation
+
+### Community 273 - "AuthorizationRequestStatus"
+Cohesion: 0.22
+Nodes (8): AuthorizationRequestStatus, Approved, AwaitingCode, AwaitingConsent, AwaitingPhone, Completed, Denied, Failed
+
+### Community 274 - "PhoneEvent"
+Cohesion: 0.29
+Nodes (6): PhoneEvent, At, Id, Kind, PhoneHash, PhoneEventConfiguration
+
+### Community 276 - "GrantRow"
+Cohesion: 0.29
+Nodes (7): GrantRow, AgentId, CustomerRef, LastUsedAt, LinkId, Scopes, SealedProfile
+
+### Community 277 - "OrderPollCursor"
+Cohesion: 0.33
+Nodes (5): OrderPollCursor, ConnectorVersion, Cursor, UpdatedAt, OrderPollCursorConfiguration
+
+### Community 280 - "FieldMappingShape"
+Cohesion: 0.33
+Nodes (5): FieldMappingShape, Ambiguous, Fields, List, Value
+
+### Community 281 - "SmsOptions"
+Cohesion: 0.33
+Nodes (5): SmsOptions, ApiKeySecretName, BrevoBaseUrl, Provider, Timeout
+
+### Community 282 - "AuthRateLimitOptions"
 Cohesion: 0.40
-Nodes (3): ChangePasswordRequest, LoginRequest, UcpIntegrator.Api.Endpoints.Auth.Contracts
+Nodes (4): AuthRateLimitOptions, OAuthPermitLimit, PermitLimit, Window
 
-### Community 265 - "ShippingRate"
-Cohesion: 0.16
-Nodes (6): ShippingRateDto, ShippingQuote, ShippingRate, ShippingRateKind, Delivery, Pickup
+### Community 283 - ".HandleAsync"
+Cohesion: 0.60
+Nodes (3): OperationContractDto, GetOperationContractsQuery, GetOperationContractsQueryHandler
+
+### Community 284 - "ADR-0015: The identity linking authorization server, its clients, tokens and SMS sign-in"
+Cohesion: 0.40
+Nodes (4): ADR-0015: The identity linking authorization server, its clients, tokens and SMS sign-in, Consequences, Context, Decision
+
+### Community 285 - "CartSessionStatus"
+Cohesion: 0.50
+Nodes (3): CartSessionStatus, Active, Canceled
 
 ## Ambiguous Edges - Review These
 - `Admin Roles (Admin, Integrator, Viewer)` → `Frontend Architecture Constitution`  [AMBIGUOUS]
   frontend/ucp-integrator-ui/PRODUCT.md · relation: references
 
 ## Knowledge Gaps
-- **943 isolated node(s):** `PermitLimit`, `Window`, `Microsoft.AspNetCore.OpenApi`, `Microsoft.EntityFrameworkCore.Design`, `OpenTelemetry.Exporter.OpenTelemetryProtocol` (+938 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2014 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1093 isolated node(s):** `PermitLimit`, `Window`, `OAuthPermitLimit`, `Keys`, `Microsoft.AspNetCore.OpenApi` (+1088 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2220 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **39 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `init()` connect `setLiveState` to `doctor.md`, `live-browser.js`, `SKILL.md`, `captureElementToBlob`, `Init flow`, `el`, `resumeSession`, `initPageChat`, `actOnAgentTarget`, `live.md`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
-- **What connects `PermitLimit`, `Window`, `Microsoft.AspNetCore.OpenApi` to the rest of the system?**
-  _943 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `UcpIntegratorDbContext` connect `UcpIntegratorDbContext` to `microsoft_entityframeworkcore`, `CheckoutSession`, `SigningKey`, `ShippingRuleSet`, `CheckoutCompleted`, `OAuthToken`, `UcpSession`, `PhoneEvent`, `CancellationToken`, `OrderPollCursor`, `StoredOrderSnapshot`, `WebhookDelivery`, `SecurityPolicy`, `.HandleAsync`, `.AddApplication`, `StoredTestRun`, `IdentityLinkingSettings`, `AuthorizationRequest`, `Guid`, `.AddConnectors`, `Connector`, `OAuthClient`, `EntityTypeBuilder`, `StoreSettings`, `IdentityLink`, `StoredTestRun`, `PaymentSettings`, `.SaveChangesAsync`, `.NegotiateAsync`, `OutboxMessage`, `Result`, `MigrationBuilder`, `CheckoutSessionRepository`, `Order`, `TimeSpan`, `VaultSecret`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+- **What connects `PermitLimit`, `Window`, `OAuthPermitLimit` to the rest of the system?**
+  _1093 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `CheckoutSession` be split into smaller, more focused modules?**
-  _Cohesion score 0.04177683765203596 - nodes in this community are weakly interconnected._
-- **Why does `UcpIntegrator.Domain.Connectors.Definitions` connect `UcpIntegrator.Domain.Connectors.Definitions` to `microsoft_entityframeworkcore`, `UcpIntegrator.Api.Endpoints.Connector.Contracts`, `.Complete`, `CanonicalErrorCode`, `system_text_json_nodes`, `UcpIntegrator.Application.Abstractions.Security`, `UcpIntegrator.BuildingBlocks.Results`, `ConnectorAuth`, `.Parse`, `UcpIntegrator.Domain.Payments`, `OperationExecutorTests`, `PaymentSettings`, `IEnumerable`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+  _Cohesion score 0.04819277108433735 - nodes in this community are weakly interconnected._
+- **Why does `init()` connect `setLiveState` to `doctor.md`, `live-browser.js`, `SKILL.md`, `captureElementToBlob`, `Init flow`, `el`, `resumeSession`, `initPageChat`, `actOnAgentTarget`, `live.md`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Should `CI and Telemetry Pipeline` be split into smaller, more focused modules?**
   _Cohesion score 0.06747638326585695 - nodes in this community are weakly interconnected._
-- **Why does `path()` connect `doctor.md` to `live.md`, `ConnectorPage.test.tsx`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
+- **Why does `UcpIntegrator.BuildingBlocks.Results` connect `UcpIntegrator.BuildingBlocks.Results` to `microsoft_entityframeworkcore`, `AggregateRoot`, `UcpIntegrator.Application.Abstractions.Identity`, `UcpIntegrator.Domain.Connectors.Definitions`, `UcpIntegrator.Domain.Payments`, `Error`, `UcpIntegrator.Domain.Store`, `UcpIntegrator.Api.Extensions`, `system_text_json_nodes`, `UcpIntegrator.Domain.Agents`, `SecretErrors.cs`, `UcpIntegrator.Application.Abstractions.Messaging`, `SecurityEndpoints.cs`, `ILogger`, `.SaveChangesAsync`, `Result`, `SignatureVerification`, `UcpIntegrator.Domain.Linking`, `Result`, `ErrorType`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
