@@ -1,0 +1,51 @@
+# A disposable WordPress + WooCommerce shop with the companion plugin mounted, for local runs and
+# the integrator's WooCommerce integration tests. Not part of the root stack.
+name: ucp-woo
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress
+      MARIADB_ROOT_PASSWORD: root
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+  wordpress:
+    image: wordpress:7.1-php8.3-apache
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8095:80"]
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'WP_ENVIRONMENT_TYPE', 'local' );
+        define( 'WP_MEMORY_LIMIT', '512M' );
+    volumes:
+      - wp:/var/www/html
+      - ../plugin:/var/www/html/wp-content/plugins/ucp-integrator-connector
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins
+  cli:
+    image: wordpress:cli-php8.3
+    profiles: [tools]
+    user: "33:33"
+    depends_on: [wordpress]
+    environment:
+      WP_CLI_PHP_ARGS: -d memory_limit=512M
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp:/var/www/html
+      - ../plugin:/var/www/html/wp-content/plugins/ucp-integrator-connector
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./setup.sh:/setup.sh:ro
+volumes:
+  wp:
