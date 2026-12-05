@@ -884,5 +884,107 @@
       "SigningKey_NotActive": "Only the active key can be retired.",
       "SigningKey_NotFound": "That key no longer exists."
     }
+  },
+  "payments": {
+    "title": "Payments",
+    "lede": "How buyers pay for what an agent orders. The store's own platform takes every payment; the gateway never sees card details.",
+    "readOnly": "Only admins can change how buyers pay. You can see the settings in force.",
+    "loading": "Loading the payment settings…",
+    "defaults": "Defaults",
+    "savedAt": "Saved {{when}}",
+    "save": "Save payment settings",
+    "saving": "Saving…",
+    "revert": "Discard changes",
+    "reload": "Load the latest settings",
+    "paths": {
+      "title": "Ways to pay",
+      "intro": "Agents are offered each way that is switched on and that the connector can carry. Changes apply to the next checkout.",
+      "legend": "Payment paths offered to agents",
+      "hostedPage": {
+        "title": "Store's payment page",
+        "detail": "The agent hands the buyer a link to the store's own checkout page and the buyer pays there. Works with any agent."
+      },
+      "cashOnDelivery": {
+        "title": "Cash on delivery",
+        "detail": "The order is placed at once and paid to the courier. Nothing is charged online."
+      },
+      "walletToken": {
+        "title": "Wallet",
+        "detail": "The buyer approves in a wallet such as Google Pay; the agent passes on a one-time token the store's platform charges."
+      },
+      "savedToken": {
+        "title": "Saved card, without the buyer",
+        "detail": "An agent pays with a card the buyer saved at the store, within limits the buyer approved in advance. Needs a signed AP2 mandate and a linked buyer."
+      }
+    },
+    "state": {
+      "advertised": "Offered",
+      "advertisedDetail": "Agents see this way to pay.",
+      "off": "Off",
+      "offDetail": "Switched off; agents do not see it.",
+      "unsupported": "No connector",
+      "unsupportedDetail": "Switched on, but the connector cannot carry it, so agents do not see it.",
+      "notOffered": "Not offered",
+      "notOfferedDetail": "Switched on, but something it needs is missing, so agents do not see it yet."
+    },
+    "wallet": {
+      "intro": "Agents receive this handler declaration. Copy it from your wallet provider's UCP documentation.",
+      "name": "Handler name",
+      "nameHint": "Reverse domain name, such as com.google.pay.",
+      "nameInvalid": "Enter a reverse domain name, such as com.google.pay.",
+      "version": "Version",
+      "versionHint": "A date, YYYY-MM-DD.",
+      "versionInvalid": "Enter the version as a date, YYYY-MM-DD.",
+      "specUrl": "Specification address",
+      "schemaUrl": "Configuration schema address",
+      "urlInvalid": "Enter an https address.",
+      "config": "Configuration",
+      "configHint": "A JSON object, such as your merchant ID. Agents read it; keep secrets out.",
+      "configInvalid": "The configuration must be a JSON object, such as {\"merchant_id\": \"…\"}.",
+      "summary": "Handler",
+      "edit": "Edit handler",
+      "show": "Show handler"
+    },
+    "savedCard": {
+      "title": "Saved-card guardrails",
+      "intro": "Limits on what an agent can charge to a saved card when the buyer is not there to approve the payment.",
+      "offDetail": "Saved cards are off. Switch on “Saved card, without the buyer” above to set its limits.",
+      "offWithLimits": "Saved cards are off. When switched on, the last limits apply: {{perOrder}} an order, {{perDay}} a day.",
+      "maxPerOrder": "Most for one order",
+      "maxPerOrderHint": "Orders above this need the buyer.",
+      "maxPerDay": "Most for one buyer in a day",
+      "maxPerDayHint": "Counted over the last 24 hours.",
+      "amountInvalid": "Enter an amount above zero, with at most two decimals.",
+      "dailyInvalid": "Enter an amount at least as large as the per-order limit.",
+      "categories": "Only these product categories",
+      "categoriesHint": "Separate with commas, up to {{max}}. Leave empty for any category.",
+      "categoriesAny": "Any category",
+      "liability": {
+        "title": "Who answers for these charges",
+        "terms1": "The store, not the gateway, is the merchant of record for every saved-card charge.",
+        "terms2": "Disputes and chargebacks for these orders are the store's to handle.",
+        "terms3": "Each charge is checked against a mandate the buyer signed, and the buyer is told after it.",
+        "accept": "I accept these terms for the store.",
+        "acceptWithLimits": "I accept these terms for the store, with limits of {{perOrder}} {{currency}} an order and {{perDay}} {{currency}} a day.",
+        "required": "Accept the terms to switch saved cards on.",
+        "accepted": "The terms were accepted on {{when}}. Limit changes apply to the next charge."
+      }
+    },
+    "errors": {
+      "load": "The payment settings could not be loaded. Refresh the page to try again.",
+      "network": "The gateway could not be reached. Check your connection and try again.",
+      "forbidden": "Only admins can change how buyers pay.",
+      "unexpected": "Something went wrong on the gateway. Try again in a moment.",
+      "stale": "Someone else saved the payment settings since you opened them. Load their version, then make your change again.",
+      "PaymentSettings_StaleRevision": "Someone else saved the payment settings since you opened them. Load their version, then make your change again.",
+      "PaymentSettings_WalletHandlerRequired": "Describe the wallet handler before offering wallet payments.",
+      "PaymentSettings_WalletNameInvalid": "The wallet handler name is a reverse domain name, such as com.google.pay.",
+      "PaymentSettings_WalletVersionInvalid": "The wallet handler version is a date, YYYY-MM-DD.",
+      "PaymentSettings_WalletUrlInvalid": "The wallet handler's specification and schema are https addresses.",
+      "PaymentSettings_WalletConfigInvalid": "The wallet configuration must be a JSON object of at most 8 KB.",
+      "PaymentSettings_SavedCardLimitsInvalid": "Saved-card limits must be above zero, and the daily limit at least the per-order limit.",
+      "PaymentSettings_CategoriesInvalid": "Too many categories, or one is too long.",
+      "PaymentSettings_LiabilityNotAccepted": "Accept the saved-card terms to switch saved cards on."
+    }
   }
 }
