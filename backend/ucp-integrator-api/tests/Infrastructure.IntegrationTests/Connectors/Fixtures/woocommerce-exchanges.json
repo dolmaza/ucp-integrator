@@ -1,0 +1,4381 @@
+{
+  "recordedWith": "woocommerce template, full test run against backend/ucp-integrator-woocommerce-plugin/dev",
+  "siteUrl": "http://localhost:8095",
+  "exchanges": [
+    {
+      "operationKey": "catalog.search",
+      "input": {
+        "query": "",
+        "pageSize": 5
+      },
+      "request": {
+        "method": "GET",
+        "path": "/wp-json/wc/store/v1/products",
+        "query": "page=1&per_page=5",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-wp-totalpages": "1"
+        },
+        "body": [
+          {
+            "id": 13,
+            "name": "Saperavi Wine",
+            "slug": "saperavi-wine",
+            "parent": 0,
+            "type": "variable",
+            "variation": "",
+            "permalink": "http://localhost:8095/product/saperavi-wine/",
+            "sku": "SAPERAVI",
+            "short_description": "",
+            "description": "",
+            "on_sale": false,
+            "prices": {
+              "price": "3800",
+              "regular_price": "3800",
+              "sale_price": "3800",
+              "price_range": {
+                "min_amount": "3800",
+                "max_amount": "4500"
+              },
+              "currency_code": "GEL",
+              "currency_symbol": "₾",
+              "currency_minor_unit": 2,
+              "currency_decimal_separator": ".",
+              "currency_thousand_separator": ",",
+              "currency_prefix": "₾",
+              "currency_suffix": ""
+            },
+            "price_html": "<span class=\"woocommerce-Price-amount amount\" aria-hidden=\"true\"><span class=\"woocommerce-Price-currencySymbol\" dir=\"auto\">&#x20be;</span>38.00</span> <span aria-hidden=\"true\">&ndash;</span> <span class=\"woocommerce-Price-amount amount\" aria-hidden=\"true\"><span class=\"woocommerce-Price-currencySymbol\" dir=\"auto\">&#x20be;</span>45.00</span><span class=\"screen-reader-text\">Price range: &#x20be;38.00 through &#x20be;45.00</span>",
+            "average_rating": "0",
+            "review_count": 0,
+            "images": [],
+            "categories": [],
+            "tags": [],
+            "brands": [],
+            "attributes": [
+              {
+                "id": 0,
+                "name": "Vintage",
+                "taxonomy": null,
+                "has_variations": true,
+                "terms": [
+                  {
+                    "id": 0,
+                    "name": "2021",
+                    "slug": "2021"
+                  },
+                  {
+                    "id": 0,
+                    "name": "2022",
+                    "slug": "2022"
+                  }
+                ]
+              }
+            ],
+            "variations": [
+              {
+                "id": 14,
+                "attributes": [
+                  {
+                    "name": "Vintage",
+                    "value": "2021"
+                  }
+                ]
+              },
+              {
+                "id": 15,
+                "attributes": [
+                  {
+                    "name": "Vintage",
+                    "value": "2022"
+                  }
+                ]
+              }
+            ],
+            "grouped_products": [],
+            "has_options": true,
+            "is_purchasable": true,
+            "is_in_stock": true,
+            "is_on_backorder": false,
+            "low_stock_remaining": null,
+            "stock_availability": {
+              "text": "",
+              "class": "in-stock"
+            },
+            "sold_individually": false,
+            "weight": "",
+            "dimensions": {
+              "length": "",
+              "width": "",
+              "height": ""
+            },
+            "formatted_weight": "N/A",
+            "formatted_dimensions": "N/A",
+            "add_to_cart": {
+              "text": "Select options",
+              "description": "Select options for &ldquo;Saperavi Wine&rdquo;",
+              "url": "http://localhost:8095/product/saperavi-wine/",
+              "single_text": "Add to cart",
+              "minimum": 1,
+              "maximum": 9999,
+              "multiple_of": 1
+            },
+            "is_password_protected": false,
+            "extensions": {
+              "ucp-integrator": {
+                "title": "Saperavi Wine",
+                "description": null,
+                "variations": [
+                  {
+                    "id": "14",
+                    "title": "2021",
+                    "sku": "SAPERAVI-2021",
+                    "price": {
+                      "amount_minor": 4500,
+                      "currency": "GEL"
+                    },
+                    "regular_price": null,
+                    "in_stock": true,
+                    "stock_quantity": 7
+                  },
+                  {
+                    "id": "15",
+                    "title": "2022",
+                    "sku": "SAPERAVI-2022",
+                    "price": {
+                      "amount_minor": 3800,
+                      "currency": "GEL"
+                    },
+                    "regular_price": null,
+                    "in_stock": true,
+                    "stock_quantity": 10
+                  }
+                ]
+              }
+            },
+            "_links": {
+              "self": [
+                {
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products/13",
+                  "targetHints": {
+                    "allow": [
+                      "GET"
+                    ]
+                  }
+                }
+              ],
+              "collection": [
+                {
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products"
+                }
+              ],
+              "related": [
+                {
+                  "embeddable": true,
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products?related=13&per_page=10"
+                }
+              ]
+            }
+          },
+          {
+            "id": 12,
+            "name": "Churchkhela",
+            "slug": "churchkhela",
+            "parent": 0,
+            "type": "simple",
+            "variation": "",
+            "permalink": "http://localhost:8095/product/churchkhela/",
+            "sku": "CHURCH-1",
+            "short_description": "",
+            "description": "",
+            "on_sale": false,
+            "prices": {
+              "price": "600",
+              "regular_price": "600",
+              "sale_price": "600",
+              "price_range": null,
+              "currency_code": "GEL",
+              "currency_symbol": "₾",
+              "currency_minor_unit": 2,
+              "currency_decimal_separator": ".",
+              "currency_thousand_separator": ",",
+              "currency_prefix": "₾",
+              "currency_suffix": ""
+            },
+            "price_html": "<span class=\"woocommerce-Price-amount amount\"><span class=\"woocommerce-Price-currencySymbol\" dir=\"auto\">&#x20be;</span>6.00</span>",
+            "average_rating": "0",
+            "review_count": 0,
+            "images": [],
+            "categories": [],
+            "tags": [],
+            "brands": [],
+            "attributes": [],
+            "variations": [],
+            "grouped_products": [],
+            "has_options": false,
+            "is_purchasable": true,
+            "is_in_stock": true,
+            "is_on_backorder": false,
+            "low_stock_remaining": null,
+            "stock_availability": {
+              "text": "189 in stock",
+              "class": "in-stock"
+            },
+            "sold_individually": false,
+            "weight": "",
+            "dimensions": {
+              "length": "",
+              "width": "",
+              "height": ""
+            },
+            "formatted_weight": "N/A",
+            "formatted_dimensions": "N/A",
+            "add_to_cart": {
+              "text": "Add to cart",
+              "description": "Add to cart: &ldquo;Churchkhela&rdquo;",
+              "url": "/wp-json/wc/store/v1/products?page=1&#038;per_page=5&#038;add-to-cart=12",
+              "single_text": "Add to cart",
+              "minimum": 1,
+              "maximum": 187,
+              "multiple_of": 1
+            },
+            "is_password_protected": false,
+            "extensions": {
+              "ucp-integrator": {
+                "title": "Churchkhela",
+                "description": null,
+                "variations": null
+              }
+            },
+            "_links": {
+              "self": [
+                {
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products/12",
+                  "targetHints": {
+                    "allow": [
+                      "GET"
+                    ]
+                  }
+                }
+              ],
+              "collection": [
+                {
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products"
+                }
+              ],
+              "related": [
+                {
+                  "embeddable": true,
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products?related=12&per_page=10"
+                }
+              ]
+            }
+          },
+          {
+            "id": 11,
+            "name": "Georgian Honey 500g",
+            "slug": "georgian-honey-500g",
+            "parent": 0,
+            "type": "simple",
+            "variation": "",
+            "permalink": "http://localhost:8095/product/georgian-honey-500g/",
+            "sku": "HONEY-500",
+            "short_description": "<p>Honey</p>",
+            "description": "<p>Mountain honey from Kakheti.</p>",
+            "on_sale": false,
+            "prices": {
+              "price": "2450",
+              "regular_price": "2450",
+              "sale_price": "2450",
+              "price_range": null,
+              "currency_code": "GEL",
+              "currency_symbol": "₾",
+              "currency_minor_unit": 2,
+              "currency_decimal_separator": ".",
+              "currency_thousand_separator": ",",
+              "currency_prefix": "₾",
+              "currency_suffix": ""
+            },
+            "price_html": "<span class=\"woocommerce-Price-amount amount\"><span class=\"woocommerce-Price-currencySymbol\" dir=\"auto\">&#x20be;</span>24.50</span>",
+            "average_rating": "0",
+            "review_count": 0,
+            "images": [],
+            "categories": [],
+            "tags": [],
+            "brands": [],
+            "attributes": [],
+            "variations": [],
+            "grouped_products": [],
+            "has_options": false,
+            "is_purchasable": true,
+            "is_in_stock": true,
+            "is_on_backorder": false,
+            "low_stock_remaining": null,
+            "stock_availability": {
+              "text": "50 in stock",
+              "class": "in-stock"
+            },
+            "sold_individually": false,
+            "weight": "",
+            "dimensions": {
+              "length": "",
+              "width": "",
+              "height": ""
+            },
+            "formatted_weight": "N/A",
+            "formatted_dimensions": "N/A",
+            "add_to_cart": {
+              "text": "Add to cart",
+              "description": "Add to cart: &ldquo;Georgian Honey 500g&rdquo;",
+              "url": "/wp-json/wc/store/v1/products?page=1&#038;per_page=5&#038;add-to-cart=11",
+              "single_text": "Add to cart",
+              "minimum": 1,
+              "maximum": 50,
+              "multiple_of": 1
+            },
+            "is_password_protected": false,
+            "extensions": {
+              "ucp-integrator": {
+                "title": "Georgian Honey 500g",
+                "description": "Honey",
+                "variations": null
+              }
+            },
+            "_links": {
+              "self": [
+                {
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products/11",
+                  "targetHints": {
+                    "allow": [
+                      "GET"
+                    ]
+                  }
+                }
+              ],
+              "collection": [
+                {
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products"
+                }
+              ],
+              "related": [
+                {
+                  "embeddable": true,
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products?related=11&per_page=10"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "output": {
+        "items": [
+          {
+            "id": "13",
+            "title": "Saperavi Wine",
+            "price": {
+              "amountMinor": 3800,
+              "currency": "GEL"
+            },
+            "available": true,
+            "url": "http://localhost:8095/product/saperavi-wine/",
+            "imageUrls": [],
+            "sku": "SAPERAVI",
+            "variants": [
+              {
+                "id": "14",
+                "title": "2021",
+                "available": true,
+                "price": {
+                  "amountMinor": 4500,
+                  "currency": "GEL"
+                },
+                "sku": "SAPERAVI-2021"
+              },
+              {
+                "id": "15",
+                "title": "2022",
+                "available": true,
+                "price": {
+                  "amountMinor": 3800,
+                  "currency": "GEL"
+                },
+                "sku": "SAPERAVI-2022"
+              }
+            ]
+          },
+          {
+            "id": "12",
+            "title": "Churchkhela",
+            "price": {
+              "amountMinor": 600,
+              "currency": "GEL"
+            },
+            "available": true,
+            "url": "http://localhost:8095/product/churchkhela/",
+            "imageUrls": [],
+            "sku": "CHURCH-1",
+            "variants": []
+          },
+          {
+            "id": "11",
+            "title": "Georgian Honey 500g",
+            "price": {
+              "amountMinor": 2450,
+              "currency": "GEL"
+            },
+            "available": true,
+            "description": "Honey",
+            "url": "http://localhost:8095/product/georgian-honey-500g/",
+            "imageUrls": [],
+            "sku": "HONEY-500",
+            "variants": []
+          }
+        ]
+      }
+    },
+    {
+      "operationKey": "catalog.lookup",
+      "input": {
+        "ids": [
+          "13"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/wp-json/wc/store/v1/products",
+        "query": "include=13&per_page=100",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-wp-totalpages": "1"
+        },
+        "body": [
+          {
+            "id": 13,
+            "name": "Saperavi Wine",
+            "slug": "saperavi-wine",
+            "parent": 0,
+            "type": "variable",
+            "variation": "",
+            "permalink": "http://localhost:8095/product/saperavi-wine/",
+            "sku": "SAPERAVI",
+            "short_description": "",
+            "description": "",
+            "on_sale": false,
+            "prices": {
+              "price": "3800",
+              "regular_price": "3800",
+              "sale_price": "3800",
+              "price_range": {
+                "min_amount": "3800",
+                "max_amount": "4500"
+              },
+              "currency_code": "GEL",
+              "currency_symbol": "₾",
+              "currency_minor_unit": 2,
+              "currency_decimal_separator": ".",
+              "currency_thousand_separator": ",",
+              "currency_prefix": "₾",
+              "currency_suffix": ""
+            },
+            "price_html": "<span class=\"woocommerce-Price-amount amount\" aria-hidden=\"true\"><span class=\"woocommerce-Price-currencySymbol\" dir=\"auto\">&#x20be;</span>38.00</span> <span aria-hidden=\"true\">&ndash;</span> <span class=\"woocommerce-Price-amount amount\" aria-hidden=\"true\"><span class=\"woocommerce-Price-currencySymbol\" dir=\"auto\">&#x20be;</span>45.00</span><span class=\"screen-reader-text\">Price range: &#x20be;38.00 through &#x20be;45.00</span>",
+            "average_rating": "0",
+            "review_count": 0,
+            "images": [],
+            "categories": [],
+            "tags": [],
+            "brands": [],
+            "attributes": [
+              {
+                "id": 0,
+                "name": "Vintage",
+                "taxonomy": null,
+                "has_variations": true,
+                "terms": [
+                  {
+                    "id": 0,
+                    "name": "2021",
+                    "slug": "2021"
+                  },
+                  {
+                    "id": 0,
+                    "name": "2022",
+                    "slug": "2022"
+                  }
+                ]
+              }
+            ],
+            "variations": [
+              {
+                "id": 14,
+                "attributes": [
+                  {
+                    "name": "Vintage",
+                    "value": "2021"
+                  }
+                ]
+              },
+              {
+                "id": 15,
+                "attributes": [
+                  {
+                    "name": "Vintage",
+                    "value": "2022"
+                  }
+                ]
+              }
+            ],
+            "grouped_products": [],
+            "has_options": true,
+            "is_purchasable": true,
+            "is_in_stock": true,
+            "is_on_backorder": false,
+            "low_stock_remaining": null,
+            "stock_availability": {
+              "text": "",
+              "class": "in-stock"
+            },
+            "sold_individually": false,
+            "weight": "",
+            "dimensions": {
+              "length": "",
+              "width": "",
+              "height": ""
+            },
+            "formatted_weight": "N/A",
+            "formatted_dimensions": "N/A",
+            "add_to_cart": {
+              "text": "Select options",
+              "description": "Select options for &ldquo;Saperavi Wine&rdquo;",
+              "url": "http://localhost:8095/product/saperavi-wine/",
+              "single_text": "Add to cart",
+              "minimum": 1,
+              "maximum": 9999,
+              "multiple_of": 1
+            },
+            "is_password_protected": false,
+            "extensions": {
+              "ucp-integrator": {
+                "title": "Saperavi Wine",
+                "description": null,
+                "variations": [
+                  {
+                    "id": "14",
+                    "title": "2021",
+                    "sku": "SAPERAVI-2021",
+                    "price": {
+                      "amount_minor": 4500,
+                      "currency": "GEL"
+                    },
+                    "regular_price": null,
+                    "in_stock": true,
+                    "stock_quantity": 7
+                  },
+                  {
+                    "id": "15",
+                    "title": "2022",
+                    "sku": "SAPERAVI-2022",
+                    "price": {
+                      "amount_minor": 3800,
+                      "currency": "GEL"
+                    },
+                    "regular_price": null,
+                    "in_stock": true,
+                    "stock_quantity": 10
+                  }
+                ]
+              }
+            },
+            "_links": {
+              "self": [
+                {
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products/13",
+                  "targetHints": {
+                    "allow": [
+                      "GET"
+                    ]
+                  }
+                }
+              ],
+              "collection": [
+                {
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products"
+                }
+              ],
+              "related": [
+                {
+                  "embeddable": true,
+                  "href": "http://localhost:8095/wp-json/wc/store/v1/products?related=13&per_page=10"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "output": {
+        "items": [
+          {
+            "id": "13",
+            "title": "Saperavi Wine",
+            "price": {
+              "amountMinor": 3800,
+              "currency": "GEL"
+            },
+            "available": true,
+            "url": "http://localhost:8095/product/saperavi-wine/",
+            "imageUrls": [],
+            "sku": "SAPERAVI",
+            "variants": [
+              {
+                "id": "14",
+                "title": "2021",
+                "available": true,
+                "price": {
+                  "amountMinor": 4500,
+                  "currency": "GEL"
+                },
+                "sku": "SAPERAVI-2021"
+              },
+              {
+                "id": "15",
+                "title": "2022",
+                "available": true,
+                "price": {
+                  "amountMinor": 3800,
+                  "currency": "GEL"
+                },
+                "sku": "SAPERAVI-2022"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "operationKey": "cart.create",
+      "input": {
+        "currency": "GEL"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/wp-json/wc/store/v1/cart",
+        "query": "",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4"
+        },
+        "body": {
+          "items": [],
+          "coupons": [],
+          "fees": [],
+          "totals": {
+            "total_items": "0",
+            "total_items_tax": "0",
+            "total_fees": "0",
+            "total_fees_tax": "0",
+            "total_discount": "0",
+            "total_discount_tax": "0",
+            "total_shipping": null,
+            "total_shipping_tax": null,
+            "total_price": "0",
+            "total_tax": "0",
+            "tax_lines": [],
+            "currency_code": "GEL",
+            "currency_symbol": "₾",
+            "currency_minor_unit": 2,
+            "currency_decimal_separator": ".",
+            "currency_thousand_separator": ",",
+            "currency_prefix": "₾",
+            "currency_suffix": ""
+          },
+          "shipping_address": {
+            "first_name": "",
+            "last_name": "",
+            "company": "",
+            "address_1": "",
+            "address_2": "",
+            "city": "",
+            "state": "",
+            "postcode": "",
+            "country": "GE",
+            "phone": ""
+          },
+          "billing_address": {
+            "first_name": "",
+            "last_name": "",
+            "company": "",
+            "address_1": "",
+            "address_2": "",
+            "city": "",
+            "state": "",
+            "postcode": "",
+            "country": "GE",
+            "email": "",
+            "phone": ""
+          },
+          "needs_payment": false,
+          "needs_shipping": false,
+          "payment_requirements": [
+            "products"
+          ],
+          "has_calculated_shipping": false,
+          "shipping_rates": [],
+          "items_count": 0,
+          "items_weight": 0,
+          "cross_sells": [],
+          "errors": [],
+          "payment_methods": [
+            "cheque",
+            "cod",
+            "ucp_test_card"
+          ],
+          "extensions": {
+            "ucp-integrator": {
+              "personal_id": null,
+              "passport_no": null,
+              "district": null,
+              "landmark": null
+            }
+          }
+        }
+      },
+      "output": {
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "currency": "GEL",
+        "lines": [],
+        "subtotal": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "total": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "discountTotal": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "shippingTotal": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "taxTotal": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "discounts": []
+      }
+    },
+    {
+      "operationKey": "cart.setLines",
+      "input": {
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "lines": [
+          {
+            "productId": "13",
+            "variantId": "14",
+            "quantity": 1
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/wp-json/wc/store/v1/batch",
+        "query": "",
+        "body": {
+          "requests": [
+            {
+              "method": "DELETE",
+              "path": "/wc/store/v1/cart/items"
+            },
+            {
+              "method": "POST",
+              "path": "/wc/store/v1/cart/add-item",
+              "body": {
+                "id": 14,
+                "quantity": 1
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/wc/store/v1/cart/update-customer",
+              "body": {}
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 207,
+        "headers": {},
+        "body": {
+          "responses": [
+            {
+              "body": [],
+              "status": 200,
+              "headers": {
+                "Nonce": "c70dc6ee95",
+                "Nonce-Timestamp": 1796504088,
+                "User-ID": 0,
+                "Cache-Control": "no-store",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+                "Cart-Hash": "",
+                "Allow": "GET, POST, DELETE"
+              }
+            },
+            {
+              "body": {
+                "items": [
+                  {
+                    "key": "f64565e0d2cdad78d6e068eb31019e36",
+                    "parent_item_key": null,
+                    "id": 14,
+                    "type": "variation",
+                    "quantity": 1,
+                    "quantity_limits": {
+                      "minimum": 1,
+                      "maximum": 7,
+                      "multiple_of": 1,
+                      "editable": true
+                    },
+                    "name": "Saperavi Wine",
+                    "short_description": "",
+                    "description": "",
+                    "sku": "SAPERAVI-2021",
+                    "low_stock_remaining": null,
+                    "backorders_allowed": false,
+                    "show_backorder_badge": false,
+                    "sold_individually": false,
+                    "permalink": "http://localhost:8095/product/saperavi-wine/?attribute_vintage=2021",
+                    "images": [],
+                    "variation": [
+                      {
+                        "raw_attribute": "attribute_vintage",
+                        "attribute": "Vintage",
+                        "value": "2021"
+                      }
+                    ],
+                    "item_data": [],
+                    "prices": {
+                      "price": "4500",
+                      "regular_price": "4500",
+                      "sale_price": "4500",
+                      "price_range": null,
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": "",
+                      "raw_prices": {
+                        "precision": 6,
+                        "price": "45000000",
+                        "regular_price": "45000000",
+                        "sale_price": "45000000"
+                      }
+                    },
+                    "totals": {
+                      "line_subtotal": "4500",
+                      "line_subtotal_tax": "0",
+                      "line_total": "4500",
+                      "line_total_tax": "0",
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": ""
+                    },
+                    "catalog_visibility": "visible",
+                    "extensions": {
+                      "ucp-integrator": {
+                        "product_id": "13",
+                        "variation_id": "14",
+                        "title": "Saperavi Wine - 2021"
+                      }
+                    }
+                  }
+                ],
+                "coupons": [],
+                "fees": [],
+                "totals": {
+                  "total_items": "4500",
+                  "total_items_tax": "0",
+                  "total_fees": "0",
+                  "total_fees_tax": "0",
+                  "total_discount": "0",
+                  "total_discount_tax": "0",
+                  "total_shipping": "500",
+                  "total_shipping_tax": "0",
+                  "total_price": "5000",
+                  "total_tax": "0",
+                  "tax_lines": [],
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                },
+                "shipping_address": {
+                  "first_name": "",
+                  "last_name": "",
+                  "company": "",
+                  "address_1": "",
+                  "address_2": "",
+                  "city": "",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "phone": ""
+                },
+                "billing_address": {
+                  "first_name": "",
+                  "last_name": "",
+                  "company": "",
+                  "address_1": "",
+                  "address_2": "",
+                  "city": "",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "email": "",
+                  "phone": ""
+                },
+                "needs_payment": true,
+                "needs_shipping": true,
+                "payment_requirements": [
+                  "products"
+                ],
+                "has_calculated_shipping": true,
+                "shipping_rates": [
+                  {
+                    "package_id": 0,
+                    "name": "Shipment",
+                    "destination": {
+                      "address_1": "",
+                      "address_2": "",
+                      "city": "",
+                      "state": "",
+                      "postcode": "",
+                      "country": "GE"
+                    },
+                    "items": [
+                      {
+                        "key": "f64565e0d2cdad78d6e068eb31019e36",
+                        "name": "Saperavi Wine - 2021",
+                        "quantity": 1
+                      }
+                    ],
+                    "shipping_rates": [
+                      {
+                        "rate_id": "flat_rate:1",
+                        "name": "Courier",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "500",
+                        "taxes": "0",
+                        "instance_id": 1,
+                        "method_id": "flat_rate",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": true,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      },
+                      {
+                        "rate_id": "local_pickup:2",
+                        "name": "Pickup in Tbilisi",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "0",
+                        "taxes": "0",
+                        "instance_id": 2,
+                        "method_id": "local_pickup",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": false,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      }
+                    ]
+                  }
+                ],
+                "items_count": 1,
+                "items_weight": 0,
+                "cross_sells": [],
+                "errors": [],
+                "payment_methods": [
+                  "cheque",
+                  "cod",
+                  "ucp_test_card"
+                ],
+                "extensions": {
+                  "ucp-integrator": {
+                    "personal_id": null,
+                    "passport_no": null,
+                    "district": null,
+                    "landmark": null
+                  }
+                }
+              },
+              "status": 201,
+              "headers": {
+                "Nonce": "c70dc6ee95",
+                "Nonce-Timestamp": 1796504088,
+                "User-ID": 0,
+                "Cache-Control": "no-store",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+                "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
+                "Allow": "POST"
+              }
+            },
+            {
+              "body": {
+                "items": [
+                  {
+                    "key": "f64565e0d2cdad78d6e068eb31019e36",
+                    "parent_item_key": null,
+                    "id": 14,
+                    "type": "variation",
+                    "quantity": 1,
+                    "quantity_limits": {
+                      "minimum": 1,
+                      "maximum": 7,
+                      "multiple_of": 1,
+                      "editable": true
+                    },
+                    "name": "Saperavi Wine",
+                    "short_description": "",
+                    "description": "",
+                    "sku": "SAPERAVI-2021",
+                    "low_stock_remaining": null,
+                    "backorders_allowed": false,
+                    "show_backorder_badge": false,
+                    "sold_individually": false,
+                    "permalink": "http://localhost:8095/product/saperavi-wine/?attribute_vintage=2021",
+                    "images": [],
+                    "variation": [
+                      {
+                        "raw_attribute": "attribute_vintage",
+                        "attribute": "Vintage",
+                        "value": "2021"
+                      }
+                    ],
+                    "item_data": [],
+                    "prices": {
+                      "price": "4500",
+                      "regular_price": "4500",
+                      "sale_price": "4500",
+                      "price_range": null,
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": "",
+                      "raw_prices": {
+                        "precision": 6,
+                        "price": "45000000",
+                        "regular_price": "45000000",
+                        "sale_price": "45000000"
+                      }
+                    },
+                    "totals": {
+                      "line_subtotal": "4500",
+                      "line_subtotal_tax": "0",
+                      "line_total": "4500",
+                      "line_total_tax": "0",
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": ""
+                    },
+                    "catalog_visibility": "visible",
+                    "extensions": {
+                      "ucp-integrator": {
+                        "product_id": "13",
+                        "variation_id": "14",
+                        "title": "Saperavi Wine - 2021"
+                      }
+                    }
+                  }
+                ],
+                "coupons": [],
+                "fees": [],
+                "totals": {
+                  "total_items": "4500",
+                  "total_items_tax": "0",
+                  "total_fees": "0",
+                  "total_fees_tax": "0",
+                  "total_discount": "0",
+                  "total_discount_tax": "0",
+                  "total_shipping": "500",
+                  "total_shipping_tax": "0",
+                  "total_price": "5000",
+                  "total_tax": "0",
+                  "tax_lines": [],
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                },
+                "shipping_address": {
+                  "first_name": "",
+                  "last_name": "",
+                  "company": "",
+                  "address_1": "",
+                  "address_2": "",
+                  "city": "",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "phone": ""
+                },
+                "billing_address": {
+                  "first_name": "",
+                  "last_name": "",
+                  "company": "",
+                  "address_1": "",
+                  "address_2": "",
+                  "city": "",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "email": "",
+                  "phone": ""
+                },
+                "needs_payment": true,
+                "needs_shipping": true,
+                "payment_requirements": [
+                  "products"
+                ],
+                "has_calculated_shipping": true,
+                "shipping_rates": [
+                  {
+                    "package_id": 0,
+                    "name": "Shipment",
+                    "destination": {
+                      "address_1": "",
+                      "address_2": "",
+                      "city": "",
+                      "state": "",
+                      "postcode": "",
+                      "country": "GE"
+                    },
+                    "items": [
+                      {
+                        "key": "f64565e0d2cdad78d6e068eb31019e36",
+                        "name": "Saperavi Wine - 2021",
+                        "quantity": 1
+                      }
+                    ],
+                    "shipping_rates": [
+                      {
+                        "rate_id": "flat_rate:1",
+                        "name": "Courier",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "500",
+                        "taxes": "0",
+                        "instance_id": 1,
+                        "method_id": "flat_rate",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": true,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      },
+                      {
+                        "rate_id": "local_pickup:2",
+                        "name": "Pickup in Tbilisi",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "0",
+                        "taxes": "0",
+                        "instance_id": 2,
+                        "method_id": "local_pickup",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": false,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      }
+                    ]
+                  }
+                ],
+                "items_count": 1,
+                "items_weight": 0,
+                "cross_sells": [],
+                "errors": [],
+                "payment_methods": [
+                  "cheque",
+                  "cod",
+                  "ucp_test_card"
+                ],
+                "extensions": {
+                  "ucp-integrator": {
+                    "personal_id": null,
+                    "passport_no": null,
+                    "district": null,
+                    "landmark": null
+                  }
+                }
+              },
+              "status": 200,
+              "headers": {
+                "Nonce": "c70dc6ee95",
+                "Nonce-Timestamp": 1796504088,
+                "User-ID": 0,
+                "Cache-Control": "no-store",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+                "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
+                "Allow": "POST"
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "currency": "GEL",
+        "lines": [
+          {
+            "id": "f64565e0d2cdad78d6e068eb31019e36",
+            "productId": "13",
+            "variantId": "14",
+            "title": "Saperavi Wine - 2021",
+            "quantity": 1,
+            "unitPrice": {
+              "amountMinor": 4500,
+              "currency": "GEL"
+            },
+            "lineTotal": {
+              "amountMinor": 4500,
+              "currency": "GEL"
+            }
+          }
+        ],
+        "subtotal": {
+          "amountMinor": 4500,
+          "currency": "GEL"
+        },
+        "total": {
+          "amountMinor": 5000,
+          "currency": "GEL"
+        },
+        "discountTotal": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "shippingTotal": {
+          "amountMinor": 500,
+          "currency": "GEL"
+        },
+        "taxTotal": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "discounts": [],
+        "selectedFulfillmentOptionId": "flat_rate:1"
+      }
+    },
+    {
+      "operationKey": "cart.setBuyer",
+      "input": {
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "buyer": {
+          "fullName": "Nino Beridze",
+          "email": "nino@example.ge",
+          "phone": "+995555123456"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/wp-json/wc/store/v1/batch",
+        "query": "",
+        "body": {
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/wc/store/v1/cart/update-customer",
+              "body": {
+                "billing_address": {
+                  "first_name": "Nino",
+                  "last_name": "Beridze",
+                  "email": "nino@example.ge",
+                  "phone": "+995555123456"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/wc/store/v1/cart/extensions",
+              "body": {
+                "namespace": "ucp-integrator",
+                "data": {
+                  "personal_id": "",
+                  "passport_no": ""
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 207,
+        "headers": {},
+        "body": {
+          "responses": [
+            {
+              "body": {
+                "items": [
+                  {
+                    "key": "f64565e0d2cdad78d6e068eb31019e36",
+                    "parent_item_key": null,
+                    "id": 14,
+                    "type": "variation",
+                    "quantity": 1,
+                    "quantity_limits": {
+                      "minimum": 1,
+                      "maximum": 7,
+                      "multiple_of": 1,
+                      "editable": true
+                    },
+                    "name": "Saperavi Wine",
+                    "short_description": "",
+                    "description": "",
+                    "sku": "SAPERAVI-2021",
+                    "low_stock_remaining": null,
+                    "backorders_allowed": false,
+                    "show_backorder_badge": false,
+                    "sold_individually": false,
+                    "permalink": "http://localhost:8095/product/saperavi-wine/?attribute_vintage=2021",
+                    "images": [],
+                    "variation": [
+                      {
+                        "raw_attribute": "attribute_vintage",
+                        "attribute": "Vintage",
+                        "value": "2021"
+                      }
+                    ],
+                    "item_data": [],
+                    "prices": {
+                      "price": "4500",
+                      "regular_price": "4500",
+                      "sale_price": "4500",
+                      "price_range": null,
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": "",
+                      "raw_prices": {
+                        "precision": 6,
+                        "price": "45000000",
+                        "regular_price": "45000000",
+                        "sale_price": "45000000"
+                      }
+                    },
+                    "totals": {
+                      "line_subtotal": "4500",
+                      "line_subtotal_tax": "0",
+                      "line_total": "4500",
+                      "line_total_tax": "0",
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": ""
+                    },
+                    "catalog_visibility": "visible",
+                    "extensions": {
+                      "ucp-integrator": {
+                        "product_id": "13",
+                        "variation_id": "14",
+                        "title": "Saperavi Wine - 2021"
+                      }
+                    }
+                  }
+                ],
+                "coupons": [],
+                "fees": [],
+                "totals": {
+                  "total_items": "4500",
+                  "total_items_tax": "0",
+                  "total_fees": "0",
+                  "total_fees_tax": "0",
+                  "total_discount": "0",
+                  "total_discount_tax": "0",
+                  "total_shipping": "500",
+                  "total_shipping_tax": "0",
+                  "total_price": "5000",
+                  "total_tax": "0",
+                  "tax_lines": [],
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                },
+                "shipping_address": {
+                  "first_name": "",
+                  "last_name": "",
+                  "company": "",
+                  "address_1": "",
+                  "address_2": "",
+                  "city": "",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "phone": ""
+                },
+                "billing_address": {
+                  "first_name": "Nino",
+                  "last_name": "Beridze",
+                  "company": "",
+                  "address_1": "",
+                  "address_2": "",
+                  "city": "",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "email": "nino@example.ge",
+                  "phone": "+995555123456"
+                },
+                "needs_payment": true,
+                "needs_shipping": true,
+                "payment_requirements": [
+                  "products"
+                ],
+                "has_calculated_shipping": true,
+                "shipping_rates": [
+                  {
+                    "package_id": 0,
+                    "name": "Shipment",
+                    "destination": {
+                      "address_1": "",
+                      "address_2": "",
+                      "city": "",
+                      "state": "",
+                      "postcode": "",
+                      "country": "GE"
+                    },
+                    "items": [
+                      {
+                        "key": "f64565e0d2cdad78d6e068eb31019e36",
+                        "name": "Saperavi Wine - 2021",
+                        "quantity": 1
+                      }
+                    ],
+                    "shipping_rates": [
+                      {
+                        "rate_id": "flat_rate:1",
+                        "name": "Courier",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "500",
+                        "taxes": "0",
+                        "instance_id": 1,
+                        "method_id": "flat_rate",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": true,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      },
+                      {
+                        "rate_id": "local_pickup:2",
+                        "name": "Pickup in Tbilisi",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "0",
+                        "taxes": "0",
+                        "instance_id": 2,
+                        "method_id": "local_pickup",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": false,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      }
+                    ]
+                  }
+                ],
+                "items_count": 1,
+                "items_weight": 0,
+                "cross_sells": [],
+                "errors": [],
+                "payment_methods": [
+                  "cheque",
+                  "cod",
+                  "ucp_test_card"
+                ],
+                "extensions": {
+                  "ucp-integrator": {
+                    "personal_id": null,
+                    "passport_no": null,
+                    "district": null,
+                    "landmark": null
+                  }
+                }
+              },
+              "status": 200,
+              "headers": {
+                "Nonce": "c70dc6ee95",
+                "Nonce-Timestamp": 1796504088,
+                "User-ID": 0,
+                "Cache-Control": "no-store",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+                "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
+                "Allow": "POST"
+              }
+            },
+            {
+              "body": {
+                "items": [
+                  {
+                    "key": "f64565e0d2cdad78d6e068eb31019e36",
+                    "parent_item_key": null,
+                    "id": 14,
+                    "type": "variation",
+                    "quantity": 1,
+                    "quantity_limits": {
+                      "minimum": 1,
+                      "maximum": 7,
+                      "multiple_of": 1,
+                      "editable": true
+                    },
+                    "name": "Saperavi Wine",
+                    "short_description": "",
+                    "description": "",
+                    "sku": "SAPERAVI-2021",
+                    "low_stock_remaining": null,
+                    "backorders_allowed": false,
+                    "show_backorder_badge": false,
+                    "sold_individually": false,
+                    "permalink": "http://localhost:8095/product/saperavi-wine/?attribute_vintage=2021",
+                    "images": [],
+                    "variation": [
+                      {
+                        "raw_attribute": "attribute_vintage",
+                        "attribute": "Vintage",
+                        "value": "2021"
+                      }
+                    ],
+                    "item_data": [],
+                    "prices": {
+                      "price": "4500",
+                      "regular_price": "4500",
+                      "sale_price": "4500",
+                      "price_range": null,
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": "",
+                      "raw_prices": {
+                        "precision": 6,
+                        "price": "45000000",
+                        "regular_price": "45000000",
+                        "sale_price": "45000000"
+                      }
+                    },
+                    "totals": {
+                      "line_subtotal": "4500",
+                      "line_subtotal_tax": "0",
+                      "line_total": "4500",
+                      "line_total_tax": "0",
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": ""
+                    },
+                    "catalog_visibility": "visible",
+                    "extensions": {
+                      "ucp-integrator": {
+                        "product_id": "13",
+                        "variation_id": "14",
+                        "title": "Saperavi Wine - 2021"
+                      }
+                    }
+                  }
+                ],
+                "coupons": [],
+                "fees": [],
+                "totals": {
+                  "total_items": "4500",
+                  "total_items_tax": "0",
+                  "total_fees": "0",
+                  "total_fees_tax": "0",
+                  "total_discount": "0",
+                  "total_discount_tax": "0",
+                  "total_shipping": "500",
+                  "total_shipping_tax": "0",
+                  "total_price": "5000",
+                  "total_tax": "0",
+                  "tax_lines": [],
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                },
+                "shipping_address": {
+                  "first_name": "",
+                  "last_name": "",
+                  "company": "",
+                  "address_1": "",
+                  "address_2": "",
+                  "city": "",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "phone": ""
+                },
+                "billing_address": {
+                  "first_name": "Nino",
+                  "last_name": "Beridze",
+                  "company": "",
+                  "address_1": "",
+                  "address_2": "",
+                  "city": "",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "email": "nino@example.ge",
+                  "phone": "+995555123456"
+                },
+                "needs_payment": true,
+                "needs_shipping": true,
+                "payment_requirements": [
+                  "products"
+                ],
+                "has_calculated_shipping": true,
+                "shipping_rates": [
+                  {
+                    "package_id": 0,
+                    "name": "Shipment",
+                    "destination": {
+                      "address_1": "",
+                      "address_2": "",
+                      "city": "",
+                      "state": "",
+                      "postcode": "",
+                      "country": "GE"
+                    },
+                    "items": [
+                      {
+                        "key": "f64565e0d2cdad78d6e068eb31019e36",
+                        "name": "Saperavi Wine - 2021",
+                        "quantity": 1
+                      }
+                    ],
+                    "shipping_rates": [
+                      {
+                        "rate_id": "flat_rate:1",
+                        "name": "Courier",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "500",
+                        "taxes": "0",
+                        "instance_id": 1,
+                        "method_id": "flat_rate",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": true,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      },
+                      {
+                        "rate_id": "local_pickup:2",
+                        "name": "Pickup in Tbilisi",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "0",
+                        "taxes": "0",
+                        "instance_id": 2,
+                        "method_id": "local_pickup",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": false,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      }
+                    ]
+                  }
+                ],
+                "items_count": 1,
+                "items_weight": 0,
+                "cross_sells": [],
+                "errors": [],
+                "payment_methods": [
+                  "cheque",
+                  "cod",
+                  "ucp_test_card"
+                ],
+                "extensions": {
+                  "ucp-integrator": {
+                    "personal_id": null,
+                    "passport_no": null,
+                    "district": null,
+                    "landmark": null
+                  }
+                }
+              },
+              "status": 200,
+              "headers": {
+                "Nonce": "c70dc6ee95",
+                "Nonce-Timestamp": 1796504088,
+                "User-ID": 0,
+                "Cache-Control": "no-store",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+                "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
+                "Allow": "POST"
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "currency": "GEL",
+        "lines": [
+          {
+            "id": "f64565e0d2cdad78d6e068eb31019e36",
+            "productId": "13",
+            "variantId": "14",
+            "title": "Saperavi Wine - 2021",
+            "quantity": 1,
+            "unitPrice": {
+              "amountMinor": 4500,
+              "currency": "GEL"
+            },
+            "lineTotal": {
+              "amountMinor": 4500,
+              "currency": "GEL"
+            }
+          }
+        ],
+        "subtotal": {
+          "amountMinor": 4500,
+          "currency": "GEL"
+        },
+        "total": {
+          "amountMinor": 5000,
+          "currency": "GEL"
+        },
+        "discountTotal": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "shippingTotal": {
+          "amountMinor": 500,
+          "currency": "GEL"
+        },
+        "taxTotal": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "discounts": [],
+        "buyer": {
+          "fullName": "Nino Beridze",
+          "email": "nino@example.ge",
+          "phone": "+995555123456",
+          "personalId": null,
+          "passportNo": null
+        },
+        "selectedFulfillmentOptionId": "flat_rate:1"
+      }
+    },
+    {
+      "operationKey": "cart.setShippingAddress",
+      "input": {
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "address": {
+          "fullName": "Nino Beridze",
+          "phone": "+995555123456",
+          "line1": "12 Rustaveli Ave",
+          "city": "Tbilisi",
+          "district": "Mtatsminda",
+          "countryCode": "GE"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/wp-json/wc/store/v1/batch",
+        "query": "",
+        "body": {
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/wc/store/v1/cart/update-customer",
+              "body": {
+                "shipping_address": {
+                  "first_name": "Nino",
+                  "last_name": "Beridze",
+                  "phone": "+995555123456",
+                  "address_1": "12 Rustaveli Ave",
+                  "address_2": "",
+                  "city": "Tbilisi",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE"
+                },
+                "billing_address": {
+                  "address_1": "12 Rustaveli Ave",
+                  "address_2": "",
+                  "city": "Tbilisi",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE"
+                }
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/wc/store/v1/cart/extensions",
+              "body": {
+                "namespace": "ucp-integrator",
+                "data": {
+                  "district": "Mtatsminda",
+                  "landmark": ""
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 207,
+        "headers": {},
+        "body": {
+          "responses": [
+            {
+              "body": {
+                "items": [
+                  {
+                    "key": "f64565e0d2cdad78d6e068eb31019e36",
+                    "parent_item_key": null,
+                    "id": 14,
+                    "type": "variation",
+                    "quantity": 1,
+                    "quantity_limits": {
+                      "minimum": 1,
+                      "maximum": 7,
+                      "multiple_of": 1,
+                      "editable": true
+                    },
+                    "name": "Saperavi Wine",
+                    "short_description": "",
+                    "description": "",
+                    "sku": "SAPERAVI-2021",
+                    "low_stock_remaining": null,
+                    "backorders_allowed": false,
+                    "show_backorder_badge": false,
+                    "sold_individually": false,
+                    "permalink": "http://localhost:8095/product/saperavi-wine/?attribute_vintage=2021",
+                    "images": [],
+                    "variation": [
+                      {
+                        "raw_attribute": "attribute_vintage",
+                        "attribute": "Vintage",
+                        "value": "2021"
+                      }
+                    ],
+                    "item_data": [],
+                    "prices": {
+                      "price": "4500",
+                      "regular_price": "4500",
+                      "sale_price": "4500",
+                      "price_range": null,
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": "",
+                      "raw_prices": {
+                        "precision": 6,
+                        "price": "45000000",
+                        "regular_price": "45000000",
+                        "sale_price": "45000000"
+                      }
+                    },
+                    "totals": {
+                      "line_subtotal": "4500",
+                      "line_subtotal_tax": "0",
+                      "line_total": "4500",
+                      "line_total_tax": "0",
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": ""
+                    },
+                    "catalog_visibility": "visible",
+                    "extensions": {
+                      "ucp-integrator": {
+                        "product_id": "13",
+                        "variation_id": "14",
+                        "title": "Saperavi Wine - 2021"
+                      }
+                    }
+                  }
+                ],
+                "coupons": [],
+                "fees": [],
+                "totals": {
+                  "total_items": "4500",
+                  "total_items_tax": "0",
+                  "total_fees": "0",
+                  "total_fees_tax": "0",
+                  "total_discount": "0",
+                  "total_discount_tax": "0",
+                  "total_shipping": "500",
+                  "total_shipping_tax": "0",
+                  "total_price": "5000",
+                  "total_tax": "0",
+                  "tax_lines": [],
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                },
+                "shipping_address": {
+                  "first_name": "Nino",
+                  "last_name": "Beridze",
+                  "company": "",
+                  "address_1": "12 Rustaveli Ave",
+                  "address_2": "",
+                  "city": "Tbilisi",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "phone": "+995555123456"
+                },
+                "billing_address": {
+                  "first_name": "Nino",
+                  "last_name": "Beridze",
+                  "company": "",
+                  "address_1": "12 Rustaveli Ave",
+                  "address_2": "",
+                  "city": "Tbilisi",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "email": "nino@example.ge",
+                  "phone": "+995555123456"
+                },
+                "needs_payment": true,
+                "needs_shipping": true,
+                "payment_requirements": [
+                  "products"
+                ],
+                "has_calculated_shipping": true,
+                "shipping_rates": [
+                  {
+                    "package_id": 0,
+                    "name": "Shipment",
+                    "destination": {
+                      "address_1": "12 Rustaveli Ave",
+                      "address_2": "",
+                      "city": "Tbilisi",
+                      "state": "",
+                      "postcode": "",
+                      "country": "GE"
+                    },
+                    "items": [
+                      {
+                        "key": "f64565e0d2cdad78d6e068eb31019e36",
+                        "name": "Saperavi Wine - 2021",
+                        "quantity": 1
+                      }
+                    ],
+                    "shipping_rates": [
+                      {
+                        "rate_id": "flat_rate:1",
+                        "name": "Courier",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "500",
+                        "taxes": "0",
+                        "instance_id": 1,
+                        "method_id": "flat_rate",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": true,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      },
+                      {
+                        "rate_id": "local_pickup:2",
+                        "name": "Pickup in Tbilisi",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "0",
+                        "taxes": "0",
+                        "instance_id": 2,
+                        "method_id": "local_pickup",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": false,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      }
+                    ]
+                  }
+                ],
+                "items_count": 1,
+                "items_weight": 0,
+                "cross_sells": [],
+                "errors": [],
+                "payment_methods": [
+                  "cheque",
+                  "cod",
+                  "ucp_test_card"
+                ],
+                "extensions": {
+                  "ucp-integrator": {
+                    "personal_id": null,
+                    "passport_no": null,
+                    "district": null,
+                    "landmark": null
+                  }
+                }
+              },
+              "status": 200,
+              "headers": {
+                "Nonce": "c70dc6ee95",
+                "Nonce-Timestamp": 1796504088,
+                "User-ID": 0,
+                "Cache-Control": "no-store",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+                "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
+                "Allow": "POST"
+              }
+            },
+            {
+              "body": {
+                "items": [
+                  {
+                    "key": "f64565e0d2cdad78d6e068eb31019e36",
+                    "parent_item_key": null,
+                    "id": 14,
+                    "type": "variation",
+                    "quantity": 1,
+                    "quantity_limits": {
+                      "minimum": 1,
+                      "maximum": 7,
+                      "multiple_of": 1,
+                      "editable": true
+                    },
+                    "name": "Saperavi Wine",
+                    "short_description": "",
+                    "description": "",
+                    "sku": "SAPERAVI-2021",
+                    "low_stock_remaining": null,
+                    "backorders_allowed": false,
+                    "show_backorder_badge": false,
+                    "sold_individually": false,
+                    "permalink": "http://localhost:8095/product/saperavi-wine/?attribute_vintage=2021",
+                    "images": [],
+                    "variation": [
+                      {
+                        "raw_attribute": "attribute_vintage",
+                        "attribute": "Vintage",
+                        "value": "2021"
+                      }
+                    ],
+                    "item_data": [],
+                    "prices": {
+                      "price": "4500",
+                      "regular_price": "4500",
+                      "sale_price": "4500",
+                      "price_range": null,
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": "",
+                      "raw_prices": {
+                        "precision": 6,
+                        "price": "45000000",
+                        "regular_price": "45000000",
+                        "sale_price": "45000000"
+                      }
+                    },
+                    "totals": {
+                      "line_subtotal": "4500",
+                      "line_subtotal_tax": "0",
+                      "line_total": "4500",
+                      "line_total_tax": "0",
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": ""
+                    },
+                    "catalog_visibility": "visible",
+                    "extensions": {
+                      "ucp-integrator": {
+                        "product_id": "13",
+                        "variation_id": "14",
+                        "title": "Saperavi Wine - 2021"
+                      }
+                    }
+                  }
+                ],
+                "coupons": [],
+                "fees": [],
+                "totals": {
+                  "total_items": "4500",
+                  "total_items_tax": "0",
+                  "total_fees": "0",
+                  "total_fees_tax": "0",
+                  "total_discount": "0",
+                  "total_discount_tax": "0",
+                  "total_shipping": "500",
+                  "total_shipping_tax": "0",
+                  "total_price": "5000",
+                  "total_tax": "0",
+                  "tax_lines": [],
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                },
+                "shipping_address": {
+                  "first_name": "Nino",
+                  "last_name": "Beridze",
+                  "company": "",
+                  "address_1": "12 Rustaveli Ave",
+                  "address_2": "",
+                  "city": "Tbilisi",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "phone": "+995555123456"
+                },
+                "billing_address": {
+                  "first_name": "Nino",
+                  "last_name": "Beridze",
+                  "company": "",
+                  "address_1": "12 Rustaveli Ave",
+                  "address_2": "",
+                  "city": "Tbilisi",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "email": "nino@example.ge",
+                  "phone": "+995555123456"
+                },
+                "needs_payment": true,
+                "needs_shipping": true,
+                "payment_requirements": [
+                  "products"
+                ],
+                "has_calculated_shipping": true,
+                "shipping_rates": [
+                  {
+                    "package_id": 0,
+                    "name": "Shipment",
+                    "destination": {
+                      "address_1": "12 Rustaveli Ave",
+                      "address_2": "",
+                      "city": "Tbilisi",
+                      "state": "",
+                      "postcode": "",
+                      "country": "GE"
+                    },
+                    "items": [
+                      {
+                        "key": "f64565e0d2cdad78d6e068eb31019e36",
+                        "name": "Saperavi Wine - 2021",
+                        "quantity": 1
+                      }
+                    ],
+                    "shipping_rates": [
+                      {
+                        "rate_id": "flat_rate:1",
+                        "name": "Courier",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "500",
+                        "taxes": "0",
+                        "instance_id": 1,
+                        "method_id": "flat_rate",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": true,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      },
+                      {
+                        "rate_id": "local_pickup:2",
+                        "name": "Pickup in Tbilisi",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "0",
+                        "taxes": "0",
+                        "instance_id": 2,
+                        "method_id": "local_pickup",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": false,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      }
+                    ]
+                  }
+                ],
+                "items_count": 1,
+                "items_weight": 0,
+                "cross_sells": [],
+                "errors": [],
+                "payment_methods": [
+                  "cheque",
+                  "cod",
+                  "ucp_test_card"
+                ],
+                "extensions": {
+                  "ucp-integrator": {
+                    "personal_id": null,
+                    "passport_no": null,
+                    "district": "Mtatsminda",
+                    "landmark": null
+                  }
+                }
+              },
+              "status": 200,
+              "headers": {
+                "Nonce": "c70dc6ee95",
+                "Nonce-Timestamp": 1796504088,
+                "User-ID": 0,
+                "Cache-Control": "no-store",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+                "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
+                "Allow": "POST"
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "currency": "GEL",
+        "lines": [
+          {
+            "id": "f64565e0d2cdad78d6e068eb31019e36",
+            "productId": "13",
+            "variantId": "14",
+            "title": "Saperavi Wine - 2021",
+            "quantity": 1,
+            "unitPrice": {
+              "amountMinor": 4500,
+              "currency": "GEL"
+            },
+            "lineTotal": {
+              "amountMinor": 4500,
+              "currency": "GEL"
+            }
+          }
+        ],
+        "subtotal": {
+          "amountMinor": 4500,
+          "currency": "GEL"
+        },
+        "total": {
+          "amountMinor": 5000,
+          "currency": "GEL"
+        },
+        "discountTotal": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "shippingTotal": {
+          "amountMinor": 500,
+          "currency": "GEL"
+        },
+        "taxTotal": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "discounts": [],
+        "buyer": {
+          "fullName": "Nino Beridze",
+          "email": "nino@example.ge",
+          "phone": "+995555123456",
+          "personalId": null,
+          "passportNo": null
+        },
+        "shippingAddress": {
+          "line1": "12 Rustaveli Ave",
+          "line2": null,
+          "city": "Tbilisi",
+          "countryCode": "GE",
+          "fullName": "Nino Beridze",
+          "phone": "+995555123456",
+          "region": null,
+          "postalCode": null,
+          "district": "Mtatsminda",
+          "landmark": null
+        },
+        "selectedFulfillmentOptionId": "flat_rate:1"
+      }
+    },
+    {
+      "operationKey": "fulfillment.getOptions",
+      "input": {
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/wp-json/wc/store/v1/cart",
+        "query": "",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4"
+        },
+        "body": {
+          "items": [
+            {
+              "key": "f64565e0d2cdad78d6e068eb31019e36",
+              "parent_item_key": null,
+              "id": 14,
+              "type": "variation",
+              "quantity": 1,
+              "quantity_limits": {
+                "minimum": 1,
+                "maximum": 7,
+                "multiple_of": 1,
+                "editable": true
+              },
+              "name": "Saperavi Wine",
+              "short_description": "",
+              "description": "",
+              "sku": "SAPERAVI-2021",
+              "low_stock_remaining": null,
+              "backorders_allowed": false,
+              "show_backorder_badge": false,
+              "sold_individually": false,
+              "permalink": "http://localhost:8095/product/saperavi-wine/?attribute_vintage=2021",
+              "images": [],
+              "variation": [
+                {
+                  "raw_attribute": "attribute_vintage",
+                  "attribute": "Vintage",
+                  "value": "2021"
+                }
+              ],
+              "item_data": [],
+              "prices": {
+                "price": "4500",
+                "regular_price": "4500",
+                "sale_price": "4500",
+                "price_range": null,
+                "currency_code": "GEL",
+                "currency_symbol": "₾",
+                "currency_minor_unit": 2,
+                "currency_decimal_separator": ".",
+                "currency_thousand_separator": ",",
+                "currency_prefix": "₾",
+                "currency_suffix": "",
+                "raw_prices": {
+                  "precision": 6,
+                  "price": "45000000",
+                  "regular_price": "45000000",
+                  "sale_price": "45000000"
+                }
+              },
+              "totals": {
+                "line_subtotal": "4500",
+                "line_subtotal_tax": "0",
+                "line_total": "4500",
+                "line_total_tax": "0",
+                "currency_code": "GEL",
+                "currency_symbol": "₾",
+                "currency_minor_unit": 2,
+                "currency_decimal_separator": ".",
+                "currency_thousand_separator": ",",
+                "currency_prefix": "₾",
+                "currency_suffix": ""
+              },
+              "catalog_visibility": "visible",
+              "extensions": {
+                "ucp-integrator": {
+                  "product_id": "13",
+                  "variation_id": "14",
+                  "title": "Saperavi Wine - 2021"
+                }
+              }
+            }
+          ],
+          "coupons": [],
+          "fees": [],
+          "totals": {
+            "total_items": "4500",
+            "total_items_tax": "0",
+            "total_fees": "0",
+            "total_fees_tax": "0",
+            "total_discount": "0",
+            "total_discount_tax": "0",
+            "total_shipping": "500",
+            "total_shipping_tax": "0",
+            "total_price": "5000",
+            "total_tax": "0",
+            "tax_lines": [],
+            "currency_code": "GEL",
+            "currency_symbol": "₾",
+            "currency_minor_unit": 2,
+            "currency_decimal_separator": ".",
+            "currency_thousand_separator": ",",
+            "currency_prefix": "₾",
+            "currency_suffix": ""
+          },
+          "shipping_address": {
+            "first_name": "Nino",
+            "last_name": "Beridze",
+            "company": "",
+            "address_1": "12 Rustaveli Ave",
+            "address_2": "",
+            "city": "Tbilisi",
+            "state": "",
+            "postcode": "",
+            "country": "GE",
+            "phone": "+995555123456"
+          },
+          "billing_address": {
+            "first_name": "Nino",
+            "last_name": "Beridze",
+            "company": "",
+            "address_1": "12 Rustaveli Ave",
+            "address_2": "",
+            "city": "Tbilisi",
+            "state": "",
+            "postcode": "",
+            "country": "GE",
+            "email": "nino@example.ge",
+            "phone": "+995555123456"
+          },
+          "needs_payment": true,
+          "needs_shipping": true,
+          "payment_requirements": [
+            "products"
+          ],
+          "has_calculated_shipping": true,
+          "shipping_rates": [
+            {
+              "package_id": 0,
+              "name": "Shipment",
+              "destination": {
+                "address_1": "12 Rustaveli Ave",
+                "address_2": "",
+                "city": "Tbilisi",
+                "state": "",
+                "postcode": "",
+                "country": "GE"
+              },
+              "items": [
+                {
+                  "key": "f64565e0d2cdad78d6e068eb31019e36",
+                  "name": "Saperavi Wine - 2021",
+                  "quantity": 1
+                }
+              ],
+              "shipping_rates": [
+                {
+                  "rate_id": "flat_rate:1",
+                  "name": "Courier",
+                  "description": "",
+                  "delivery_time": "",
+                  "price": "500",
+                  "taxes": "0",
+                  "instance_id": 1,
+                  "method_id": "flat_rate",
+                  "meta_data": [
+                    {
+                      "key": "Items",
+                      "value": "Saperavi Wine - 2021 &times; 1"
+                    }
+                  ],
+                  "selected": true,
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                },
+                {
+                  "rate_id": "local_pickup:2",
+                  "name": "Pickup in Tbilisi",
+                  "description": "",
+                  "delivery_time": "",
+                  "price": "0",
+                  "taxes": "0",
+                  "instance_id": 2,
+                  "method_id": "local_pickup",
+                  "meta_data": [
+                    {
+                      "key": "Items",
+                      "value": "Saperavi Wine - 2021 &times; 1"
+                    }
+                  ],
+                  "selected": false,
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                }
+              ]
+            }
+          ],
+          "items_count": 1,
+          "items_weight": 0,
+          "cross_sells": [],
+          "errors": [],
+          "payment_methods": [
+            "cheque",
+            "cod",
+            "ucp_test_card"
+          ],
+          "extensions": {
+            "ucp-integrator": {
+              "personal_id": null,
+              "passport_no": null,
+              "district": "Mtatsminda",
+              "landmark": null
+            }
+          }
+        }
+      },
+      "output": {
+        "options": [
+          {
+            "id": "flat_rate:1",
+            "title": "Courier",
+            "kind": "shipping",
+            "price": {
+              "amountMinor": 500,
+              "currency": "GEL"
+            }
+          },
+          {
+            "id": "local_pickup:2",
+            "title": "Pickup in Tbilisi",
+            "kind": "pickup",
+            "price": {
+              "amountMinor": 0,
+              "currency": "GEL"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "operationKey": "cart.selectFulfillmentOption",
+      "input": {
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "optionId": "flat_rate:1"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/wp-json/wc/store/v1/cart/select-shipping-rate",
+        "query": "",
+        "body": {
+          "package_id": 0,
+          "rate_id": "flat_rate:1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OX0.5jeJTY7v5zIZvzXeBzNEg5D1Sy8vKHjwhAdZiL66Unk"
+        },
+        "body": {
+          "items": [
+            {
+              "key": "f64565e0d2cdad78d6e068eb31019e36",
+              "parent_item_key": null,
+              "id": 14,
+              "type": "variation",
+              "quantity": 1,
+              "quantity_limits": {
+                "minimum": 1,
+                "maximum": 7,
+                "multiple_of": 1,
+                "editable": true
+              },
+              "name": "Saperavi Wine",
+              "short_description": "",
+              "description": "",
+              "sku": "SAPERAVI-2021",
+              "low_stock_remaining": null,
+              "backorders_allowed": false,
+              "show_backorder_badge": false,
+              "sold_individually": false,
+              "permalink": "http://localhost:8095/product/saperavi-wine/?attribute_vintage=2021",
+              "images": [],
+              "variation": [
+                {
+                  "raw_attribute": "attribute_vintage",
+                  "attribute": "Vintage",
+                  "value": "2021"
+                }
+              ],
+              "item_data": [],
+              "prices": {
+                "price": "4500",
+                "regular_price": "4500",
+                "sale_price": "4500",
+                "price_range": null,
+                "currency_code": "GEL",
+                "currency_symbol": "₾",
+                "currency_minor_unit": 2,
+                "currency_decimal_separator": ".",
+                "currency_thousand_separator": ",",
+                "currency_prefix": "₾",
+                "currency_suffix": "",
+                "raw_prices": {
+                  "precision": 6,
+                  "price": "45000000",
+                  "regular_price": "45000000",
+                  "sale_price": "45000000"
+                }
+              },
+              "totals": {
+                "line_subtotal": "4500",
+                "line_subtotal_tax": "0",
+                "line_total": "4500",
+                "line_total_tax": "0",
+                "currency_code": "GEL",
+                "currency_symbol": "₾",
+                "currency_minor_unit": 2,
+                "currency_decimal_separator": ".",
+                "currency_thousand_separator": ",",
+                "currency_prefix": "₾",
+                "currency_suffix": ""
+              },
+              "catalog_visibility": "visible",
+              "extensions": {
+                "ucp-integrator": {
+                  "product_id": "13",
+                  "variation_id": "14",
+                  "title": "Saperavi Wine - 2021"
+                }
+              }
+            }
+          ],
+          "coupons": [],
+          "fees": [],
+          "totals": {
+            "total_items": "4500",
+            "total_items_tax": "0",
+            "total_fees": "0",
+            "total_fees_tax": "0",
+            "total_discount": "0",
+            "total_discount_tax": "0",
+            "total_shipping": "500",
+            "total_shipping_tax": "0",
+            "total_price": "5000",
+            "total_tax": "0",
+            "tax_lines": [],
+            "currency_code": "GEL",
+            "currency_symbol": "₾",
+            "currency_minor_unit": 2,
+            "currency_decimal_separator": ".",
+            "currency_thousand_separator": ",",
+            "currency_prefix": "₾",
+            "currency_suffix": ""
+          },
+          "shipping_address": {
+            "first_name": "Nino",
+            "last_name": "Beridze",
+            "company": "",
+            "address_1": "12 Rustaveli Ave",
+            "address_2": "",
+            "city": "Tbilisi",
+            "state": "",
+            "postcode": "",
+            "country": "GE",
+            "phone": "+995555123456"
+          },
+          "billing_address": {
+            "first_name": "Nino",
+            "last_name": "Beridze",
+            "company": "",
+            "address_1": "12 Rustaveli Ave",
+            "address_2": "",
+            "city": "Tbilisi",
+            "state": "",
+            "postcode": "",
+            "country": "GE",
+            "email": "nino@example.ge",
+            "phone": "+995555123456"
+          },
+          "needs_payment": true,
+          "needs_shipping": true,
+          "payment_requirements": [
+            "products"
+          ],
+          "has_calculated_shipping": true,
+          "shipping_rates": [
+            {
+              "package_id": 0,
+              "name": "Shipment",
+              "destination": {
+                "address_1": "12 Rustaveli Ave",
+                "address_2": "",
+                "city": "Tbilisi",
+                "state": "",
+                "postcode": "",
+                "country": "GE"
+              },
+              "items": [
+                {
+                  "key": "f64565e0d2cdad78d6e068eb31019e36",
+                  "name": "Saperavi Wine - 2021",
+                  "quantity": 1
+                }
+              ],
+              "shipping_rates": [
+                {
+                  "rate_id": "flat_rate:1",
+                  "name": "Courier",
+                  "description": "",
+                  "delivery_time": "",
+                  "price": "500",
+                  "taxes": "0",
+                  "instance_id": 1,
+                  "method_id": "flat_rate",
+                  "meta_data": [
+                    {
+                      "key": "Items",
+                      "value": "Saperavi Wine - 2021 &times; 1"
+                    }
+                  ],
+                  "selected": true,
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                },
+                {
+                  "rate_id": "local_pickup:2",
+                  "name": "Pickup in Tbilisi",
+                  "description": "",
+                  "delivery_time": "",
+                  "price": "0",
+                  "taxes": "0",
+                  "instance_id": 2,
+                  "method_id": "local_pickup",
+                  "meta_data": [
+                    {
+                      "key": "Items",
+                      "value": "Saperavi Wine - 2021 &times; 1"
+                    }
+                  ],
+                  "selected": false,
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                }
+              ]
+            }
+          ],
+          "items_count": 1,
+          "items_weight": 0,
+          "cross_sells": [],
+          "errors": [],
+          "payment_methods": [
+            "cheque",
+            "cod",
+            "ucp_test_card"
+          ],
+          "extensions": {
+            "ucp-integrator": {
+              "personal_id": null,
+              "passport_no": null,
+              "district": "Mtatsminda",
+              "landmark": null
+            }
+          }
+        }
+      },
+      "output": {
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "currency": "GEL",
+        "lines": [
+          {
+            "id": "f64565e0d2cdad78d6e068eb31019e36",
+            "productId": "13",
+            "variantId": "14",
+            "title": "Saperavi Wine - 2021",
+            "quantity": 1,
+            "unitPrice": {
+              "amountMinor": 4500,
+              "currency": "GEL"
+            },
+            "lineTotal": {
+              "amountMinor": 4500,
+              "currency": "GEL"
+            }
+          }
+        ],
+        "subtotal": {
+          "amountMinor": 4500,
+          "currency": "GEL"
+        },
+        "total": {
+          "amountMinor": 5000,
+          "currency": "GEL"
+        },
+        "discountTotal": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "shippingTotal": {
+          "amountMinor": 500,
+          "currency": "GEL"
+        },
+        "taxTotal": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "discounts": [],
+        "buyer": {
+          "fullName": "Nino Beridze",
+          "email": "nino@example.ge",
+          "phone": "+995555123456",
+          "personalId": null,
+          "passportNo": null
+        },
+        "shippingAddress": {
+          "line1": "12 Rustaveli Ave",
+          "line2": null,
+          "city": "Tbilisi",
+          "countryCode": "GE",
+          "fullName": "Nino Beridze",
+          "phone": "+995555123456",
+          "region": null,
+          "postalCode": null,
+          "district": "Mtatsminda",
+          "landmark": null
+        },
+        "selectedFulfillmentOptionId": "flat_rate:1"
+      }
+    },
+    {
+      "operationKey": "cart.applyDiscountCodes",
+      "input": {
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "codes": [
+          "WELCOME10"
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/wp-json/wc/store/v1/batch",
+        "query": "",
+        "body": {
+          "requests": [
+            {
+              "method": "DELETE",
+              "path": "/wc/store/v1/cart/coupons"
+            },
+            {
+              "method": "POST",
+              "path": "/wc/store/v1/cart/coupons",
+              "body": {
+                "code": "WELCOME10"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/wc/store/v1/cart/update-customer",
+              "body": {}
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 207,
+        "headers": {},
+        "body": {
+          "responses": [
+            {
+              "body": [],
+              "status": 200,
+              "headers": {
+                "Nonce": "c70dc6ee95",
+                "Nonce-Timestamp": 1796504089,
+                "User-ID": 0,
+                "Cache-Control": "no-store",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OX0.5jeJTY7v5zIZvzXeBzNEg5D1Sy8vKHjwhAdZiL66Unk",
+                "Cart-Hash": "7153113e81ac113143fdc972afeb0f76",
+                "Allow": "GET, POST, DELETE"
+              }
+            },
+            {
+              "body": {
+                "code": "welcome10",
+                "discount_type": "percent",
+                "totals": {
+                  "total_discount": "450",
+                  "total_discount_tax": "0",
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                },
+                "_links": {
+                  "self": [
+                    {
+                      "href": "http://localhost:8095/wp-json/wc/store/v1/cart/coupons/welcome10",
+                      "targetHints": {
+                        "allow": [
+                          "GET",
+                          "DELETE"
+                        ]
+                      }
+                    }
+                  ],
+                  "collection": [
+                    {
+                      "href": "http://localhost:8095/wp-json/wc/store/v1/cart/coupons"
+                    }
+                  ]
+                }
+              },
+              "status": 201,
+              "headers": {
+                "Nonce": "c70dc6ee95",
+                "Nonce-Timestamp": 1796504089,
+                "User-ID": 0,
+                "Cache-Control": "no-store",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OX0.5jeJTY7v5zIZvzXeBzNEg5D1Sy8vKHjwhAdZiL66Unk",
+                "Cart-Hash": "51b3ecc04bdf96d74ddfbc7227458ff5",
+                "Allow": "GET, POST, DELETE"
+              }
+            },
+            {
+              "body": {
+                "items": [
+                  {
+                    "key": "f64565e0d2cdad78d6e068eb31019e36",
+                    "parent_item_key": null,
+                    "id": 14,
+                    "type": "variation",
+                    "quantity": 1,
+                    "quantity_limits": {
+                      "minimum": 1,
+                      "maximum": 7,
+                      "multiple_of": 1,
+                      "editable": true
+                    },
+                    "name": "Saperavi Wine",
+                    "short_description": "",
+                    "description": "",
+                    "sku": "SAPERAVI-2021",
+                    "low_stock_remaining": null,
+                    "backorders_allowed": false,
+                    "show_backorder_badge": false,
+                    "sold_individually": false,
+                    "permalink": "http://localhost:8095/product/saperavi-wine/?attribute_vintage=2021",
+                    "images": [],
+                    "variation": [
+                      {
+                        "raw_attribute": "attribute_vintage",
+                        "attribute": "Vintage",
+                        "value": "2021"
+                      }
+                    ],
+                    "item_data": [],
+                    "prices": {
+                      "price": "4500",
+                      "regular_price": "4500",
+                      "sale_price": "4500",
+                      "price_range": null,
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": "",
+                      "raw_prices": {
+                        "precision": 6,
+                        "price": "45000000",
+                        "regular_price": "45000000",
+                        "sale_price": "45000000"
+                      }
+                    },
+                    "totals": {
+                      "line_subtotal": "4500",
+                      "line_subtotal_tax": "0",
+                      "line_total": "4050",
+                      "line_total_tax": "0",
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": ""
+                    },
+                    "catalog_visibility": "visible",
+                    "extensions": {
+                      "ucp-integrator": {
+                        "product_id": "13",
+                        "variation_id": "14",
+                        "title": "Saperavi Wine - 2021"
+                      }
+                    }
+                  }
+                ],
+                "coupons": [
+                  {
+                    "code": "welcome10",
+                    "discount_type": "percent",
+                    "totals": {
+                      "total_discount": "450",
+                      "total_discount_tax": "0",
+                      "currency_code": "GEL",
+                      "currency_symbol": "₾",
+                      "currency_minor_unit": 2,
+                      "currency_decimal_separator": ".",
+                      "currency_thousand_separator": ",",
+                      "currency_prefix": "₾",
+                      "currency_suffix": ""
+                    }
+                  }
+                ],
+                "fees": [],
+                "totals": {
+                  "total_items": "4500",
+                  "total_items_tax": "0",
+                  "total_fees": "0",
+                  "total_fees_tax": "0",
+                  "total_discount": "450",
+                  "total_discount_tax": "0",
+                  "total_shipping": "500",
+                  "total_shipping_tax": "0",
+                  "total_price": "4550",
+                  "total_tax": "0",
+                  "tax_lines": [],
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                },
+                "shipping_address": {
+                  "first_name": "Nino",
+                  "last_name": "Beridze",
+                  "company": "",
+                  "address_1": "12 Rustaveli Ave",
+                  "address_2": "",
+                  "city": "Tbilisi",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "phone": "+995555123456"
+                },
+                "billing_address": {
+                  "first_name": "Nino",
+                  "last_name": "Beridze",
+                  "company": "",
+                  "address_1": "12 Rustaveli Ave",
+                  "address_2": "",
+                  "city": "Tbilisi",
+                  "state": "",
+                  "postcode": "",
+                  "country": "GE",
+                  "email": "nino@example.ge",
+                  "phone": "+995555123456"
+                },
+                "needs_payment": true,
+                "needs_shipping": true,
+                "payment_requirements": [
+                  "products"
+                ],
+                "has_calculated_shipping": true,
+                "shipping_rates": [
+                  {
+                    "package_id": 0,
+                    "name": "Shipment",
+                    "destination": {
+                      "address_1": "12 Rustaveli Ave",
+                      "address_2": "",
+                      "city": "Tbilisi",
+                      "state": "",
+                      "postcode": "",
+                      "country": "GE"
+                    },
+                    "items": [
+                      {
+                        "key": "f64565e0d2cdad78d6e068eb31019e36",
+                        "name": "Saperavi Wine - 2021",
+                        "quantity": 1
+                      }
+                    ],
+                    "shipping_rates": [
+                      {
+                        "rate_id": "flat_rate:1",
+                        "name": "Courier",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "500",
+                        "taxes": "0",
+                        "instance_id": 1,
+                        "method_id": "flat_rate",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": true,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      },
+                      {
+                        "rate_id": "local_pickup:2",
+                        "name": "Pickup in Tbilisi",
+                        "description": "",
+                        "delivery_time": "",
+                        "price": "0",
+                        "taxes": "0",
+                        "instance_id": 2,
+                        "method_id": "local_pickup",
+                        "meta_data": [
+                          {
+                            "key": "Items",
+                            "value": "Saperavi Wine - 2021 &times; 1"
+                          }
+                        ],
+                        "selected": false,
+                        "currency_code": "GEL",
+                        "currency_symbol": "₾",
+                        "currency_minor_unit": 2,
+                        "currency_decimal_separator": ".",
+                        "currency_thousand_separator": ",",
+                        "currency_prefix": "₾",
+                        "currency_suffix": ""
+                      }
+                    ]
+                  }
+                ],
+                "items_count": 1,
+                "items_weight": 0,
+                "cross_sells": [],
+                "errors": [],
+                "payment_methods": [
+                  "cheque",
+                  "cod",
+                  "ucp_test_card"
+                ],
+                "extensions": {
+                  "ucp-integrator": {
+                    "personal_id": null,
+                    "passport_no": null,
+                    "district": "Mtatsminda",
+                    "landmark": null
+                  }
+                }
+              },
+              "status": 200,
+              "headers": {
+                "Nonce": "c70dc6ee95",
+                "Nonce-Timestamp": 1796504089,
+                "User-ID": 0,
+                "Cache-Control": "no-store",
+                "Cart-Token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OX0.5jeJTY7v5zIZvzXeBzNEg5D1Sy8vKHjwhAdZiL66Unk",
+                "Cart-Hash": "51b3ecc04bdf96d74ddfbc7227458ff5",
+                "Allow": "POST"
+              }
+            }
+          ]
+        }
+      },
+      "output": {
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "currency": "GEL",
+        "lines": [
+          {
+            "id": "f64565e0d2cdad78d6e068eb31019e36",
+            "productId": "13",
+            "variantId": "14",
+            "title": "Saperavi Wine - 2021",
+            "quantity": 1,
+            "unitPrice": {
+              "amountMinor": 4500,
+              "currency": "GEL"
+            },
+            "lineTotal": {
+              "amountMinor": 4500,
+              "currency": "GEL"
+            }
+          }
+        ],
+        "subtotal": {
+          "amountMinor": 4500,
+          "currency": "GEL"
+        },
+        "total": {
+          "amountMinor": 4550,
+          "currency": "GEL"
+        },
+        "discountTotal": {
+          "amountMinor": 450,
+          "currency": "GEL"
+        },
+        "shippingTotal": {
+          "amountMinor": 500,
+          "currency": "GEL"
+        },
+        "taxTotal": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "discounts": [
+          {
+            "code": "welcome10",
+            "amount": {
+              "amountMinor": 450,
+              "currency": "GEL"
+            }
+          }
+        ],
+        "buyer": {
+          "fullName": "Nino Beridze",
+          "email": "nino@example.ge",
+          "phone": "+995555123456",
+          "personalId": null,
+          "passportNo": null
+        },
+        "shippingAddress": {
+          "line1": "12 Rustaveli Ave",
+          "line2": null,
+          "city": "Tbilisi",
+          "countryCode": "GE",
+          "fullName": "Nino Beridze",
+          "phone": "+995555123456",
+          "region": null,
+          "postalCode": null,
+          "district": "Mtatsminda",
+          "landmark": null
+        },
+        "selectedFulfillmentOptionId": "flat_rate:1"
+      }
+    },
+    {
+      "operationKey": "cart.get",
+      "input": {
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/wp-json/wc/store/v1/cart",
+        "query": "",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "cart-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODksImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OX0.5jeJTY7v5zIZvzXeBzNEg5D1Sy8vKHjwhAdZiL66Unk"
+        },
+        "body": {
+          "items": [
+            {
+              "key": "f64565e0d2cdad78d6e068eb31019e36",
+              "parent_item_key": null,
+              "id": 14,
+              "type": "variation",
+              "quantity": 1,
+              "quantity_limits": {
+                "minimum": 1,
+                "maximum": 7,
+                "multiple_of": 1,
+                "editable": true
+              },
+              "name": "Saperavi Wine",
+              "short_description": "",
+              "description": "",
+              "sku": "SAPERAVI-2021",
+              "low_stock_remaining": null,
+              "backorders_allowed": false,
+              "show_backorder_badge": false,
+              "sold_individually": false,
+              "permalink": "http://localhost:8095/product/saperavi-wine/?attribute_vintage=2021",
+              "images": [],
+              "variation": [
+                {
+                  "raw_attribute": "attribute_vintage",
+                  "attribute": "Vintage",
+                  "value": "2021"
+                }
+              ],
+              "item_data": [],
+              "prices": {
+                "price": "4500",
+                "regular_price": "4500",
+                "sale_price": "4500",
+                "price_range": null,
+                "currency_code": "GEL",
+                "currency_symbol": "₾",
+                "currency_minor_unit": 2,
+                "currency_decimal_separator": ".",
+                "currency_thousand_separator": ",",
+                "currency_prefix": "₾",
+                "currency_suffix": "",
+                "raw_prices": {
+                  "precision": 6,
+                  "price": "45000000",
+                  "regular_price": "45000000",
+                  "sale_price": "45000000"
+                }
+              },
+              "totals": {
+                "line_subtotal": "4500",
+                "line_subtotal_tax": "0",
+                "line_total": "4050",
+                "line_total_tax": "0",
+                "currency_code": "GEL",
+                "currency_symbol": "₾",
+                "currency_minor_unit": 2,
+                "currency_decimal_separator": ".",
+                "currency_thousand_separator": ",",
+                "currency_prefix": "₾",
+                "currency_suffix": ""
+              },
+              "catalog_visibility": "visible",
+              "extensions": {
+                "ucp-integrator": {
+                  "product_id": "13",
+                  "variation_id": "14",
+                  "title": "Saperavi Wine - 2021"
+                }
+              }
+            }
+          ],
+          "coupons": [
+            {
+              "code": "welcome10",
+              "discount_type": "percent",
+              "totals": {
+                "total_discount": "450",
+                "total_discount_tax": "0",
+                "currency_code": "GEL",
+                "currency_symbol": "₾",
+                "currency_minor_unit": 2,
+                "currency_decimal_separator": ".",
+                "currency_thousand_separator": ",",
+                "currency_prefix": "₾",
+                "currency_suffix": ""
+              }
+            }
+          ],
+          "fees": [],
+          "totals": {
+            "total_items": "4500",
+            "total_items_tax": "0",
+            "total_fees": "0",
+            "total_fees_tax": "0",
+            "total_discount": "450",
+            "total_discount_tax": "0",
+            "total_shipping": "500",
+            "total_shipping_tax": "0",
+            "total_price": "4550",
+            "total_tax": "0",
+            "tax_lines": [],
+            "currency_code": "GEL",
+            "currency_symbol": "₾",
+            "currency_minor_unit": 2,
+            "currency_decimal_separator": ".",
+            "currency_thousand_separator": ",",
+            "currency_prefix": "₾",
+            "currency_suffix": ""
+          },
+          "shipping_address": {
+            "first_name": "Nino",
+            "last_name": "Beridze",
+            "company": "",
+            "address_1": "12 Rustaveli Ave",
+            "address_2": "",
+            "city": "Tbilisi",
+            "state": "",
+            "postcode": "",
+            "country": "GE",
+            "phone": "+995555123456"
+          },
+          "billing_address": {
+            "first_name": "Nino",
+            "last_name": "Beridze",
+            "company": "",
+            "address_1": "12 Rustaveli Ave",
+            "address_2": "",
+            "city": "Tbilisi",
+            "state": "",
+            "postcode": "",
+            "country": "GE",
+            "email": "nino@example.ge",
+            "phone": "+995555123456"
+          },
+          "needs_payment": true,
+          "needs_shipping": true,
+          "payment_requirements": [
+            "products"
+          ],
+          "has_calculated_shipping": true,
+          "shipping_rates": [
+            {
+              "package_id": 0,
+              "name": "Shipment",
+              "destination": {
+                "address_1": "12 Rustaveli Ave",
+                "address_2": "",
+                "city": "Tbilisi",
+                "state": "",
+                "postcode": "",
+                "country": "GE"
+              },
+              "items": [
+                {
+                  "key": "f64565e0d2cdad78d6e068eb31019e36",
+                  "name": "Saperavi Wine - 2021",
+                  "quantity": 1
+                }
+              ],
+              "shipping_rates": [
+                {
+                  "rate_id": "flat_rate:1",
+                  "name": "Courier",
+                  "description": "",
+                  "delivery_time": "",
+                  "price": "500",
+                  "taxes": "0",
+                  "instance_id": 1,
+                  "method_id": "flat_rate",
+                  "meta_data": [
+                    {
+                      "key": "Items",
+                      "value": "Saperavi Wine - 2021 &times; 1"
+                    }
+                  ],
+                  "selected": true,
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                },
+                {
+                  "rate_id": "local_pickup:2",
+                  "name": "Pickup in Tbilisi",
+                  "description": "",
+                  "delivery_time": "",
+                  "price": "0",
+                  "taxes": "0",
+                  "instance_id": 2,
+                  "method_id": "local_pickup",
+                  "meta_data": [
+                    {
+                      "key": "Items",
+                      "value": "Saperavi Wine - 2021 &times; 1"
+                    }
+                  ],
+                  "selected": false,
+                  "currency_code": "GEL",
+                  "currency_symbol": "₾",
+                  "currency_minor_unit": 2,
+                  "currency_decimal_separator": ".",
+                  "currency_thousand_separator": ",",
+                  "currency_prefix": "₾",
+                  "currency_suffix": ""
+                }
+              ]
+            }
+          ],
+          "items_count": 1,
+          "items_weight": 0,
+          "cross_sells": [],
+          "errors": [],
+          "payment_methods": [
+            "cheque",
+            "cod",
+            "ucp_test_card"
+          ],
+          "extensions": {
+            "ucp-integrator": {
+              "personal_id": null,
+              "passport_no": null,
+              "district": "Mtatsminda",
+              "landmark": null
+            }
+          }
+        }
+      },
+      "output": {
+        "ref": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4",
+        "currency": "GEL",
+        "lines": [
+          {
+            "id": "f64565e0d2cdad78d6e068eb31019e36",
+            "productId": "13",
+            "variantId": "14",
+            "title": "Saperavi Wine - 2021",
+            "quantity": 1,
+            "unitPrice": {
+              "amountMinor": 4500,
+              "currency": "GEL"
+            },
+            "lineTotal": {
+              "amountMinor": 4500,
+              "currency": "GEL"
+            }
+          }
+        ],
+        "subtotal": {
+          "amountMinor": 4500,
+          "currency": "GEL"
+        },
+        "total": {
+          "amountMinor": 4550,
+          "currency": "GEL"
+        },
+        "discountTotal": {
+          "amountMinor": 450,
+          "currency": "GEL"
+        },
+        "shippingTotal": {
+          "amountMinor": 500,
+          "currency": "GEL"
+        },
+        "taxTotal": {
+          "amountMinor": 0,
+          "currency": "GEL"
+        },
+        "discounts": [
+          {
+            "code": "welcome10",
+            "amount": {
+              "amountMinor": 450,
+              "currency": "GEL"
+            }
+          }
+        ],
+        "buyer": {
+          "fullName": "Nino Beridze",
+          "email": "nino@example.ge",
+          "phone": "+995555123456",
+          "personalId": null,
+          "passportNo": null
+        },
+        "shippingAddress": {
+          "line1": "12 Rustaveli Ave",
+          "line2": null,
+          "city": "Tbilisi",
+          "countryCode": "GE",
+          "fullName": "Nino Beridze",
+          "phone": "+995555123456",
+          "region": null,
+          "postalCode": null,
+          "district": "Mtatsminda",
+          "landmark": null
+        },
+        "selectedFulfillmentOptionId": "flat_rate:1"
+      }
+    },
+    {
+      "operationKey": "order.placePending",
+      "input": {
+        "cartRef": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoidF9jNjQ4ZWUwMzNlN2JlMzA5ZmM3NzIwM2I5NjkyNTgiLCJleHAiOjE3OTY2NzY4ODgsImlzcyI6InN0b3JlLWFwaSIsImlhdCI6MTc5NjUwNDA4OH0.5BlVI7oiCC3wwQ-wgp2lFG4FwgpXiQiGoVv1V4kYxG4"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/wp-json/ucp-integrator/v1/orders",
+        "query": "",
+        "body": {}
+      },
+      "response": {
+        "status": 201,
+        "headers": {},
+        "body": {
+          "id": "36",
+          "number": "36",
+          "status": "pending",
+          "paid": false,
+          "payment_method": "",
+          "transaction_id": null,
+          "total": {
+            "amount_minor": 4550,
+            "currency": "GEL"
+          },
+          "customer_id": null,
+          "created_at": "2026-12-05T20:54:49+00:00",
+          "modified_at": "2026-12-05T20:54:49+00:00",
+          "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp",
+          "payment_url": "http://localhost:8095/checkout/order-pay/36/?pay_for_order=true&key=wc_order_8690b3eo3Dczp",
+          "shipment": null
+        }
+      },
+      "output": {
+        "ref": "36",
+        "status": "pending",
+        "total": {
+          "amountMinor": 4550,
+          "currency": "GEL"
+        },
+        "number": "36",
+        "createdAt": "2026-12-05T20:54:49+00:00",
+        "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp"
+      }
+    },
+    {
+      "operationKey": "payment.pay",
+      "input": {
+        "orderRef": "36",
+        "instrument": {
+          "type": "cashOnDelivery"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/wp-json/ucp-integrator/v1/orders/36/pay",
+        "query": "",
+        "body": {
+          "type": "cashOnDelivery",
+          "token": null,
+          "provider": null,
+          "return_url": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "status": "deferred",
+          "redirect_url": null,
+          "message": null,
+          "transaction_id": null,
+          "order": {
+            "id": "36",
+            "number": "36",
+            "status": "processing",
+            "paid": false,
+            "payment_method": "cod",
+            "transaction_id": null,
+            "total": {
+              "amount_minor": 4550,
+              "currency": "GEL"
+            },
+            "customer_id": null,
+            "created_at": "2026-12-05T20:54:49+00:00",
+            "modified_at": "2026-12-05T20:54:50+00:00",
+            "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp",
+            "payment_url": null,
+            "shipment": null
+          }
+        }
+      },
+      "output": {
+        "status": "deferred"
+      }
+    },
+    {
+      "operationKey": "customer.findByPhone",
+      "input": {
+        "phone": "+995555123456"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/wp-json/ucp-integrator/v1/customers",
+        "query": "phone=%2B995555123456",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "id": "2",
+          "phone": "+995555123456",
+          "name": "Nino Beridze",
+          "email": "shopper@shop.test"
+        }
+      },
+      "output": {
+        "ref": "2",
+        "phone": "+995555123456",
+        "fullName": "Nino Beridze",
+        "email": "shopper@shop.test"
+      }
+    },
+    {
+      "operationKey": "customer.getAddresses",
+      "input": {
+        "customerRef": "2"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/wp-json/ucp-integrator/v1/customers/2/addresses",
+        "query": "",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "addresses": []
+        }
+      },
+      "output": {
+        "addresses": []
+      }
+    },
+    {
+      "operationKey": "customer.listSavedPaymentTokens",
+      "input": {
+        "customerRef": "2"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/wp-json/ucp-integrator/v1/customers/2/payment-tokens",
+        "query": "",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "tokens": [
+            {
+              "id": "1",
+              "gateway": "ucp_test_card",
+              "brand": "visa",
+              "last4": "4242",
+              "expiry_month": 12,
+              "expiry_year": 2030,
+              "is_default": true
+            }
+          ]
+        }
+      },
+      "output": {
+        "tokens": [
+          {
+            "ref": "1",
+            "brand": "visa",
+            "last4": "4242",
+            "expiryMonth": 12,
+            "expiryYear": 2030
+          }
+        ]
+      }
+    },
+    {
+      "operationKey": "payment.payWithSavedToken",
+      "input": {
+        "orderRef": "36",
+        "tokenRef": "1"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/wp-json/ucp-integrator/v1/orders/36/pay-with-token",
+        "query": "",
+        "body": {
+          "token_id": "1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "status": "deferred",
+          "redirect_url": null,
+          "message": null,
+          "transaction_id": null,
+          "order": {
+            "id": "36",
+            "number": "36",
+            "status": "processing",
+            "paid": false,
+            "payment_method": "cod",
+            "transaction_id": null,
+            "total": {
+              "amount_minor": 4550,
+              "currency": "GEL"
+            },
+            "customer_id": null,
+            "created_at": "2026-12-05T20:54:49+00:00",
+            "modified_at": "2026-12-05T20:54:50+00:00",
+            "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp",
+            "payment_url": null,
+            "shipment": null
+          }
+        }
+      },
+      "output": {
+        "status": "deferred"
+      }
+    },
+    {
+      "operationKey": "order.get",
+      "input": {
+        "orderRef": "36"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/wp-json/ucp-integrator/v1/orders/36",
+        "query": "",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "id": "36",
+          "number": "36",
+          "status": "processing",
+          "paid": false,
+          "payment_method": "cod",
+          "transaction_id": null,
+          "total": {
+            "amount_minor": 4550,
+            "currency": "GEL"
+          },
+          "customer_id": null,
+          "created_at": "2026-12-05T20:54:49+00:00",
+          "modified_at": "2026-12-05T20:54:50+00:00",
+          "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp",
+          "payment_url": null,
+          "shipment": null
+        }
+      },
+      "output": {
+        "ref": "36",
+        "status": "processing",
+        "total": {
+          "amountMinor": 4550,
+          "currency": "GEL"
+        },
+        "number": "36",
+        "createdAt": "2026-12-05T20:54:49+00:00",
+        "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp"
+      }
+    },
+    {
+      "operationKey": "order.listForCustomer",
+      "input": {
+        "customerRef": "2",
+        "pageSize": 5
+      },
+      "request": {
+        "method": "GET",
+        "path": "/wp-json/ucp-integrator/v1/orders",
+        "query": "customer=2&page=1&per_page=5",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "orders": [
+            {
+              "id": "25",
+              "number": "25",
+              "status": "processing",
+              "paid": true,
+              "payment_method": "ucp_test_card",
+              "transaction_id": "test_HdeAG13WUu",
+              "total": {
+                "amount_minor": 1100,
+                "currency": "GEL"
+              },
+              "customer_id": "2",
+              "created_at": "2026-12-05T20:46:58+00:00",
+              "modified_at": "2026-12-05T20:46:58+00:00",
+              "url": "http://localhost:8095/checkout/order-received/25/?key=wc_order_YbIqvAvOcl2YH",
+              "payment_url": null,
+              "shipment": null
+            },
+            {
+              "id": "21",
+              "number": "21",
+              "status": "processing",
+              "paid": true,
+              "payment_method": "ucp_test_card",
+              "transaction_id": "test_VPzfaTDfpe",
+              "total": {
+                "amount_minor": 1100,
+                "currency": "GEL"
+              },
+              "customer_id": "2",
+              "created_at": "2026-12-05T20:46:39+00:00",
+              "modified_at": "2026-12-05T20:46:39+00:00",
+              "url": "http://localhost:8095/checkout/order-received/21/?key=wc_order_SbokRUJjN8sB1",
+              "payment_url": null,
+              "shipment": null
+            }
+          ],
+          "next_page": null
+        }
+      },
+      "output": {
+        "items": [
+          {
+            "ref": "25",
+            "status": "paid",
+            "total": {
+              "amountMinor": 1100,
+              "currency": "GEL"
+            },
+            "number": "25",
+            "customerRef": "2",
+            "createdAt": "2026-12-05T20:46:58+00:00",
+            "url": "http://localhost:8095/checkout/order-received/25/?key=wc_order_YbIqvAvOcl2YH"
+          },
+          {
+            "ref": "21",
+            "status": "paid",
+            "total": {
+              "amountMinor": 1100,
+              "currency": "GEL"
+            },
+            "number": "21",
+            "customerRef": "2",
+            "createdAt": "2026-12-05T20:46:39+00:00",
+            "url": "http://localhost:8095/checkout/order-received/21/?key=wc_order_SbokRUJjN8sB1"
+          }
+        ]
+      }
+    },
+    {
+      "operationKey": "orderEvents.pollChangedSince",
+      "input": {},
+      "request": {
+        "method": "GET",
+        "path": "/wp-json/ucp-integrator/v1/orders/changes",
+        "query": "",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "changes": [
+            {
+              "order_id": "19",
+              "status": "processing",
+              "changed_at": "2026-12-05T20:45:19+00:00"
+            },
+            {
+              "order_id": "20",
+              "status": "processing",
+              "changed_at": "2026-12-05T20:46:37+00:00"
+            },
+            {
+              "order_id": "21",
+              "status": "processing",
+              "changed_at": "2026-12-05T20:46:39+00:00"
+            },
+            {
+              "order_id": "22",
+              "status": "processing",
+              "changed_at": "2026-12-05T20:46:40+00:00"
+            },
+            {
+              "order_id": "23",
+              "status": "cancelled",
+              "changed_at": "2026-12-05T20:46:41+00:00"
+            },
+            {
+              "order_id": "24",
+              "status": "processing",
+              "changed_at": "2026-12-05T20:46:56+00:00"
+            },
+            {
+              "order_id": "25",
+              "status": "processing",
+              "changed_at": "2026-12-05T20:46:58+00:00"
+            },
+            {
+              "order_id": "26",
+              "status": "processing",
+              "changed_at": "2026-12-05T20:47:00+00:00"
+            },
+            {
+              "order_id": "27",
+              "status": "cancelled",
+              "changed_at": "2026-12-05T20:47:00+00:00"
+            },
+            {
+              "order_id": "28",
+              "status": "cancelled",
+              "changed_at": "2026-12-05T20:53:26+00:00"
+            },
+            {
+              "order_id": "29",
+              "status": "cancelled",
+              "changed_at": "2026-12-05T20:53:48+00:00"
+            },
+            {
+              "order_id": "30",
+              "status": "cancelled",
+              "changed_at": "2026-12-05T20:54:08+00:00"
+            },
+            {
+              "order_id": "31",
+              "status": "pending",
+              "changed_at": "2026-12-05T20:54:28+00:00"
+            },
+            {
+              "order_id": "32",
+              "status": "processing",
+              "changed_at": "2026-12-05T20:54:30+00:00"
+            },
+            {
+              "order_id": "33",
+              "status": "cancelled",
+              "changed_at": "2026-12-05T20:54:35+00:00"
+            },
+            {
+              "order_id": "34",
+              "status": "pending",
+              "changed_at": "2026-12-05T20:54:37+00:00"
+            },
+            {
+              "order_id": "35",
+              "status": "cancelled",
+              "changed_at": "2026-12-05T20:54:39+00:00"
+            },
+            {
+              "order_id": "36",
+              "status": "processing",
+              "changed_at": "2026-12-05T20:54:50+00:00"
+            }
+          ],
+          "next_cursor": "1796504090"
+        }
+      },
+      "output": {
+        "changes": [
+          {
+            "orderRef": "19",
+            "status": "processing",
+            "changedAt": "2026-12-05T20:45:19+00:00"
+          },
+          {
+            "orderRef": "20",
+            "status": "processing",
+            "changedAt": "2026-12-05T20:46:37+00:00"
+          },
+          {
+            "orderRef": "21",
+            "status": "processing",
+            "changedAt": "2026-12-05T20:46:39+00:00"
+          },
+          {
+            "orderRef": "22",
+            "status": "processing",
+            "changedAt": "2026-12-05T20:46:40+00:00"
+          },
+          {
+            "orderRef": "23",
+            "status": "cancelled",
+            "changedAt": "2026-12-05T20:46:41+00:00"
+          },
+          {
+            "orderRef": "24",
+            "status": "processing",
+            "changedAt": "2026-12-05T20:46:56+00:00"
+          },
+          {
+            "orderRef": "25",
+            "status": "processing",
+            "changedAt": "2026-12-05T20:46:58+00:00"
+          },
+          {
+            "orderRef": "26",
+            "status": "processing",
+            "changedAt": "2026-12-05T20:47:00+00:00"
+          },
+          {
+            "orderRef": "27",
+            "status": "cancelled",
+            "changedAt": "2026-12-05T20:47:00+00:00"
+          },
+          {
+            "orderRef": "28",
+            "status": "cancelled",
+            "changedAt": "2026-12-05T20:53:26+00:00"
+          },
+          {
+            "orderRef": "29",
+            "status": "cancelled",
+            "changedAt": "2026-12-05T20:53:48+00:00"
+          },
+          {
+            "orderRef": "30",
+            "status": "cancelled",
+            "changedAt": "2026-12-05T20:54:08+00:00"
+          },
+          {
+            "orderRef": "31",
+            "status": "pending",
+            "changedAt": "2026-12-05T20:54:28+00:00"
+          },
+          {
+            "orderRef": "32",
+            "status": "processing",
+            "changedAt": "2026-12-05T20:54:30+00:00"
+          },
+          {
+            "orderRef": "33",
+            "status": "cancelled",
+            "changedAt": "2026-12-05T20:54:35+00:00"
+          },
+          {
+            "orderRef": "34",
+            "status": "pending",
+            "changedAt": "2026-12-05T20:54:37+00:00"
+          },
+          {
+            "orderRef": "35",
+            "status": "cancelled",
+            "changedAt": "2026-12-05T20:54:39+00:00"
+          },
+          {
+            "orderRef": "36",
+            "status": "processing",
+            "changedAt": "2026-12-05T20:54:50+00:00"
+          }
+        ],
+        "nextCursor": "1796504090"
+      }
+    },
+    {
+      "operationKey": "order.cancel",
+      "input": {
+        "orderRef": "36"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/wp-json/ucp-integrator/v1/orders/36/cancel",
+        "query": "",
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "id": "36",
+          "number": "36",
+          "status": "cancelled",
+          "paid": false,
+          "payment_method": "cod",
+          "transaction_id": null,
+          "total": {
+            "amount_minor": 4550,
+            "currency": "GEL"
+          },
+          "customer_id": null,
+          "created_at": "2026-12-05T20:54:49+00:00",
+          "modified_at": "2026-12-05T20:54:51+00:00",
+          "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp",
+          "payment_url": null,
+          "shipment": null
+        }
+      },
+      "output": {
+        "ref": "36",
+        "status": "cancelled",
+        "total": {
+          "amountMinor": 4550,
+          "currency": "GEL"
+        },
+        "number": "36",
+        "createdAt": "2026-12-05T20:54:49+00:00",
+        "url": "http://localhost:8095/checkout/order-received/36/?key=wc_order_8690b3eo3Dczp"
+      }
+    }
+  ]
+}
