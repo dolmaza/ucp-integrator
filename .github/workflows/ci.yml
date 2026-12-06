@@ -216,13 +216,16 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Vulnerable NuGet packages
         run: |
+          # Per project: the API solution also holds docker-compose.dcproj, which `dotnet list package` refuses.
           status=0
           for sln in backend/ucp-integrator-api/UcpIntegrator.sln backend/ucp-integrator-mock-shop/UcpIntegrator.MockShop.sln; do
             dotnet restore "$sln" >/dev/null
-            report="$(dotnet list "$sln" package --vulnerable --include-transitive)"
-            echo "$report"
-            grep -q 'has the following vulnerable packages' <<<"$report" && status=1
           done
+          while IFS= read -r project; do
+            report="$(dotnet list "$project" package --vulnerable --include-transitive)"
+            echo "$report"
+            if grep -q 'has the following vulnerable packages' <<<"$report"; then status=1; fi
+          done < <(git ls-files 'backend/ucp-integrator-api/*.csproj' 'backend/ucp-integrator-mock-shop/*.csproj')
           exit "$status"
       - uses: actions/setup-node@v4
         with:
