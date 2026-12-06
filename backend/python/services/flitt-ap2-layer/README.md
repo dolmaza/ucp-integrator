@@ -114,6 +114,77 @@ Sending the same token twice is safe: the second call returns the first payment 
 | Mock client (stand-in gateway, mock agent, mock shop) | built; all eight scenarios pass in process and in Docker |
 | Demo reset (`python -m flitt_ap2_layer.reset`) | built and tested |
 
+## What is ours and not in the specifications
+
+AP2 v0.2 and UCP do not define these parts. We added them; [`CONTRACTS.md`](CONTRACTS.md) sections 14 and 15 give the detail.
+
+- **The agent door**, `/agent/v1`: shops, limit proposals, payment requests, read and release. Every call is signed by the agent's key (RFC 9421).
+- **The payment token in `credential.token`.** UCP puts the payment mandate there. We put a single-use token (`ap2t_…`, 10 minutes, one shop, one checkout, one amount). The mandate goes to this service on the agent door instead.
+- **The approval step.** A purchase over a limit waits for the person, who approves that one purchase on a page; the service then signs an approval mandate with its own key.
+- **Refunds**, full or partial, with a signed refund record.
+- **The shop door**, `/shop/v1`: charge, payment read, refund and void, with a shop key.
+- **The replay rule.** One checkout has at most one live payment request. A second one for the same checkout is refused (`transaction_replayed`); the same `Idempotency-Key` returns the first answer.
+
+## What is simulated
+
+- **The sign-in.** One demo user (`demo`) with the password from `.env`. There are no real accounts.
+- **In the offline profile** (all three `FLITT_*_MODE` set to `simulated`): the card, the charge and the refund. The card is saved at once and is labelled "Simulated" on every page; charges and refunds never reach Flitt, and every receipt says `simulated: true`.
+- **With Flitt's public test merchant** (`real` modes): the card save with 3-D Secure, the charge by saved-card token, full and partial refunds and status reads are real calls. They were measured on 6 December 2026 ([`docs/flitt-proof.md`](docs/flitt-proof.md)). No real money moves: it is a test merchant.
+- **The decline switch** on `/demo` declines the next charge without calling Flitt, in either mode.
+- **The gateways and the shops** are the mock client's stand-ins until the team's gateway and mock shop take the token (issues 17, 18 and 19 on `dolmaza/ucp-integrator`).
+
+## Scope and limits
+
+- **GEL only.** Every amount is in tetri (minor units).
+- **One user.** The service holds one person's card and limits.
+- **SQLite**, one file in the `ap2data` volume, with one service process. Writes take turns.
+- **Published on `127.0.0.1` only.** The pages have one shared demo password, no throttle on `/login` and no cap on open proposals. Opening the port to other machines needs both first.
+- **On the shop door a 202 is not a failure.** It means "not known yet". The shop keeps the order on hold and reads `GET /shop/v1/payments/{id}` until it says charged or declined. Only 200 means paid.
+- **No Flitt server callback arrived on the hackathon network** (the `cloudflared` tunnel did not start there). Status reads decide every outcome. The callback route is built and tested with faked callbacks.
+- **A payment still unclear after 24 hours** stays `needs_review`. Look the order up in Flitt's merchant portal.
+- **The audit log is a hash chain.** It shows an accidental or partial edit ("Chain verified: no" on `/audit`). Someone who can write the database can rebuild the whole chain, so it is not proof against a person with that access.
+- **A trailing Key Binding JWT on a single-token chain is not supported** by our verifier; it is refused (rule `chain.key_binding`). This is a limit of our code, not a claim about the specification.
+
+## Run the eight scenarios
+
+In process, no Docker, from `backend/python` (`-s` prints every step):
+
+```sh
+uv sync --locked
+uv run pytest services/flitt-ap2-layer/tests/e2e/test_stage1_purchase.py services/flitt-ap2-layer/tests/e2e/test_stage2_control.py -s
+```
+
+Against the containers, from the repository root (the eight names are `in-limit`, `over-budget-approval`, `wrong-agent-key`, `replay`, `reused-token`, `decline`, `refund`, `two-shops`):
+
+```sh
+(cd backend/python && uv run python tools/dev_init.py)
+docker compose --profile mock up --build -d mock-client
+curl -sf http://127.0.0.1:8090/healthz   # wait until this answers before the first scenario
+docker compose --profile mock exec -T mock-client python -m mock_client in-limit --auto-approve
+```
+
+Run the last line once per name. Each scenario ends with "chain verified: yes" and `Scenario <name>: passed`. A scenario started before the layer answers fails at step 1 with `ConnectError`.
+
+## Reset for a demonstration
+
+The reset deletes the proposals, limits, payment requests, tokens, payments, refunds and the decline switch. It keeps the keys, the saved card and the audit log, and it writes a backup of the database first. The layer must be stopped:
+
+```sh
+docker compose stop ap2-layer
+docker compose run --rm ap2-layer python -m flitt_ap2_layer.reset --yes
+docker compose start ap2-layer
+```
+
+Without Docker, stop the service and run `DATA_DIR=./data uv run python -m flitt_ap2_layer.reset --yes` from `services/flitt-ap2-layer` (the same `DATA_DIR` as in "Without Docker" below). Outside Docker the reset cannot see whether the service is still running, so stop it first. After a schema change, use `--schema --yes`: it builds a new database and carries the saved card and the audit log over.
+
+## API description
+
+[`docs/openapi.json`](docs/openapi.json) is the generated OpenAPI description of the JSON doors, exported once on 6 December 2026. A running service serves the current one at `/openapi.json` and `/docs`. To export it again, from `services/flitt-ap2-layer`:
+
+```sh
+uv run python -c 'import json, tempfile; from flitt_ap2_layer.main import create_app; from flitt_ap2_layer.settings import Settings; s = Settings(_env_file=None, data_dir=tempfile.mkdtemp(), session_secret="x" * 32, demo_password="x" * 8); print(json.dumps(create_app(s).openapi(), indent=2))' > docs/openapi.json
+```
+
 ## Quickstart (offline profile, Docker)
 
 The offline profile needs no Flitt account, no tunnel and no 3-D Secure: card, charge and refund are simulated.

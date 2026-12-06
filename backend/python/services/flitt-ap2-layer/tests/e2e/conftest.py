@@ -12,9 +12,15 @@
   scenario's helpers.
 - `scenario(name)`: runs `run_scenario(name, ..., auto_approve=True)`; returns
   `(exit status, printed output)`.
+- `exchanges`: every request `layer_client` sent and the answer it got (`Exchange`), in
+  order; used to compare CONTRACTS.md with the real answers and to look for secrets.
+- `flitt_transport`: None, so Flitt is simulated. A module that sets the Flitt modes to
+  `real` overrides it with `FakeFlitt(...).transport`, which `GatewayRouter` reaches for
+  Flitt's host.
 """
 
 import io
+import sys
 from collections.abc import AsyncIterator, Awaitable, Callable
 from pathlib import Path
 
@@ -31,24 +37,39 @@ from mock_client.scenarios import World, build_world, run_scenario
 from mock_client.settings import SHOP_A, SHOP_B
 from mock_client.settings import Settings as MockSettings
 
+sys.path.insert(0, str(Path(__file__).parent))
+from e2e_support import DEMO_PASSWORD, DEV_REGISTRY, FLITT_HOST, Exchange, Recording  # noqa: E402
+
 LAYER_URL = "http://localhost:8090"
-DEV_REGISTRY = Path(__file__).resolve().parents[2] / "config" / "shops.dev.toml"
-DEMO_PASSWORD = "demo-password"
 
 
 class GatewayRouter(httpx2.AsyncBaseTransport):
     """The layer's outgoing transport: the stand-in gateway's host names go to its ASGI
-    app (the `Host` header is kept, so it picks the shop); any other host is refused."""
+    app (the `Host` header is kept, so it picks the shop); Flitt's host goes to `flitt`
+    when given; any other host is refused."""
 
-    def __init__(self, gateway: Starlette) -> None:
+    def __init__(self, gateway: Starlette, flitt: httpx2.AsyncBaseTransport | None = None) -> None:
         self._gateway = httpx2.ASGITransport(app=gateway)
+        self._flitt = flitt
 
     async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
         if request.url.host in {SHOP_A, SHOP_B}:
             return await self._gateway.handle_async_request(request)
+        if self._flitt is not None and request.url.host == FLITT_HOST:
+            return await self._flitt.handle_async_request(request)
         raise httpx2.ConnectError(
             f"no route to {request.url.host} in the e2e test", request=request
         )
+
+
+@pytest.fixture
+def flitt_transport() -> httpx2.AsyncBaseTransport | None:
+    return None
+
+
+@pytest.fixture
+def exchanges() -> list[Exchange]:
+    return []
 
 
 @pytest.fixture
@@ -63,9 +84,11 @@ def layer_settings(make_settings: Callable[..., LayerSettings]) -> LayerSettings
 
 @pytest.fixture
 async def layer_app(
-    layer_settings: LayerSettings, gateway_app: Starlette
+    layer_settings: LayerSettings,
+    gateway_app: Starlette,
+    flitt_transport: httpx2.AsyncBaseTransport | None,
 ) -> AsyncIterator[FastAPI]:
-    app = create_app(layer_settings, http_transport=GatewayRouter(gateway_app))
+    app = create_app(layer_settings, http_transport=GatewayRouter(gateway_app, flitt_transport))
     async with app.router.lifespan_context(app):
         yield app
 
@@ -87,8 +110,11 @@ def mock_settings(tmp_path: Path) -> MockSettings:
 
 
 @pytest.fixture
-async def layer_client(layer_app: FastAPI) -> AsyncIterator[httpx2.AsyncClient]:
-    transport = httpx2.ASGITransport(app=layer_app, raise_app_exceptions=False)
+async def layer_client(
+    layer_app: FastAPI, exchanges: list[Exchange]
+) -> AsyncIterator[httpx2.AsyncClient]:
+    asgi = httpx2.ASGITransport(app=layer_app, raise_app_exceptions=False)
+    transport = Recording(asgi, exchanges)
     async with httpx2.AsyncClient(transport=transport, base_url=LAYER_URL) as client:
         yield client
 

@@ -1,0 +1,1182 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Flitt AP2 layer",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/.well-known/jwks.json": {
+      "get": {
+        "tags": [
+          "well-known"
+        ],
+        "summary": "Jwks",
+        "description": "Both public keys, consent and receipt, as a JWK Set (RFC 7517).",
+        "operationId": "jwks__well_known_jwks_json_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "type": "object",
+                  "title": "Response Jwks  Well Known Jwks Json Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/healthz": {
+      "get": {
+        "tags": [
+          "well-known"
+        ],
+        "summary": "Healthz",
+        "description": "503 when any of `db`, `keys`, `registry`, `reconciler_ok` is false; else 200.",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/v1/shops": {
+      "get": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "List Shops",
+        "operationId": "list_shops_agent_v1_shops_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopsOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/v1/limits/proposals": {
+      "post": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Propose Limits",
+        "operationId": "propose_limits_agent_v1_limits_proposals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$defs": {
+                  "AcceptableItemBody": {
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "title": "Id"
+                      },
+                      "title": {
+                        "type": "string",
+                        "title": "Title"
+                      }
+                    },
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "title"
+                    ],
+                    "title": "AcceptableItemBody"
+                  },
+                  "LineItemBody": {
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "title": "Id"
+                      },
+                      "acceptable_items": {
+                        "items": {
+                          "$ref": "#/$defs/AcceptableItemBody"
+                        },
+                        "type": "array",
+                        "title": "Acceptable Items"
+                      },
+                      "quantity": {
+                        "type": "integer",
+                        "title": "Quantity"
+                      }
+                    },
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "acceptable_items",
+                      "quantity"
+                    ],
+                    "title": "LineItemBody"
+                  }
+                },
+                "properties": {
+                  "agent_jwk": {
+                    "additionalProperties": true,
+                    "type": "object",
+                    "title": "Agent Jwk"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "general",
+                      "buy_order"
+                    ],
+                    "title": "Kind"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "title": "Currency"
+                  },
+                  "amount_min": {
+                    "title": "Amount Min"
+                  },
+                  "amount_max": {
+                    "title": "Amount Max"
+                  },
+                  "budget_max": {
+                    "title": "Budget Max"
+                  },
+                  "shop_ids": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array",
+                    "title": "Shop Ids"
+                  },
+                  "line_items": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "$ref": "#/$defs/LineItemBody"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Line Items"
+                  },
+                  "valid_days": {
+                    "title": "Valid Days"
+                  },
+                  "note": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Note"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "agent_jwk",
+                  "kind",
+                  "currency",
+                  "amount_max",
+                  "shop_ids"
+                ],
+                "title": "ProposalBody",
+                "description": "The documented body; amounts and `valid_days` are checked by `parse_proposal`."
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/v1/limits/proposals/{proposal_id}": {
+      "get": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Read Proposal",
+        "operationId": "read_proposal_agent_v1_limits_proposals__proposal_id__get",
+        "parameters": [
+          {
+            "name": "proposal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Proposal Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Read Proposal Agent V1 Limits Proposals  Proposal Id  Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/v1/payment-requests": {
+      "post": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Create Payment Request",
+        "operationId": "create_payment_request_agent_v1_payment_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "payment_mandate": {
+                    "type": "string"
+                  },
+                  "checkout_jwt": {
+                    "type": "string"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "payment_mandate",
+                  "checkout_jwt"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/v1/payment-requests/{payment_request_id}": {
+      "get": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Read Payment Request",
+        "operationId": "read_payment_request_agent_v1_payment_requests__payment_request_id__get",
+        "parameters": [
+          {
+            "name": "payment_request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Payment Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Read Payment Request Agent V1 Payment Requests  Payment Request Id  Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/v1/payment-requests/{payment_request_id}/release": {
+      "post": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Release Payment Request",
+        "operationId": "release_payment_request_agent_v1_payment_requests__payment_request_id__release_post",
+        "parameters": [
+          {
+            "name": "payment_request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Payment Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "complete_refused",
+                      "abandoned",
+                      "price_changed",
+                      "out_of_stock"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shop/v1/charges": {
+      "post": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "Post Charge",
+        "operationId": "post_charge_shop_v1_charges_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeAnswer"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "needs_review",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shop/v1/payments/{payment_id}": {
+      "get": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "Get Payment",
+        "operationId": "get_payment_shop_v1_payments__payment_id__get",
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Payment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentAnswer"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shop/v1/tokens/void": {
+      "post": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "Void Token",
+        "operationId": "void_token_shop_v1_tokens_void_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoidAnswer"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shop/v1/payments/{payment_id}/refunds": {
+      "post": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "Post Refund",
+        "operationId": "post_refund_shop_v1_payments__payment_id__refunds_post",
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Payment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundAnswer"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Error (see CONTRACTS.md)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "pending or unknown",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ChargeAnswer": {
+        "properties": {
+          "payment_id": {
+            "type": "string",
+            "title": "Payment Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt"
+          },
+          "simulated": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simulated"
+          },
+          "status_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "payment_id",
+          "status"
+        ],
+        "title": "ChargeAnswer"
+      },
+      "ChargeBody": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Token"
+          },
+          "checkout_hash": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Checkout Hash"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 8,
+            "minLength": 1,
+            "title": "Currency"
+          },
+          "shop_order_ref": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Shop Order Ref"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "checkout_hash",
+          "amount",
+          "currency",
+          "shop_order_ref"
+        ],
+        "title": "ChargeBody"
+      },
+      "ErrorBody": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorObject"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorBody",
+        "description": "The one error body, declared on the routes for `/docs` [Q12]."
+      },
+      "ErrorObject": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "fix": {
+            "type": "string",
+            "title": "Fix"
+          },
+          "retryable": {
+            "type": "boolean",
+            "title": "Retryable"
+          },
+          "retry_after_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry After Seconds"
+          },
+          "side_effects": {
+            "type": "string",
+            "title": "Side Effects"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "doc": {
+            "type": "string",
+            "title": "Doc"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "received": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "rule",
+          "message",
+          "fix",
+          "retryable",
+          "side_effects",
+          "request_id",
+          "doc"
+        ],
+        "title": "ErrorObject"
+      },
+      "PaymentAnswer": {
+        "properties": {
+          "payment_id": {
+            "type": "string",
+            "title": "Payment Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt"
+          },
+          "decline_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decline Reason"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated"
+          },
+          "refunded": {
+            "type": "integer",
+            "title": "Refunded"
+          },
+          "refunds": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Refunds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "payment_id",
+          "status",
+          "simulated",
+          "refunded",
+          "refunds"
+        ],
+        "title": "PaymentAnswer"
+      },
+      "RefundAnswer": {
+        "properties": {
+          "refund_id": {
+            "type": "string",
+            "title": "Refund Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refund_id",
+          "status",
+          "simulated"
+        ],
+        "title": "RefundAnswer"
+      },
+      "RefundBody": {
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 8,
+            "minLength": 1,
+            "title": "Currency"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "title": "RefundBody"
+      },
+      "ShopOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "website": {
+            "type": "string",
+            "title": "Website"
+          },
+          "gateway_url": {
+            "type": "string",
+            "title": "Gateway Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "website",
+          "gateway_url"
+        ],
+        "title": "ShopOut"
+      },
+      "ShopsOut": {
+        "properties": {
+          "shops": {
+            "items": {
+              "$ref": "#/components/schemas/ShopOut"
+            },
+            "type": "array",
+            "title": "Shops"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shops"
+        ],
+        "title": "ShopsOut"
+      },
+      "VoidAnswer": {
+        "properties": {
+          "token_state": {
+            "type": "string",
+            "title": "Token State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token_state"
+        ],
+        "title": "VoidAnswer"
+      },
+      "VoidBody": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "VoidBody"
+      }
+    }
+  }
+}
