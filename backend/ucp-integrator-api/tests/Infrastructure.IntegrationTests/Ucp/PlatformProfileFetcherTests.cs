@@ -81,7 +81,8 @@ public sealed class PlatformProfileFetcherTests : IDisposable
             })
             .Build();
         var services = new ServiceCollection().AddLogging().AddSingleton(TimeProvider.System)
-            .AddSingleton<IHostEnvironment>(new HostingEnvironment { EnvironmentName = Environments.Production });
+            // The switch for private addresses is refused outside Development.
+            .AddSingleton<IHostEnvironment>(new HostingEnvironment { EnvironmentName = allowPrivate ? Environments.Development : Environments.Production });
         services.AddUcp(configuration);
         return services.BuildServiceProvider().GetRequiredService<IPlatformProfileFetcher>();
     }
