@@ -18,8 +18,6 @@
     "label": "Main navigation",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "phase": "Phase {{phase}}",
-    "arrivesIn": "Arrives in phase {{phase}}",
     "areas": {
       "overview": "Overview",
       "connector": "Connector",
@@ -133,7 +131,8 @@
         "connector": "Open Connector",
         "settings": "Open Settings",
         "fulfillment": "Open Fulfillment",
-        "agents": "Open Agents"
+        "agents": "Open Agents",
+        "payments": "Open Payments"
       }
     },
     "stages": {

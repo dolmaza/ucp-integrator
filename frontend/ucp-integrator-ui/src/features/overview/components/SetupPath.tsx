@@ -1,24 +1,23 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-/** The phase the console is built to; steps delivered by it link to their area instead of a promise. */
-const builtPhase = 4
-
 const routes = {
   connector: '/connector',
   settings: '/settings',
   fulfillment: '/fulfillment',
   agents: '/agents',
+  payments: '/payments',
 } as const
 
+/** The path from a fresh install to the first agent checkout, each step linking to the area that does it. */
 const steps = [
-  { key: 'connect', area: 'connector', phase: 2 },
-  { key: 'map', area: 'connector', phase: 2 },
-  { key: 'publish', area: 'connector', phase: 2 },
-  { key: 'store', area: 'settings', phase: 3 },
-  { key: 'shipping', area: 'fulfillment', phase: 3 },
-  { key: 'agents', area: 'agents', phase: 4 },
-  { key: 'payments', area: 'payments', phase: 5 },
+  { key: 'connect', area: 'connector' },
+  { key: 'map', area: 'connector' },
+  { key: 'publish', area: 'connector' },
+  { key: 'store', area: 'settings' },
+  { key: 'shipping', area: 'fulfillment' },
+  { key: 'agents', area: 'agents' },
+  { key: 'payments', area: 'payments' },
 ] as const
 
 export function SetupPath() {
@@ -58,16 +57,12 @@ export function SetupPath() {
               <td className="px-2 pt-3.5 font-semibold sm:py-3.5">{t(`overview.path.steps.${step.key}`)}</td>
               <td className="px-2 pt-1 text-ink-muted sm:py-3.5">{t(`nav.areas.${step.area}`)}</td>
               <td className="px-2 pt-1 pb-3.5 text-ink-muted tabular-nums sm:px-6 sm:py-3.5 sm:text-right">
-                {step.phase <= builtPhase && step.area in routes ? (
-                  <Link
-                    to={routes[step.area as keyof typeof routes]}
-                    className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-rule hover:decoration-ink sm:min-h-0"
-                  >
-                    {t(`overview.path.open.${step.area}`)}
-                  </Link>
-                ) : (
-                  t('nav.arrivesIn', { phase: step.phase })
-                )}
+                <Link
+                  to={routes[step.area]}
+                  className="inline-flex min-h-11 items-center font-semibold text-ink underline decoration-rule hover:decoration-ink sm:min-h-0"
+                >
+                  {t(`overview.path.open.${step.area}`)}
+                </Link>
               </td>
             </tr>
           ))}
