@@ -1,0 +1,18 @@
+# Load tests (PLAN Phase 11, docs/performance/): an overlay on the root docker-compose.yml.
+#   docker compose up -d --build --wait postgres redis rabbitmq mock-shop api worker
+#   python backend/ucp-integrator-api/conformance/prepare.py          # publish the mock shop connector, open to test agents
+#   docker compose -f docker-compose.yml -f perf/docker-compose.perf.yml up -d agent-profile
+#   docker compose -f docker-compose.yml -f perf/docker-compose.perf.yml run --rm k6 run /scripts/catalog.js
+services:
+  # Serves the load agent's UCP profile; the api fetches it once and caches it.
+  agent-profile:
+    image: nginx:1.30-alpine
+    volumes: ["./perf/agent:/usr/share/nginx/html:ro"]
+
+  k6:
+    profiles: [perf]
+    image: grafana/k6:1.8.3
+    volumes: ["./perf/k6:/scripts:ro", "./perf/results:/results"]
+    environment:
+      API_URL: http://api:8080
+      AGENT_PROFILE_URL: http://agent-profile/profiles/load-agent.json

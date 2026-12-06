@@ -28,16 +28,17 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException("ConnectionStrings:Database must be configured.");
 
         services.AddSingleton(TimeProvider.System);
-        services.AddDbContext<UcpIntegratorDbContext>(o => o
-            .UseNpgsql(connectionString)
+        // One data source, so EF Core and the Dapper read services share one pool: two pools per process could
+        // open twice "Maximum Pool Size" and run Postgres out of connections under load (docs/performance/baseline.md).
+        DapperConventions.Apply();
+        services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
+        services.AddDbContext<UcpIntegratorDbContext>((sp, o) => o
+            .UseNpgsql(sp.GetRequiredService<NpgsqlDataSource>())
             .UseSnakeCaseNamingConvention());
         services.Configure<DatabaseOptions>(configuration.GetSection(DatabaseOptions.SectionName));
         services.AddScoped<DomainEventDispatcher>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddHealthChecks().AddDbContextCheck<UcpIntegratorDbContext>("database");
-
-        DapperConventions.Apply();
-        services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
 
         return services
             .AddAdminIdentity(configuration)

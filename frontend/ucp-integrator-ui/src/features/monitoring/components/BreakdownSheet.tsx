@@ -75,67 +75,69 @@ export function BreakdownSheet({ summary }: { summary: MonitoringSummary }) {
       {rows.length === 0 ? (
         <p className="px-5 py-4 text-sm text-ink-muted sm:px-6">{t('monitoring.breakdown.empty')}</p>
       ) : (
-        <table className="w-full text-sm tabular-nums">
-          <thead className="text-xs text-ink-muted">
-            <tr className="border-b border-rule">
-              <th scope="col" className="px-5 py-2 text-left font-semibold sm:px-6">
-                {t(`monitoring.breakdown.views.${view}`)}
-              </th>
-              <th scope="col" className="px-3 py-2 text-right font-semibold">
-                {t('monitoring.traffic.totals.calls')}
-              </th>
-              <th scope="col" className="hidden px-3 py-2 text-right font-semibold sm:table-cell">
-                {t('monitoring.traffic.totals.rejected')}
-              </th>
-              <th scope="col" className="px-3 py-2 text-right font-semibold">
-                {t('monitoring.traffic.totals.failed')}
-              </th>
-              <th scope="col" className="px-5 py-2 text-right font-semibold sm:px-6">
-                p95
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const failedShare = share(row.failed, row.requests)
-              return (
-                <tr key={row.key} className="border-b border-rule-soft last:border-b-0">
-                  <th scope="row" className="px-5 py-1 text-left font-normal sm:px-6">
-                    <Link
-                      to="/audit"
-                      search={row.search}
-                      className={`inline-flex min-h-11 items-center break-words underline decoration-rule underline-offset-4 hover:decoration-ink ${row.mono ? 'font-mono text-xs' : ''}`}
-                    >
-                      {row.label}
-                    </Link>
-                  </th>
-                  <td className="px-3 py-1 text-right whitespace-nowrap">
-                    {numbers.format(row.requests)}
-                    <span className="block text-xs text-ink-muted sm:hidden">
-                      {t('monitoring.breakdown.rejectedShort', {
-                        count: row.rejected,
-                        value: numbers.format(row.rejected),
-                      })}
-                    </span>
-                  </td>
-                  <td className="hidden px-3 py-1 text-right sm:table-cell">{numbers.format(row.rejected)}</td>
-                  <td className="px-3 py-1 text-right whitespace-nowrap">
-                    {numbers.format(row.failed)}
-                    {failedShare !== null && row.failed > 0 && (
-                      <span className="block sm:inline">
-                        {' '}
-                        <span className="ml-1 text-xs text-ink-muted">{percent.format(failedShare)}</span>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm tabular-nums">
+            <thead className="text-xs text-ink-muted">
+              <tr className="border-b border-rule">
+                <th scope="col" className="px-5 py-2 text-left font-semibold sm:px-6">
+                  {t(`monitoring.breakdown.views.${view}`)}
+                </th>
+                <th scope="col" className="px-2 py-2 text-right sm:px-3 font-semibold">
+                  {t('monitoring.traffic.totals.calls')}
+                </th>
+                <th scope="col" className="hidden px-3 py-2 text-right font-semibold sm:table-cell">
+                  {t('monitoring.traffic.totals.rejected')}
+                </th>
+                <th scope="col" className="px-2 py-2 text-right sm:px-3 font-semibold">
+                  {t('monitoring.traffic.totals.failed')}
+                </th>
+                <th scope="col" className="py-2 pr-5 pl-2 text-right font-semibold sm:px-6">
+                  p95
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const failedShare = share(row.failed, row.requests)
+                return (
+                  <tr key={row.key} className="border-b border-rule-soft last:border-b-0">
+                    <th scope="row" className="px-5 py-1 text-left font-normal sm:px-6">
+                      <Link
+                        to="/audit"
+                        search={row.search}
+                        className={`inline-flex min-h-11 items-center break-words underline decoration-rule underline-offset-4 hover:decoration-ink ${row.mono ? 'font-mono text-xs' : ''}`}
+                      >
+                        {row.label}
+                      </Link>
+                    </th>
+                    <td className="px-2 py-1 text-right whitespace-nowrap sm:px-3">
+                      {numbers.format(row.requests)}
+                      <span className="block text-xs text-ink-muted sm:hidden">
+                        {t('monitoring.breakdown.rejectedShort', {
+                          count: row.rejected,
+                          value: numbers.format(row.rejected),
+                        })}
                       </span>
-                    )}
-                  </td>
-                  <td className="px-5 py-1 text-right whitespace-nowrap sm:px-6">
-                    {formatMs(i18n.language, row.p95Ms)}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+                    </td>
+                    <td className="hidden px-3 py-1 text-right sm:table-cell">{numbers.format(row.rejected)}</td>
+                    <td className="px-2 py-1 text-right whitespace-nowrap sm:px-3">
+                      {numbers.format(row.failed)}
+                      {failedShare !== null && row.failed > 0 && (
+                        <span className="block sm:inline">
+                          {' '}
+                          <span className="ml-1 text-xs text-ink-muted">{percent.format(failedShare)}</span>
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-1 pr-5 pl-2 text-right whitespace-nowrap sm:px-6">
+                      {formatMs(i18n.language, row.p95Ms)}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </Sheet>
   )

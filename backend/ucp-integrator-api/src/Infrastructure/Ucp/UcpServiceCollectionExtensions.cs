@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using UcpIntegrator.Application.Abstractions.Commerce;
 using UcpIntegrator.Application.Abstractions.Settings;
@@ -23,7 +24,13 @@ internal static class UcpServiceCollectionExtensions
 {
     public static IServiceCollection AddUcp(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<UcpOptions>(configuration.GetSection(UcpOptions.SectionName));
+        // Outside Development the profile, the OAuth issuer and order links must not come from the request's Host header.
+        services.AddOptions<UcpOptions>()
+            .Bind(configuration.GetSection(UcpOptions.SectionName))
+            .Validate<IHostEnvironment>(
+                (o, env) => env.IsDevelopment() || IsHttpsOrigin(o.PublicBaseUrl),
+                $"{UcpOptions.SectionName}:{nameof(UcpOptions.PublicBaseUrl)} must be the gateway's public https origin, e.g. https://agents.shop.ge (required outside Development).")
+            .ValidateOnStart();
         services.AddMemoryCache(o => o.SizeLimit = 64 * 1024 * 1024);
 
         services.AddSingleton<ActiveDefinitionCache>();
@@ -53,4 +60,7 @@ internal static class UcpServiceCollectionExtensions
 
         return services;
     }
+
+    private static bool IsHttpsOrigin(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.AbsolutePath == "/" && string.IsNullOrEmpty(uri.Query);
 }

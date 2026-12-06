@@ -16,13 +16,14 @@ export function UserMenu({ admin }: { admin: AdminProfile }) {
       <button
         type="button"
         popoverTarget="account-menu"
-        aria-label={`${t('account.menu')}: ${admin.email}`}
         className="flex min-h-11 items-center gap-2.5 pr-1 pl-1 text-left text-white lg:text-ink"
       >
         <span aria-hidden className="grid size-8 place-items-center bg-navy-700 text-sm font-bold text-white uppercase">
           {admin.email.charAt(0)}
         </span>
-        <span className="hidden flex-col leading-tight md:flex">
+        {/* No aria-label: the name is the visible text, prefixed (WCAG 2.5.3); below md it is read, not shown. */}
+        <span className="sr-only">{t('account.menu')}: </span>
+        <span className="sr-only flex-col leading-tight md:not-sr-only md:flex">
           <span className="text-sm font-semibold">{admin.email}</span>
           <span className="text-xs text-navy-300 lg:text-ink-muted">{roles}</span>
         </span>

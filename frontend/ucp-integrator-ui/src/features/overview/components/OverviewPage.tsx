@@ -18,10 +18,10 @@ export function OverviewPage() {
         <h2 id="status-title" className="border-b-2 border-dashed border-rule px-5 py-4 text-base font-bold sm:px-6">
           {t('overview.status.title')}
         </h2>
-        <dl className="grid divide-y divide-rule-soft md:grid-cols-3 md:divide-x md:divide-y-0">
+        <ul className="grid divide-y divide-rule-soft md:grid-cols-3 md:divide-x md:divide-y-0">
           <GatewayStatus />
           <ConnectorStatus />
-        </dl>
+        </ul>
       </section>
 
       <AlertsSheet />

@@ -21,11 +21,12 @@ export function LanguageSwitch({ inverse = false }: LanguageSwitchProps) {
             type="button"
             lang={locale}
             aria-pressed={active}
-            aria-label={t(`language.${locale}`)}
             onClick={() => void i18n.changeLanguage(locale)}
             className={`min-h-11 min-w-11 px-2.5 text-sm font-bold transition-colors duration-150 ${active ? on : off}`}
           >
+            {/* The name keeps the visible code first (WCAG 2.5.3), then the language in full. */}
             {short[locale]}
+            <span className="sr-only"> {t(`language.${locale}`)}</span>
           </button>
         )
       })}

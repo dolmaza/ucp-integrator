@@ -8,7 +8,10 @@ cart, prices, stock, orders and payment.
 - Plan: [`docs/PLAN.md`](docs/PLAN.md) · Decisions: [`docs/adr/`](docs/adr/)
 - Rules: [backend](docs/backend/ARCHITECTURE.md) · [frontend](docs/frontend/ARCHITECTURE.md) constitutions
 - How we work: [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)
-- Connecting a store: [`docs/connectors/MAPPING.md`](docs/connectors/MAPPING.md)
+- Connecting a store: [`docs/connectors/MAPPING.md`](docs/connectors/MAPPING.md) · onboarding a merchant:
+  [`docs/runbooks/merchant-onboarding.md`](docs/runbooks/merchant-onboarding.md)
+- Production: [VPS runbook](docs/runbooks/deploy-vps.md) · [release pipeline](docs/cicd/PIPELINE.md) ·
+  [threat model](docs/security/threat-model.md) · [performance baseline](docs/performance/baseline.md)
 
 ## Repository layout
 
@@ -16,8 +19,9 @@ cart, prices, stock, orders and payment.
 backend/ucp-integrator-api/   .NET 10 API (Clean Architecture: Domain, Application, Infrastructure, Api, BuildingBlocks)
 backend/ucp-integrator-mock-shop/  reference store platform (REST, API key, payments, webhooks) for the connector
 frontend/ucp-integrator-ui/   React 19 admin UI (en + ka)
-deploy/                       local observability configs (OTel Collector, Tempo, Grafana)
+deploy/                       local observability configs (OTel Collector, Tempo, Grafana); vps/: the production bundle
 docs/                         plan, ADRs, constitutions
+perf/                         k6 load tests (catalog, checkout)
 docker-compose.yml            the whole system locally
 ```
 
@@ -82,6 +86,11 @@ no admin exists, which must change its password at first sign-in. Required setti
 | `Jwt__SigningKeyPem` | ES256 private key (`openssl ecparam -name prime256v1 -genkey -noout \| openssl pkcs8 -topk8 -nocrypt`). Development falls back to an ephemeral key (sessions end on restart). |
 | `Bootstrap__Admin__Email` / `Bootstrap__Admin__Password` | the first Admin (first run only) |
 | `KeyVault__MasterKey` | base64 of 32 random bytes (`openssl rand -base64 32`) encrypting stored credentials |
+| `Ucp__PublicBaseUrl` | the gateway's public https origin (profile, OAuth issuer, order links); start-up fails without it |
+| `ReverseProxy__Enabled` + `ReverseProxy__KnownProxies__0` (or `KnownNetworks`) | behind a TLS proxy: trust `X-Forwarded-For`/`-Proto` from that proxy only |
+
+Settings can also be files in `/run/secrets` named after the key (`Jwt__SigningKeyPem`), as Docker secrets are;
+[`deploy/vps/`](deploy/vps/) sets all of this up.
 
 ## Develop without containers
 

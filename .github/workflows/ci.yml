@@ -174,12 +174,62 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
-      # Build-only until the release pipeline (Phase 11) adds a registry, scanning and SBOM.
+      # Build-only: release.yml builds, scans and pushes the images that are deployed. The same scan runs here
+      # so a vulnerable base image shows up on the pull request, not at release time.
       - uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
+          load: true
           push: false
           tags: ucp-integrator-${{ matrix.name }}:${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+      - name: Scan (HIGH/CRITICAL with a fix available)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ucp-integrator-${{ matrix.name }}:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+
+  # Secrets in the commits being added, and known-vulnerable dependencies (the shipped ones: the UI's dev
+  # tooling never reaches an image).
+  security:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # gitleaks lists the pull request's commits to scan only those.
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Vulnerable NuGet packages
+        run: |
+          # Per project: the API solution also holds docker-compose.dcproj, which `dotnet list package` refuses.
+          status=0
+          for sln in backend/ucp-integrator-api/UcpIntegrator.sln backend/ucp-integrator-mock-shop/UcpIntegrator.MockShop.sln; do
+            dotnet restore "$sln" >/dev/null
+          done
+          while IFS= read -r project; do
+            report="$(dotnet list "$project" package --vulnerable --include-transitive)"
+            echo "$report"
+            if grep -q 'has the following vulnerable packages' <<<"$report"; then status=1; fi
+          done < <(git ls-files 'backend/ucp-integrator-api/*.csproj' 'backend/ucp-integrator-mock-shop/*.csproj')
+          exit "$status"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vulnerable npm packages (runtime)
+        working-directory: frontend/ucp-integrator-ui
+        run: npm audit --omit=dev --audit-level=high
