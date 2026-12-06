@@ -1,0 +1,181 @@
+{
+  "description": "The fixed TEST keys of every fixture (P-256, ES256). Each private key is SHA-256(\"t07a-test-key/\" + name) mod (n-1) + 1, so anyone can derive it: never use one outside tests. public_jwk has the layout of MandateKey.cs:18-27 (kid, kty, crv, x, y, alg); private_jwk adds d; thumbprint is RFC 7638.",
+  "keys": [
+    {
+      "name": "platform",
+      "kid": "platform_2026",
+      "thumbprint": "xtv_Kn7F06cUzZZXPYGt0BatW3s4OInQd_UtAI8r07s",
+      "public_jwk": {
+        "kid": "platform_2026",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "LEqbL1ThuwVGK6oeKcIBRBohaLal-EqcJx9cpDkRaDQ",
+        "y": "Cgx7SaHmvP3ekJTtHVdh2fdZimFU9MNUu5g9CiLavP4",
+        "alg": "ES256"
+      },
+      "private_jwk": {
+        "kid": "platform_2026",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "LEqbL1ThuwVGK6oeKcIBRBohaLal-EqcJx9cpDkRaDQ",
+        "y": "Cgx7SaHmvP3ekJTtHVdh2fdZimFU9MNUu5g9CiLavP4",
+        "alg": "ES256",
+        "d": "zh23GYA4f3aj2QIZyXBqzkb3rYI6CNIXX1j4LiNI8xw"
+      }
+    },
+    {
+      "name": "agent",
+      "kid": "agent_key",
+      "thumbprint": "ep8Euw8a6U87LQxXDNwuN5EuAQxX3dZMYxaQahqD3CY",
+      "public_jwk": {
+        "kid": "agent_key",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "Anvv0bEIeQgIz8EzNDKKHYhOUU-nM3U0zk5M8-dwg7k",
+        "y": "O2gjNRL9wB2GquWPyLXwxQtITl-yhzkcxYT_BHJMgZY",
+        "alg": "ES256"
+      },
+      "private_jwk": {
+        "kid": "agent_key",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "Anvv0bEIeQgIz8EzNDKKHYhOUU-nM3U0zk5M8-dwg7k",
+        "y": "O2gjNRL9wB2GquWPyLXwxQtITl-yhzkcxYT_BHJMgZY",
+        "alg": "ES256",
+        "d": "Ff426XJeUYedj_YYOjjAtx4iOSkg__4VJZOLtTHnb24"
+      }
+    },
+    {
+      "name": "stranger",
+      "kid": "platform_2026",
+      "thumbprint": "kEHeSp4bzqUKkM6J-_xRDjDpgTf-xFeJup9uxPIS76Q",
+      "public_jwk": {
+        "kid": "platform_2026",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "AHvR2d2Rtvvm2KVtj9TlkFHkjx1bxTpbTKJfg0XFm0g",
+        "y": "G2Arhp590Sr2aiMdLbbci0BykKwM-v7EEorqomZ_H1w",
+        "alg": "ES256"
+      },
+      "private_jwk": {
+        "kid": "platform_2026",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "AHvR2d2Rtvvm2KVtj9TlkFHkjx1bxTpbTKJfg0XFm0g",
+        "y": "G2Arhp590Sr2aiMdLbbci0BykKwM-v7EEorqomZ_H1w",
+        "alg": "ES256",
+        "d": "l1BA9ox5oqAAmhiCKGvYWbAahhcXzNJd0Iuc8CeuzPM"
+      }
+    },
+    {
+      "name": "unknown",
+      "kid": "unknown",
+      "thumbprint": "vNFW6WgXd8zosegC9SPftBN8dWj32hpWgtWAG9cEVBg",
+      "public_jwk": {
+        "kid": "unknown",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "j1rOBDPAkjHhKsFgWzv35ru57rsRnA2Ul9I_gsEXrrs",
+        "y": "hZcgzedPvO1hF9YW3scl2nopRrkUHZ3SsIusDe3muVw",
+        "alg": "ES256"
+      },
+      "private_jwk": {
+        "kid": "unknown",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "j1rOBDPAkjHhKsFgWzv35ru57rsRnA2Ul9I_gsEXrrs",
+        "y": "hZcgzedPvO1hF9YW3scl2nopRrkUHZ3SsIusDe3muVw",
+        "alg": "ES256",
+        "d": "C1X9V4r2Dc6cuy-aSsmQs0YXONsPZpPZFXTg9ru0p64"
+      }
+    },
+    {
+      "name": "impostor",
+      "kid": "agent_key",
+      "thumbprint": "2qo1NyxmP1QPdY2SVQlAhAon9OUzTey4qNP1YqWuIBw",
+      "public_jwk": {
+        "kid": "agent_key",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "WonLfoEFO8HhyrKfziWXZhE5K-Gwd7ESg6q9bxmPQPw",
+        "y": "U6WD7zcHfZ3nqkX8QrM79vPzUQ7ObqiH6N02nWDJEyM",
+        "alg": "ES256"
+      },
+      "private_jwk": {
+        "kid": "agent_key",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "WonLfoEFO8HhyrKfziWXZhE5K-Gwd7ESg6q9bxmPQPw",
+        "y": "U6WD7zcHfZ3nqkX8QrM79vPzUQ7ObqiH6N02nWDJEyM",
+        "alg": "ES256",
+        "d": "ThIg0KAuxIf4quViiijsdPuMWG0wb-0R9ZJoDtxLQI0"
+      }
+    },
+    {
+      "name": "issuer_platform",
+      "kid": "platform_ap2_1",
+      "thumbprint": "h5Ig8R6oB9PeqgFVnXbymUdnqkOLK8VIo4U-gwsiw4w",
+      "public_jwk": {
+        "kid": "platform_ap2_1",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "J1h4otE_yo9Qh-zMSZFTR2GBigdwVYxgnIg-tpGxHW4",
+        "y": "3P6eW4xoR0T8VAnjVMUaf60AnXHxnZKeolkPZYvRn2E",
+        "alg": "ES256"
+      },
+      "private_jwk": {
+        "kid": "platform_ap2_1",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "J1h4otE_yo9Qh-zMSZFTR2GBigdwVYxgnIg-tpGxHW4",
+        "y": "3P6eW4xoR0T8VAnjVMUaf60AnXHxnZKeolkPZYvRn2E",
+        "alg": "ES256",
+        "d": "O4wPsCqlrue_ntURG8syblH5ev6-LrELjYQN-zai_ms"
+      }
+    },
+    {
+      "name": "issuer_agent",
+      "kid": "agent",
+      "thumbprint": "Q2qCo3_U7hHwWMpXqSkqUxqYpVnEEkqwotjLbdYcM7M",
+      "public_jwk": {
+        "kid": "agent",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "crD-hJTRRBvCsZ1VBum1K2I5a7jAD2YhsuaUwqiwa9E",
+        "y": "ppfvm0fw7GEOSzDv7hVynV_skKKVoo-alW35ALfu-6I",
+        "alg": "ES256"
+      },
+      "private_jwk": {
+        "kid": "agent",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "crD-hJTRRBvCsZ1VBum1K2I5a7jAD2YhsuaUwqiwa9E",
+        "y": "ppfvm0fw7GEOSzDv7hVynV_skKKVoo-alW35ALfu-6I",
+        "alg": "ES256",
+        "d": "zsPAOe7PcUSKLKlKc7090-ltrSp0kyvGmNmNEHGVU_M"
+      }
+    },
+    {
+      "name": "business",
+      "kid": "lJuJxk-cLnYBMGwzQqQXlPZ6XsnJOFMGhGiTNAEzbOY",
+      "thumbprint": "lJuJxk-cLnYBMGwzQqQXlPZ6XsnJOFMGhGiTNAEzbOY",
+      "public_jwk": {
+        "kid": "lJuJxk-cLnYBMGwzQqQXlPZ6XsnJOFMGhGiTNAEzbOY",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "-DMTKETqADX8qPHnhouskh7ER7duBlgLcO-n_siDVRo",
+        "y": "m56hjYdEyFRiQ4OJ95h5SQC-rmhSx_4P31mN5vLI0mg",
+        "alg": "ES256"
+      },
+      "private_jwk": {
+        "kid": "lJuJxk-cLnYBMGwzQqQXlPZ6XsnJOFMGhGiTNAEzbOY",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "-DMTKETqADX8qPHnhouskh7ER7duBlgLcO-n_siDVRo",
+        "y": "m56hjYdEyFRiQ4OJ95h5SQC-rmhSx_4P31mN5vLI0mg",
+        "alg": "ES256",
+        "d": "dLm2UI327bKFNMMPR4CzFxJ3UO3ehy2cSLoONNLOUok"
+      }
+    }
+  ]
+}
