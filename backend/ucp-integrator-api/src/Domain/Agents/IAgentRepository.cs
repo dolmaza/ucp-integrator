@@ -6,5 +6,8 @@ public interface IAgentRepository
 
     Task<Agent?> FindByProfileUrlAsync(string profileUrl, CancellationToken cancellationToken);
 
+    /// <summary>How many agents under <paramref name="origin"/> (scheme and authority) enrolled themselves by calling.</summary>
+    Task<int> CountDiscoveredAtOriginAsync(string origin, CancellationToken cancellationToken);
+
     void Add(Agent agent);
 }

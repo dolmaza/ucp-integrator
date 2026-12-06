@@ -25,6 +25,12 @@ ADR-0007 chose RFC 9421 signatures, an agent registry with approval and per-agen
 - The migration deletes existing test runs. The product is pre-release, so nothing is lost.
 - **Retention purge:** a background service, hourly, deletes connector test runs, and checkout and cart sessions that ended (completed, canceled or expired) longer ago than the policy's retention. It runs in the API until the Worker exists (Phase 6). *Amended by ADR-0014: it now runs in the Worker and also purges orders, finished webhook deliveries and published outbox rows.*
 
+**Before the agent is known** (added after the security review, finding H4). The `UCP-Agent` header is unauthenticated, and negotiation fetches the profile it names before any signature is checked. Four bounds apply to that step:
+- A per-IP limit on `/ucp/*` and `/ucp/mcp` (`RateLimiting:Auth:UcpPermitLimit`, 600 a minute; an IPv6 /64 counts as one client), ahead of negotiation. Its 429 is a UCP `rate_limited` error written unsigned, so a flood cannot make the gateway sign.
+- A failed profile fetch is remembered for `Ucp:ProfileFailureCacheTtl` (60 s). A bad answer (an error status, a document that is not a profile) is remembered per URL, and the origin's other profiles stay fetchable, so a caller cannot lock out a platform by naming a missing path on its origin. An origin that could not be reached `Ucp:ProfileOriginFailureThreshold` (3) times within that time is not contacted again until it lapses; one slow answer alone shuts nobody out.
+- At most `Ucp:MaxConcurrentProfileFetchesPerOrigin` (4) fetches run against one origin; one more is refused at once, not queued.
+- An origin enrols at most `Ucp:MaxDiscoveredAgentsPerOrigin` (5) agents by calling, whatever their status. An agent is its exact profile URL, so without the cap one origin could fill the approval queue, or multiply its rate limit when new agents are allowed, by varying the URL. Past the cap the caller gets `profile_not_trusted`, and an admin registers the agent.
+
 **Admin.**
 - `/admin/agents/*` writes need ManageIntegration (Admin, Integrator).
 - `/admin/security-policy` and `/admin/signing-keys` writes need the new ManageSecurity policy (Admin only).
