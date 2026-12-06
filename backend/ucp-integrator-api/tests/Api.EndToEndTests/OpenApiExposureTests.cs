@@ -12,7 +12,10 @@ public sealed class OpenApiExposureTests(ApiFactory factory)
     [InlineData("Production", HttpStatusCode.NotFound)]
     public async Task OpenApiDocument_IsServedOnlyInDevelopment(string environment, HttpStatusCode expected)
     {
-        await using var host = factory.WithWebHostBuilder(b => b.UseEnvironment(environment));
+        await using var host = factory.WithWebHostBuilder(b => b
+            .UseEnvironment(environment)
+            // Required outside Development.
+            .UseSetting("Ucp:PublicBaseUrl", "https://agents.shop.test"));
         using var client = host.CreateClient();
 
         var response = await client.GetAsync(new Uri("/openapi/v1.json", UriKind.Relative));
