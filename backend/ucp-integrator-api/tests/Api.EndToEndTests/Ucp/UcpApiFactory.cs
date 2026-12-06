@@ -105,7 +105,7 @@ public class UcpApiFactory : ApiFactory
     {
         using var admin = await CreateAdminClientAsync();
         (await admin.PostAsJsonAsync("/admin/connector", new { name = "Mock shop", templateKey = "mock-shop" })).EnsureSuccessStatusCode();
-        (await admin.PutAsJsonAsync("/admin/secrets/mock-shop-api-key", new { value = RecordedShop.ApiKey })).EnsureSuccessStatusCode();
+        (await admin.PutAsJsonAsync("/admin/secrets/mock-shop-api-key", new { value = RecordedShop.ApiKey, allowedHosts = new[] { new Uri(MockShopBaseUrl).Host } })).EnsureSuccessStatusCode();
 
         using var run = await admin.PostAsJsonAsync("/admin/connector/versions/1/test-runs", new { });
         var result = await run.Content.ReadFromJsonAsync<JsonObject>();

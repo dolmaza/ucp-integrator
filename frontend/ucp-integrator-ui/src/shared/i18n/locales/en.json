@@ -540,7 +540,13 @@
       "valueRequired": "Enter the value to store.",
       "store": "Store credential",
       "storing": "Storing…",
-      "stored": "{{name}} stored."
+      "stored": "{{name}} stored.",
+      "sentTo": "May be sent to",
+      "unbound": "Not bound to a host: no connector can use it until an admin lists its hosts.",
+      "hosts": "Allowed hosts",
+      "hostsHint": "The hosts a connector may send this credential to, separated by commas: shop.example or shop.example:8443. Leave empty to keep the current hosts.",
+      "hostsInvalid": "List host names only, optionally with a port: no https://, path or wildcard.",
+      "bound": "{{name}} may now be sent to the listed hosts."
     },
     "errors": {
       "load": "The connector couldn't be loaded. Check that the gateway is running, then reload.",
