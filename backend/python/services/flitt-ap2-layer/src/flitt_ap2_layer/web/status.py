@@ -1,7 +1,7 @@
 """The one status vocabulary [P3] and the one mapping from row states to it (D3 row 33-44).
 
-Every page and the mock client use these words. T29 fills the Georgian forms in
-`GEORGIAN` (key -> Georgian word); until then `word("ka")` falls back to English.
+Every page and the mock client use these words. `GEORGIAN` holds the Georgian form of
+each word (T29) [P10]; `word("ka")` falls back to English only for a key it lacks.
 """
 
 from dataclasses import dataclass
@@ -48,8 +48,20 @@ ALL: tuple[Status, ...] = (
     EXPIRED_UNUSED,
 )
 
-# Georgian forms, filled by T29 [P10].
-GEORGIAN: dict[str, str] = {}
+# Georgian forms [P10], written by T29 for the owner to read once.
+GEORGIAN: dict[str, str] = {
+    "paid": "გადახდილია",
+    "allowed_not_paid": "ნებადართულია, ჯერ არ არის გადახდილი",
+    "waiting_approval": "ელოდება თქვენს დადასტურებას",
+    "approved_not_paid": "დადასტურებულია, ჯერ არ არის გადახდილი",
+    "refused_by_you": "უარყოფილია თქვენ მიერ",
+    "blocked": "დაბლოკილია",
+    "declined": "ბანკმა უარყო",
+    "being_confirmed": "მოწმდება",
+    "refunded": "თანხა დაბრუნებულია",
+    "partly_refunded": "თანხა ნაწილობრივ დაბრუნებულია",
+    "expired_unused": "ვადა ამოიწურა, არ გამოყენებულა",
+}
 
 
 def status_of(

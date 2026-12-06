@@ -41,3 +41,16 @@ a:focus, button:focus, input:focus { outline: 2px solid var(--ink); outline-offs
 .agent-text .label { display: block; font-size: .85rem; color: var(--ink-muted); white-space: normal; }
 footer.bottom { color: var(--ink-muted); font-size: .9rem; padding: 1rem 0 2rem; }
 @media (max-width: 480px) { .btn { width: 100%; margin-bottom: .5rem; } }
+/* Two-language pages (limits, approval) [P10]: the Georgian line first, the English one
+   after it in smaller muted type. Georgian is never uppercased: text-transform would
+   turn Mkhedruli into Mtavruli capitals. */
+.en { display: block; font-size: .85em; color: var(--ink-muted); font-weight: 400; margin-top: .1rem; }
+p[lang="ka"] { margin-bottom: 0; }
+p[lang="ka"] + p.en { margin-top: .15rem; }
+.en-inline { font-size: .85em; color: var(--ink-muted); }
+:lang(ka) .stamp, .stamp:lang(ka) { text-transform: none; letter-spacing: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.choice { display: flex; flex-direction: column; gap: .25rem; }
+.choice-ka { font-weight: 600; }
+@media (max-width: 480px) { .choice { width: 100%; } }
+.nowrap { white-space: nowrap; }
