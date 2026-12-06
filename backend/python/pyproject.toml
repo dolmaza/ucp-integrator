@@ -15,6 +15,11 @@ select = ["E", "F", "I", "B", "UP", "S"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "S105", "S106"]
+"**/errors.py" = ["S105"]
+"**/error_codes.py" = ["S105"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ap2_mandates", "flitt_ap2_layer", "mock_client"]
 
 [tool.pytest.ini_options]
 addopts = "-q --import-mode=importlib"
