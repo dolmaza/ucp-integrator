@@ -1,0 +1,15 @@
+{
+  "ucp": {
+    "version": "2026-08-25",
+    "services": {},
+    "capabilities": {
+      "dev.ucp.shopping.catalog.search": [{ "version": "2026-08-25", "spec": "https://ucp.dev/2026-08-25/specification/dev.ucp.shopping.catalog.search/", "schema": "https://ucp.dev/2026-08-25/schemas/dev.ucp.shopping.catalog.search.json" }],
+      "dev.ucp.shopping.catalog.lookup": [{ "version": "2026-08-25", "spec": "https://ucp.dev/2026-08-25/specification/dev.ucp.shopping.catalog.lookup/", "schema": "https://ucp.dev/2026-08-25/schemas/dev.ucp.shopping.catalog.lookup.json" }],
+      "dev.ucp.shopping.checkout": [{ "version": "2026-08-25", "spec": "https://ucp.dev/2026-08-25/specification/dev.ucp.shopping.checkout/", "schema": "https://ucp.dev/2026-08-25/schemas/dev.ucp.shopping.checkout.json" }],
+      "dev.ucp.shopping.cart": [{ "version": "2026-08-25", "spec": "https://ucp.dev/2026-08-25/specification/dev.ucp.shopping.cart/", "schema": "https://ucp.dev/2026-08-25/schemas/dev.ucp.shopping.cart.json" }],
+      "dev.ucp.shopping.fulfillment": [{ "version": "2026-08-25", "spec": "https://ucp.dev/2026-08-25/specification/dev.ucp.shopping.fulfillment/", "schema": "https://ucp.dev/2026-08-25/schemas/dev.ucp.shopping.fulfillment.json" }],
+      "dev.ucp.shopping.discount": [{ "version": "2026-08-25", "spec": "https://ucp.dev/2026-08-25/specification/dev.ucp.shopping.discount/", "schema": "https://ucp.dev/2026-08-25/schemas/dev.ucp.shopping.discount.json" }]
+    },
+    "payment_handlers": {}
+  }
+}

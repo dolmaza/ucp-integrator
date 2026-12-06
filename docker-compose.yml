@@ -5,7 +5,9 @@ services:
     build: { context: ./backend/ucp-integrator-api, dockerfile: src/Api/Dockerfile }
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__Database: Host=postgres;Port=5432;Database=ucp_integrator;Username=ucp;Password=ucp
+      # Bounded pools, together under Postgres' max_connections (100): at the limit requests queue for a
+      # connection instead of Postgres refusing them (docs/performance/baseline.md).
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=ucp_integrator;Username=ucp;Password=ucp;Maximum Pool Size=50
       Cors__AllowedOrigins__0: http://localhost:5173
       # The Grafana stack is opt-in (--profile observability); without it the exporters drop data silently.
       Otel__Endpoint: http://otel-collector:4317
@@ -33,7 +35,7 @@ services:
     build: { context: ./backend/ucp-integrator-api, dockerfile: src/Worker/Dockerfile }
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__Database: Host=postgres;Port=5432;Database=ucp_integrator;Username=ucp;Password=ucp
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=ucp_integrator;Username=ucp;Password=ucp;Maximum Pool Size=20
       Otel__Endpoint: http://otel-collector:4317
       Connectors__Outbound__AllowPrivateNetworks: "true"
       Connectors__Templates__MockShopBaseUrl: http://mock-shop:8080
