@@ -31,6 +31,7 @@ IN_LIMIT = [
     "8. Shop A to layer: charge 80.00 GEL with token <short>: Paid (simulated)",
     "9. Shop A: verify the receipt under the layer's keys: verified",
     "10. agent to layer: read the payment request: Paid",
+    "11. person to layer: read the audit log: chain verified: yes",
     "Summary: budget 200.00 GEL, spent 80.00 GEL, receipts verified 1",
     "Scenario in-limit: passed",
 ]
@@ -65,12 +66,13 @@ def test_unknown_scenario_is_a_usage_error(capsys: pytest.CaptureFixture[str]) -
 
 
 @pytest.mark.usefixtures("cli_env")
-def test_auto_approve_without_password_is_a_usage_error(
-    monkeypatch: pytest.MonkeyPatch, transports: Transports
+@pytest.mark.parametrize("argv", [["in-limit", "--auto-approve"], ["in-limit"]])
+def test_a_scenario_without_password_is_a_usage_error(
+    monkeypatch: pytest.MonkeyPatch, transports: Transports, argv: list[str]
 ) -> None:
     monkeypatch.delenv("DEMO_PASSWORD")
     with pytest.raises(SystemExit) as done:
-        run_cli(["in-limit", "--auto-approve"], transports)
+        run_cli(argv, transports)
     assert done.value.code == 2
 
 
@@ -88,6 +90,7 @@ def test_in_limit_runs_in_order(transports: Transports, fake_layer: Any) -> None
         "payment_request",
         "charge",
         "read_request",
+        "audit",
     ]
     tokens = list(fake_layer.tokens)
     assert tokens and all(token not in text for token in tokens)
@@ -121,6 +124,16 @@ def test_a_failed_step_prints_the_four_fields_and_exits_1(
     assert re.fullmatch(r"   request_id: req_[0-9a-f]{8}", lines[failed + 5])
     assert lines[-1] == "Scenario in-limit: failed"
     assert "charge" not in fake_layer.calls
+
+
+@pytest.mark.usefixtures("cli_env")
+def test_a_broken_audit_chain_fails_the_scenario(transports: Transports, fake_layer: Any) -> None:
+    fake_layer.audit_broken = True
+    status, text = run_cli(["in-limit", "--auto-approve"], transports)
+    assert status == 1
+    lines = normalised(text)
+    assert "11. person to layer: read the audit log: failed" in lines
+    assert lines[-1] == "Scenario in-limit: failed"
 
 
 async def wait_without_auto_approve(
@@ -158,5 +171,7 @@ def test_without_auto_approve_the_client_prints_the_address_and_polls(
     )
     assert status == 0, text
     assert "as the agent key (or run again with --auto-approve)" in text
-    assert "person to layer" not in text
+    # Only the audit read uses the demo session; the person decided in the browser.
+    assert "person to layer: sign in and allow the limits" not in text
+    assert "person to layer: read the audit log: chain verified: yes" in text
     assert fake_layer.calls.count("read_proposal") >= 2

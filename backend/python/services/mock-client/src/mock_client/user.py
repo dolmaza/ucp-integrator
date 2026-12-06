@@ -1,11 +1,15 @@
-"""The person's steps through the user-door pages, for `--auto-approve` only [N13, P11].
+"""The person's steps through the user-door pages [N13, P11].
+
+Deciding limits and approvals is done here only with `--auto-approve`. Reading `/audit`
+at the end of every scenario and arming the decline switch on `/demo` (D4 row 24) use
+the demo session in every run.
 
 It acts as a browser would: sign in with the demo name and password, read the CSRF
 token and every hidden field from the page's form, and press the button by its text
-("Allow these limits", "Approve this one purchase", "Save a card"). Reading the form
-instead of naming its fields keeps it working whatever field and button names the page
-tasks choose; only the sign-in fields (`name`, `password`, `csrf_token`, `next`) and
-the button words of part 03 section 9.7 are relied on.
+("Allow these limits", "Approve this one purchase", "Save a card", "Decline the next
+charge"). Reading the form instead of naming its fields keeps it working whatever field
+and button names the page tasks choose; only the sign-in fields (`name`, `password`,
+`csrf_token`, `next`) and the button words of part 03 section 9.7 are relied on.
 """
 
 from collections.abc import Callable
@@ -16,6 +20,11 @@ from urllib.parse import urljoin, urlsplit
 import httpx2
 
 from mock_client.output import StepFailed
+
+# Words of the layer's pages (part 03 section 9.7; T22's `/demo`, T24's `/audit`).
+AUDIT_VERIFIED = "Chain verified: yes"
+DECLINE_BUTTON = "Decline the next charge"
+DECLINE_ARMED = "armed for the next charge"
 
 
 @dataclass
@@ -136,16 +145,34 @@ class Person:
         if urlsplit(location).netloc and not location.startswith(str(self.layer.base_url)):
             raise StepFailed("real card mode: save a card in the browser at /card, then run again")
 
-    async def _form_for(self, path: str, words: str) -> Form | None:
-        """The form of `path` whose enabled submit button says `words`; signs in first when
-        the page sends the browser to `/login`."""
+    async def read_audit(self) -> bool:
+        """Open `/audit` and say whether it shows "Chain verified: yes" (part 04 9.5)."""
+        return AUDIT_VERIFIED in await self.page("/audit")
+
+    async def arm_decline(self) -> None:
+        """Arm the decline switch on `/demo` as a person would (D4 row 24): press "Decline
+        the next charge", or leave it when the page already says it is armed."""
+        form = await self._form_for("/demo", DECLINE_BUTTON)
+        if form is not None:
+            await self._press("/demo", form, DECLINE_BUTTON)
+        if DECLINE_ARMED not in await self.page("/demo"):
+            raise StepFailed("the demo page does not show the decline switch armed")
+
+    async def page(self, path: str) -> str:
+        """The HTML of a signed-in page; signs in first when the page sends the browser to
+        `/login`."""
         response = await self.layer.get(path)
         if response.status_code == 303 and _is_login(response.headers.get("location", "")):
             await self.sign_in()
             response = await self.layer.get(path)
         if response.status_code != 200:
             raise StepFailed(f"the page {path} answered HTTP {response.status_code}")
-        for form in forms_of(response.text):
+        return response.text
+
+    async def _form_for(self, path: str, words: str) -> Form | None:
+        """The form of `path` whose enabled submit button says `words`; signs in first when
+        the page sends the browser to `/login`."""
+        for form in forms_of(await self.page(path)):
             button = form.button(words)
             if button is not None and not button.disabled:
                 return form

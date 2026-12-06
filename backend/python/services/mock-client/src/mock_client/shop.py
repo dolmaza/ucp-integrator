@@ -200,15 +200,33 @@ class MockShop:
             raise StepFailed.from_response("void the token", response)
         return response.json()
 
-    async def verify_receipt(self, receipt: str, *, payment_id: str) -> receipts.PaymentReceipt:
-        """Verify a payment receipt under the layer's `/.well-known/jwks.json`, using only
-        the key with `ap2_role: "receipt"` (CONTRACTS.md 10.1)."""
+    async def _receipt_keys(self) -> list[dict[str, Any]]:
+        """The keys with `ap2_role: "receipt"` of the layer's `/.well-known/jwks.json`."""
         response = await self.layer.get("/.well-known/jwks.json")
         if response.status_code != 200:
             raise StepFailed.from_response("read the layer's keys", response)
-        receipt_keys = [k for k in response.json()["keys"] if k.get("ap2_role") == "receipt"]
+        return [k for k in response.json()["keys"] if k.get("ap2_role") == "receipt"]
+
+    async def verify_refund_record(
+        self, record: str, *, refund_id: str, payment_id: str, amount: int
+    ) -> receipts.RefundRecord:
+        """Verify a refund record (CONTRACTS.md 10.3) under the receipt key: a `Success`
+        record of this refund, payment and amount."""
         try:
-            claims = receipts.verify_receipt(receipt, receipt_keys)
+            claims = receipts.verify_receipt(record, await self._receipt_keys())
+        except ValueError as exc:
+            raise StepFailed(f"the refund record does not verify: {exc}") from None
+        if not isinstance(claims, receipts.RefundRecord) or claims.status != "Success":
+            raise StepFailed("the record is not a Success refund record")
+        if (claims.jti, claims.payment_id, claims.amount) != (refund_id, payment_id, amount):
+            raise StepFailed("the refund record names another refund, payment or amount")
+        return claims
+
+    async def verify_receipt(self, receipt: str, *, payment_id: str) -> receipts.PaymentReceipt:
+        """Verify a payment receipt under the layer's `/.well-known/jwks.json`, using only
+        the key with `ap2_role: "receipt"` (CONTRACTS.md 10.1)."""
+        try:
+            claims = receipts.verify_receipt(receipt, await self._receipt_keys())
         except ValueError as exc:
             raise StepFailed(f"the receipt does not verify: {exc}") from None
         if not isinstance(claims, receipts.PaymentReceipt) or claims.status != "Success":

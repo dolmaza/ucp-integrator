@@ -59,8 +59,9 @@ def main(
             port=settings.gateway_port,
         )
         return 0
-    if args.auto_approve and not settings.demo_password:
-        cli.error("--auto-approve needs the demo password in DEMO_PASSWORD")
+    if not settings.demo_password:
+        # Every scenario ends by reading /audit with the demo session (part 04 9.5).
+        cli.error("a scenario needs the demo password in DEMO_PASSWORD (to read /audit)")
     return asyncio.run(
         _run(
             args.command,

@@ -15,8 +15,11 @@ It never imports `flitt_ap2_layer`.
   of CONTRACTS.md section 7 (only 200 `charged` is paid; 202, a timeout or
   `side_effects: "unknown"` is on hold, never a failure). Verifies receipts under the
   layer's JWKS key with `ap2_role: "receipt"`.
-- **Person** (`user.py`): only with `--auto-approve`; signs in with the demo user and
-  presses the buttons of the user-door pages, as a browser would.
+- **Person** (`user.py`): signs in with the demo user and presses the buttons of the
+  user-door pages, as a browser would. It decides limits and approvals only with
+  `--auto-approve`; in every run it reads `/audit` at the end ("Chain verified: yes") and,
+  in `decline`, arms the decline switch on `/demo`. So every scenario needs
+  `DEMO_PASSWORD`.
 
 ## Commands
 
@@ -28,6 +31,9 @@ uv run python -m mock_client serve                      # the stand-in gateway; 
 uv run python -m mock_client in-limit                   # prints the address to open, then polls
 uv run python -m mock_client in-limit --auto-approve    # does the person's steps itself (tests)
 ```
+
+Scenarios: `in-limit`, `over-budget-approval`, `wrong-agent-key`, `replay`, `reused-token`,
+`decline`, `refund`, `two-shops` (`--help` says what each shows).
 
 Exit status: 0 passed, 1 a step failed (it prints `code`, `rule`, `fix`, `request_id`),
 2 a usage error. Nothing waits for the keyboard. Settings: `.env.example`.
@@ -50,8 +56,9 @@ status = await run_scenario(
 
 A scenario is an `async def name(w: World) -> None` built from the helpers in
 `scenarios.py` (`list_shops`, `set_limits`, `checkout`, `request_payment`, `charge`,
-`read_result`, `summary`) and added to `SCENARIOS`.
+`read_result`, `finish`) and added to `SCENARIOS`. `finish` reads `/audit`, then prints
+the summary.
 
 The fake layer in `tests/conftest.py` is test-only, written from CONTRACTS.md; it tests
 the client alone (answer mapping, holds, retries). The run against the real layer app is
-`services/flitt-ap2-layer/tests/e2e/test_stage1_purchase.py`.
+`services/flitt-ap2-layer/tests/e2e/test_stage1_purchase.py` and `test_stage2_control.py`.

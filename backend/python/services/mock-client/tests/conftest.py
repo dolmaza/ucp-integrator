@@ -108,6 +108,7 @@ class FakeLayer:
     receipt_key: Jwk = field(default_factory=keys.generate_es256)
     card_saved: bool = True
     deny: tuple[str, str] | None = None  # (code, rule) for every payment request
+    audit_broken: bool = False
     proposals: dict[str, dict[str, Any]] = field(default_factory=dict)
     requests: dict[str, dict[str, Any]] = field(default_factory=dict)
     tokens: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -349,6 +350,13 @@ def fake_layer_app(state: FakeLayer) -> Starlette:  # noqa: C901 - one route tab
             f'value="{state.sessions[sid]}"><button>Save a card</button></form>'
         )
 
+    async def audit_page(request: Request) -> Response:
+        if session_of(request) is None:
+            return RedirectResponse("/login?next=/audit", 303)
+        state.calls.append("audit")
+        verified = "no" if state.audit_broken else "yes"
+        return HTMLResponse(f"<p>Chain verified: {verified}</p>")
+
     return Starlette(
         routes=[
             Route("/agent/v1/shops", shops),
@@ -361,6 +369,7 @@ def fake_layer_app(state: FakeLayer) -> Starlette:  # noqa: C901 - one route tab
             Route("/login", login, methods=["GET", "POST"]),
             Route("/limits/{pid}", limits_page, methods=["GET", "POST"]),
             Route("/card", card_page, methods=["GET", "POST"]),
+            Route("/audit", audit_page),
         ]
     )
 
