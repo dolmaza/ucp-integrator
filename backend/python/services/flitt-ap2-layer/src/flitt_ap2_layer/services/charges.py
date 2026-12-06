@@ -35,6 +35,7 @@ from flitt_ap2_layer.context import AppContext
 from flitt_ap2_layer.db import audit
 from flitt_ap2_layer.db.schema import (
     cards,
+    flags,
     mandate_sets,
     payment_requests,
     payment_tokens,
@@ -68,6 +69,8 @@ REASON_CARD_REPLACED = "card_replaced"
 REASON_PSP_UNAVAILABLE = "psp_unavailable"
 REASON_PSP_NOT_REACHED = "psp_not_reached"
 REASON_PSP_REJECTED_PREFIX = "psp_rejected:"
+
+DECLINE_FLAG = "decline_next"  # `flags.name` of the /demo decline switch ('1' armed)
 
 RETRY_AFTER_SECONDS = 2
 ORDER_NOT_FOUND_DECLINE_AFTER_SECONDS = 30  # D3 row 47
@@ -232,12 +235,16 @@ async def _redeem(ctx: AppContext, shop: Shop, request: ChargeRequest) -> _Start
             "currency": redeemed.currency,
             "shop_order_ref": request.shop_order_ref,
         }
+        reason: str | None = None
         if card is None or card.state != "saved" or not card.rectoken:
-            # The token's card was replaced: decline now, no Flitt call [R6, D2 row 26].
+            reason = REASON_CARD_REPLACED  # the token's card was replaced [R6]
+        elif await _take_decline_switch(conn):
+            reason = SIMULATED_DECLINE_REASON  # the /demo switch (part 03 10.6)
+            values["simulated"] = 1
+        if reason is not None:
+            # Decline now, no Flitt call [D2 row 26].
             await conn.execute(
-                payments.insert().values(
-                    **values, state=DECLINED, decline_reason=REASON_CARD_REPLACED
-                )
+                payments.insert().values(**values, state=DECLINED, decline_reason=reason)
             )
             await _release(conn, pr.mandate_set_id, redeemed.payment_request_id, redeemed.amount)
             await audit.append(
@@ -247,10 +254,12 @@ async def _redeem(ctx: AppContext, shop: Shop, request: ChargeRequest) -> _Start
                 action=ACTION_DECLINED,
                 subject=payment_id,
                 decision=DECLINED,
-                detail={**detail, "decline_reason": REASON_CARD_REPLACED},
+                detail={**detail, "decline_reason": reason, "simulated": bool(values["simulated"])},
             )
             row = await _payment(conn, payment_id)
             return row
+        if card is None:  # cannot happen: a missing card set `reason` above
+            raise RuntimeError("card vanished inside the redeem transaction")
         await conn.execute(payments.insert().values(**values, state=CHARGING))
         await audit.append(
             conn,
@@ -275,6 +284,17 @@ async def _redeem(ctx: AppContext, shop: Shop, request: ChargeRequest) -> _Start
         transaction_id=str(redeemed.transaction_id),
         reference=reference,
     )
+
+
+async def _take_decline_switch(conn: AsyncConnection) -> bool:
+    """Consume the armed decline switch; the gated UPDATE lets exactly one charge take it."""
+    taken = await conn.execute(
+        update(flags)
+        .where(flags.c.name == DECLINE_FLAG, flags.c.value == "1")
+        .values(value="0")
+        .returning(flags.c.name)
+    )
+    return taken.first() is not None
 
 
 async def _refusal(

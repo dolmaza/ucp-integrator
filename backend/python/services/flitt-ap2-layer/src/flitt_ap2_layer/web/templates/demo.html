@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Demo - Flitt AP2 layer{% endblock %}
+{% block content %}
+<h1>Demo switches</h1>
+<section id="decline-switch">
+  <h2>Decline the next charge</h2>
+  <p>Decline switch: {% if armed %}<span class="stamp stamp-refused">{{ switch }}</span>{% else %}<strong>{{ switch }}</strong>{% endif %}</p>
+  <p class="muted">When armed, the next charge of any shop is declined without calling Flitt, and is labelled simulated. The switch then turns off.</p>
+  <form method="post" action="/demo">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if armed %}
+    <input type="hidden" name="armed" value="0">
+    <button class="btn btn-secondary" type="submit">Turn off</button>
+    {% else %}
+    <input type="hidden" name="armed" value="1">
+    <button class="btn btn-primary" type="submit">Decline the next charge</button>
+    {% endif %}
+  </form>
+</section>
+<section id="modes">
+  <h2>Card and Flitt modes</h2>
+  <p id="modes-line">
+    Card: {% if card %}{{ card.masked_card or "saved" }} {% if card.simulated %}<span class="stamp stamp-void">Simulated</span>{% else %}<span class="muted">Flitt sandbox</span>{% endif %}{% else %}none saved{% endif %}
+    &middot; card mode {{ card_mode }} &middot; charge mode {{ charge_mode }} &middot; refund mode {{ refund_mode }}
+  </p>
+</section>
+{% endblock %}
