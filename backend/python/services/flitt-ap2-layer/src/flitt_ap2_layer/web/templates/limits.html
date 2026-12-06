@@ -3,56 +3,68 @@
 {% block content %}
 {% set p = view.proposal %}
 {% set l = p.limits %}
-{% macro shop_list(names) %}{% for name in names %}{% if not loop.first %}{{ " and " if loop.last else ", " }}{% endif %}{{ name }}{% endfor %}{% endmacro %}
-<div lang="en">
-<h1>Limits for your agent</h1>
+{# Georgian first, English after in smaller type, each with its lang [P10, 9.6]. #}
+{% macro shop_list(names, joiner=" and ") %}{% for name in names %}{% if not loop.first %}{{ joiner if loop.last else ", " }}{% endif %}{{ name }}{% endfor %}{% endmacro %}
+{% macro ka_when(ts) %}{% set d = (ts|when).split(" ") %}{{ d[0] }} {{ {"Jan": "იან.", "Feb": "თებ.", "Mar": "მარ.", "Apr": "აპრ.", "May": "მაი.", "Jun": "ივნ.", "Jul": "ივლ.", "Aug": "აგვ.", "Sep": "სექ.", "Oct": "ოქტ.", "Nov": "ნოე.", "Dec": "დეკ."}.get(d[1], d[1]) }} {{ d[2:]|join(" ") }}{% endmacro %}
+{% set ka_kid = "(კოდი " ~ p.agent_kid[:8] ~ "…)" %}
+<h1><span lang="ka">თქვენი აგენტის ლიმიტები</span> <span lang="en" class="en">Limits for your agent</span></h1>
 {% if view.state == "proposed" %}
 <section id="limits-proposed">
-  <p class="lead">Allow {{ p.agent_kid|short_kid }} to spend up to {{ l.amount_max|money(l.currency) }} per purchase{% if l.budget_max is not none %} and {{ l.budget_max|money(l.currency) }} in total{% else %}, with no total limit,{% endif %} at {{ shop_list(view.shop_names) }} until {{ view.until|when }}, without asking you.</p>
-  <p><strong>Check that your agent shows the same code in the chat:</strong> <code>{{ p.agent_kid[:8] }}</code></p>
-  <h2>Details</h2>
+  <p class="lead" lang="ka">ნება დართეთ აგენტს {{ ka_kid }}, რომ თქვენი დასტურის გარეშე დახარჯოს ერთ შენაძენზე არაუმეტეს {{ l.amount_max|money(l.currency) }}{% if l.budget_max is not none %} და ჯამში არაუმეტეს {{ l.budget_max|money(l.currency) }}.{% else %}. ჯამური ლიმიტი არ არის.{% endif %} {% if view.shop_names|length > 1 %}მაღაზიები{% else %}მაღაზია{% endif %}: {{ shop_list(view.shop_names, " და ") }}. მოქმედებს <span class="nowrap">{{ ka_when(view.until) }}-მდე</span>.</p>
+  <p class="lead en" lang="en">Allow {{ p.agent_kid|short_kid }} to spend up to {{ l.amount_max|money(l.currency) }} per purchase{% if l.budget_max is not none %} and {{ l.budget_max|money(l.currency) }} in total{% else %}, with no total limit,{% endif %} at {{ shop_list(view.shop_names) }} until {{ view.until|when }}, without asking you.</p>
+  <p lang="ka"><strong>დარწმუნდით, რომ აგენტი ჩატში იმავე კოდს გაჩვენებთ:</strong> <code>{{ p.agent_kid[:8] }}</code></p>
+  <p lang="en" class="en"><strong>Check that your agent shows the same code in the chat:</strong> <code>{{ p.agent_kid[:8] }}</code></p>
+  <h2><span lang="ka">პირობები</span> <span lang="en" class="en">Details</span></h2>
   <ul>
-    {% if l.amount_min is not none %}<li>At least {{ l.amount_min|money(l.currency) }} per purchase</li>{% endif %}
-    <li>Up to {{ l.amount_max|money(l.currency) }} per purchase</li>
-    <li>{% if l.budget_max is not none %}{{ l.budget_max|money(l.currency) }} in total{% else %}No total limit{% endif %}</li>
-    <li>Shops: {{ shop_list(view.shop_names) }}</li>
-    <li>Valid for {{ l.valid_days }} day{{ "s" if l.valid_days != 1 }} after you allow them</li>
+    {% if l.amount_min is not none %}<li><span lang="ka">ერთი შენაძენი მინიმუმ {{ l.amount_min|money(l.currency) }}</span> <span lang="en" class="en">At least {{ l.amount_min|money(l.currency) }} per purchase</span></li>{% endif %}
+    <li><span lang="ka">ერთი შენაძენი მაქსიმუმ {{ l.amount_max|money(l.currency) }}</span> <span lang="en" class="en">Up to {{ l.amount_max|money(l.currency) }} per purchase</span></li>
+    <li>{% if l.budget_max is not none %}<span lang="ka">ჯამში მაქსიმუმ {{ l.budget_max|money(l.currency) }}</span> <span lang="en" class="en">{{ l.budget_max|money(l.currency) }} in total</span>{% else %}<span lang="ka">ჯამური ლიმიტი არ არის</span> <span lang="en" class="en">No total limit</span>{% endif %}</li>
+    <li><span lang="ka">{% if view.shop_names|length > 1 %}მაღაზიები{% else %}მაღაზია{% endif %}: {{ shop_list(view.shop_names, " და ") }}</span> <span lang="en" class="en">Shops: {{ shop_list(view.shop_names) }}</span></li>
+    <li><span lang="ka">მოქმედებს {{ l.valid_days }} დღე თქვენი თანხმობიდან</span> <span lang="en" class="en">Valid for {{ l.valid_days }} day{{ "s" if l.valid_days != 1 }} after you allow them</span></li>
   </ul>
   {% if l.line_items %}
-  <h2>Items to buy</h2>
-  <div class="agent-text"><span class="label">Text from the agent, not verified</span>
+  <h2><span lang="ka">შესაძენი ნივთები</span> <span lang="en" class="en">Items to buy</span></h2>
+  <div class="agent-text"><span class="label"><span lang="ka">აგენტის ტექსტი, არ არის გადამოწმებული</span> <span lang="en" class="en">Text from the agent, not verified</span></span>
   <ul>
     {% for item in l.line_items %}
-    <li>{{ item.quantity }} &times; {% for _id, title in item.acceptable_items %}{% if not loop.first %} or {% endif %}{{ title|agent_text(80) }}{% endfor %}</li>
+    <li>{{ item.quantity }} &times; {% for _id, title in item.acceptable_items %}{% if not loop.first %} / {% endif %}{{ title|agent_text(80) }}{% endfor %}</li>
     {% endfor %}
   </ul>
   </div>
   {% endif %}
-  <p>This adds to your existing limits. You cannot undo it here.</p>
+  <p lang="ka">ეს ლიმიტები თქვენს არსებულ ლიმიტებს დაემატება. ამ გვერდიდან მათი გაუქმება შეუძლებელია.</p>
+  <p lang="en" class="en">This adds to your existing limits. You cannot undo it here.</p>
   {% if p.note %}
-  <div class="agent-text" id="agent-note"><span class="label">Text from the agent, not verified</span>{{ p.note|agent_text(200) }}</div>
+  <div class="agent-text" id="agent-note"><span class="label"><span lang="ka">აგენტის ტექსტი, არ არის გადამოწმებული</span> <span lang="en" class="en">Text from the agent, not verified</span></span>{{ p.note|agent_text(200) }}</div>
   {% endif %}
   {% if not view.card_saved %}
-  <p class="flash flash-error" role="alert">Save a card first. <a href="{{ card_url }}">Save a card</a></p>
+  <div class="flash flash-error" role="alert">
+    <p lang="ka">ჯერ შეინახეთ ბარათი. <a href="{{ card_url }}">ბარათის შენახვა</a></p>
+    <p lang="en" class="en">Save a card first. <a href="{{ card_url }}">Save a card</a></p>
+  </div>
   {% endif %}
-  <form method="post" action="/limits/{{ p.id }}">
+  <form method="post" action="/limits/{{ p.id }}" class="choices">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <button class="btn btn-primary" type="submit" name="decision" value="allow"{% if not view.card_saved %} disabled{% endif %}>Allow these limits</button>
-    <button class="btn btn-secondary" type="submit" name="decision" value="refuse">Refuse</button>
+    <div class="choice"><span class="choice-ka" lang="ka">ვეთანხმები ამ ლიმიტებს</span>
+    <button class="btn btn-primary" lang="en" type="submit" name="decision" value="allow"{% if not view.card_saved %} disabled{% endif %}>Allow these limits</button></div>
+    <div class="choice"><span class="choice-ka" lang="ka">უარს ვამბობ</span>
+    <button class="btn btn-secondary" lang="en" type="submit" name="decision" value="refuse">Refuse</button></div>
   </form>
 </section>
 {% elif view.state == "confirmed" %}
 <section id="limits-confirmed">
-  <p><span class="stamp stamp-cleared">Allowed</span> You allowed these limits for {{ p.agent_kid|short_kid }} until {{ view.until|when }}.</p>
+  <p lang="ka"><span class="stamp stamp-cleared">დადასტურებულია</span> თქვენ ეს ლიმიტები დაადასტურეთ აგენტისთვის {{ ka_kid }}. მოქმედებს <span class="nowrap">{{ ka_when(view.until) }}-მდე</span>.</p>
+  <p lang="en" class="en"><span class="stamp stamp-cleared">Allowed</span> You allowed these limits for {{ p.agent_kid|short_kid }} until {{ view.until|when }}.</p>
 </section>
 {% elif view.state == "refused" %}
 <section id="limits-refused">
-  <p><span class="stamp stamp-refused">Refused</span> You refused these limits for {{ p.agent_kid|short_kid }}.</p>
+  <p lang="ka"><span class="stamp stamp-refused">უარყოფილია</span> თქვენ უარი თქვით ამ ლიმიტებზე აგენტისთვის {{ ka_kid }}.</p>
+  <p lang="en" class="en"><span class="stamp stamp-refused">Refused</span> You refused these limits for {{ p.agent_kid|short_kid }}.</p>
 </section>
 {% else %}
 <section id="limits-expired">
-  <p><span class="stamp stamp-void">Expired</span> This request expired before you answered it. Ask your agent to propose limits again.</p>
+  <p lang="ka"><span class="stamp stamp-void">ვადაგასულია</span> ამ მოთხოვნას ვადა გაუვიდა, სანამ უპასუხებდით. სთხოვეთ აგენტს, ლიმიტები თავიდან შემოგთავაზოთ.</p>
+  <p lang="en" class="en"><span class="stamp stamp-void">Expired</span> This request expired before you answered it. Ask your agent to propose limits again.</p>
 </section>
 {% endif %}
-</div>
 {% endblock %}

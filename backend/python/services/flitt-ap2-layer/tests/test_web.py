@@ -87,7 +87,7 @@ def test_partly_refunded_and_georgian_fallback() -> None:
     assert (
         status.status_of("allowed", "redeemed", "charged", refunded=100) == status.PARTLY_REFUNDED
     )
-    assert status.PAID.word("ka") == "Paid"  # until T29 fills GEORGIAN
+    assert status.PAID.word("ka") == "გადახდილია"  # T29 filled GEORGIAN
 
 
 def test_blocked_reasons() -> None:
