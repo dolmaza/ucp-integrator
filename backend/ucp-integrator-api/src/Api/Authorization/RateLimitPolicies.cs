@@ -6,4 +6,10 @@ public static class RateLimitPolicies
 
     /// <summary>The OAuth endpoints and hosted sign-in pages: per client IP.</summary>
     public const string OAuth = "oauth";
+
+    /// <summary>
+    /// The UCP service, REST and MCP: per client IP, ahead of everything else. The per-agent limit comes only after
+    /// the agent's profile was fetched, so it cannot bound what an unauthenticated caller makes the gateway fetch.
+    /// </summary>
+    public const string Ucp = "ucp";
 }

@@ -1,6 +1,9 @@
 namespace UcpIntegrator.Application.Monitoring.Dtos;
 
-/// <param name="Code"><c>gateway_errors</c>, <c>upstream_failures</c>, <c>dead_letters</c> or <c>slow_responses</c>.</param>
+/// <param name="Code">
+/// <c>gateway_errors</c>, <c>upstream_failures</c>, <c>dead_letters</c>, <c>slow_responses</c>, or <c>unsigned_requests</c>
+/// (the security policy lets unsigned requests in; it has no value or threshold).
+/// </param>
 /// <param name="Severity"><c>critical</c> or <c>warning</c>.</param>
 /// <param name="Value">What was measured: a rate (0–1), a count or milliseconds, as the code implies.</param>
 /// <param name="Threshold">The line it crossed, in the same unit.</param>

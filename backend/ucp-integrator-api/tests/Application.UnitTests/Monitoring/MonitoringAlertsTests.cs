@@ -8,13 +8,13 @@ public sealed class MonitoringAlertsTests
     [Fact]
     public void Judge_QuietGateway_RaisesNothing()
     {
-        GetMonitoringAlertsQueryHandler.Judge(new AlertSignals(500, 2, 300, 400, 3, 0)).Should().BeEmpty();
+        GetMonitoringAlertsQueryHandler.Judge(new AlertSignals(500, 2, 300, 400, 3, 0), requireSignedRequests: true).Should().BeEmpty();
     }
 
     [Fact]
     public void Judge_EveryThresholdCrossed_RaisesEachAlert()
     {
-        var alerts = GetMonitoringAlertsQueryHandler.Judge(new AlertSignals(100, 10, 2500, 50, 10, 3));
+        var alerts = GetMonitoringAlertsQueryHandler.Judge(new AlertSignals(100, 10, 2500, 50, 10, 3), requireSignedRequests: true);
 
         alerts.Select(a => (a.Code, a.Severity)).Should().Equal(
             ("gateway_errors", "critical"), ("upstream_failures", "critical"), ("dead_letters", "warning"), ("slow_responses", "warning"));
@@ -27,6 +27,14 @@ public sealed class MonitoringAlertsTests
     public void Judge_TooLittleTraffic_DoesNotAlertOnRates()
     {
         // Two failures out of three calls is noise, not an outage.
-        GetMonitoringAlertsQueryHandler.Judge(new AlertSignals(3, 2, 5000, 2, 2, 0)).Should().BeEmpty();
+        GetMonitoringAlertsQueryHandler.Judge(new AlertSignals(3, 2, 5000, 2, 2, 0), requireSignedRequests: true).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Judge_UnsignedRequestsAllowed_WarnsForAsLongAsTheyAre()
+    {
+        var alerts = GetMonitoringAlertsQueryHandler.Judge(new AlertSignals(500, 2, 300, 400, 3, 0), requireSignedRequests: false);
+
+        alerts.Select(a => (a.Code, a.Severity)).Should().Equal(("unsigned_requests", "warning"));
     }
 }

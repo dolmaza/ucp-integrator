@@ -150,13 +150,10 @@ public sealed class RequestSignatureVerifier(
         var skew = options.Value.SignatureClockSkew;
         var created = input.IntegerParameter("created") is { } createdAt ? DateTimeOffset.FromUnixTimeSeconds(createdAt) : (DateTimeOffset?)null;
         var expires = input.IntegerParameter("expires") is { } expiresAt ? DateTimeOffset.FromUnixTimeSeconds(expiresAt) : (DateTimeOffset?)null;
-        // Without created a signature never goes stale, and a captured request could be replayed for ever.
-        if (created is null)
-        {
-            return InputCheck.Invalid($"Signature-Input {label} must carry created.");
-        }
-
-        if (webBotAuth && expires is null)
+        // UCP makes created optional on its own signatures (signatures.md, Replay Protection): what stops a replay is
+        // the signed Idempotency-Key every state-changing request must carry, which the pipeline insists on. A
+        // signature that does carry created is still held to it. Web Bot Auth keeps both of its time bounds.
+        if (webBotAuth && (created is null || expires is null))
         {
             return InputCheck.Invalid($"Web Bot Auth signature {label} must carry created and expires.");
         }

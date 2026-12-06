@@ -123,7 +123,16 @@ Unmatched failures are `unknown`.
 
 Secrets are stored encrypted (AES-256-GCM) in the gateway's key vault and referenced by name
 (`secretRef`). They can be replaced or deleted, never read back, and are masked in every recorded
-HTTP exchange. The vault's master key is `KeyVault__MasterKey` (base64 of 32 random bytes:
+HTTP exchange.
+
+Each secret carries the **hosts it may be sent to** (`shop.example`, or `shop.example:8443` for one port only). The
+connector gets a secret only for a request to one of those hosts, and for OAuth only when the token URL's host is
+listed too. Only an Admin sets them, because the base URL and the `secretRef` are both the connector editor's choice:
+without the binding a draft pointed at another server would be handed any secret in the vault. A new secret has no
+hosts. Secrets the gateway uses itself (the SMS provider key, `platform-webhook-secret`) need none, and so can never
+reach a connector.
+
+The vault's master key is `KeyVault__MasterKey` (base64 of 32 random bytes:
 `openssl rand -base64 32`); it is required outside Development.
 
 | Scheme | Fields |

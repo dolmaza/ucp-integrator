@@ -12,4 +12,7 @@ internal sealed class VaultSecret
     public required byte[] Tag { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
+
+    /// <summary>The hosts a connector may send the secret to; empty when no connector may use it.</summary>
+    public List<string> AllowedHosts { get; set; } = [];
 }
