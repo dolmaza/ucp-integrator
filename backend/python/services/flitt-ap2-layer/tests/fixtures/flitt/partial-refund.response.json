@@ -1,0 +1,20 @@
+{
+  "http_status": 200,
+  "duration_ms": 375,
+  "signature_verifies": true,
+  "body": {
+    "response": {
+      "reverse_status": "approved",
+      "order_id": "gaia26-pay-1d17e2d24ac341ed9c82df5456035b2a",
+      "response_description": "",
+      "response_code": "",
+      "merchant_id": 1549901,
+      "response_status": "success",
+      "signature": "ba65d7418eac89f0154fe40573fd847b1a839682",
+      "reverse_id": "gaia26-rev-6fd9e86053f24cd89211a3e3e70e3c1c",
+      "reversal_amount": "100",
+      "transaction_id": "2307765930",
+      "response_signature_string": "**********|1549901|gaia26-pay-1d17e2d24ac341ed9c82df5456035b2a|success|100|gaia26-rev-6fd9e86053f24cd89211a3e3e70e3c1c|approved|2307765930"
+    }
+  }
+}

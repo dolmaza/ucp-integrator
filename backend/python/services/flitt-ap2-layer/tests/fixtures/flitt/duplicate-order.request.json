@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "url": "https://pay.flitt.com/api/recurring",
+  "body": {
+    "request": {
+      "order_id": "gaia26-pay-b08cfca471d44639848d2ea79d534940",
+      "merchant_id": 1549901,
+      "order_desc": "GAIA hackathon demo",
+      "amount": 100,
+      "currency": "GEL",
+      "rectoken": "****quch",
+      "signature": "c1a854a602dd4e2d0686b3a47d1526549cfca736"
+    }
+  }
+}

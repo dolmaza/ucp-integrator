@@ -201,9 +201,11 @@ class ReverseResult:
 # Parsing
 # ---------------------------------------------------------------------------
 
-# Assumption from the research note: a status read of an order Flitt does not know answers with
-# a failure whose message names the order as not found. The code is not documented; T05 saves
-# the real answer as a fixture and this pattern is checked against it.
+# Measured on the test merchant on 6 December 2026
+# (tests/fixtures/flitt/unknown-order.response.json):
+# a status read of an order Flitt does not know answers failure with error_code 1018,
+# "Order not found". The message pattern stays as a second signal.
+ORDER_NOT_FOUND_CODE = "1018"
 _ORDER_NOT_FOUND = re.compile(r"order\b.*\b(not found|does not exist|doesn't exist)", re.I)
 
 
@@ -259,7 +261,7 @@ def failure_of(answer: Mapping[str, object], hidden: tuple[str, ...] = ()) -> Fl
 
 def is_order_not_found(error: FlittRejected) -> bool:
     """True when a status failure says the order does not exist."""
-    return bool(_ORDER_NOT_FOUND.search(error.message))
+    return str(error.code) == ORDER_NOT_FOUND_CODE or bool(_ORDER_NOT_FOUND.search(error.message))
 
 
 def _check_signature(answer: Mapping[str, object], secret: str) -> None:

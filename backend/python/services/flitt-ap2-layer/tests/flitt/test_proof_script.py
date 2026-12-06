@@ -287,3 +287,21 @@ def test_real_callback_signature_verifies(path: Path) -> None:
     fields = json.loads(path.read_bytes())
     fields = fields.get("response", fields)
     assert verify_signature(fields, proof.DEFAULT_SECRET)
+
+
+def test_token_first_seen_in_an_answer_is_masked_everywhere_in_it() -> None:
+    token = "abcdef0123456789abcdef0123456789quch"
+    answer = {
+        "response": {
+            "rectoken": token,
+            "response_signature_string": f"**********|100|GEL|{token}|approved",
+        }
+    }
+    masked = proof.mask_json(answer, [])
+    assert token not in str(masked)
+    assert masked == {
+        "response": {
+            "rectoken": "****quch",
+            "response_signature_string": "**********|100|GEL|****quch|approved",
+        }
+    }

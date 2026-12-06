@@ -107,18 +107,37 @@ def mask_text(text: str, hidden: Sequence[str]) -> str:
     return _DIGITS.sub(lambda m: last4(m.group()) if _luhn_ok(m.group()) else m.group(), text)
 
 
+def _rectokens(value: object) -> list[str]:
+    """Every `rectoken` value found anywhere in a JSON value."""
+    if isinstance(value, dict):
+        found = [v for k, v in value.items() if k == "rectoken" and isinstance(v, str) and v]
+        return found + [t for item in value.values() for t in _rectokens(item)]
+    if isinstance(value, list):
+        return [t for item in value for t in _rectokens(item)]
+    return []
+
+
 def mask_json(value: object, hidden: Sequence[str]) -> object:
-    """A copy of a JSON value with `rectoken`, card numbers and hidden values masked."""
+    """A copy of a JSON value with `rectoken`, card numbers and hidden values masked.
+
+    A token first seen in this very value is hidden everywhere in it, for example inside
+    the `response_signature_string` that the test merchant sends back.
+    """
+    hidden = [*hidden, *_rectokens(value)]
+    return _mask_json(value, hidden)
+
+
+def _mask_json(value: object, hidden: Sequence[str]) -> object:
     if isinstance(value, dict):
         out: dict[str, object] = {}
         for key, item in value.items():
             if key == "rectoken" and isinstance(item, str) and item:
                 out[key] = last4(item)
             else:
-                out[key] = mask_json(item, hidden)
+                out[key] = _mask_json(item, hidden)
         return out
     if isinstance(value, list):
-        return [mask_json(item, hidden) for item in value]
+        return [_mask_json(item, hidden) for item in value]
     if isinstance(value, str):
         return mask_text(value, hidden)
     return value
