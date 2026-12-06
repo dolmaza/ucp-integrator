@@ -102,9 +102,12 @@ Sending the same token twice is safe: the second call returns the first payment 
 | `ap2-mandates` package (keys, mandates, verifier, request signing, receipts) | built and tested |
 | Card saving, sign-in, home and audit pages | built and tested |
 | Flitt: card save, charge, refund | proven on Flitt's test merchant on 6 December 2026 (`docs/flitt-proof.md`) |
-| Agent door: limits and payment requests | in progress |
-| Shop door: charge, status, refund, void | in progress |
-| Mock client (stand-in gateway, mock agent, mock shop) | in progress |
+| Agent door: shops and limits (propose, confirm) | built and tested |
+| Agent door: payment requests (the checks are built; the route is in progress) | in progress |
+| Shop door: charge, payment status, signed receipt | built and tested |
+| Shop door: refund and void | in progress |
+| Mock client (stand-in gateway, mock agent, mock shop) | built; the end-to-end run against the real routes is in progress |
+| Demo reset (`python -m flitt_ap2_layer.reset`) | built and tested |
 
 ## Quickstart (offline profile, Docker)
 
