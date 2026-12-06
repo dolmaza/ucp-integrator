@@ -10,7 +10,8 @@ export function ReadinessSheet({ settings }: { settings: IdentitySettings }) {
   const checks = [
     { key: 'switch', ready: settings.enabled },
     { key: 'sender', ready: settings.smsSender !== null },
-    { key: 'sms', ready: status.smsReady },
+    { key: 'emailSender', ready: settings.emailSender !== null },
+    { key: 'sms', ready: status.smsReady && status.emailReady },
     { key: 'connector', ready: status.connectorReady },
   ] as const
 

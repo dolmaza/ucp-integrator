@@ -69,6 +69,16 @@ internal sealed class SignInEndpoints : IEndpointGroup
             .RequireRateLimiting(RateLimitPolicies.OAuth)
             .DisableAntiforgery();
 
+        login.MapPost("/{id}/email-code", (string id, HttpContext context, HostedSignIn signIn) =>
+                StepAsync(id, context, (requestId, binding, form) => signIn.VerifyEmailCodeAsync(requestId, binding, One(form, "code"), context.RequestAborted)))
+            .RequireRateLimiting(RateLimitPolicies.OAuth)
+            .DisableAntiforgery();
+
+        login.MapPost("/{id}/email-resend", (string id, HttpContext context, HostedSignIn signIn) =>
+                StepAsync(id, context, (requestId, binding, _) => signIn.ResendEmailCodeAsync(requestId, binding, context.RequestAborted)))
+            .RequireRateLimiting(RateLimitPolicies.OAuth)
+            .DisableAntiforgery();
+
         login.MapPost("/{id}/change-phone", (string id, HttpContext context, HostedSignIn signIn) =>
                 StepAsync(id, context, (requestId, binding, _) => signIn.ChangePhoneAsync(requestId, binding, context.RequestAborted)))
             .RequireRateLimiting(RateLimitPolicies.OAuth)

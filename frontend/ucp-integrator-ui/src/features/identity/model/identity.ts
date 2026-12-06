@@ -28,14 +28,16 @@ export const bounds: Record<NumberField, { min: number; max: number }> = {
 export type SettingsDraft = {
   enabled: boolean
   smsSender: string
+  emailSender: string
   notifySavedCardCharges: boolean
 } & Record<NumberField, string>
 
-export type SettingsProblem = NumberField | 'smsSender'
+export type SettingsProblem = NumberField | 'smsSender' | 'emailSender'
 
 export const toDraft = (settings: IdentitySettings): SettingsDraft => ({
   enabled: settings.enabled,
   smsSender: settings.smsSender ?? '',
+  emailSender: settings.emailSender ?? '',
   notifySavedCardCharges: settings.notifySavedCardCharges,
   ...(Object.fromEntries(otpFields.map((f) => [f, String(settings.otp[f])])) as Record<OtpField, string>),
   ...(Object.fromEntries(tokenFields.map((f) => [f, String(settings.tokens[f])])) as Record<TokenField, string>),
@@ -52,6 +54,9 @@ const whole = (text: string, { min, max }: { min: number; max: number }) => {
 export const isValidSender = (sender: string) =>
   /^[A-Za-z0-9]{1,11}$/.test(sender) ? /[A-Za-z]/.test(sender) || sender.length <= 15 : /^\d{1,15}$/.test(sender)
 
+/** One plain address, as the API checks it (IdentityLinkingSettings.IsValidEmail). */
+export const isValidEmailSender = (email: string) => email.length <= 254 && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;".]+$/.test(email)
+
 export function checkDraft(draft: SettingsDraft): Partial<Record<SettingsProblem, true>> {
   const problems: Partial<Record<SettingsProblem, true>> = {}
   for (const field of [...otpFields, ...tokenFields]) {
@@ -59,6 +64,8 @@ export function checkDraft(draft: SettingsDraft): Partial<Record<SettingsProblem
   }
   const sender = draft.smsSender.trim()
   if ((draft.enabled && sender === '') || (sender !== '' && !isValidSender(sender))) problems.smsSender = true
+  const email = draft.emailSender.trim()
+  if ((draft.enabled && email === '') || (email !== '' && !isValidEmailSender(email))) problems.emailSender = true
   return problems
 }
 
@@ -69,6 +76,7 @@ export const toInput = (draft: SettingsDraft, revision: number): IdentitySetting
   revision,
   enabled: draft.enabled,
   smsSender: draft.smsSender.trim() || null,
+  emailSender: draft.emailSender.trim() || null,
   notifySavedCardCharges: draft.notifySavedCardCharges,
   otp: Object.fromEntries(otpFields.map((f) => [f, Number(draft[f].trim())])) as IdentitySettingsInput['otp'],
   tokens: Object.fromEntries(tokenFields.map((f) => [f, Number(draft[f].trim())])) as IdentitySettingsInput['tokens'],

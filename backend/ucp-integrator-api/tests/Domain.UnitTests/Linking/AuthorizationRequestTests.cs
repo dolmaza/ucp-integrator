@@ -116,6 +116,74 @@ public sealed class AuthorizationRequestTests
     }
 
     [Fact]
+    public void AFirstLink_WaitsForTheEmailedCode_BeforeConsent()
+    {
+        var request = AwaitingEmail();
+
+        request.Status.Should().Be(AuthorizationRequestStatus.AwaitingEmailCode);
+        request.MaskedEmail.Should().Be("n•••@example.ge");
+        request.Approve("code-hash", Now).Error.Should().Be(LinkingFlowErrors.NotOpen, "the account is not confirmed yet");
+        request.CanSendCode("phone", Cooldown, Now.AddMinutes(2)).Error.Should().Be(LinkingFlowErrors.NotOpen, "the phone step is behind it");
+        request.ChangePhone(Now).Error.Should().Be(LinkingFlowErrors.NotOpen);
+
+        request.VerifyEmailCode("email-otp", 5, Now).IsSuccess.Should().BeTrue();
+        request.Status.Should().Be(AuthorizationRequestStatus.AwaitingConsent);
+        request.VerifyEmailCode("email-otp", 5, Now).IsFailure.Should().BeTrue("the code works once");
+        request.Approve("code-hash", Now).IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public void WrongEmailedCodes_EndTheSignIn_AtTheLimit()
+    {
+        var request = AwaitingEmail();
+
+        request.VerifyEmailCode("wrong", 3, Now).Error.Should().Be(LinkingFlowErrors.CodeWrong);
+        request.VerifyEmailCode("wrong", 3, Now).Error.Should().Be(LinkingFlowErrors.CodeWrong);
+        request.VerifyEmailCode("wrong", 3, Now).Error.Should().Be(LinkingFlowErrors.TooManyAttempts);
+        request.Status.Should().Be(AuthorizationRequestStatus.Failed);
+        request.VerifyEmailCode("email-otp", 3, Now).IsFailure.Should().BeTrue();
+    }
+
+    [Fact]
+    public void TheTextedCode_IsNotTheEmailedCode() =>
+        AwaitingEmail().VerifyEmailCode("otp", 5, Now).Error.Should().Be(LinkingFlowErrors.CodeWrong);
+
+    [Fact]
+    public void AnEmailedCode_Expires_AndANewOneWaitsForTheCooldown_UpToTheCap()
+    {
+        var request = AwaitingEmail();
+
+        request.VerifyEmailCode("email-otp", 5, Now + OtpLifetime).Error.Should().Be(LinkingFlowErrors.CodeExpired);
+        request.EmailCodeSent("second", OtpLifetime, Cooldown, Now.AddSeconds(10)).Error.Should().Be(LinkingFlowErrors.ResendTooSoon);
+        for (var i = 1; i < AuthorizationRequest.MaxCodesPerRequest; i++)
+        {
+            request.EmailCodeSent("code" + i, OtpLifetime, Cooldown, Now.AddMinutes(i * 2)).IsSuccess.Should().BeTrue();
+        }
+
+        request.EmailCodeSent("one-more", OtpLifetime, Cooldown, Now.AddMinutes(12)).Error.Should().Be(LinkingFlowErrors.TooManyCodes);
+        request.VerifyEmailCode("email-otp", 5, Now.AddMinutes(9)).Error.Should().Be(LinkingFlowErrors.CodeWrong, "a new code replaces the old one");
+    }
+
+    [Fact]
+    public void AnEmailedCodeNotDelivered_CannotBeUsed_AndAnotherMayBeSentAtOnce()
+    {
+        var request = AwaitingEmail();
+        request.EmailCodeNotDelivered(Now);
+
+        request.VerifyEmailCode("email-otp", 5, Now).Error.Should().Be(LinkingFlowErrors.CodeExpired);
+        request.EmailCodeSent("second", OtpLifetime, Cooldown, Now).IsSuccess.Should().BeTrue();
+        request.EmailCodeSends.Should().Be(2);
+    }
+
+    private static AuthorizationRequest AwaitingEmail()
+    {
+        var request = WithCode();
+        request.VerifyCode("otp", 5, Now);
+        request.PhoneProvenAwaitingEmail("501", "sealed-profile", "n•••@example.ge", "email-otp", OtpLifetime, Now);
+        return request;
+    }
+
+    [Fact]
     public void ASignIn_ClosesAfterItsLifetime() =>
         Start().CanSendCode("phone", Cooldown, Now + AuthorizationRequest.Lifetime).Error.Should().Be(LinkingFlowErrors.NotOpen);
 }

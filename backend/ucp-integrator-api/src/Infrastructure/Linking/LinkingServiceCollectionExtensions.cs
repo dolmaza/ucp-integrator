@@ -3,8 +3,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using UcpIntegrator.Application.Abstractions.Linking;
+using UcpIntegrator.Application.Abstractions.Email;
 using UcpIntegrator.Application.Abstractions.Sms;
 using UcpIntegrator.Domain.Linking;
+using UcpIntegrator.Infrastructure.Email;
 using UcpIntegrator.Infrastructure.Sms;
 
 namespace UcpIntegrator.Infrastructure.Linking;
@@ -31,6 +33,12 @@ internal static class LinkingServiceCollectionExtensions
             sp.GetRequiredService<IOptions<SmsOptions>>().Value.Provider == SmsOptions.Log && sp.GetRequiredService<IHostEnvironment>().IsDevelopment()
                 ? sp.GetRequiredService<LoggingSmsSender>()
                 : sp.GetRequiredService<BrevoSmsSender>());
+        services.AddScoped<BrevoEmailSender>();
+        services.AddScoped<LoggingEmailSender>();
+        services.AddScoped<IEmailSender>(sp =>
+            sp.GetRequiredService<IOptions<SmsOptions>>().Value.Provider == SmsOptions.Log && sp.GetRequiredService<IHostEnvironment>().IsDevelopment()
+                ? sp.GetRequiredService<LoggingEmailSender>()
+                : sp.GetRequiredService<BrevoEmailSender>());
         return services;
     }
 }

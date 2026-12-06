@@ -27,6 +27,9 @@ public enum SignInStep
 {
     Phone,
     Code,
+
+    /// <summary>A first linking: the code emailed to the store account's address.</summary>
+    Email,
     Consent,
     Ended,
 }
@@ -52,6 +55,10 @@ public readonly record struct SignInProblem(string Key)
     public static readonly SignInProblem TooManyCodes = new("too_many_codes");
     public static readonly SignInProblem ResendTooSoon = new("resend_too_soon");
     public static readonly SignInProblem NoAccount = new("no_account");
+
+    /// <summary>The store account has no usable email address to confirm a first linking with.</summary>
+    public static readonly SignInProblem NoEmail = new("no_email");
+    public static readonly SignInProblem EmailFailed = new("email_failed");
     public static readonly SignInProblem Ended = new("ended");
 
     public static SignInProblem From(Error error) =>
@@ -79,7 +86,8 @@ public sealed record SignInView(
     int CodeLength,
     int ResendInSeconds,
     SignInProblem? Problem,
-    string RedirectUri);
+    string RedirectUri,
+    string? MaskedEmail = null);
 
 /// <summary>Authorization responses to the agent's redirect URI, each with <c>iss</c> (RFC 9207) and the agent's <c>state</c>.</summary>
 public static class AuthorizationResponses

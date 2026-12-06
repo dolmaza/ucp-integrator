@@ -33,6 +33,8 @@ ADR-0008 chose to host the OAuth 2.0 authorization server for UCP identity linki
 
 **SMS.** `ISmsSender` with a Brevo transactional SMS adapter (`POST /v3/transactionalSMS/sms`). The API key is the vault secret `brevo-api-key`, read on each send. Georgian text is sent as Unicode. In Development `Sms:Provider=Log` writes texts to the log instead.
 
+**Email confirmation of a first link** (ADR-0008, amendment). Between the texted code and consent, a sign-in that would create a new link waits in `AwaitingEmailCode` for the code emailed to the store account's address (`POST /oauth/login/{id}/email-code`, `/email-resend`). `IEmailSender` has a Brevo transactional email adapter (`POST /v3/smtp/email`) that uses the SMS adapter's key and base URL; with `Sms:Provider=Log` in Development emails are written to the log as texts are. After the token exchange creates a link, the account's address gets a notice naming the agent.
+
 **What a link gives the agent.** The bearer's buyer is prefilled from the store profile captured at linking; the shopper's saved addresses are offered as shipping destinations `saved_<digest>`, an id derived from the address itself so it survives reordering and stops matching once the address is changed or removed, and chosen with `selected_destination_id`; saved cards work through payment path d (ADR-0013), with an SMS to the linked phone after each charge when enabled.
 
 **Privacy.** The phone and the profile are sealed with the PII protector (ADR-0007); lookups use an HMAC of the phone. The console shows phones masked (`+995 ••• ••• •56`). The retention purge removes sign-ins a day after they expire, phone throttle events after a day, tokens a day after they expire or are revoked, and revoked links after the retention period.

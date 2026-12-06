@@ -15,10 +15,11 @@ internal sealed class IdentityLinkingSettingsView(IdentityLinkingReadiness readi
         return new IdentityLinkingSettingsDto(
             settings.Enabled,
             settings.SmsSender,
+            settings.EmailSender,
             new OtpPolicyDto(settings.CodeLength, settings.CodeLifetimeSeconds, settings.MaxCodeAttempts, settings.ResendCooldownSeconds, settings.MaxCodesPerPhonePerHour),
             new TokenPolicyDto(settings.AccessTokenLifetimeMinutes, settings.RefreshTokenLifetimeDays),
             settings.NotifySavedCardCharges,
-            new IdentityLinkingStatusDto(status.Active, status.SmsReady, status.ConnectorReady, status.SavedAddresses, status.SavedCards, issuer),
+            new IdentityLinkingStatusDto(status.Active, status.SmsReady, status.ConnectorReady, status.SavedAddresses, status.SavedCards, issuer, status.EmailReady),
             LinkingScopes.Supported,
             saved ? settings.Revision : 0,
             saved ? settings.UpdatedAt : null);

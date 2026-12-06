@@ -17,5 +17,25 @@ internal static class CustomerSeed
             ],
             Cards = [new("pm_visa_4242", "visa", "4242", 12, 2029)],
         },
+        new()
+        {
+            Id = 502,
+            Name = "Ana Kapanadze",
+            Email = "ana@example.ge",
+            Phone = "+995555000444",
+            Addresses = [],
+            Cards = [],
+        },
+
+        // An account with no email address: identity linking cannot confirm it, so it cannot be linked.
+        new()
+        {
+            Id = 503,
+            Name = "Luka Giorgadze",
+            Email = string.Empty,
+            Phone = "+995555000333",
+            Addresses = [],
+            Cards = [],
+        },
     ];
 }
