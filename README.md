@@ -1,128 +1,196 @@
-# UCP Integrator
+# UCP Integrator & AI Connector
 
-A single-tenant gateway that exposes one existing e-commerce store to AI shopping
-agents through the **Universal Commerce Protocol** (UCP `2026-08-25`) with **AP2**
-payment mandates. The store's platform stays the source of truth for catalog,
-cart, prices, stock, orders and payment.
+> 🇬🇪 ქართული (ძირითადი) · 🇬🇧 [English version](README.en.md)
 
-![The problem: every store speaks its own dialect](docs/images/readme-problem.png)
+სრული აგენტური კომერციისა და გადახდების პლატფორმა ქართული ელ-კომერციისთვის — შექმნილი **GAIA ეროვნული AI ჰაკათონისთვის (დეკემბერი, 2026)**.
 
-![The solution: one gateway for every platform](docs/images/readme-solution.png)
+რეპოზიტორია აერთიანებს ორ დამოუკიდებელ, ერთმანეთთან **UCP (`2026-08-25`)** და **RFC 9421** ხელმოწერებით დაკავშირებულ კომპონენტს:
+- **UCP Integrator** (მაღაზიის მხარე) — გეითვეი, რომელიც ნებისმიერ არსებულ ონლაინ მაღაზიას (WooCommerce ან REST პლატფორმა) აკავშირებს AI აგენტებთან **Universal Commerce Protocol** (`2026-08-25`) და **AP2** მანდატების სტანდარტით ისე, რომ კატალოგის, კალათის, ფასების, მარაგის, შეკვეთებისა და გადახდის წყარო თავად მაღაზია რჩება.
+- **AI Connector (`backend/ucp-connector/`)** (მომხმარებლისა და აგენტის მხარე) — MCP გეითვეი, რომელსაც მომხმარებელი claude.ai-ში (ან სხვა MCP კლიენტში) ამატებს როგორც Custom Connector-ს. ჩატში Claude ეძებს მაღაზიის UCP კატალოგში, ეკითხება მხოლოდ მნიშვნელოვანს და აჩვენებს შეთავაზების ბარათს (1–3 ვარიანტით). მომხმარებელი თავად აჭერს **დადასტურებას (Accept)**; მაღაზია ქმნის შეკვეთას და თანხას მისი PSP ჭრის. Claude ვერასდროს ხედავს ბარათის მონაცემებს, მისამართს, სახელს, ელფოსტას ან ტელეფონს და თავად ვერ იხდის.
 
-![How it works: one order, end to end](docs/images/readme-flow.png)
+![პრობლემა: ყველა მაღაზია თავის დიალექტზე საუბრობს](docs/images/readme-problem.png)
 
-Demo video (2 min, Georgian): [`docs/demo-video/`](docs/demo-video/README.md)
+![გადაწყვეტა: ერთი UCP გეითვეი ნებისმიერი პლატფორმისთვის](docs/images/readme-solution.png)
 
-- Plan: [`docs/PLAN.md`](docs/PLAN.md) · Decisions: [`docs/adr/`](docs/adr/)
-- Rules: [backend](docs/backend/ARCHITECTURE.md) · [frontend](docs/frontend/ARCHITECTURE.md) constitutions
-- How we work: [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)
-- Connecting a store: [`docs/connectors/MAPPING.md`](docs/connectors/MAPPING.md) · onboarding a merchant:
-  [`docs/runbooks/merchant-onboarding.md`](docs/runbooks/merchant-onboarding.md)
-- Production: [VPS runbook](docs/runbooks/deploy-vps.md) · [release pipeline](docs/cicd/PIPELINE.md) ·
-  [threat model](docs/security/threat-model.md) · [performance baseline](docs/performance/baseline.md)
+![როგორ მუშაობს: ერთი შეკვეთა თავიდან ბოლომდე](docs/images/readme-flow.png)
 
-## Repository layout
+დემო ვიდეო (2 წთ, ქართულად): [`docs/demo-video/`](docs/demo-video/README.md)
 
+## სისტემის დიზაინი და არქიტექტურა
+
+აგენტი (Claude ან სხვა MCP კლიენტი), მომხმარებლის MCP გეითვეი (`backend/ucp-connector/`), მაღაზიის UCP ინტეგრატორი (`backend/ucp-integrator-api/`) და მაღაზიის პლატფორმა + PSP მკაფიოდ გამიჯნულია ერთმანეთისგან. ყველაფერი, რაც ფულს, ავტორიზაციას ან პირად მონაცემებს ეხება, LLM-ის გარეთ, დეტერმინისტული ლოგიკით სრულდება.
+
+```mermaid
+flowchart LR
+    subgraph Shopper["მომხმარებელი"]
+        C["Claude claude.ai-ზე<br/>ან სხვა MCP კლიენტი"]
+        K["შეთავაზების ბარათი<br/>MCP App ჩატში"]
+        B["ბრაუზერი"]
+    end
+
+    subgraph Connector["AI Connector (backend/ucp-connector/ · Python)"]
+        MCP["MCP სერვერი<br/>/mcp/&lt;token&gt;"]
+        SVC["სავაჭრო სერვისი<br/>შეთავაზებები, checkout, Accept"]
+        V[("Vault<br/>AES-GCM")]
+        WEB["პლატფორმის UI<br/>მისამართები, ბარათები, შესყიდვები"]
+        MC["UCP კლიენტი<br/>RFC 9421 ორმხრივი ხელმოწერა"]
+    end
+
+    subgraph Integrator["UCP Integrator (.NET 10 + React 19)"]
+        UAPI["UCP API<br/>/.well-known/ucp · /ucp/v1 · MCP · OAuth"]
+        ENG["Connector Engine<br/>Declarative REST · WooCommerce · AP2"]
+        WRK["Worker + RabbitMQ<br/>Outbox · Order Webhooks"]
+        IDB[("Postgres + Redis")]
+        AUI["Admin UI<br/>(ka / en)"]
+    end
+
+    STORE["ონლაინ მაღაზია + PSP<br/>WooCommerce / Mock Shop"]
+
+    C -->|"ინსტრუმენტები, მხოლოდ იარლიყები"| MCP
+    K -->|"Accept: მხოლოდ ბარათის ინსტრუმენტი + ერთჯერადი ტოკენი"| MCP
+    MCP --> SVC
+    SVC --> V
+    SVC -->|"პირადი მონაცემები და ბარათის ტოკენი სერვერზე ივსება"| MC
+    MC <-->|"ხელმოწერილი UCP: კატალოგი, checkout, /complete, შეკვეთები"| UAPI
+    B --> WEB --> SVC & V
+
+    UAPI --> ENG --> STORE
+    UAPI --> IDB
+    UAPI --> WRK
+    WRK --> IDB
+    AUI --> UAPI
 ```
-backend/ucp-integrator-api/   .NET 10 API (Clean Architecture: Domain, Application, Infrastructure, Api, BuildingBlocks)
-backend/ucp-integrator-mock-shop/  reference store platform (REST, API key, payments, webhooks) for the connector
-frontend/ucp-integrator-ui/   React 19 admin UI (en + ka)
-deploy/                       local observability configs (OTel Collector, Tempo, Grafana); vps/: the production bundle
-docs/                         plan, ADRs, constitutions
-perf/                         k6 load tests (catalog, checkout)
-docker-compose.yml            the whole system locally
-```
 
-## Run it
+1. **მაღაზიის დაკავშირება (UCP Integrator):** მაღაზიის ადმინისტრატორი Admin UI-ში აკონფიგურირებს კონექტორს (Generic REST ან WooCommerce), რთავს wallet გადახდის handler-ს და ამტკიცებს სანდო AI აგენტის `/.well-known/ucp` პროფილს.
+2. **მომხმარებლის მომზადება (AI Connector):** მომხმარებელი რეგისტრირდება `backend/ucp-connector/` პლატფორმაზე, ინახავს მისამართებს და სენდბოქს ბარათებს (ინახება მხოლოდ გადახდის ტოკენი) და იღებს პერსონალურ კონექტორის ბმულს `https://<host>/mcp/<token>`.
+3. **ძიება და შეთავაზება:** ჩატში Claude ეძებს მაღაზიის UCP კატალოგში, ეკითხება მხოლოდ იმას, რაც ამ პროდუქტს სჭირდება (ზომა, მასალა, ბიუჯეტი) და იძახებს `propose_options`-ს 1–3 პროდუქტით. გეითვეი თითოეულზე ქმნის რეალურ UCP checkout-ს და მყიდველისა და მისამართის მონაცემებს სერვერზე ავსებს.
+4. **ადამიანის დადასტურება (Human-in-the-loop) და `/complete`:** ჩატში გამოჩნდება MCP App ბარათი. **Accept** არის აპლიკაციის-მხოლოდ (`visibility: ["app"]`) ინსტრუმენტი ერთჯერადი ტოკენით, რომელსაც მოდელი ვერ ხედავს. Accept-ზე გეითვეი თავიდან კითხულობს checkout-ს; თუ ფასი ან შემადგენლობა არ შეცვლილა, იძახებს ინტეგრატორის `POST /checkout-sessions/{id}/complete`-ს ბარათის ტოკენით. მაღაზია ქმნის შეკვეთას და თანხას მისი PSP ჭრის; დანარჩენი ვარიანტების checkout-ები უქმდება.
+5. **შეკვეთის სტატუსი და აუდიტი:** `get_purchase_status` კითხულობს მაღაზიის შეკვეთას (`GET /orders/{id}`: პოზიციები, მიწოდება, გაუქმება, Refund). ყველა UCP მოთხოვნა და პასუხი ორმხრივად ხელმოწერილია RFC 9421-ით, ხოლო აგენტის ტრაფიკი და აუდიტის ლოგი ჩანს UCP Integrator-ის Admin UI-ში.
 
-Prerequisite: Docker. Nothing else needs installing.
+## როგორ აგვარებს კონკრეტულად AI ამოცანას
+
+AI (Claude ან სხვა MCP კლიენტი) ასრულებს მხოლოდ იმ ნაწილს, რასაც მსჯელობა სჭირდება:
+- იგებს თავისუფალი ტექსტით (ქართულად ან ინგლისურად) დაწერილ მოთხოვნას და ცოცხალი კატალოგის მიხედვით წყვეტს, რომელი დამაზუსტებელი კითხვებია საჭირო;
+- დინამიურად ეძებს, ადარებს პროდუქტებს და ირჩევს 1–3 ვარიანტს, თითოეული არჩევანის დასაბუთებით;
+- მართავს შეცდომის სცენარებს (უარყოფილი ბარათი, მიუწვდომელი პროდუქტი, ფასის ცვლილება) წინასწარ გაწერილი სცენარების გარეშე.
+
+პირად მონაცემებს, ბარათის ტოკენს, Accept-ს, ორმხრივ RFC 9421 ხელმოწერებს, AP2/UCP კონტრაქტის ვალიდაციასა და გადახდის შესრულებას **დეტერმინისტული კოდი** მართავს LLM-ისგან დამოუკიდებლად.
+
+**რატომ UCP + MCP ქართული ბაზრისთვის:** გლობალური აგენტური ვაჭრობის გადაწყვეტები Stripe/Visa/Mastercard ინფრასტრუქტურაზეა მიბმული. **UCP** კომერციულ ფენას (კატალოგი, checkout, მიწოდება, ფასდაკლება, შეკვეთები, ხელმოწერილი მოთხოვნები) გადახდის არხისგან აშორებს: `ucp-integrator` ნებისმიერ ქართულ მაღაზიას UCP-ზე გადაიყვანს, ხოლო `backend/ucp-connector/` მას Claude-თან აკავშირებს მაღაზიის საკუთარი PSP-ით.
+
+## რა არის რეალური და რა არის Mock/სატესტო
+
+| კომპონენტი | სტატუსი |
+| --- | --- |
+| UCP Integrator API & Worker (`.NET 10`), `/.well-known/ucp`, UCP REST & MCP ტრანსპორტი, `/complete`, შეკვეთები, OAuth Identity Linking, Outbox/Webhooks | **რეალური** (გადის UCP ოფიციალურ conformance ტესტებს CI-ში) |
+| Declarative HTTP Connector, WooCommerce ადაპტერი და PHP Companion Plugin, React 19 Admin UI (ka/en) | **რეალური** |
+| AI Connector (`backend/ucp-connector/`): MCP სერვერი (Streamable HTTP), MCP App შეთავაზების ბარათი, AES-GCM Vault, RFC 9421 ორმხრივი ხელმოწერა, `/.well-known/ucp` პროფილი | **რეალური** |
+| მაღაზია ინტეგრატორის უკან | სატესტო რეფერენს მაღაზია (`backend/ucp-integrator-mock-shop`, REST API + გადახდები + webhook-ები) და WooCommerce dev-სტეკი CI-ში |
+| გადახდები | **სენდბოქსი.** სატესტო ბარათები გარდაიქმნება გადახდის ტოკენად; ინტეგრატორის wallet handler ტოკენს გადასცემს მაღაზიის გადახდის ეტაპს (`4000 0000 0000 0002` იწვევს უარყოფას). რეალური ბარათები არ გამოიყენება |
+| AI მოდელი | მომხმარებლის საკუთარი Claude claude.ai-ზე Custom Connector-ით (დამატებითი LLM judge არ გამოიყენება) |
+
+## ტექნოლოგიები, AI მოდელები და პროტოკოლები
+
+| კომპონენტი | ვერსია | დანიშნულება |
+| --- | --- | --- |
+| Claude (Anthropic) | claude.ai | სავაჭრო აგენტი (Tool Calling, Custom Connector) |
+| UCP & AP2 | 2026-08-25 / v0.2 | მაღაზიის პროტოკოლი (კატალოგი, checkout, `/complete`, მიწოდება, ფასდაკლება, შეკვეთები) და გადახდის მანდატები |
+| MCP & MCP Apps (`io.modelcontextprotocol/ui`) | 2026-01-26 | აგენტის კონექტორი და ჩატში ჩაშენებული შეთავაზების ბარათი |
+| RFC 9421 / RFC 9530 / RFC 7638 | — | ორმხრივი HTTP ხელმოწერები, `Content-Digest`, JWK thumbprint-ები |
+| .NET, ASP.NET Core, EF Core, Dapper | 10.0 | UCP Integrator API, Worker და Mock Shop (Clean Architecture) |
+| PostgreSQL, Redis, RabbitMQ | — | UCP Integrator მონაცემთა ბაზა, ქეში, Outbox და Order Webhooks |
+| React, TypeScript, Vite, Tailwind, TanStack | React 19 | UCP Integrator Admin UI (ქართული და ინგლისური) |
+| PHP / WooCommerce Plugin | PHP 8.1+ | WooCommerce მაღაზიების თანმხლები პლაგინი |
+| Python, `uv`, FastAPI, Uvicorn, MCP SDK, `httpx2`, `cryptography`, SQLite | 3.13 / 0.12 / 0.165 / 2.3 | `backend/ucp-connector/` MCP გეითვეი, AES-GCM Vault და UCP კლიენტი |
+| Docker Compose, Caddy, OpenTelemetry, Grafana, k6 | Caddy 2.10 | ლოკალური და VPS დეპლოი, ავტომატური HTTPS, ლოგები/ტრეისები/მეტრიკები |
+
+## დემოს გაშვება (Setup & Run)
+
+### 1. UCP Integrator-ის გაშვება (მაღაზიის მხარე)
+
+საჭიროა Docker.
 
 ```bash
-docker compose up -d --build                                # api + admin UI + mock shop
-docker compose --profile observability up -d --build        # + OTel Collector, Tempo, Loki, Prometheus, Grafana
-docker compose up -d --scale api=0 --scale worker=0 --scale frontend=0   # deps only (run api/worker/UI from the IDE)
-docker compose logs -f api                                  # structured JSON logs
-docker compose --profile observability down -v              # stop and reset all data
+docker compose up -d --build
 ```
 
-Visual Studio: set **docker-compose** as the startup project and press F5. The
-debugger attaches to the API and Swagger opens.
+1. გახსენით Admin UI მისამართზე `http://localhost:5173` და შედით ანგარიშით `admin@local.dev` / `Dev!Passw0rd`.
+2. გახსენით **Connector**, დატოვეთ შაბლონი **Mock shop (Generic REST)** და შექმენით draft.
+3. **Connection → Credentials**-ში დაამატეთ `mock-shop-api-key` მნიშვნელობით `mock-shop-dev-key`.
+4. დააჭირეთ **Test all operations**, შემდეგ **Publish**. ჩართეთ **wallet** გადახდის handler.
+5. UCP API ხელმისაწვდომი იქნება `http://localhost:8080`-ზე (`/.well-known/ucp`).
 
-| What | URL / port |
-|---|---|
-| Admin UI | http://localhost:5173 |
-| Mock shop (API key `mock-shop-dev-key`, API under `/api/v1`) | http://localhost:5080 |
-| Swagger UI (Development only) | http://localhost:8080/swagger |
-| Liveness / readiness probes | http://localhost:8080/alive · http://localhost:8080/health |
-| Worker probes (outbox relay, order webhooks, polling, purge) | http://localhost:8090/alive · http://localhost:8090/health |
-| RabbitMQ management (`ucp` / `ucp`) | http://localhost:15672 |
-| Postgres (`ucp` / `ucp`, db `ucp_integrator`) | localhost:5433 |
-| Grafana: logs (Loki), traces (Tempo), metrics (`observability` profile, no login) | http://localhost:3000 |
-| Prometheus (`observability` profile) | http://localhost:9090 |
-| OTLP gRPC / HTTP (`observability` profile) | localhost:4317 / 4318 |
+პორტების სრული სია, observability პროფილი, WooCommerce და კონტეინერების გარეშე გაშვება იხილეთ [docs/developer-guide.md](docs/developer-guide.md)-ში.
 
-### Connect the mock shop
+### 2. AI Connector-ის (`backend/ucp-connector/`) დაყენება და გაშვება
 
-1. Sign in as `admin@local.dev` and open **Connector**.
-2. Name it, keep the **Mock shop (Generic REST)** template, and create the first draft.
-3. Under **Connection → Credentials**, store `mock-shop-api-key` with the value `mock-shop-dev-key`.
-4. **Test all operations** (it places and cancels a real order in the mock shop), then **Publish**.
+`backend/ucp-connector/` არის Python MCP გეითვეი, რომელსაც სჭირდება ინტეგრატორის მისამართი (`GATEWAY_MERCHANT_URL`) და საჯარო HTTPS მისამართი 443 პორტზე (claude.ai-სა და ინტეგრატორისთვის, რომელიც კითხულობს აგენტის `/.well-known/ucp` პროფილს).
 
-See [`docs/connectors/MAPPING.md`](docs/connectors/MAPPING.md) for mapping your own platform.
-
-### Admin accounts
-
-In Development the API seeds these accounts on start-up (password `Dev!Passw0rd` for all):
-
-| Email | Role | Notes |
-|---|---|---|
-| `admin@local.dev` | Admin | |
-| `integrator@local.dev` | Integrator | |
-| `viewer@local.dev` | Viewer | |
-| `firstrun@local.dev` | Admin | must change its password at first sign-in |
-
-Swagger loop: `POST /admin/auth/login` → copy `accessToken` → **Authorize** → call
-any secured endpoint. The refresh token never appears in a response body; it is an
-HttpOnly cookie scoped to `/admin/auth`.
-
-Outside Development nothing is seeded except one bootstrap Admin, created only while
-no admin exists, which must change its password at first sign-in. Required settings:
-
-| Setting | Purpose |
-|---|---|
-| `ConnectionStrings__Database` | Postgres connection string |
-| `Jwt__SigningKeyPem` | ES256 private key (`openssl ecparam -name prime256v1 -genkey -noout \| openssl pkcs8 -topk8 -nocrypt`). Development falls back to an ephemeral key (sessions end on restart). |
-| `Bootstrap__Admin__Email` / `Bootstrap__Admin__Password` | the first Admin (first run only) |
-| `KeyVault__MasterKey` | base64 of 32 random bytes (`openssl rand -base64 32`) encrypting stored credentials |
-| `Ucp__PublicBaseUrl` | the gateway's public https origin (profile, OAuth issuer, order links); start-up fails without it |
-| `ReverseProxy__Enabled` + `ReverseProxy__KnownProxies__0` (or `KnownNetworks`) | behind a TLS proxy: trust `X-Forwarded-For`/`-Proto` from that proxy only |
-
-Settings can also be files in `/run/secrets` named after the key (`Jwt__SigningKeyPem`), as Docker secrets are;
-[`deploy/vps/`](deploy/vps/) sets all of this up.
-
-## Develop without containers
+#### ლოკალურად (`uv`)
 
 ```bash
-# backend
-cd backend/ucp-integrator-api
-dotnet build && dotnet test                  # integration/E2E tests start Postgres via Testcontainers (Docker)
-docker compose up -d postgres                # database for an IDE-run API
-dotnet run --project src/Api                 # http://localhost:8080/swagger
-docker compose up -d rabbitmq                # message bus for an IDE-run Worker
-dotnet run --project src/Worker              # http://localhost:8090/health
-
-# frontend
-cd frontend/ucp-integrator-ui
-npm ci
-npm run dev                                  # http://localhost:5173
-npm run typecheck && npm run lint && npm test && npm run e2e
-npm run api:generate                         # regenerate Zod contract schemas from the running API's OpenAPI doc
-
-# mock shop
-cd backend/ucp-integrator-mock-shop
-dotnet test && dotnet run --project src/MockShop   # http://localhost:5080
+cd backend/ucp-connector
+cp .env.example .env
+# .env-ში შეავსეთ:
+# GATEWAY_PUBLIC_BASE_URL=https://<თქვენი-საჯარო-დომენი>
+# GATEWAY_MERCHANT_URL=http://127.0.0.1:8080          # ან ინტეგრატორის საჯარო HTTPS URL
+# GATEWAY_ENCRYPTION_KEY=<32 ბაიტი base64url — გენერაციის ბრძანება ფაილშია>
+uv sync
+uv run --env-file .env gateway                        # 127.0.0.1:8787
 ```
 
-The UI keeps the access token in memory only; the refresh token is an HttpOnly cookie scoped to `/admin/auth`,
-so a reload restores the session through `POST /admin/auth/refresh`. Point the UI at another API with
-`VITE_API_URL` (and add that UI origin to the API's `Cors:AllowedOrigins`).
+#### Docker Compose-ით (ერთ ჰოსტზე ავტომატური HTTPS-ით)
+
+```bash
+cd backend/ucp-connector
+# შექმენით .env compose.yaml-ის გვერდით: PUBLIC_HOST, GATEWAY_ENCRYPTION_KEY, MERCHANT_URL
+docker compose up -d --build
+```
+
+#### აგენტის დამტკიცება და Claude-თან დაკავშირება
+
+1. **ინტეგრატორში აგენტის დამტკიცება:** UCP Integrator-ის Admin UI-ში (`http://localhost:5173`) დაამტკიცეთ AI Connector აგენტი (ჩნდება პირველი მოთხოვნის შემდეგ) და დარწმუნდით, რომ wallet გადახდის handler ჩართულია.
+2. **მომხმარებლის რეგისტრაცია AI Connector-ში:** გახსენით პლატფორმა (`http://127.0.0.1:8787` ან თქვენი HTTPS დომენი), დარეგისტრირდით და დაამატეთ მისამართი და სენდბოქს ბარათები.
+3. **კონექტორის URL:** Dashboard-ზე დააგენერირეთ კონექტორის URL (`https://<host>/mcp/<token>`).
+4. **claude.ai-ში დამატება:** **Settings → Connectors → Add custom connector** და ჩასვით URL.
+5. **დემოს გავლა:** ჩართეთ კონექტორი ჩატში და გაიარეთ [backend/ucp-connector/docs/demo/scenarios.md](backend/ucp-connector/docs/demo/scenarios.md). შეკვეთები და აგენტის ტრაფიკი აჩვენეთ UCP Integrator-ის Admin UI-ში.
+6. **ტესტების შემოწმება:** `cd backend/ucp-connector && uv run pytest`.
+
+AI Connector-ის გარემოს ცვლადები, Azure VM დეპლოი და უსაფრთხოების მოდელი იხილეთ [backend/ucp-connector/docs/deployment.md](backend/ucp-connector/docs/deployment.md) და [backend/ucp-connector/docs/security.md](backend/ucp-connector/docs/security.md)-ში.
+
+## შეცდომის სცენარები (Error Scenarios)
+
+| სიტუაცია | სისტემის რეაქცია |
+| --- | --- |
+| ინტეგრატორს აგენტი არ დაუმტკიცებია (`403`) | ინსტრუმენტები აბრუნებს `merchant_not_approved`-ს; დაამტკიცეთ ინტეგრატორის Admin UI-ში |
+| მაღაზიის Rate Limit (`429`) | ავტომატური გამეორება `Retry-After`-ით (მაქს. 10 წმ, 3 მცდელობა) |
+| გაყალბებული ან არარსებული RFC 9421 ხელმოწერა | ორივე მხარე უარყოფს მოთხოვნას/პასუხს; ინსტრუმენტი აბრუნებს `blocked`-ს |
+| პროდუქტის ID, რომელიც ამ მომხმარებლის ძიებიდან არ მოსულა | იბლოკება `unknown_id`-ით |
+| მაღაზია checkout-ს ვერ ამზადებს ან wallet ტოკენს არ იღებს | ვარიანტი იშლება (`not_ready`, `no_wallet_payment`) და მისი checkout უქმდება |
+| Accept ბარათის ერთჯერადი ტოკენის გარეშე | იბლოკება `bad_accept_token`-ით |
+| ფასი ან პროდუქტი შეიცვალა Accept-ამდე | არაფერი იხდება; ბარათი აჩვენებს ახალ ფასს და ხელახლა ითხოვს დასტურს |
+| ბარათი უარყოფილია მაღაზიის/PSP-ის მიერ | `declined` მაღაზიის მიზეზით; შეთავაზება ღია რჩება |
+| მაღაზია მომხმარებელს გადახდის გვერდზე გზავნის (Escalation / 3DS) | `requires_action` მაღაზიის `continue_url` ბმულით |
+| ორჯერ Accept ან `/complete`-ის დაკარგული პასუხი | ერთი შეკვეთა: `idempotency_key` შესყიდვის ID-ია, ხელახალი `/complete` იმავე შეკვეთას აბრუნებს |
+| შეკვეთის Webhook-ის მიწოდების ხარვეზი (UCP Integrator) | Worker-ი აგზავნის Outbox-იდან RabbitMQ-ის მეშვეობით retry-ით და polling fallback-ით |
+
+## ტექნიკური კომპრომისები (Trade-offs)
+
+- **მაღაზია რჩება სიმართლის წყაროდ (Source of Truth):** UCP Integrator არ აკოპირებს კატალოგს ან მარაგებს — ეს გამორიცხავს ფასების აცდენას, მაგრამ დაყოვნება დამოკიდებულია მაღაზიის API-ზე (რისთვისაც გამოიყენება Redis ქეში).
+- **Accept ბარათი ეყრდნობა ჰოსტის იზოლაციას:** ვენდობით claude.ai-ს, რომ `visibility: ["app"]` ინსტრუმენტებსა და `_meta`-ს მოდელს არ აჩვენებს; MCP Apps-ის გარეშე კლიენტებისთვის fallback არის პლატფორმის შეთავაზების გვერდი ავტორიზაციითა და CSRF-ით.
+- **მსჯელობა ფიქსირებული კითხვარის ნაცვლად:** Claude ცოცხალი კატალოგიდან წყვეტს, რა იკითხოს; ყველა ვარიანტს მომხმარებელი ბარათზე Accept-ამდე ხედავს.
+- **Path-ტოკენი AI Connector-ში OAuth 2.1-ის ნაცვლად:** claude.ai-ს დღესვე უკავშირდება; გაჟონილი URL შეიძლება გაუქმდეს და თავიდან დაგენერირდეს Dashboard-ზე.
+- **ერთი SQLite ფაილი `ucp-connector`-ში და სენდბოქს ტოკენები:** სწრაფია ლოკალური/ჰაკათონის დემოსთვის; რეალურ გარემოში საჭიროა PSP/ქსელის ტოკენები და AP2 მანდატები.
+
+## მასშტაბირება (Scaling)
+
+- **UCP Integrator (მაღაზიის მხარე):** თითოეული მაღაზია ეშვება იზოლირებულ single-tenant ინსტანციად (VPS/Docker/K8s) Postgres + Redis + RabbitMQ + Worker-ით; უკვე ჩაშენებულია OpenTelemetry მეტრიკები/ტრეისები და k6 დატვირთვის ტესტები (`perf/`).
+- **AI Connector (მომხმარებლის მხარე):** SQLite-ის შეცვლა PostgreSQL-ით და რამდენიმე ინსტანცია Load Balancer-ის უკან stateless MCP რეჟიმში.
+- **გასაღებების მართვა:** RFC 9421 ხელმოწერის გასაღებები KMS/HSM-ში და როტაცია `keys[]`-ით (უცნობ `kid`-ზე ინტეგრატორი პროფილს თავიდან კითხულობს).
+- **მეტი მაღაზია და რეალური გადახდები:** ნებისმიერი UCP მაღაზიის დინამიური დაკავშირება, OAuth 2.1 კონექტორისთვის და რეალური ქართული PSP (TBC/BOG) ტოკენები და AP2 მანდატები.
+
+## დამატებითი დოკუმენტაცია
+
+- **UCP Integrator:** [დეველოპერის გზამკვლევი (პორტები, ანგარიშები, დეპლოი)](docs/developer-guide.md) · [გეგმა](docs/PLAN.md) · [ADR-ები](docs/adr/) · [მაღაზიის მეპინგი](docs/connectors/MAPPING.md) · [Onboarding](docs/runbooks/merchant-onboarding.md) · [VPS Runbook](docs/runbooks/deploy-vps.md) · [Threat Model](docs/security/threat-model.md) · [ქართული ელ-კომერციის კვლევა](docs/research/georgia-ecommerce-market/REPORT.md)
+- **AI Connector (`backend/ucp-connector/`):** [AI Connector README](backend/ucp-connector/README.md) · [უსაფრთხოების მოდელი და MCP ინსტრუმენტები](backend/ucp-connector/docs/security.md) · [დეპლოი და კონფიგურაცია](backend/ucp-connector/docs/deployment.md) · [დემო სცენარები](backend/ucp-connector/docs/demo/scenarios.md)
+- **დემო და ენები:** [დემო ვიდეო (2 წთ)](docs/demo-video/README.md) · [English README](README.en.md)
