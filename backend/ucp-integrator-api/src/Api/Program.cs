@@ -4,6 +4,9 @@ using UcpIntegrator.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Docker secrets: a file named Jwt__SigningKeyPem holds that setting, so keys stay out of the environment.
+builder.Configuration.AddKeyPerFile("/run/secrets", optional: true);
+
 builder.AddObservability();
 builder.Services
     .AddApplication()

@@ -1,0 +1,49 @@
+# TLS and routing for the VPS stack (compose.yml). Certificates come from Let's Encrypt for both hosts;
+# point both DNS names at this server before the first start.
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+		-Via
+	}
+	log {
+		output stdout
+		format json
+	}
+}
+
+# Agents and shoppers. The admin API is not served here: it answers only on the admin host.
+{$UCP_DOMAIN} {
+	import common
+
+	@admin path /admin /admin/*
+	respond @admin 404
+
+	reverse_proxy api:8080
+}
+
+# The admin console: the UI, with the admin API and the readiness probe on the same origin.
+{$ADMIN_DOMAIN} {
+	import common
+
+	@outsiders not remote_ip {$ADMIN_ALLOWED_IPS}
+	respond @outsiders 403
+
+	handle /admin/* {
+		reverse_proxy api:8080
+	}
+	handle /health {
+		reverse_proxy api:8080
+	}
+	handle {
+		# Fonts and scripts are self-hosted; the UI only talks to its own origin.
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+		header Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		reverse_proxy ui:80
+	}
+}

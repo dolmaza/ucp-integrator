@@ -1,0 +1,129 @@
+# Production stack for one store on one VPS (ADR-0010, ADR-0019; runbook: docs/runbooks/deploy-vps.md).
+# Images come from the registry at the version in .env (UCP_VERSION); nothing is built here.
+#   docker compose --env-file .env up -d --wait
+# Only Caddy is published. It terminates TLS for two hosts:
+#   UCP_DOMAIN    agents and shoppers: /.well-known/ucp, /ucp/*, OAuth and sign-in pages, platform webhooks
+#   ADMIN_DOMAIN  the admin UI, with /admin/* and /health passed to the api (same origin, no CORS)
+name: ucp-integrator
+
+x-app: &app
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 20m, max-file: "5" } }
+
+x-dotnet-env: &dotnet-env
+  ASPNETCORE_ENVIRONMENT: Production
+  ConnectionStrings__Database: Host=postgres;Port=5432;Database=ucp_integrator;Username=ucp;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+  Redis__ConnectionString: redis:6379
+  RabbitMq__ConnectionString: amqp://ucp:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}@rabbitmq:5672
+  Ucp__PublicBaseUrl: https://${UCP_DOMAIN:?set UCP_DOMAIN in .env}
+  # Empty: no exporter. Point it at an OTLP collector to ship traces, metrics and logs.
+  Otel__Endpoint: ${OTEL_ENDPOINT:-}
+
+services:
+  caddy:
+    <<: *app
+    image: caddy:2.10-alpine
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      UCP_DOMAIN: ${UCP_DOMAIN}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:?set ADMIN_DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+      # Space-separated CIDRs allowed to reach the admin host; everyone by default.
+      ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:-0.0.0.0/0 ::/0}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: { edge: { ipv4_address: 172.30.0.10 } }
+    depends_on:
+      api: { condition: service_healthy }
+      ui: { condition: service_healthy }
+
+  api:
+    <<: *app
+    image: ${REGISTRY:-ghcr.io/dolmaza}/ucp-integrator-api:${UCP_VERSION:?set UCP_VERSION in .env}
+    environment:
+      <<: *dotnet-env
+      # Only Caddy's address may set the client IP and scheme (X-Forwarded-For / -Proto).
+      ReverseProxy__Enabled: "true"
+      ReverseProxy__KnownProxies__0: 172.30.0.10
+      PlatformWebhooks__Enabled: ${PLATFORM_WEBHOOKS_ENABLED:-false}
+      PlatformWebhooks__SignatureHeader: ${PLATFORM_WEBHOOKS_SIGNATURE_HEADER:-X-UCP-Signature}
+      PlatformWebhooks__SignaturePrefix: ${PLATFORM_WEBHOOKS_SIGNATURE_PREFIX:-sha256=}
+    secrets:
+      - { source: jwt_signing_key, target: Jwt__SigningKeyPem }
+      - { source: vault_master_key, target: KeyVault__MasterKey }
+      - { source: bootstrap_admin_email, target: Bootstrap__Admin__Email }
+      - { source: bootstrap_admin_password, target: Bootstrap__Admin__Password }
+    networks: { edge: {}, internal: {} }
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *app
+    image: ${REGISTRY:-ghcr.io/dolmaza}/ucp-integrator-worker:${UCP_VERSION}
+    environment: *dotnet-env
+    secrets:
+      # The worker shares the api's infrastructure, whose start-up checks want the JWT key too.
+      - { source: jwt_signing_key, target: Jwt__SigningKeyPem }
+      - { source: vault_master_key, target: KeyVault__MasterKey }
+    # edge for the way out: order webhooks to agents, platform polling, SMS.
+    networks: { edge: {}, internal: {} }
+    depends_on:
+      # The api migrates the database; the worker starts once it is up.
+      api: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  ui:
+    <<: *app
+    image: ${REGISTRY:-ghcr.io/dolmaza}/ucp-integrator-ui:${UCP_VERSION}
+    networks: { edge: {} }
+
+  postgres:
+    <<: *app
+    image: postgres:18.1
+    environment:
+      POSTGRES_USER: ucp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ucp_integrator
+    volumes: ["pgdata:/var/lib/postgresql"]
+    networks: { internal: {} }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U ucp -d ucp_integrator"], interval: 5s, retries: 10 }
+
+  # Catalog cache, Idempotency-Key store, rate-limit buckets: nothing outlives its TTL, so no volume.
+  redis:
+    <<: *app
+    image: redis:8.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    networks: { internal: {} }
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 10 }
+
+  rabbitmq:
+    <<: *app
+    image: rabbitmq:4.2-alpine
+    environment: { RABBITMQ_DEFAULT_USER: ucp, RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD}" }
+    volumes: ["rabbitmq:/var/lib/rabbitmq"]
+    networks: { internal: {} }
+    healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 10s, retries: 10 }
+
+networks:
+  # Caddy, the api, the worker and the ui, and their way out to the internet. Fixed so Caddy's address (the only trusted proxy) never changes.
+  edge:
+    ipam: { config: [{ subnet: 172.30.0.0/24 }] }
+  # Data stores: no route to the internet-facing proxy.
+  internal:
+    internal: true
+
+# Files created by init.sh, readable only by the app user (uid 1654, the .NET images' $APP_UID).
+secrets:
+  jwt_signing_key: { file: ./secrets/jwt-signing-key.pem }
+  vault_master_key: { file: ./secrets/vault-master-key }
+  bootstrap_admin_email: { file: ./secrets/bootstrap-admin-email }
+  bootstrap_admin_password: { file: ./secrets/bootstrap-admin-password }
+
+volumes:
+  pgdata: {}
+  rabbitmq: {}
+  caddy_data: {}
+  caddy_config: {}
