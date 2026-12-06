@@ -6,10 +6,8 @@ service runs; a later task adds a check by appending to it. Any problem: every l
 to stderr and the process exits with status 2.
 """
 
-import re
 import sqlite3
 import sys
-import tomllib
 from collections.abc import Callable
 from pathlib import Path
 
@@ -21,13 +19,13 @@ from flitt_ap2_layer.api.middleware import host_of
 from flitt_ap2_layer.db.schema import SCHEMA_VERSION
 from flitt_ap2_layer.keys import key_paths
 from flitt_ap2_layer.log import get_logger
+from flitt_ap2_layer.registry import registry_problems
 from flitt_ap2_layer.settings import DEMO_PASSWORD_MIN, SESSION_SECRET_MIN, Settings
 
 type Check = Callable[[Settings], list[str]]
 
 EXIT_STATUS = 2
 ENV_FILE = "services/flitt-ap2-layer/.env"
-_HEX64 = re.compile(r"^[0-9a-fA-F]{64}$")
 _RESET_SCHEMA = "python -m flitt_ap2_layer.reset --schema --yes"
 
 
@@ -48,34 +46,9 @@ def check_secrets(settings: Settings) -> list[str]:
 
 
 def check_registry(settings: Settings) -> list[str]:
-    """The registry file exists, parses, and every `shop_key_sha256` is 64 hex characters."""
-    path = settings.shop_registry_path
-    if not path.is_file():
-        return [
-            "SHOP_REGISTRY_PATH names no file; it must point at a shops TOML file; set it to "
-            "the path of config/shops.dev.toml or config/shops.toml"
-        ]
-    try:
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
-        return [
-            "SHOP_REGISTRY_PATH file is not valid TOML; it must hold [[shop]] entries; "
-            "correct the file"
-        ]
-    shops = data.get("shop", [])
-    if not isinstance(shops, list):
-        return ["SHOP_REGISTRY_PATH file: `shop` must be an array of tables ([[shop]])"]
-    problems = []
-    for index, entry in enumerate(shops, start=1):
-        digest = entry.get("shop_key_sha256") if isinstance(entry, dict) else None
-        if not isinstance(digest, str) or not _HEX64.fullmatch(digest):
-            problems.append(
-                f"SHOP_REGISTRY_PATH file, shop entry {index}: shop_key_sha256 must be 64 hex "
-                "characters; put the SHA-256 hex of that shop's key there "
-                '(python -c "import hashlib,sys;print(hashlib.sha256(sys.argv[1].encode())'
-                '.hexdigest())" <key>)'
-            )
-    return problems
+    """The registry file loads: it exists, parses, every entry has its fields and a
+    `shop_key_sha256` of 64 hex characters, and ids and hashes are unique (T12)."""
+    return registry_problems(settings.shop_registry_path)
 
 
 def check_key_files(settings: Settings) -> list[str]:
