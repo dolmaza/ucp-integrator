@@ -1,0 +1,13 @@
+[project]
+name = "mock-client"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["ap2-mandates", "httpx2>=2.18,<3", "uvicorn>=0.55,<0.56", "starlette>=1.10,<2",
+  "pydantic-settings>=2.16,<3"]
+
+[tool.uv.sources]
+ap2-mandates = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"

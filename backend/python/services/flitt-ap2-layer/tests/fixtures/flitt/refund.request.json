@@ -1,0 +1,14 @@
+{
+  "method": "POST",
+  "url": "https://pay.flitt.com/api/reverse/order_id",
+  "body": {
+    "request": {
+      "order_id": "gaia26-pay-b08cfca471d44639848d2ea79d534940",
+      "merchant_id": 1549901,
+      "amount": 100,
+      "currency": "GEL",
+      "reverse_id": "gaia26-rev-fe754078da844e67a0eb9e3bea21dfb1",
+      "signature": "57b02edbbda467e6f5d475c9763b107e7879688e"
+    }
+  }
+}

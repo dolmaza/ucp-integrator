@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Approval - Flitt AP2 layer{% endblock %}
+{% block head %}{% if not view.final %}<meta http-equiv="refresh" content="2">{% endif %}{% endblock %}
+{% block content %}
+{% set c = view.checkout %}
+{# Georgian first, English after in smaller type, each with its lang [P10, 9.6]. #}
+{% macro ka_when(ts) %}{% set d = (ts|when).split(" ") %}{{ d[0] }} {{ {"Jan": "იან.", "Feb": "თებ.", "Mar": "მარ.", "Apr": "აპრ.", "May": "მაი.", "Jun": "ივნ.", "Jul": "ივლ.", "Aug": "აგვ.", "Sep": "სექ.", "Oct": "ოქტ.", "Nov": "ნოე.", "Dec": "დეკ."}.get(d[1], d[1]) }} {{ d[2:]|join(" ") }}{% endmacro %}
+{# Broken-limit and blocker sentences come in both languages from
+   services.approvals (Sentence.ka, Sentence.en). #}
+{% set ka_kid = "(კოდი " ~ view.agent_kid[:8] ~ "…)" %}
+<h1><span lang="ka">დაადასტურებთ ერთ შენაძენს, რომელიც თქვენს ლიმიტებს აღემატება?</span> <span lang="en" class="en">Approve one purchase over your limits?</span></h1>
+<p id="approval-state"><span lang="ka">{{ view.status|stamp("ka") }}</span> <span lang="en" class="en">{{ view.status|stamp }}</span></p>
+
+<section id="purchase">
+  <h2><span lang="ka">შენაძენი, მაღაზიის ხელმოწერილი მონაცემებით</span> <span lang="en" class="en">The purchase, as the shop signed it</span></h2>
+  <p><span lang="ka">მაღაზია:</span> <span lang="en" class="en-inline">Shop:</span> <strong>{{ view.shop }}</strong></p>
+  {% if c.items %}
+  <ul class="items">
+    {% for item in c.items %}<li>{{ item.quantity }} &times; {{ item.title }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  <p><span lang="ka">სულ:</span> <span lang="en" class="en-inline">Total:</span> <strong>{% if c.total is not none and c.currency %}{{ c.total|money(c.currency) }}{% else %}<span lang="ka">თანხა უცნობია</span> <span lang="en" class="en-inline">amount unknown</span>{% endif %}</strong></p>
+  <p class="muted"><span lang="ka">მოითხოვა აგენტმა {{ ka_kid }}</span> <span lang="en" class="en">Asked by {{ view.agent_kid|short_kid }}</span></p>
+</section>
+
+{% if view.state == "pending" %}
+<section id="broken-limits">
+  <h2><span lang="ka">ლიმიტები, რომლებსაც ეს შენაძენი არღვევს</span> <span lang="en" class="en">Limits this purchase breaks</span></h2>
+  <ul>
+    {% for sentence in view.broken %}<li><span lang="ka">{{ sentence.ka }}</span> <span lang="en" class="en">{{ sentence.en }}</span></li>{% endfor %}
+  </ul>
+  {% if view.budget is none or view.budget.budget_max is none %}
+  <p lang="ka">ჯამური ლიმიტი არ არის.</p>
+  <p id="budget" lang="en" class="en">No total limit.</p>
+  {% else %}
+  <p lang="ka">ბიუჯეტის ნაშთი ახლა: {{ view.budget.left|money(view.currency) }}, ჯამური ბიუჯეტიდან {{ view.budget.budget_max|money(view.currency) }} (დახარჯულია {{ view.budget.spent|money(view.currency) }}, დარეზერვებულია {{ view.budget.reserved|money(view.currency) }}).</p>
+  <p id="budget" lang="en" class="en">Left in your budget now: {{ view.budget.left|money(view.currency) }} of {{ view.budget.budget_max|money(view.currency) }} (spent {{ view.budget.spent|money(view.currency) }}, reserved {{ view.budget.reserved|money(view.currency) }}).</p>
+  {% endif %}
+</section>
+<p lang="ka">დადასტურება მხოლოდ ამ შენაძენზე ვრცელდება. თქვენი ლიმიტები არ იცვლება.</p>
+<p lang="en" class="en">Approval covers this purchase only. Your limits do not change.</p>
+<p lang="ka">უპასუხეთ <span class="nowrap">{{ ka_when(view.approval_expires_at) }}-მდე</span>.</p>
+<p lang="en" class="en">Answer by {{ view.approval_expires_at|when }}.</p>
+{% if view.blockers %}
+<div id="blockers" class="flash flash-error" role="alert">
+  {% for line in view.blockers %}<p lang="ka">{{ line.ka }}</p><p lang="en" class="en">{{ line.en }}</p>{% endfor %}
+  <p><a href="{{ card_url }}"><span lang="ka">ბარათის გვერდი</span> <span lang="en" class="en-inline">Card page</span></a></p>
+</div>
+{% endif %}
+<form method="post" action="/approvals/{{ view.id }}" class="choices">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="choice"><span class="choice-ka" lang="ka">ვადასტურებ ამ ერთ შენაძენს</span>
+  <button class="btn btn-primary" lang="en" type="submit" name="decision" value="approve">Approve this one purchase</button></div>
+  <div class="choice"><span class="choice-ka" lang="ka">უარს ვამბობ</span>
+  <button class="btn btn-secondary" lang="en" type="submit" name="decision" value="refuse">Refuse</button></div>
+</form>
+{% elif view.state == "approved" %}
+<section id="approval-approved">
+  <p lang="ka">თქვენ ეს შენაძენი დაადასტურეთ{% if view.decided_at %} ({{ ka_when(view.decided_at) }}){% endif %}. თქვენი ლიმიტები არ შეცვლილა.</p>
+  <p lang="en" class="en">You approved this purchase{% if view.decided_at %} on {{ view.decided_at|when }}{% endif %}. Your limits did not change.</p>
+  <p lang="ka">ახლა: {{ view.status.word("ka") }}.{% if not view.final and view.token_expires_at %} მაღაზიამ თანხა უნდა ჩამოწეროს <span class="nowrap">{{ ka_when(view.token_expires_at) }}-მდე</span>.{% endif %}</p>
+  <p id="outcome" lang="en" class="en">Now: {{ view.status.word() }}.{% if not view.final and view.token_expires_at %} The shop must charge it by {{ view.token_expires_at|when }}.{% endif %}</p>
+</section>
+{% elif view.state == "refused" %}
+<section id="approval-refused">
+  <p lang="ka">თქვენ ამ შენაძენზე უარი თქვით{% if view.decided_at %} ({{ ka_when(view.decided_at) }}){% endif %}. თანხა არ გადახდილა.</p>
+  <p lang="en" class="en">You refused this purchase{% if view.decided_at %} on {{ view.decided_at|when }}{% endif %}. Nothing was paid.</p>
+</section>
+{% elif view.state == "withdrawn" %}
+<section id="approval-withdrawn">
+  <p lang="ka">აგენტმა ეს მოთხოვნა გააუქმა, სანამ უპასუხებდით. თანხა არ გადახდილა.</p>
+  <p lang="en" class="en">Your agent withdrew this request before you answered. Nothing was paid.</p>
+</section>
+{% else %}
+<section id="approval-expired">
+  <p lang="ka">დადასტურების ვადა ამოიწურა, სანამ უპასუხებდით. თანხა არ გადახდილა. თუ შენაძენი კვლავ გსურთ, სთხოვეთ აგენტს, თავიდან სცადოს.</p>
+  <p lang="en" class="en">This approval expired before you answered it. Nothing was paid. Ask your agent to try again if you still want it.</p>
+</section>
+{% endif %}
+{% endblock %}

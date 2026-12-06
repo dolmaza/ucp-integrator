@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "url": "https://pay.flitt.com/api/checkout/url",
+  "body": {
+    "request": {
+      "order_id": "gaia26-save-18ce7a962c054e49ad2583536908de30",
+      "merchant_id": 1549901,
+      "order_desc": "GAIA hackathon demo",
+      "amount": 100,
+      "currency": "GEL",
+      "required_rectoken": "Y",
+      "verification": "Y",
+      "response_url": "http://localhost:8765/card/return",
+      "lifetime": 1800,
+      "signature": "a1bcade9b6248b25683dfac2a231d9b561218f4a"
+    }
+  }
+}

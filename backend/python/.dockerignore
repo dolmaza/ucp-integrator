@@ -1,0 +1,14 @@
+# Build context of the Python images (backend/python).
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/dist
+# Secrets and local data never go into an image.
+**/.env
+**/data
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.db.bak-*

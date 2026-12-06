@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Home - Flitt AP2 layer{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="2">{% endblock %}
+{% macro total(checkout) %}{% if checkout.total is not none and checkout.currency %}{{ checkout.total|money(checkout.currency) }}{% else %}amount unknown{% endif %}{% endmacro %}
+{% macro items(checkout) %}
+{% if checkout.items %}
+<ul class="items">
+  {% for item in checkout.items %}<li>{{ item.quantity }} &times; {{ item.title }}</li>{% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+{% block content %}
+<h1>Home</h1>
+
+{% if view.approvals %}
+<section id="approvals">
+  <h2>Waiting for your approval</h2>
+  <ul>
+    {% for a in view.approvals %}
+    <li>
+      <a class="btn btn-primary" href="/approvals/{{ a.id }}">Review: {{ a.shop }}, {{ total(a.checkout) }}</a>
+      {% if a.expires_at %}<span class="muted">Answer by {{ a.expires_at|when }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if view.proposals %}
+<section id="proposals">
+  <h2>Limits waiting for you</h2>
+  <ul>
+    {% for p in view.proposals %}
+    <li><a href="/limits/{{ p.id }}">Limits proposed by {{ p.agent_kid|short_kid }}</a> <span class="muted">on {{ p.created_at|when }}, open until {{ p.expires_at|when }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section id="limits">
+  <h2>Your limits</h2>
+  {% if view.limit_sets %}
+  {% for s in view.limit_sets %}
+  <div class="limit-set" id="limit-{{ s.id }}">
+    <p>
+      {{ s.agent_kid|short_kid }} may spend
+      {% if s.amount_max is not none %}up to {{ s.amount_max|money(s.currency) }} per purchase and {% endif %}
+      {% if s.budget_max is not none %}{{ s.budget_max|money(s.currency) }} in total{% else %}with no total limit{% endif %}
+      {% if s.shops %}at {{ s.shops|join(" and ") }}{% endif %}
+      until {{ s.exp|when }}.
+      {% if s.expired %}<span class="stamp stamp-void">Expired</span>{% endif %}
+    </p>
+    {% if s.budget_max is not none %}
+    <svg class="budget-line" viewBox="0 0 100 4" preserveAspectRatio="none" width="100%" height="16" aria-hidden="true" focusable="false">
+      <rect x="0" y="0" width="100" height="4" fill="#f3f4f1" stroke="#c9cdd6" stroke-width="0.2"></rect>
+      <rect x="0" y="0" width="{{ s.percent(s.spent) }}" height="4" fill="#2e6b4f"></rect>
+      <rect x="{{ s.percent(s.spent) }}" y="0" width="{{ s.percent(s.reserved) }}" height="4" fill="#5b3fa0"></rect>
+    </svg>
+    <p class="budget-numbers">Spent {{ s.spent|money(s.currency) }}, reserved {{ s.reserved|money(s.currency) }}, left {{ s.left|money(s.currency) }} of {{ s.budget_max|money(s.currency) }}.</p>
+    {% if s.over %}<p class="budget-over">Over by {{ s.over|money(s.currency) }} (approved exception).</p>{% endif %}
+    {% else %}
+    <p class="budget-numbers">Spent {{ s.spent|money(s.currency) }}, reserved {{ s.reserved|money(s.currency) }}. No total limit.</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% else %}
+  <p>No limits yet. To start:</p>
+  <ol id="first-steps">
+    <li>Save a card.</li>
+    <li>Ask your agent to propose limits.</li>
+  </ol>
+  {% endif %}
+</section>
+
+<section id="purchases">
+  <h2>Recent purchases</h2>
+  {% if view.purchases %}
+  <ul class="purchases">
+    {% for p in view.purchases %}
+    <li id="purchase-{{ p.id }}">
+      <p>
+        {{ p.status|stamp }}
+        <strong>{{ p.shop }}</strong>, {{ total(p.checkout) }}
+        <span class="muted">{{ p.created_at|when }}</span>
+        {% if p.simulated is true %}<span class="stamp stamp-void">Simulated</span>{% elif p.simulated is false %}<span class="muted">Flitt sandbox{% if p.flitt_payment_id %}, payment {{ p.flitt_payment_id }}{% endif %}{% if p.rrn %}, reference {{ p.rrn }}{% endif %}</span>{% endif %}
+      </p>
+      {% if p.refunded and p.payment_currency %}<p>Refunded {{ p.refunded|money(p.payment_currency) }}</p>{% endif %}
+      {% if p.reason %}<p>{{ p.reason[0] }}{% if p.reason[1] %} <small>({{ p.reason[1] }})</small>{% endif %}</p>{% endif %}
+      {% if p.checkout.items %}<p class="muted">Items, as the shop signed them:</p>{{ items(p.checkout) }}{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No purchases yet.</p>
+  {% endif %}
+</section>
+
+<section id="card">
+  <h2>Card</h2>
+  {% if view.card %}
+  <p>
+    {{ view.card.masked_card or "Card" }}{% if view.card.card_type %} &middot; {{ view.card.card_type }}{% endif %}
+    {% if view.card.simulated %}<span class="stamp stamp-void">Simulated</span>{% else %}<span class="muted">Flitt sandbox</span>{% endif %}
+    &middot; <a href="/card">Card page</a>
+  </p>
+  {% else %}
+  <p>No card saved. <a href="/card">Save a card</a></p>
+  {% endif %}
+</section>
+
+{% if view.decline_armed %}
+<section id="decline-armed">
+  <p class="flash flash-error" role="alert">The next charge will be declined (demo switch is armed). <a href="/demo">Demo page</a></p>
+</section>
+{% endif %}
+
+<p><a href="/audit">Audit log</a> &middot; <a href="/demo">Demo switches</a></p>
+{% endblock %}

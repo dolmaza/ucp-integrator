@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "url": "https://pay.flitt.com/api/status/order_id",
+  "body": {
+    "request": {
+      "order_id": "gaia26-save-18ce7a962c054e49ad2583536908de30",
+      "merchant_id": 1549901,
+      "signature": "a36ece525f1607a65aafc32a26e8ab53209a709d"
+    }
+  }
+}

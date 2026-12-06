@@ -1,0 +1,153 @@
+{
+  "description": "R9: one UCP-shaped checkout, canonicalised by the gateway's own Jcs.Canonicalize and signed by its own MerchantAuthorization.SignAsync (MerchantAuthorization.cs:27-29), both called from the real assembly. Python's checkout_jwt.attach must reproduce payload_b64 (and so checkout_jwt) byte for byte from checkout_text.",
+  "source": "src/Application/Ap2/Jcs.cs, src/Application/Ap2/MerchantAuthorization.cs (real code, referenced with #:project)",
+  "inputs": {
+    "business_key": {
+      "name": "business",
+      "kid": "lJuJxk-cLnYBMGwzQqQXlPZ6XsnJOFMGhGiTNAEzbOY",
+      "thumbprint": "lJuJxk-cLnYBMGwzQqQXlPZ6XsnJOFMGhGiTNAEzbOY",
+      "public_jwk": {
+        "kid": "lJuJxk-cLnYBMGwzQqQXlPZ6XsnJOFMGhGiTNAEzbOY",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "-DMTKETqADX8qPHnhouskh7ER7duBlgLcO-n_siDVRo",
+        "y": "m56hjYdEyFRiQ4OJ95h5SQC-rmhSx_4P31mN5vLI0mg",
+        "alg": "ES256"
+      },
+      "private_jwk": {
+        "kid": "lJuJxk-cLnYBMGwzQqQXlPZ6XsnJOFMGhGiTNAEzbOY",
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "-DMTKETqADX8qPHnhouskh7ER7duBlgLcO-n_siDVRo",
+        "y": "m56hjYdEyFRiQ4OJ95h5SQC-rmhSx_4P31mN5vLI0mg",
+        "alg": "ES256",
+        "d": "dLm2UI327bKFNMMPR4CzFxJ3UO3ehy2cSLoONNLOUok"
+      }
+    },
+    "gateway_public_jwk": {
+      "kid": "lJuJxk-cLnYBMGwzQqQXlPZ6XsnJOFMGhGiTNAEzbOY",
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "-DMTKETqADX8qPHnhouskh7ER7duBlgLcO-n_siDVRo",
+      "y": "m56hjYdEyFRiQ4OJ95h5SQC-rmhSx_4P31mN5vLI0mg",
+      "alg": "ES256",
+      "use": "sig"
+    },
+    "now": 1767225700
+  },
+  "checkout_text": "{\n  \"ucp\": {\"version\": \"2026-08-25\", \"capabilities\": [{\"version\": \"2026-08-25\", \"name\": \"dev.ucp.shopping.checkout\"}]},\n  \"id\": \"chk_9f2c1a7e\",\n  \"status\": \"ready_for_complete\",\n  \"currency\": \"GEL\",\n  \"buyer\": {\"full_name\": \"ნინო ბერიძე\", \"email\": \"nino@example.test\"},\n  \"line_items\": [\n    {\n      \"quantity\": 2,\n      \"id\": \"li_1\",\n      \"item\": {\"title\": \"ქართული ჩაი „მწვანე“ — 100 გ\", \"price\": 1250, \"id\": \"tea-01\"},\n      \"totals\": [{\"type\": \"subtotal\", \"amount\": 2500}, {\"type\": \"total\", \"amount\": 2500}]\n    },\n    {\n      \"quantity\": 1,\n      \"id\": \"li_2\",\n      \"item\": {\"title\": \"მთის თაფლი 0.5 კგ\", \"price\": 1899, \"id\": \"honey-02\"},\n      \"totals\": [{\"type\": \"subtotal\", \"amount\": 1899}, {\"type\": \"total\", \"amount\": 1899}]\n    }\n  ],\n  \"totals\": [\n    {\"type\": \"subtotal\", \"amount\": 4399},\n    {\"type\": \"tax\", \"amount\": 0, \"display_text\": \"დღგ 18% შედის ფასში\"},\n    {\"type\": \"total\", \"amount\": 4399, \"display_text\": \"43.99 ₾\"}\n  ],\n  \"payment\": {\"handlers\": [{\"id\": \"flitt_ap2\", \"name\": \"dev.flitt.ap2\", \"config\": {\"min_amount\": 1.00, \"fee_rate\": 0.025}}]},\n  \"metadata\": {\n    \"decimals\": {\"weight_kg\": 0.75, \"tax_rate\": 0.18, \"rating\": 4.50, \"distance_km\": 12.0, \"ratio\": 0.1, \"third\": 333333333.33333329},\n    \"exponents\": {\"tiny\": 1e-7, \"small\": 0.000001, \"big\": 1e21, \"just_below\": 123456789012345680000, \"upper_e\": 2E-3},\n    \"signs\": {\"negative_zero\": -0.0, \"negative\": -4.35, \"zero\": 0},\n    \"ordering\": {\"€\": \"euro\", \"\\r\": \"carriage return\", \"1\": \"one\", \"\uD83D\uDE00\": \"emoji\", \"\\u0080\": \"control\", \"ö\": \"o umlaut\", \"Z\": \"upper\", \"a\": \"lower\"},\n    \"text\": \"line\\nbreak \\\"quoted\\\" back\\\\slash tab\\t bell\\u0007 </tag> \u2028 ✓\"\n  },\n  \"links\": [{\"type\": \"terms_of_service\", \"url\": \"https://mock-gateway-a.localhost/terms\"}],\n  \"messages\": []\n}",
+  "canonical_text": "{\"buyer\":{\"email\":\"nino@example.test\",\"full_name\":\"ნინო ბერიძე\"},\"currency\":\"GEL\",\"id\":\"chk_9f2c1a7e\",\"line_items\":[{\"id\":\"li_1\",\"item\":{\"id\":\"tea-01\",\"price\":1250,\"title\":\"ქართული ჩაი „მწვანე“ — 100 გ\"},\"quantity\":2,\"totals\":[{\"amount\":2500,\"type\":\"subtotal\"},{\"amount\":2500,\"type\":\"total\"}]},{\"id\":\"li_2\",\"item\":{\"id\":\"honey-02\",\"price\":1899,\"title\":\"მთის თაფლი 0.5 კგ\"},\"quantity\":1,\"totals\":[{\"amount\":1899,\"type\":\"subtotal\"},{\"amount\":1899,\"type\":\"total\"}]}],\"links\":[{\"type\":\"terms_of_service\",\"url\":\"https://mock-gateway-a.localhost/terms\"}],\"messages\":[],\"metadata\":{\"decimals\":{\"distance_km\":12,\"rating\":4.5,\"ratio\":0.1,\"tax_rate\":0.18,\"third\":333333333.3333333,\"weight_kg\":0.75},\"exponents\":{\"big\":1e+21,\"just_below\":123456789012345680000,\"small\":0.000001,\"tiny\":1e-7,\"upper_e\":0.002},\"ordering\":{\"\\r\":\"carriage return\",\"1\":\"one\",\"Z\":\"upper\",\"a\":\"lower\",\"\u0080\":\"control\",\"ö\":\"o umlaut\",\"€\":\"euro\",\"\uD83D\uDE00\":\"emoji\"},\"signs\":{\"negative\":-4.35,\"negative_zero\":0,\"zero\":0},\"text\":\"line\\nbreak \\\"quoted\\\" back\\\\slash tab\\t bell\\u0007 </tag> \u2028 ✓\"},\"payment\":{\"handlers\":[{\"config\":{\"fee_rate\":0.025,\"min_amount\":1},\"id\":\"flitt_ap2\",\"name\":\"dev.flitt.ap2\"}]},\"status\":\"ready_for_complete\",\"totals\":[{\"amount\":4399,\"type\":\"subtotal\"},{\"amount\":0,\"display_text\":\"დღგ 18% შედის ფასში\",\"type\":\"tax\"},{\"amount\":4399,\"display_text\":\"43.99 ₾\",\"type\":\"total\"}],\"ucp\":{\"capabilities\":[{\"name\":\"dev.ucp.shopping.checkout\",\"version\":\"2026-08-25\"}],\"version\":\"2026-08-25\"}}",
+  "canonical_b64": "eyJidXllciI6eyJlbWFpbCI6Im5pbm9AZXhhbXBsZS50ZXN0IiwiZnVsbF9uYW1lIjoi4YOc4YOY4YOc4YOdIOGDkeGDlOGDoOGDmOGDq-GDlCJ9LCJjdXJyZW5jeSI6IkdFTCIsImlkIjoiY2hrXzlmMmMxYTdlIiwibGluZV9pdGVtcyI6W3siaWQiOiJsaV8xIiwiaXRlbSI6eyJpZCI6InRlYS0wMSIsInByaWNlIjoxMjUwLCJ0aXRsZSI6IuGDpeGDkOGDoOGDl-GDo-GDmuGDmCDhg6nhg5Dhg5gg4oCe4YOb4YOs4YOV4YOQ4YOc4YOU4oCcIOKAlCAxMDAg4YOSIn0sInF1YW50aXR5IjoyLCJ0b3RhbHMiOlt7ImFtb3VudCI6MjUwMCwidHlwZSI6InN1YnRvdGFsIn0seyJhbW91bnQiOjI1MDAsInR5cGUiOiJ0b3RhbCJ9XX0seyJpZCI6ImxpXzIiLCJpdGVtIjp7ImlkIjoiaG9uZXktMDIiLCJwcmljZSI6MTg5OSwidGl0bGUiOiLhg5vhg5fhg5jhg6Eg4YOX4YOQ4YOk4YOa4YOYIDAuNSDhg5nhg5IifSwicXVhbnRpdHkiOjEsInRvdGFscyI6W3siYW1vdW50IjoxODk5LCJ0eXBlIjoic3VidG90YWwifSx7ImFtb3VudCI6MTg5OSwidHlwZSI6InRvdGFsIn1dfV0sImxpbmtzIjpbeyJ0eXBlIjoidGVybXNfb2Zfc2VydmljZSIsInVybCI6Imh0dHBzOi8vbW9jay1nYXRld2F5LWEubG9jYWxob3N0L3Rlcm1zIn1dLCJtZXNzYWdlcyI6W10sIm1ldGFkYXRhIjp7ImRlY2ltYWxzIjp7ImRpc3RhbmNlX2ttIjoxMiwicmF0aW5nIjo0LjUsInJhdGlvIjowLjEsInRheF9yYXRlIjowLjE4LCJ0aGlyZCI6MzMzMzMzMzMzLjMzMzMzMzMsIndlaWdodF9rZyI6MC43NX0sImV4cG9uZW50cyI6eyJiaWciOjFlKzIxLCJqdXN0X2JlbG93IjoxMjM0NTY3ODkwMTIzNDU2ODAwMDAsInNtYWxsIjowLjAwMDAwMSwidGlueSI6MWUtNywidXBwZXJfZSI6MC4wMDJ9LCJvcmRlcmluZyI6eyJcciI6ImNhcnJpYWdlIHJldHVybiIsIjEiOiJvbmUiLCJaIjoidXBwZXIiLCJhIjoibG93ZXIiLCLCgCI6ImNvbnRyb2wiLCLDtiI6Im8gdW1sYXV0Iiwi4oKsIjoiZXVybyIsIvCfmIAiOiJlbW9qaSJ9LCJzaWducyI6eyJuZWdhdGl2ZSI6LTQuMzUsIm5lZ2F0aXZlX3plcm8iOjAsInplcm8iOjB9LCJ0ZXh0IjoibGluZVxuYnJlYWsgXCJxdW90ZWRcIiBiYWNrXFxzbGFzaCB0YWJcdCBiZWxsXHUwMDA3IDwvdGFnPiDigKgg4pyTIn0sInBheW1lbnQiOnsiaGFuZGxlcnMiOlt7ImNvbmZpZyI6eyJmZWVfcmF0ZSI6MC4wMjUsIm1pbl9hbW91bnQiOjF9LCJpZCI6ImZsaXR0X2FwMiIsIm5hbWUiOiJkZXYuZmxpdHQuYXAyIn1dfSwic3RhdHVzIjoicmVhZHlfZm9yX2NvbXBsZXRlIiwidG90YWxzIjpbeyJhbW91bnQiOjQzOTksInR5cGUiOiJzdWJ0b3RhbCJ9LHsiYW1vdW50IjowLCJkaXNwbGF5X3RleHQiOiLhg5Phg6bhg5IgMTglIOGDqOGDlOGDk-GDmOGDoSDhg6Thg5Dhg6Hhg6jhg5giLCJ0eXBlIjoidGF4In0seyJhbW91bnQiOjQzOTksImRpc3BsYXlfdGV4dCI6IjQzLjk5IOKCviIsInR5cGUiOiJ0b3RhbCJ9XSwidWNwIjp7ImNhcGFiaWxpdGllcyI6W3sibmFtZSI6ImRldi51Y3Auc2hvcHBpbmcuY2hlY2tvdXQiLCJ2ZXJzaW9uIjoiMjAyNi0wOC0yNSJ9XSwidmVyc2lvbiI6IjIwMjYtMDgtMjUifX0",
+  "canonical_sha256_b64": "SBJhxL_HNLJdw06gAdKIyNUXbdGfdFkgL78DK16VEhE",
+  "header_text": "{\"alg\":\"ES256\",\"kid\":\"lJuJxk-cLnYBMGwzQqQXlPZ6XsnJOFMGhGiTNAEzbOY\"}",
+  "header_b64": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImxKdUp4ay1jTG5ZQk1Hd3pRcVFYbFBaNlhzbkpPRk1HaEdpVE5BRXpiT1kifQ",
+  "payload_b64": "eyJidXllciI6eyJlbWFpbCI6Im5pbm9AZXhhbXBsZS50ZXN0IiwiZnVsbF9uYW1lIjoi4YOc4YOY4YOc4YOdIOGDkeGDlOGDoOGDmOGDq-GDlCJ9LCJjdXJyZW5jeSI6IkdFTCIsImlkIjoiY2hrXzlmMmMxYTdlIiwibGluZV9pdGVtcyI6W3siaWQiOiJsaV8xIiwiaXRlbSI6eyJpZCI6InRlYS0wMSIsInByaWNlIjoxMjUwLCJ0aXRsZSI6IuGDpeGDkOGDoOGDl-GDo-GDmuGDmCDhg6nhg5Dhg5gg4oCe4YOb4YOs4YOV4YOQ4YOc4YOU4oCcIOKAlCAxMDAg4YOSIn0sInF1YW50aXR5IjoyLCJ0b3RhbHMiOlt7ImFtb3VudCI6MjUwMCwidHlwZSI6InN1YnRvdGFsIn0seyJhbW91bnQiOjI1MDAsInR5cGUiOiJ0b3RhbCJ9XX0seyJpZCI6ImxpXzIiLCJpdGVtIjp7ImlkIjoiaG9uZXktMDIiLCJwcmljZSI6MTg5OSwidGl0bGUiOiLhg5vhg5fhg5jhg6Eg4YOX4YOQ4YOk4YOa4YOYIDAuNSDhg5nhg5IifSwicXVhbnRpdHkiOjEsInRvdGFscyI6W3siYW1vdW50IjoxODk5LCJ0eXBlIjoic3VidG90YWwifSx7ImFtb3VudCI6MTg5OSwidHlwZSI6InRvdGFsIn1dfV0sImxpbmtzIjpbeyJ0eXBlIjoidGVybXNfb2Zfc2VydmljZSIsInVybCI6Imh0dHBzOi8vbW9jay1nYXRld2F5LWEubG9jYWxob3N0L3Rlcm1zIn1dLCJtZXNzYWdlcyI6W10sIm1ldGFkYXRhIjp7ImRlY2ltYWxzIjp7ImRpc3RhbmNlX2ttIjoxMiwicmF0aW5nIjo0LjUsInJhdGlvIjowLjEsInRheF9yYXRlIjowLjE4LCJ0aGlyZCI6MzMzMzMzMzMzLjMzMzMzMzMsIndlaWdodF9rZyI6MC43NX0sImV4cG9uZW50cyI6eyJiaWciOjFlKzIxLCJqdXN0X2JlbG93IjoxMjM0NTY3ODkwMTIzNDU2ODAwMDAsInNtYWxsIjowLjAwMDAwMSwidGlueSI6MWUtNywidXBwZXJfZSI6MC4wMDJ9LCJvcmRlcmluZyI6eyJcciI6ImNhcnJpYWdlIHJldHVybiIsIjEiOiJvbmUiLCJaIjoidXBwZXIiLCJhIjoibG93ZXIiLCLCgCI6ImNvbnRyb2wiLCLDtiI6Im8gdW1sYXV0Iiwi4oKsIjoiZXVybyIsIvCfmIAiOiJlbW9qaSJ9LCJzaWducyI6eyJuZWdhdGl2ZSI6LTQuMzUsIm5lZ2F0aXZlX3plcm8iOjAsInplcm8iOjB9LCJ0ZXh0IjoibGluZVxuYnJlYWsgXCJxdW90ZWRcIiBiYWNrXFxzbGFzaCB0YWJcdCBiZWxsXHUwMDA3IDwvdGFnPiDigKgg4pyTIn0sInBheW1lbnQiOnsiaGFuZGxlcnMiOlt7ImNvbmZpZyI6eyJmZWVfcmF0ZSI6MC4wMjUsIm1pbl9hbW91bnQiOjF9LCJpZCI6ImZsaXR0X2FwMiIsIm5hbWUiOiJkZXYuZmxpdHQuYXAyIn1dfSwic3RhdHVzIjoicmVhZHlfZm9yX2NvbXBsZXRlIiwidG90YWxzIjpbeyJhbW91bnQiOjQzOTksInR5cGUiOiJzdWJ0b3RhbCJ9LHsiYW1vdW50IjowLCJkaXNwbGF5X3RleHQiOiLhg5Phg6bhg5IgMTglIOGDqOGDlOGDk-GDmOGDoSDhg6Thg5Dhg6Hhg6jhg5giLCJ0eXBlIjoidGF4In0seyJhbW91bnQiOjQzOTksImRpc3BsYXlfdGV4dCI6IjQzLjk5IOKCviIsInR5cGUiOiJ0b3RhbCJ9XSwidWNwIjp7ImNhcGFiaWxpdGllcyI6W3sibmFtZSI6ImRldi51Y3Auc2hvcHBpbmcuY2hlY2tvdXQiLCJ2ZXJzaW9uIjoiMjAyNi0wOC0yNSJ9XSwidmVyc2lvbiI6IjIwMjYtMDgtMjUifX0",
+  "signing_input": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImxKdUp4ay1jTG5ZQk1Hd3pRcVFYbFBaNlhzbkpPRk1HaEdpVE5BRXpiT1kifQ.eyJidXllciI6eyJlbWFpbCI6Im5pbm9AZXhhbXBsZS50ZXN0IiwiZnVsbF9uYW1lIjoi4YOc4YOY4YOc4YOdIOGDkeGDlOGDoOGDmOGDq-GDlCJ9LCJjdXJyZW5jeSI6IkdFTCIsImlkIjoiY2hrXzlmMmMxYTdlIiwibGluZV9pdGVtcyI6W3siaWQiOiJsaV8xIiwiaXRlbSI6eyJpZCI6InRlYS0wMSIsInByaWNlIjoxMjUwLCJ0aXRsZSI6IuGDpeGDkOGDoOGDl-GDo-GDmuGDmCDhg6nhg5Dhg5gg4oCe4YOb4YOs4YOV4YOQ4YOc4YOU4oCcIOKAlCAxMDAg4YOSIn0sInF1YW50aXR5IjoyLCJ0b3RhbHMiOlt7ImFtb3VudCI6MjUwMCwidHlwZSI6InN1YnRvdGFsIn0seyJhbW91bnQiOjI1MDAsInR5cGUiOiJ0b3RhbCJ9XX0seyJpZCI6ImxpXzIiLCJpdGVtIjp7ImlkIjoiaG9uZXktMDIiLCJwcmljZSI6MTg5OSwidGl0bGUiOiLhg5vhg5fhg5jhg6Eg4YOX4YOQ4YOk4YOa4YOYIDAuNSDhg5nhg5IifSwicXVhbnRpdHkiOjEsInRvdGFscyI6W3siYW1vdW50IjoxODk5LCJ0eXBlIjoic3VidG90YWwifSx7ImFtb3VudCI6MTg5OSwidHlwZSI6InRvdGFsIn1dfV0sImxpbmtzIjpbeyJ0eXBlIjoidGVybXNfb2Zfc2VydmljZSIsInVybCI6Imh0dHBzOi8vbW9jay1nYXRld2F5LWEubG9jYWxob3N0L3Rlcm1zIn1dLCJtZXNzYWdlcyI6W10sIm1ldGFkYXRhIjp7ImRlY2ltYWxzIjp7ImRpc3RhbmNlX2ttIjoxMiwicmF0aW5nIjo0LjUsInJhdGlvIjowLjEsInRheF9yYXRlIjowLjE4LCJ0aGlyZCI6MzMzMzMzMzMzLjMzMzMzMzMsIndlaWdodF9rZyI6MC43NX0sImV4cG9uZW50cyI6eyJiaWciOjFlKzIxLCJqdXN0X2JlbG93IjoxMjM0NTY3ODkwMTIzNDU2ODAwMDAsInNtYWxsIjowLjAwMDAwMSwidGlueSI6MWUtNywidXBwZXJfZSI6MC4wMDJ9LCJvcmRlcmluZyI6eyJcciI6ImNhcnJpYWdlIHJldHVybiIsIjEiOiJvbmUiLCJaIjoidXBwZXIiLCJhIjoibG93ZXIiLCLCgCI6ImNvbnRyb2wiLCLDtiI6Im8gdW1sYXV0Iiwi4oKsIjoiZXVybyIsIvCfmIAiOiJlbW9qaSJ9LCJzaWducyI6eyJuZWdhdGl2ZSI6LTQuMzUsIm5lZ2F0aXZlX3plcm8iOjAsInplcm8iOjB9LCJ0ZXh0IjoibGluZVxuYnJlYWsgXCJxdW90ZWRcIiBiYWNrXFxzbGFzaCB0YWJcdCBiZWxsXHUwMDA3IDwvdGFnPiDigKgg4pyTIn0sInBheW1lbnQiOnsiaGFuZGxlcnMiOlt7ImNvbmZpZyI6eyJmZWVfcmF0ZSI6MC4wMjUsIm1pbl9hbW91bnQiOjF9LCJpZCI6ImZsaXR0X2FwMiIsIm5hbWUiOiJkZXYuZmxpdHQuYXAyIn1dfSwic3RhdHVzIjoicmVhZHlfZm9yX2NvbXBsZXRlIiwidG90YWxzIjpbeyJhbW91bnQiOjQzOTksInR5cGUiOiJzdWJ0b3RhbCJ9LHsiYW1vdW50IjowLCJkaXNwbGF5X3RleHQiOiLhg5Phg6bhg5IgMTglIOGDqOGDlOGDk-GDmOGDoSDhg6Thg5Dhg6Hhg6jhg5giLCJ0eXBlIjoidGF4In0seyJhbW91bnQiOjQzOTksImRpc3BsYXlfdGV4dCI6IjQzLjk5IOKCviIsInR5cGUiOiJ0b3RhbCJ9XSwidWNwIjp7ImNhcGFiaWxpdGllcyI6W3sibmFtZSI6ImRldi51Y3Auc2hvcHBpbmcuY2hlY2tvdXQiLCJ2ZXJzaW9uIjoiMjAyNi0wOC0yNSJ9XSwidmVyc2lvbiI6IjIwMjYtMDgtMjUifX0",
+  "signature_b64": "oNqY4NcH2yWi6pwJXDf1SiSNkm_3Ws4VMO9gCem8ffWxndITiwG8FrUaANY6oBvsQLmCLHXd5D3WBROYEMBkOg",
+  "merchant_authorization": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImxKdUp4ay1jTG5ZQk1Hd3pRcVFYbFBaNlhzbkpPRk1HaEdpVE5BRXpiT1kifQ..oNqY4NcH2yWi6pwJXDf1SiSNkm_3Ws4VMO9gCem8ffWxndITiwG8FrUaANY6oBvsQLmCLHXd5D3WBROYEMBkOg",
+  "checkout_served": "{\"ucp\":{\"version\":\"2026-08-25\",\"capabilities\":[{\"version\":\"2026-08-25\",\"name\":\"dev.ucp.shopping.checkout\"}]},\"id\":\"chk_9f2c1a7e\",\"status\":\"ready_for_complete\",\"currency\":\"GEL\",\"buyer\":{\"full_name\":\"\\u10DC\\u10D8\\u10DC\\u10DD \\u10D1\\u10D4\\u10E0\\u10D8\\u10EB\\u10D4\",\"email\":\"nino@example.test\"},\"line_items\":[{\"quantity\":2,\"id\":\"li_1\",\"item\":{\"title\":\"\\u10E5\\u10D0\\u10E0\\u10D7\\u10E3\\u10DA\\u10D8 \\u10E9\\u10D0\\u10D8 \\u201E\\u10DB\\u10EC\\u10D5\\u10D0\\u10DC\\u10D4\\u201C \\u2014 100 \\u10D2\",\"price\":1250,\"id\":\"tea-01\"},\"totals\":[{\"type\":\"subtotal\",\"amount\":2500},{\"type\":\"total\",\"amount\":2500}]},{\"quantity\":1,\"id\":\"li_2\",\"item\":{\"title\":\"\\u10DB\\u10D7\\u10D8\\u10E1 \\u10D7\\u10D0\\u10E4\\u10DA\\u10D8 0.5 \\u10D9\\u10D2\",\"price\":1899,\"id\":\"honey-02\"},\"totals\":[{\"type\":\"subtotal\",\"amount\":1899},{\"type\":\"total\",\"amount\":1899}]}],\"totals\":[{\"type\":\"subtotal\",\"amount\":4399},{\"type\":\"tax\",\"amount\":0,\"display_text\":\"\\u10D3\\u10E6\\u10D2 18% \\u10E8\\u10D4\\u10D3\\u10D8\\u10E1 \\u10E4\\u10D0\\u10E1\\u10E8\\u10D8\"},{\"type\":\"total\",\"amount\":4399,\"display_text\":\"43.99 \\u20BE\"}],\"payment\":{\"handlers\":[{\"id\":\"flitt_ap2\",\"name\":\"dev.flitt.ap2\",\"config\":{\"min_amount\":1.00,\"fee_rate\":0.025}}]},\"metadata\":{\"decimals\":{\"weight_kg\":0.75,\"tax_rate\":0.18,\"rating\":4.50,\"distance_km\":12.0,\"ratio\":0.1,\"third\":333333333.33333329},\"exponents\":{\"tiny\":1e-7,\"small\":0.000001,\"big\":1e21,\"just_below\":123456789012345680000,\"upper_e\":2E-3},\"signs\":{\"negative_zero\":-0.0,\"negative\":-4.35,\"zero\":0},\"ordering\":{\"\\u20AC\":\"euro\",\"\\r\":\"carriage return\",\"1\":\"one\",\"\\uD83D\\uDE00\":\"emoji\",\"\\u0080\":\"control\",\"\\u00F6\":\"o umlaut\",\"Z\":\"upper\",\"a\":\"lower\"},\"text\":\"line\\nbreak \\u0022quoted\\u0022 back\\\\slash tab\\t bell\\u0007 \\u003C/tag\\u003E \\u2028 \\u2713\"},\"links\":[{\"type\":\"terms_of_service\",\"url\":\"https://mock-gateway-a.localhost/terms\"}],\"messages\":[],\"ap2\":{\"merchant_authorization\":\"eyJhbGciOiJFUzI1NiIsImtpZCI6ImxKdUp4ay1jTG5ZQk1Hd3pRcVFYbFBaNlhzbkpPRk1HaEdpVE5BRXpiT1kifQ..oNqY4NcH2yWi6pwJXDf1SiSNkm_3Ws4VMO9gCem8ffWxndITiwG8FrUaANY6oBvsQLmCLHXd5D3WBROYEMBkOg\"}}",
+  "checkout_jwt": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImxKdUp4ay1jTG5ZQk1Hd3pRcVFYbFBaNlhzbkpPRk1HaEdpVE5BRXpiT1kifQ.eyJidXllciI6eyJlbWFpbCI6Im5pbm9AZXhhbXBsZS50ZXN0IiwiZnVsbF9uYW1lIjoi4YOc4YOY4YOc4YOdIOGDkeGDlOGDoOGDmOGDq-GDlCJ9LCJjdXJyZW5jeSI6IkdFTCIsImlkIjoiY2hrXzlmMmMxYTdlIiwibGluZV9pdGVtcyI6W3siaWQiOiJsaV8xIiwiaXRlbSI6eyJpZCI6InRlYS0wMSIsInByaWNlIjoxMjUwLCJ0aXRsZSI6IuGDpeGDkOGDoOGDl-GDo-GDmuGDmCDhg6nhg5Dhg5gg4oCe4YOb4YOs4YOV4YOQ4YOc4YOU4oCcIOKAlCAxMDAg4YOSIn0sInF1YW50aXR5IjoyLCJ0b3RhbHMiOlt7ImFtb3VudCI6MjUwMCwidHlwZSI6InN1YnRvdGFsIn0seyJhbW91bnQiOjI1MDAsInR5cGUiOiJ0b3RhbCJ9XX0seyJpZCI6ImxpXzIiLCJpdGVtIjp7ImlkIjoiaG9uZXktMDIiLCJwcmljZSI6MTg5OSwidGl0bGUiOiLhg5vhg5fhg5jhg6Eg4YOX4YOQ4YOk4YOa4YOYIDAuNSDhg5nhg5IifSwicXVhbnRpdHkiOjEsInRvdGFscyI6W3siYW1vdW50IjoxODk5LCJ0eXBlIjoic3VidG90YWwifSx7ImFtb3VudCI6MTg5OSwidHlwZSI6InRvdGFsIn1dfV0sImxpbmtzIjpbeyJ0eXBlIjoidGVybXNfb2Zfc2VydmljZSIsInVybCI6Imh0dHBzOi8vbW9jay1nYXRld2F5LWEubG9jYWxob3N0L3Rlcm1zIn1dLCJtZXNzYWdlcyI6W10sIm1ldGFkYXRhIjp7ImRlY2ltYWxzIjp7ImRpc3RhbmNlX2ttIjoxMiwicmF0aW5nIjo0LjUsInJhdGlvIjowLjEsInRheF9yYXRlIjowLjE4LCJ0aGlyZCI6MzMzMzMzMzMzLjMzMzMzMzMsIndlaWdodF9rZyI6MC43NX0sImV4cG9uZW50cyI6eyJiaWciOjFlKzIxLCJqdXN0X2JlbG93IjoxMjM0NTY3ODkwMTIzNDU2ODAwMDAsInNtYWxsIjowLjAwMDAwMSwidGlueSI6MWUtNywidXBwZXJfZSI6MC4wMDJ9LCJvcmRlcmluZyI6eyJcciI6ImNhcnJpYWdlIHJldHVybiIsIjEiOiJvbmUiLCJaIjoidXBwZXIiLCJhIjoibG93ZXIiLCLCgCI6ImNvbnRyb2wiLCLDtiI6Im8gdW1sYXV0Iiwi4oKsIjoiZXVybyIsIvCfmIAiOiJlbW9qaSJ9LCJzaWducyI6eyJuZWdhdGl2ZSI6LTQuMzUsIm5lZ2F0aXZlX3plcm8iOjAsInplcm8iOjB9LCJ0ZXh0IjoibGluZVxuYnJlYWsgXCJxdW90ZWRcIiBiYWNrXFxzbGFzaCB0YWJcdCBiZWxsXHUwMDA3IDwvdGFnPiDigKgg4pyTIn0sInBheW1lbnQiOnsiaGFuZGxlcnMiOlt7ImNvbmZpZyI6eyJmZWVfcmF0ZSI6MC4wMjUsIm1pbl9hbW91bnQiOjF9LCJpZCI6ImZsaXR0X2FwMiIsIm5hbWUiOiJkZXYuZmxpdHQuYXAyIn1dfSwic3RhdHVzIjoicmVhZHlfZm9yX2NvbXBsZXRlIiwidG90YWxzIjpbeyJhbW91bnQiOjQzOTksInR5cGUiOiJzdWJ0b3RhbCJ9LHsiYW1vdW50IjowLCJkaXNwbGF5X3RleHQiOiLhg5Phg6bhg5IgMTglIOGDqOGDlOGDk-GDmOGDoSDhg6Thg5Dhg6Hhg6jhg5giLCJ0eXBlIjoidGF4In0seyJhbW91bnQiOjQzOTksImRpc3BsYXlfdGV4dCI6IjQzLjk5IOKCviIsInR5cGUiOiJ0b3RhbCJ9XSwidWNwIjp7ImNhcGFiaWxpdGllcyI6W3sibmFtZSI6ImRldi51Y3Auc2hvcHBpbmcuY2hlY2tvdXQiLCJ2ZXJzaW9uIjoiMjAyNi0wOC0yNSJ9XSwidmVyc2lvbiI6IjIwMjYtMDgtMjUifX0.oNqY4NcH2yWi6pwJXDf1SiSNkm_3Ws4VMO9gCem8ffWxndITiwG8FrUaANY6oBvsQLmCLHXd5D3WBROYEMBkOg",
+  "checkout_hash": "aWMSAbOTjzwMFxn3GV05JdzNf7JZQlP9n_1V2-bkE2A",
+  "dotnet_verdict": {
+    "accepted": true,
+    "checkout_id": "chk_9f2c1a7e"
+  },
+  "jcs_numbers": [
+    {
+      "input": "0",
+      "canonical": "0"
+    },
+    {
+      "input": "-0",
+      "canonical": "0"
+    },
+    {
+      "input": "-0.0",
+      "canonical": "0"
+    },
+    {
+      "input": "1",
+      "canonical": "1"
+    },
+    {
+      "input": "1.0",
+      "canonical": "1"
+    },
+    {
+      "input": "12.50",
+      "canonical": "12.5"
+    },
+    {
+      "input": "0.1",
+      "canonical": "0.1"
+    },
+    {
+      "input": "4.35",
+      "canonical": "4.35"
+    },
+    {
+      "input": "0.000001",
+      "canonical": "0.000001"
+    },
+    {
+      "input": "1e-7",
+      "canonical": "1e-7"
+    },
+    {
+      "input": "2E-3",
+      "canonical": "0.002"
+    },
+    {
+      "input": "1e21",
+      "canonical": "1e+21"
+    },
+    {
+      "input": "1e+21",
+      "canonical": "1e+21"
+    },
+    {
+      "input": "1E30",
+      "canonical": "1e+30"
+    },
+    {
+      "input": "123456789012345680000",
+      "canonical": "123456789012345680000"
+    },
+    {
+      "input": "9007199254740991",
+      "canonical": "9007199254740991"
+    },
+    {
+      "input": "9007199254740992",
+      "canonical": "9007199254740992"
+    },
+    {
+      "input": "9007199254740993",
+      "canonical": "9007199254740992"
+    },
+    {
+      "input": "-9007199254740993",
+      "canonical": "-9007199254740992"
+    },
+    {
+      "input": "18446744073709551616",
+      "canonical": "18446744073709552000"
+    },
+    {
+      "input": "333333333.33333329",
+      "canonical": "333333333.3333333"
+    },
+    {
+      "input": "1.7976931348623157e308",
+      "canonical": "1.7976931348623157e+308"
+    },
+    {
+      "input": "5e-324",
+      "canonical": "5e-324"
+    },
+    {
+      "input": "0.000000000000000000000000001",
+      "canonical": "1e-27"
+    }
+  ]
+}

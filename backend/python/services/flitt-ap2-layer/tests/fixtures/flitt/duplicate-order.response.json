@@ -1,0 +1,13 @@
+{
+  "http_status": 200,
+  "duration_ms": 377,
+  "signature_verifies": null,
+  "body": {
+    "response": {
+      "error_code": 1013,
+      "error_message": "Duplicate order `gaia26-pay-b08cfca471d44639848d2ea79d534940` for merchant `1549901`",
+      "request_id": "Rzo7Z2KLGphTZ",
+      "response_status": "failure"
+    }
+  }
+}

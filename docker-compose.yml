@@ -93,6 +93,44 @@ services:
       - /app/node_modules
     depends_on: { api: { condition: service_started } }
 
+  # Flitt AP2 layer. Settings: backend/python/services/flitt-ap2-layer/.env
+  # (`uv run python tools/dev_init.py` in backend/python writes it); without it the layer
+  # does not start and the rest of the stack is unaffected. Published on this machine only.
+  ap2-layer:
+    build: { context: ./backend/python, dockerfile: services/flitt-ap2-layer/Dockerfile }
+    env_file:
+      - path: ./backend/python/services/flitt-ap2-layer/.env
+        required: false
+    restart: "no"
+    ports: ["127.0.0.1:8090:8090"]
+    volumes: ["ap2data:/data", "./backend/python/services/flitt-ap2-layer/config:/app/config:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/healthz')"]
+
+  # Mock client of the Flitt AP2 layer (opt-in: --profile mock): the stand-in gateway of
+  # both development shops on port 8091, reached by the layer under the two aliases, plus
+  # the mock agent and mock shop. It reads the layer's .env for DEMO_USER/DEMO_PASSWORD.
+  # A scenario runs inside it (exec, not run, which would drop the aliases):
+  #   docker compose --profile mock exec mock-client python -m mock_client in-limit --auto-approve
+  mock-client:
+    profiles: [mock]
+    build:
+      context: ./backend/python
+      dockerfile: services/flitt-ap2-layer/Dockerfile
+      args: { PACKAGE: mock-client }
+    command: ["python", "-m", "mock_client", "serve"]
+    env_file:
+      - path: ./backend/python/services/flitt-ap2-layer/.env
+        required: false
+    environment:
+      MOCK_LAYER_URL: http://ap2-layer:8090
+      MOCK_DATA_DIR: /data
+    restart: "no"
+    networks:
+      default:
+        aliases: [mock-gateway-a.localhost, mock-gateway-b.localhost]
+    depends_on: [ap2-layer]
+
   otel-collector:
     profiles: [observability]
     image: otel/opentelemetry-collector-contrib:0.166.0
@@ -145,3 +183,4 @@ volumes:
   loki: {}
   prometheus: {}
   grafana: {}
+  ap2data: {}

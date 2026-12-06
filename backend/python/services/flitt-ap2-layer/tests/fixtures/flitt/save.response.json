@@ -1,0 +1,12 @@
+{
+  "http_status": 200,
+  "duration_ms": 425,
+  "signature_verifies": null,
+  "body": {
+    "response": {
+      "checkout_url": "https://pay.flitt.com/merchants/6aa79957f6f8336b820e6c82b7634f0c/default/index.html?token=8258b5dea134d66945d0d71b6b5705bd86fd9aac",
+      "payment_id": "1036055943",
+      "response_status": "success"
+    }
+  }
+}

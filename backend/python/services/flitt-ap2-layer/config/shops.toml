@@ -1,0 +1,24 @@
+# Example registry for real gateways. Use it with SHOP_REGISTRY_PATH=/app/config/shops.toml.
+# Ids and hosts are placeholders until the gateways' compose services are named.
+#
+# shop_key_sha256 is the SHA-256 hex of the shop's key; the raw key stays in that shop's
+# environment. Make a key and its hash:
+#   python -c "import secrets;print(secrets.token_urlsafe(48))"
+#   python -c "import hashlib,sys;print(hashlib.sha256(sys.argv[1].encode()).hexdigest())" <key>
+# The service refuses to start while a placeholder hash is left in.
+
+[[shop]]
+id = "gateway-a.localhost"
+name = "Shop A"
+website = "http://shop-a.localhost:5080"
+gateway_url = "http://gateway-a.localhost:8080"
+gateway_profile_url = "http://gateway-a.localhost:8080/.well-known/ucp"
+shop_key_sha256 = "<64 hex chars>"
+
+[[shop]]
+id = "gateway-b.localhost"
+name = "Shop B"
+website = "http://shop-b.localhost:5081"
+gateway_url = "http://gateway-b.localhost:8080"
+gateway_profile_url = "http://gateway-b.localhost:8080/.well-known/ucp"
+shop_key_sha256 = "<64 hex chars>"
