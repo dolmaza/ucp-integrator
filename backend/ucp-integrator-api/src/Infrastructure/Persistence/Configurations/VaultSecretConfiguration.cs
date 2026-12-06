@@ -11,5 +11,6 @@ internal sealed class VaultSecretConfiguration : IEntityTypeConfiguration<VaultS
         builder.ToTable("vault_secrets");
         builder.HasKey(s => s.Name);
         builder.Property(s => s.Name).HasMaxLength(64);
+        builder.Property(s => s.AllowedHosts).HasColumnType("text[]").HasDefaultValueSql("'{}'");
     }
 }

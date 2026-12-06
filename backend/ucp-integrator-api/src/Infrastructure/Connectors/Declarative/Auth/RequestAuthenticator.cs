@@ -14,6 +14,11 @@ internal sealed class RequestAuthenticator(IKeyVault vault, OAuth2TokenCache oau
 {
     public const string MissingSecretCode = "Auth.SecretMissing";
     public const string UnknownSchemeCode = "Auth.UnknownScheme";
+    public const string SecretNotBoundCode = "Auth.SecretNotBound";
+
+    private static Result NotBound(string? secretRef, Uri? destination) => Result.Failure(Error.Validation(
+        SecretNotBoundCode,
+        $"The secret '{secretRef}' may not be sent to {destination?.Authority ?? "this URL"}. An admin lists the hosts a secret may go to under credentials."));
 
     public async Task<Result> ApplyAsync(
         HttpRequestMessage request, PreparedRequest prepared, ConnectorDefinition definition, SecretRedactor redactor, CancellationToken cancellationToken)
@@ -24,10 +29,25 @@ internal sealed class RequestAuthenticator(IKeyVault vault, OAuth2TokenCache oau
             return Result.Success();
         }
 
-        if (await vault.GetSecretAsync(auth.SecretRef ?? string.Empty, cancellationToken) is not { } secret)
+        if (await vault.GetConnectorSecretAsync(auth.SecretRef ?? string.Empty, cancellationToken) is not { } bound)
         {
             return Result.Failure(Error.Validation(MissingSecretCode, $"The vault has no secret named '{auth.SecretRef}'. Add it under credentials."));
         }
+
+        // The base URL and the secret's name both come from the connector, so the secret itself says where it may go:
+        // otherwise a draft pointed at another server would be handed any secret in the vault (or its signature).
+        if (request.RequestUri is not { } destination || !bound.MaySendTo(destination))
+        {
+            return NotBound(auth.SecretRef, request.RequestUri);
+        }
+
+        if (auth.Scheme == AuthScheme.OAuth2ClientCredentials
+            && (!Uri.TryCreate(auth.TokenUrl, UriKind.Absolute, out var tokenUrl) || !bound.MaySendTo(tokenUrl)))
+        {
+            return NotBound(auth.SecretRef, tokenUrl);
+        }
+
+        var secret = bound.Value;
 
         redactor.Add(secret);
         switch (auth.Scheme)

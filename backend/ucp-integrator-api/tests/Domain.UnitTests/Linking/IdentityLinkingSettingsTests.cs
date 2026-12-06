@@ -7,6 +7,7 @@ public sealed class IdentityLinkingSettingsTests
     private static readonly DateTimeOffset Now = new(2026, 12, 5, 12, 0, 0, TimeSpan.Zero);
     private static readonly OtpPolicy Otp = new(6, 300, 5, 60, 5);
     private static readonly TokenPolicy Tokens = new(60, 90);
+    private const string Sender = "no-reply@shop.ge";
 
     [Fact]
     public void Defaults_AreOff()
@@ -28,7 +29,30 @@ public sealed class IdentityLinkingSettingsTests
 
     [Fact]
     public void SwitchingOn_NeedsASender() =>
-        IdentityLinkingSettings.Create(Now).Update(true, null, Otp, Tokens, true, Now).Error.Should().Be(IdentityLinkingErrors.SenderRequired);
+        IdentityLinkingSettings.Create(Now).Update(true, null, Sender, Otp, Tokens, true, Now).Error.Should().Be(IdentityLinkingErrors.SenderRequired);
+
+    [Fact]
+    public void SwitchingOn_NeedsAnEmailSender_ToConfirmFirstLinks()
+    {
+        var settings = IdentityLinkingSettings.Create(Now);
+
+        settings.Update(true, "TestShop", null, Otp, Tokens, true, Now).Error.Should().Be(IdentityLinkingErrors.EmailSenderRequired);
+        settings.Update(false, "TestShop", null, Otp, Tokens, true, Now).IsSuccess.Should().BeTrue("switched off, nothing is sent");
+    }
+
+    [Theory]
+    [InlineData("no-reply@shop.ge", true)]
+    [InlineData("shop@mail.example.com", true)]
+    [InlineData("shop.ge", false)]
+    [InlineData("a@b", false)]
+    [InlineData("Shop <no-reply@shop.ge>", false)]
+    [InlineData("a@shop.ge, b@shop.ge", false)]
+    [InlineData("a@@shop.ge", false)]
+    public void TheEmailSender_IsOnePlainAddress(string address, bool valid)
+    {
+        IdentityLinkingSettings.IsValidEmail(address).Should().Be(valid);
+        IdentityLinkingSettings.Create(Now).Update(false, null, address, Otp, Tokens, true, Now).IsSuccess.Should().Be(valid);
+    }
 
     [Theory]
     [InlineData(3, 300, 5, 60, 5)]
@@ -37,7 +61,7 @@ public sealed class IdentityLinkingSettingsTests
     [InlineData(6, 300, 5, 10, 5)]
     [InlineData(6, 300, 5, 60, 50)]
     public void AnOtpPolicyOutOfBounds_IsRefused(int length, int lifetime, int attempts, int cooldown, int perHour) =>
-        IdentityLinkingSettings.Create(Now).Update(true, "TestShop", new OtpPolicy(length, lifetime, attempts, cooldown, perHour), Tokens, true, Now)
+        IdentityLinkingSettings.Create(Now).Update(true, "TestShop", Sender, new OtpPolicy(length, lifetime, attempts, cooldown, perHour), Tokens, true, Now)
             .Error.Should().Be(IdentityLinkingErrors.OtpPolicyInvalid);
 
     [Fact]
@@ -45,7 +69,7 @@ public sealed class IdentityLinkingSettingsTests
     {
         var settings = IdentityLinkingSettings.Create(Now);
 
-        settings.Update(true, "TestShop", Otp, Tokens, true, Now).IsSuccess.Should().BeTrue();
+        settings.Update(true, "TestShop", Sender, Otp, Tokens, true, Now).IsSuccess.Should().BeTrue();
 
         settings.Revision.Should().Be(1);
         settings.EnsureRevision(0).Error.Should().Be(IdentityLinkingErrors.StaleSettings);

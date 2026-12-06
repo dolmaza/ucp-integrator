@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using UcpIntegrator.Application.Abstractions.Agents;
 using UcpIntegrator.Application.Abstractions.Persistence;
 using UcpIntegrator.Application.Abstractions.Security;
@@ -21,6 +22,7 @@ public sealed partial class AgentAuthenticator(
     IUnitOfWork unitOfWork,
     ISecurityPolicySource policies,
     IAgentRateLimiter rateLimiter,
+    IOptions<UcpOptions> options,
     TimeProvider clock,
     ILogger<AgentAuthenticator> logger)
 {
@@ -65,7 +67,21 @@ public sealed partial class AgentAuthenticator(
                 "This business requires signed requests: sign with RFC 9421 using a key from your profile's keys[], or send an X-API-Key."));
         }
 
-        access ??= await directory.FindByProfileUrlAsync(identity, cancellationToken) ?? await EnrollAsync(identity, policy, cancellationToken);
+        access ??= await directory.FindByProfileUrlAsync(identity, cancellationToken);
+        if (access is null)
+        {
+            // An agent is its exact profile URL, so one origin could enrol without end by varying it.
+            var origin = profileUrl.GetLeftPart(UriPartial.Authority);
+            if (await agents.CountDiscoveredAtOriginAsync(origin, cancellationToken) >= options.Value.MaxDiscoveredAgentsPerOrigin)
+            {
+                LogRefused(logger, profileUrl.Host, UcpErrorCodes.ProfileNotTrusted);
+                return AgentAdmission.Refuse(UcpErrors.ProfileNotTrusted(
+                    "This store has already enrolled as many agents from this origin as it accepts on first contact; ask the store to register this agent."));
+            }
+
+            access = await EnrollAsync(identity, policy, cancellationToken);
+        }
+
         if (access is null)
         {
             return AgentAdmission.Refuse(UcpErrors.ServiceUnavailable);

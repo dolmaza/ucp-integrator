@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using UcpIntegrator.Application.Abstractions.Commerce;
+using UcpIntegrator.Application.Abstractions.Email;
 using UcpIntegrator.Application.Abstractions.Commerce.Inputs;
 using UcpIntegrator.Application.Abstractions.Linking;
 using UcpIntegrator.Application.Abstractions.Persistence;
@@ -23,7 +24,9 @@ public sealed partial class HostedSignIn(
     IAuthorizationRequestRepository requests,
     IStoreSettingsRepository storeSettings,
     IActiveConnector connector,
+    IIdentityLinkRepository links,
     ISmsSender sms,
+    IEmailSender email,
     IPhoneThrottle throttle,
     ILinkingProtector protector,
     IUnitOfWork unitOfWork,
@@ -31,6 +34,9 @@ public sealed partial class HostedSignIn(
     ILogger<HostedSignIn> logger)
 {
     private static readonly TimeSpan ThrottleWindow = TimeSpan.FromHours(1);
+
+    /// <summary>How often one guess is judged again after losing a race to save.</summary>
+    private const int VerifyTries = 3;
 
     /// <summary>Validates <c>GET /oauth/authorize</c> (RFC 6749 §4.1.1, RFC 7636, UCP identity linking).</summary>
     /// <param name="issuer">Added as <c>iss</c> to error redirects (RFC 9207).</param>
@@ -202,39 +208,183 @@ public sealed partial class HostedSignIn(
             return await RenderAsync(request, SignInProblem.Unavailable, cancellationToken);
         }
 
-        var now = clock.GetUtcNow();
-        var verified = request.VerifyCode(OtpHash(request.Id, code), status.Settings.MaxCodeAttempts, now);
-        if (verified.IsFailure)
+        // A guess is answered only once its outcome is saved. Saving is checked against the sign-in's revision, so of
+        // several guesses sent at once exactly one is counted and answered at a time; one that lost the race is judged
+        // again against the sign-in as it now stands, and after a few lost races is told nothing about its code. Wrong
+        // codes sent in parallel therefore cannot get more answers than the attempt limit allows.
+        for (var attempt = 1; ; attempt++)
         {
-            if (verified.Error == LinkingFlowErrors.CodeWrong || verified.Error == LinkingFlowErrors.TooManyAttempts)
+            var now = clock.GetUtcNow();
+
+            // The attempt limit is per sign-in; this one is per phone, across every sign-in guessing at its codes.
+            if (request.PhoneHash is { } guessedPhone
+                && await throttle.CountAsync(guessedPhone, PhoneEventKind.CodeFailed, now - ThrottleWindow, cancellationToken) >= status.Settings.MaxCodeAttempts)
             {
-                await throttle.RecordAsync(request.PhoneHash!, PhoneEventKind.CodeFailed, now, cancellationToken);
-                await unitOfWork.SaveChangesAsync(LinkingFlowErrors.NotOpen, cancellationToken);
+                return await RenderAsync(request, SignInProblem.PhoneWrongCodes, cancellationToken);
             }
 
-            return await RenderAsync(request, SignInProblem.From(verified.Error), cancellationToken);
+            SignInProblem? answer;
+            (string To, string Code)? emailCode = null;
+            var verified = request.VerifyCode(OtpHash(request.Id, code), status.Settings.MaxCodeAttempts, now);
+            if (verified.IsFailure)
+            {
+                if (verified.Error != LinkingFlowErrors.CodeWrong && verified.Error != LinkingFlowErrors.TooManyAttempts)
+                {
+                    return await RenderAsync(request, SignInProblem.From(verified.Error), cancellationToken);
+                }
+
+                answer = SignInProblem.From(verified.Error);
+            }
+            else
+            {
+                var phone = protector.Open(request.SealedPhone!, LinkedProfiles.PhonePurpose);
+                var found = phone is null ? null : await customers.FindByPhoneAsync(new FindCustomerByPhoneInput(phone), cancellationToken);
+                if (found is null || found.IsFailure)
+                {
+                    // Nothing is saved: the code stays good, so the shopper can try again once the store answers.
+                    LogLookupFailed(logger, found?.Error.Code ?? "unsealable_phone");
+                    await requests.ReloadAsync(request, cancellationToken);
+                    return await RenderAsync(request, SignInProblem.Unavailable, cancellationToken);
+                }
+
+                answer = null;
+                if (found.Value is not { } customer || string.IsNullOrWhiteSpace(customer.Ref))
+                {
+                    request.PhoneHasNoAccount(now);
+                    answer = SignInProblem.NoAccount;
+                }
+                else if (await links.FindActiveAsync(request.ClientId, customer.Ref, cancellationToken) is not null)
+                {
+                    // This customer already confirmed a link with this agent: linking again needs the phone only.
+                    request.PhoneProven(customer.Ref, protector.Seal(LinkedProfile.From(customer, phone!)), now);
+                }
+                else if (string.IsNullOrWhiteSpace(customer.Email) || !IdentityLinkingSettings.IsValidEmail(customer.Email.Trim()))
+                {
+                    // The store never verified the phone, and without an address there is nothing to confirm the account with.
+                    request.PhoneHasNoAccount(now);
+                    answer = SignInProblem.NoEmail;
+                }
+                else
+                {
+                    // The phone on a store account is whatever was typed at some checkout. A first link also takes a
+                    // code emailed to the account's own address (ADR-0008, security review H2).
+                    emailCode = (customer.Email.Trim(), LinkingCrypto.NewOtp(status.Settings.CodeLength));
+                    request.PhoneProvenAwaitingEmail(
+                        customer.Ref, protector.Seal(LinkedProfile.From(customer, phone!)), EmailAddresses.Mask(emailCode.Value.To),
+                        EmailOtpHash(request.Id, emailCode.Value.Code), status.Settings.CodeLifetime, now);
+                }
+            }
+
+            if ((await unitOfWork.SaveChangesAsync(LinkingFlowErrors.NotOpen, cancellationToken)).IsSuccess)
+            {
+                if (verified.IsFailure)
+                {
+                    await throttle.RecordAsync(request.PhoneHash!, PhoneEventKind.CodeFailed, now, cancellationToken);
+                }
+
+                return emailCode is { } pending
+                    ? await EmailCodeAsync(request, status.Settings, pending.To, pending.Code, cancellationToken)
+                    : await RenderAsync(request, answer, cancellationToken);
+            }
+
+            // Another request changed this sign-in first: nothing of this guess was saved, so nothing of it is told.
+            await requests.ReloadAsync(request, cancellationToken);
+            if (attempt == VerifyTries)
+            {
+                return await RenderAsync(request, SignInProblem.TryAgain, cancellationToken);
+            }
+        }
+    }
+
+    /// <summary>Emails a fresh confirmation code, after the cooldown.</summary>
+    public async Task<SignInView?> ResendEmailCodeAsync(AuthorizationRequestId id, string browserBindingHash, CancellationToken cancellationToken)
+    {
+        var request = await LoadAsync(id, browserBindingHash, cancellationToken);
+        if (request is null)
+        {
+            return null;
         }
 
-        var phone = protector.Open(request.SealedPhone!, LinkedProfiles.PhonePurpose);
-        var found = phone is null ? null : await customers.FindByPhoneAsync(new FindCustomerByPhoneInput(phone), cancellationToken);
-        if (found is null || found.IsFailure)
+        var status = await readiness.StatusAsync(cancellationToken);
+        if (!status.Active)
         {
-            // Nothing is saved: the code stays good, so the shopper can try again once the store answers.
-            LogLookupFailed(logger, found?.Error.Code ?? "unsealable_phone");
             return await RenderAsync(request, SignInProblem.Unavailable, cancellationToken);
         }
 
-        if (found.Value is not { } customer || string.IsNullOrWhiteSpace(customer.Ref))
+        var to = request.SealedProfile is { } sealedProfile ? protector.OpenProfile(sealedProfile)?.Email : null;
+        var code = LinkingCrypto.NewOtp(status.Settings.CodeLength);
+        var recorded = to is null
+            ? Result.Failure(LinkingFlowErrors.NotOpen)
+            : request.EmailCodeSent(EmailOtpHash(request.Id, code), status.Settings.CodeLifetime, status.Settings.ResendCooldown, clock.GetUtcNow());
+        if (recorded.IsFailure)
         {
-            request.PhoneHasNoAccount(now);
-        }
-        else
-        {
-            request.PhoneProven(customer.Ref, protector.Seal(LinkedProfile.From(customer, phone!)), now);
+            return await RenderAsync(request, SignInProblem.From(recorded.Error), cancellationToken);
         }
 
+        if ((await unitOfWork.SaveChangesAsync(LinkingFlowErrors.ResendTooSoon, cancellationToken)).IsFailure)
+        {
+            await requests.ReloadAsync(request, cancellationToken);
+            return await RenderAsync(request, SignInProblem.ResendTooSoon, cancellationToken);
+        }
+
+        return await EmailCodeAsync(request, status.Settings, to!, code, cancellationToken);
+    }
+
+    /// <summary>Checks the emailed code; answered only once its outcome is saved, as the texted code is.</summary>
+    public async Task<SignInView?> VerifyEmailCodeAsync(AuthorizationRequestId id, string browserBindingHash, string? codeInput, CancellationToken cancellationToken)
+    {
+        var request = await LoadAsync(id, browserBindingHash, cancellationToken);
+        if (request is null)
+        {
+            return null;
+        }
+
+        var status = await readiness.StatusAsync(cancellationToken);
+        if (!status.Active)
+        {
+            return await RenderAsync(request, SignInProblem.Unavailable, cancellationToken);
+        }
+
+        var code = new string([.. (codeInput ?? string.Empty).Where(char.IsAsciiDigit)]);
+        for (var attempt = 1; ; attempt++)
+        {
+            var verified = request.VerifyEmailCode(EmailOtpHash(request.Id, code), status.Settings.MaxCodeAttempts, clock.GetUtcNow());
+            if (verified.IsFailure && verified.Error != LinkingFlowErrors.CodeWrong && verified.Error != LinkingFlowErrors.TooManyAttempts)
+            {
+                return await RenderAsync(request, SignInProblem.From(verified.Error), cancellationToken);
+            }
+
+            if ((await unitOfWork.SaveChangesAsync(LinkingFlowErrors.NotOpen, cancellationToken)).IsSuccess)
+            {
+                return await RenderAsync(request, verified.IsFailure ? SignInProblem.From(verified.Error) : null, cancellationToken);
+            }
+
+            await requests.ReloadAsync(request, cancellationToken);
+            if (attempt == VerifyTries)
+            {
+                return await RenderAsync(request, SignInProblem.TryAgain, cancellationToken);
+            }
+        }
+    }
+
+    /// <summary>Emails the code already recorded on the sign-in. One that does not leave is withdrawn, so another can be asked for at once.</summary>
+    private async Task<SignInView> EmailCodeAsync(
+        AuthorizationRequest request, IdentityLinkingSettings settings, string to, string code, CancellationToken cancellationToken)
+    {
+        var client = await clients.GetAsync(request.ClientId, cancellationToken);
+        var store = (await storeSettings.GetAsync(cancellationToken))?.Profile ?? StoreProfile.Default;
+        var (subject, text) = EmailTexts.LinkCode(
+            request.Locale, store.Name, client?.Name ?? string.Empty, code, (int)Math.Ceiling(settings.CodeLifetime.TotalMinutes));
+        var sent = await email.SendAsync(new EmailMessage(to, settings.EmailSender!, store.Name, subject, text, "link_code"), cancellationToken);
+        if (sent.IsSuccess)
+        {
+            return await RenderAsync(request, problem: null, cancellationToken);
+        }
+
+        LogEmailFailed(logger, sent.Error.Code);
+        request.EmailCodeNotDelivered(clock.GetUtcNow());
         await unitOfWork.SaveChangesAsync(LinkingFlowErrors.NotOpen, cancellationToken);
-        return await RenderAsync(request, request.NoAccountForPhone ? SignInProblem.NoAccount : null, cancellationToken);
+        return await RenderAsync(request, SignInProblem.EmailFailed, cancellationToken);
     }
 
     public async Task<SignInView?> ChangePhoneAsync(AuthorizationRequestId id, string browserBindingHash, CancellationToken cancellationToken)
@@ -308,20 +458,33 @@ public sealed partial class HostedSignIn(
             {
                 AuthorizationRequestStatus.AwaitingPhone => SignInStep.Phone,
                 AuthorizationRequestStatus.AwaitingCode => SignInStep.Code,
+                AuthorizationRequestStatus.AwaitingEmailCode => SignInStep.Email,
                 _ => SignInStep.Consent,
             };
-        var resendAt = step == SignInStep.Code ? request.NextCodeAllowedAt(settings.ResendCooldown) : null;
+        var resendAt = step switch
+        {
+            SignInStep.Code => request.NextCodeAllowedAt(settings.ResendCooldown),
+            SignInStep.Email => request.NextEmailCodeAllowedAt(settings.ResendCooldown),
+            _ => null,
+        };
         return new SignInView(
             request.Id, step, request.Locale, client?.Name ?? string.Empty, store.Name, store.PrivacyUrl, store.TermsUrl, request.MaskedPhone, request.Scopes,
             settings.CodeLength, resendAt is { } at && at > now ? (int)Math.Ceiling((at - now).TotalSeconds) : 0,
             problem ?? (request.Status == AuthorizationRequestStatus.Failed ? SignInProblem.TooManyAttempts : null),
-            request.RedirectUri);
+            request.RedirectUri,
+            request.MaskedEmail);
     }
+
+    /// <summary>Keyed apart from the texted code, so neither code can stand in for the other.</summary>
+    private string EmailOtpHash(AuthorizationRequestId id, string code) => protector.KeyedHash($"{id}:email:{code}", LinkedProfiles.OtpPurpose);
 
     private string OtpHash(AuthorizationRequestId id, string code) => protector.KeyedHash($"{id}:{code}", LinkedProfiles.OtpPurpose);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Sign-in code could not be texted: {Code}")]
     private static partial void LogSmsFailed(ILogger logger, string code);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Confirmation code could not be emailed: {Code}")]
+    private static partial void LogEmailFailed(ILogger logger, string code);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Customer lookup by phone failed during sign-in: {Code}")]
     private static partial void LogLookupFailed(ILogger logger, string code);

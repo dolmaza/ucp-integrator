@@ -292,20 +292,22 @@ export const revokeSigningKeyParams = zod.object({
  */
 export const listSecretsResponseItem = zod.object({
   "name": zod.string(),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "allowedHosts": zod.array(zod.string())
 })
 export const listSecretsResponse = zod.array(listSecretsResponseItem)
 
 
 /**
- * @summary Store or replace a secret.
+ * @summary Store or replace a secret's value, and (admin only) the hosts a connector may send it to.
  */
 export const setSecretParams = zod.object({
   "name": zod.string()
 })
 
 export const setSecretBody = zod.object({
-  "value": zod.string()
+  "value": zod.string().nullish(),
+  "allowedHosts": zod.array(zod.string()).nullish()
 })
 
 
@@ -594,6 +596,7 @@ export const revealAuditEntryResponse = zod.object({
 export const getIdentityLinkingSettingsResponse = zod.object({
   "enabled": zod.boolean(),
   "smsSender": zod.string().nullable(),
+  "emailSender": zod.string().nullable(),
   "otp": zod.object({
   "codeLength": zod.number(),
   "codeLifetimeSeconds": zod.number(),
@@ -612,7 +615,8 @@ export const getIdentityLinkingSettingsResponse = zod.object({
   "connectorReady": zod.boolean(),
   "savedAddresses": zod.boolean(),
   "savedCards": zod.boolean(),
-  "issuer": zod.string().nullable()
+  "issuer": zod.string().nullable(),
+  "emailReady": zod.boolean()
 }),
   "scopes": zod.array(zod.string()),
   "revision": zod.number(),
@@ -627,6 +631,7 @@ export const updateIdentityLinkingSettingsBody = zod.object({
   "revision": zod.number(),
   "enabled": zod.boolean(),
   "smsSender": zod.string().nullable(),
+  "emailSender": zod.string().nullish(),
   "otp": zod.object({
   "codeLength": zod.number(),
   "codeLifetimeSeconds": zod.number(),
@@ -644,6 +649,7 @@ export const updateIdentityLinkingSettingsBody = zod.object({
 export const updateIdentityLinkingSettingsResponse = zod.object({
   "enabled": zod.boolean(),
   "smsSender": zod.string().nullable(),
+  "emailSender": zod.string().nullable(),
   "otp": zod.object({
   "codeLength": zod.number(),
   "codeLifetimeSeconds": zod.number(),
@@ -662,7 +668,8 @@ export const updateIdentityLinkingSettingsResponse = zod.object({
   "connectorReady": zod.boolean(),
   "savedAddresses": zod.boolean(),
   "savedCards": zod.boolean(),
-  "issuer": zod.string().nullable()
+  "issuer": zod.string().nullable(),
+  "emailReady": zod.boolean()
 }),
   "scopes": zod.array(zod.string()),
   "revision": zod.number(),

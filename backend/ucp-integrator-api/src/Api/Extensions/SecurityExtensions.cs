@@ -1,12 +1,19 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 using UcpIntegrator.Api.Authorization;
+using UcpIntegrator.Api.Ucp;
 using UcpIntegrator.Application.Abstractions.Identity;
+using UcpIntegrator.Application.Ucp;
 
 namespace UcpIntegrator.Api.Extensions;
 
 public static class SecurityExtensions
 {
+    private static readonly byte[] UcpRateLimitRefusal = UcpProtocolErrors.Of(
+        StatusCodes.Status429TooManyRequests, UcpErrorCodes.RateLimited,
+        "Too many requests from this address. Retry after the Retry-After interval.").Body;
+
     public static IServiceCollection AddAdminAuthorization(this IServiceCollection services, IConfiguration configuration)
     {
         var fullyAuthenticated = new AuthorizationPolicyBuilder()
@@ -42,8 +49,27 @@ public static class SecurityExtensions
                 ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.PermitLimit, Window = limits.Window }));
             o.AddPolicy(RateLimitPolicies.OAuth, ctx => RateLimitPartition.GetFixedWindowLimiter(
-                ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                ClientNetwork.Of(ctx.Connection.RemoteIpAddress),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.OAuthPermitLimit, Window = TimeSpan.FromMinutes(1) }));
+            o.AddPolicy(RateLimitPolicies.Ucp, ctx => RateLimitPartition.GetFixedWindowLimiter(
+                ClientNetwork.Of(ctx.Connection.RemoteIpAddress),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.UcpPermitLimit, Window = TimeSpan.FromMinutes(1) }));
+            o.OnRejected = async (rejected, _) =>
+            {
+                var http = rejected.HttpContext;
+                if (http.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName != RateLimitPolicies.Ucp)
+                {
+                    return;
+                }
+
+                // Agents read UCP errors, so the refusal is one. It is written unsigned: signing costs far more than
+                // refusing, and this is the answer a flood gets.
+                var retryAfter = rejected.Lease.TryGetMetadata(MetadataName.RetryAfter, out var wait) ? wait : TimeSpan.FromMinutes(1);
+                http.Response.Headers.RetryAfter =
+                    Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                http.Response.ContentType = UcpHttpResponse.ContentType;
+                await http.Response.Body.WriteAsync(UcpRateLimitRefusal, http.RequestAborted);
+            };
         });
 
         return services;

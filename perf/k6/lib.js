@@ -12,8 +12,12 @@ const headers = {
 
 /** One UCP call; `name` groups the metric so URLs with ids aggregate. */
 export function ucp(method, path, body, name) {
+  // Every state-changing UCP request carries an Idempotency-Key (the gateway refuses one without); a fresh key
+  // per call, since nothing here is a retry.
+  const keyed =
+    method === 'GET' ? headers : { ...headers, 'Idempotency-Key': `${__VU}-${__ITER}-${Date.now()}-${Math.random()}` }
   const response = http.request(method, `${API}${path}`, body === undefined ? null : JSON.stringify(body), {
-    headers,
+    headers: keyed,
     tags: { name },
   })
   const json = response.status >= 200 && response.status < 300 ? response.json() : null

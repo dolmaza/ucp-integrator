@@ -39,15 +39,12 @@ final class Customers {
 				'number'      => self::MAX_CANDIDATES,
 				'fields'      => 'ID',
 				'count_total' => false,
+				// The billing phone only (security review H2). The shipping phone is the recipient's: anyone who ever had
+				// a parcel sent to them would otherwise be offered the sender's account. Neither phone is verified by
+				// WooCommerce, which is why the gateway also confirms a first linking by email.
 				'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- bounded, and only on identity linking.
-					'relation' => 'OR',
 					array(
 						'key'     => 'billing_phone',
-						'value'   => Phone::search_suffix( $phone ),
-						'compare' => 'LIKE',
-					),
-					array(
-						'key'     => 'shipping_phone',
 						'value'   => Phone::search_suffix( $phone ),
 						'compare' => 'LIKE',
 					),
@@ -59,7 +56,7 @@ final class Customers {
 		$matches = array();
 		foreach ( $query->get_results() as $user_id ) {
 			$customer = new WC_Customer( (int) $user_id );
-			if ( Phone::matches( $customer->get_billing_phone(), $phone, $country ) || Phone::matches( $customer->get_shipping_phone(), $phone, $country ) ) {
+			if ( Phone::matches( $customer->get_billing_phone(), $phone, $country ) ) {
 				$matches[] = $customer;
 			}
 		}
