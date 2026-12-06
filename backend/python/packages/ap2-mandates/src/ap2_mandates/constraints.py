@@ -14,11 +14,14 @@ Value models shared with the mandate contents (`Merchant`, `Payee`,
 this module without a cycle. Bodies are filled by task T08; signatures are frozen.
 """
 
+from collections import deque
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Annotated, Any, Final, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Final, Literal, NoReturn
 
 from pydantic import BaseModel, ConfigDict, Discriminator, Tag
+
+from ap2_mandates.errors import MANDATE_SCOPE_MISMATCH, Ap2Error
 
 if TYPE_CHECKING:
     from ap2_mandates.mandates import (
@@ -55,6 +58,7 @@ PAYMENT_TYPES: Final = frozenset(
 # Types the layer pauses on for approval (rows 19 to 21); every other known type denies.
 LIMIT_TYPES: Final = frozenset({PAYMENT_AMOUNT_RANGE, PAYMENT_BUDGET, PAYMENT_AGENT_RECURRENCE})
 UNKNOWN_TAG: Final = "unknown"
+_STAGE_3: Final = "stage 3: not built [D1 row 15]"
 
 
 class _Entry(BaseModel):
@@ -273,14 +277,37 @@ class BrokenLimit:
 
 
 def check_allowed_merchants(constraint: AllowedMerchants, merchant: Merchant) -> None:
-    """Pass when `merchant.id` equals an `allowed[].id`; where ids are absent on either
-    side, when `name` and `website` are both present and equal [N14(1), P0(1)].
+    """Pass when `merchant.id` equals an `allowed[].id`; where the ids are absent on both
+    sides, when `name` and `website` are both present and equal [N14(1), P0(1)].
 
     `merchant.id` is the id of the registry entry found through the closed payment
     mandate's `payee.id` [N15(g)]. An empty `allowed` never passes.
     Raises `Ap2Error(mandate_scope_mismatch, "checkout.allowed_merchants")`.
     """
-    raise NotImplementedError("T08")
+    if not any(_same_merchant(entry, merchant) for entry in constraint.allowed):
+        _deny(CHECKOUT_ALLOWED_MERCHANTS, "the merchant is not in the allowed list")
+
+
+def _same_merchant(entry: Merchant, merchant: Merchant) -> bool:
+    if entry.id is not None and merchant.id is not None:
+        return entry.id == merchant.id
+    if entry.id is not None or merchant.id is not None:
+        return False
+    return (
+        entry.name is not None
+        and entry.website is not None
+        and entry.name == merchant.name
+        and entry.website == merchant.website
+    )
+
+
+def _deny(rule: str, message: str) -> NoReturn:
+    raise Ap2Error(MANDATE_SCOPE_MISMATCH, rule, message)
+
+
+# Bounds of a line-items constraint, as the gateway sets them [M MandateConstraints.cs:15,180].
+MAX_LINE_ITEM_REQUIREMENTS: Final = 100
+MAX_LINE_QUANTITY: Final = 1_000_000
 
 
 def check_line_items(constraint: LineItems, lines: Sequence[CheckoutLine]) -> None:
@@ -288,9 +315,72 @@ def check_line_items(constraint: LineItems, lines: Sequence[CheckoutLine]) -> No
     `acceptable_items[].id`, each requirement taking `quantity` units, no unit used
     twice: a maximum flow, not a greedy match [M MandateConstraints.cs:70-112].
 
+    As the gateway does, every checkout unit must also be taken by a requirement (the
+    totals are equal), there are at most 100 requirements, and every quantity is an
+    integer from 1 to 1,000,000.
+
     Raises `Ap2Error(mandate_scope_mismatch, "checkout.line_items")`.
     """
-    raise NotImplementedError("T08")
+    requirements = constraint.items
+    if len(requirements) > MAX_LINE_ITEM_REQUIREMENTS:
+        _deny(CHECKOUT_LINE_ITEMS, "too many line-item requirements")
+    bought: dict[str, int] = {}
+    for line in lines:
+        if not 1 <= line.quantity <= MAX_LINE_QUANTITY:
+            _deny(CHECKOUT_LINE_ITEMS, "a checkout line has an invalid quantity")
+        bought[line.id] = bought.get(line.id, 0) + line.quantity
+    for requirement in requirements:
+        if not 1 <= requirement.quantity <= MAX_LINE_QUANTITY:
+            _deny(CHECKOUT_LINE_ITEMS, "a line-item requirement has an invalid quantity")
+    demand = sum(requirement.quantity for requirement in requirements)
+    if demand != sum(bought.values()) or _max_flow(requirements, bought) != demand:
+        _deny(CHECKOUT_LINE_ITEMS, "the checkout items are not the ones the mandate allows")
+
+
+def _max_flow(requirements: Sequence[LineItemRequirement], bought: dict[str, int]) -> int:
+    """Edmonds-Karp over source -> requirements -> item ids -> sink."""
+    items = list(bought)
+    n = len(requirements)
+    sink = n + len(items) + 1
+    unbounded = sum(bought.values()) + 1
+    capacity: dict[int, dict[int, int]] = {node: {} for node in range(sink + 1)}
+
+    def add(u: int, v: int, c: int) -> None:
+        capacity[u][v] = capacity[u].get(v, 0) + c
+        capacity[v].setdefault(u, 0)
+
+    for i, requirement in enumerate(requirements):
+        add(0, i + 1, requirement.quantity)
+        acceptable = {item.id for item in requirement.acceptable_items}
+        for j, item_id in enumerate(items):
+            if item_id in acceptable:
+                add(i + 1, n + 1 + j, unbounded)
+    for j, item_id in enumerate(items):
+        add(n + 1 + j, sink, bought[item_id])
+
+    flow = 0
+    while True:
+        parent: dict[int, int] = {0: 0}
+        queue = deque([0])
+        while queue and sink not in parent:
+            u = queue.popleft()
+            for v, c in capacity[u].items():
+                if c > 0 and v not in parent:
+                    parent[v] = u
+                    queue.append(v)
+        if sink not in parent:
+            return flow
+        push = unbounded
+        v = sink
+        while v != 0:
+            push = min(push, capacity[parent[v]][v])
+            v = parent[v]
+        v = sink
+        while v != 0:
+            capacity[parent[v]][v] -= push
+            capacity[v][parent[v]] += push
+            v = parent[v]
+        flow += push
 
 
 def check_allowed_payees(constraint: AllowedPayees, payee: Payee) -> None:
@@ -298,7 +388,8 @@ def check_allowed_payees(constraint: AllowedPayees, payee: Payee) -> None:
 
     Raises `Ap2Error(mandate_scope_mismatch, "payment.allowed_payees")`.
     """
-    raise NotImplementedError("T08")
+    if not any(entry.id == payee.id for entry in constraint.allowed):
+        _deny(PAYMENT_ALLOWED_PAYEES, "the payee is not in the allowed list")
 
 
 def check_reference(constraint: Reference, open_checkout_digest: str) -> None:
@@ -307,7 +398,8 @@ def check_reference(constraint: Reference, open_checkout_digest: str) -> None:
 
     Raises `Ap2Error(mandate_scope_mismatch, "payment.reference")`.
     """
-    raise NotImplementedError("T08")
+    if constraint.conditional_transaction_id != open_checkout_digest:
+        _deny(PAYMENT_REFERENCE, "the reference does not name this set's open checkout mandate")
 
 
 def check_allowed_payment_instruments(
@@ -317,7 +409,7 @@ def check_allowed_payment_instruments(
 
     Raises `Ap2Error(mandate_scope_mismatch, "payment.allowed_payment_instruments")`.
     """
-    raise NotImplementedError("T08")
+    raise NotImplementedError(_STAGE_3)
 
 
 def check_allowed_pisps(constraint: AllowedPisps, pisp: Pisp | None) -> None:
@@ -326,7 +418,7 @@ def check_allowed_pisps(constraint: AllowedPisps, pisp: Pisp | None) -> None:
 
     Raises `Ap2Error(mandate_scope_mismatch, "payment.allowed_pisps")`.
     """
-    raise NotImplementedError("T08")
+    raise NotImplementedError(_STAGE_3)
 
 
 def check_execution_date(constraint: ExecutionDate, execution_date: str | None, now: int) -> None:
@@ -336,7 +428,7 @@ def check_execution_date(constraint: ExecutionDate, execution_date: str | None, 
 
     Raises `Ap2Error(mandate_scope_mismatch, "payment.execution_date")`.
     """
-    raise NotImplementedError("T08")
+    raise NotImplementedError(_STAGE_3)
 
 
 # Limit evaluators: return a BrokenLimit or None; they never raise.
@@ -348,7 +440,13 @@ def amount_range_broken(constraint: AmountRange, amount: PaymentAmount) -> Broke
     Entries: currency `{"limit": <currency>, "requested": <currency>}`; over the maximum
     `{"limit": max, "requested": amount}`; under the minimum `{"limit": min, ...}`.
     """
-    raise NotImplementedError("T08")
+    if amount.currency != constraint.currency:
+        return BrokenLimit(PAYMENT_AMOUNT_RANGE, constraint.currency, amount.currency)
+    if amount.amount > constraint.max:
+        return BrokenLimit(PAYMENT_AMOUNT_RANGE, constraint.max, amount.amount)
+    if constraint.min is not None and amount.amount < constraint.min:
+        return BrokenLimit(PAYMENT_AMOUNT_RANGE, constraint.min, amount.amount)
+    return None
 
 
 def budget_broken(
@@ -357,9 +455,20 @@ def budget_broken(
     """Broken when the currency differs or `spent + reserved + amount > max` (row 20).
 
     The entry is `{"rule": "payment.budget", "limit": max, "requested": amount,
-    "spent": spent, "remaining": max(0, max - spent - reserved)}`.
+    "spent": spent, "remaining": max(0, max - spent - reserved)}`. A currency mismatch
+    gives `"limit": <budget currency>, "requested": <amount currency>` with the same
+    `spent` and `remaining`.
     """
-    raise NotImplementedError("T08")
+    remaining = max(0, constraint.max - spent - reserved)
+    if amount.currency != constraint.currency:
+        return BrokenLimit(
+            PAYMENT_BUDGET, constraint.currency, amount.currency, spent=spent, remaining=remaining
+        )
+    if spent + reserved + amount.amount > constraint.max:
+        return BrokenLimit(
+            PAYMENT_BUDGET, constraint.max, amount.amount, spent=spent, remaining=remaining
+        )
+    return None
 
 
 def recurrence_period_start(constraint: AgentRecurrence, now: int) -> int | None:
@@ -369,17 +478,20 @@ def recurrence_period_start(constraint: AgentRecurrence, now: int) -> int | None
     An unknown frequency returns `now` (so the count is 0 and `recurrence_broken`
     reports it broken: fail closed).
     """
-    raise NotImplementedError("T08")
+    raise NotImplementedError(_STAGE_3)
 
 
 def recurrence_broken(constraint: AgentRecurrence, *, count_in_period: int) -> BrokenLimit | None:
     """Broken when `count_in_period >= max_occurrences` (default 1), or the frequency is
     unknown (row 21). The entry is `{"limit": max_occurrences, "requested": count + 1}`.
     """
-    raise NotImplementedError("T08")
+    raise NotImplementedError(_STAGE_3)
 
 
 # Drivers in the layer's row order.
+
+# Stage-3 types: they parse, but the layer does not evaluate them yet [D1 row 15].
+_NOT_BUILT: Final = (AllowedPaymentInstruments, AllowedPisps, ExecutionDate, AgentRecurrence)
 
 
 def constraints_of[T: BaseModel](constraints: Sequence[object], kind: type[T]) -> list[T]:
@@ -394,7 +506,11 @@ def check_open_checkout(
     constraint of the open checkout content, in mandate order. Unknown types are
     skipped here and refused by `check_known_types` (row 16).
     """
-    raise NotImplementedError("T08")
+    for constraint in content.constraints:
+        if isinstance(constraint, AllowedMerchants):
+            check_allowed_merchants(constraint, merchant)
+        elif isinstance(constraint, LineItems):
+            check_line_items(constraint, lines)
 
 
 def check_open_payment(
@@ -406,18 +522,32 @@ def check_open_payment(
     now: int,
 ) -> None:
     """Rows 13 to 15: the deny evaluators of the open payment content, by type in this
-    order whatever the mandate order: `allowed_payees`, `reference`,
-    `allowed_payment_instruments`, `allowed_pisps`, `execution_date`. Limit types and
-    unknown types are skipped. The first failure raises.
+    order whatever the mandate order: `allowed_payees`, `reference`. The stage-3 types
+    (`allowed_payment_instruments`, `allowed_pisps`, `execution_date`) are not built
+    [D1 row 15]: they are skipped here and refused as unknown by `check_known_types`.
+    Limit types and unknown types are skipped. The first failure raises.
+
+    `saved_card_id` and `now` serve the stage-3 types only; the saved-card check of
+    every stage is the layer's (T15a).
     """
-    raise NotImplementedError("T08")
+    for payees in constraints_of(content.constraints, AllowedPayees):
+        check_allowed_payees(payees, closed.payee)
+    for reference in constraints_of(content.constraints, Reference):
+        check_reference(reference, open_checkout_digest)
 
 
 def check_known_types(*contents: OpenCheckoutContent | OpenPaymentContent) -> None:
     """Row 16: raise `Ap2Error(mandate_scope_mismatch, rule=<the type>)` for the first
-    `UnknownConstraint` in the given contents (checkout first when both are given).
+    `UnknownConstraint` in the given contents, in the order given (the layer passes the
+    checkout first). The four stage-3 types parse as their models but are not built
+    [D1 row 15], so they are refused here the same way: fail closed.
     """
-    raise NotImplementedError("T08")
+    for content in contents:
+        for constraint in content.constraints:
+            if isinstance(constraint, (UnknownConstraint, *_NOT_BUILT)):
+                _deny(
+                    constraint.type, "the mandate has a constraint type the layer cannot evaluate"
+                )
 
 
 def broken_limits(
@@ -432,6 +562,18 @@ def broken_limits(
     constraint and return every broken one, in mandate order (empty: nothing broken).
 
     `recurrence_count` is the count for the period of `recurrence_period_start`; the
-    layer issues at most one recurrence constraint per mandate.
+    layer issues at most one recurrence constraint per mandate. `agent_recurrence` is
+    stage 3 and not built [D1 row 15]: it is skipped here and refused by
+    `check_known_types` (row 16), which the layer runs first.
     """
-    raise NotImplementedError("T08")
+    amount = closed.payment_amount
+    broken: list[BrokenLimit] = []
+    for constraint in content.constraints:
+        entry: BrokenLimit | None = None
+        if isinstance(constraint, AmountRange):
+            entry = amount_range_broken(constraint, amount)
+        elif isinstance(constraint, Budget):
+            entry = budget_broken(constraint, amount, spent=spent, reserved=reserved)
+        if entry is not None:
+            broken.append(entry)
+    return broken
