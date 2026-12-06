@@ -36,7 +36,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from ap2_mandates.receipts import reference_of
 from flitt_ap2_layer.context import AppContext
 from flitt_ap2_layer.db import audit
-from flitt_ap2_layer.db.schema import payment_requests, payments, proposals
+from flitt_ap2_layer.db.schema import payment_requests, payments, proposals, refunds
 from flitt_ap2_layer.flitt.models import (
     FlittError,
     FlittRejected,
@@ -46,8 +46,10 @@ from flitt_ap2_layer.flitt.models import (
 )
 from flitt_ap2_layer.flitt.wiring import gateways
 from flitt_ap2_layer.log import get_logger
+from flitt_ap2_layer.services import approvals as approval_service
 from flitt_ap2_layer.services import cards as card_service
 from flitt_ap2_layer.services import payment_requests as pr_service
+from flitt_ap2_layer.services import refunds as refund_service
 from flitt_ap2_layer.services.charges import (
     CHARGED,
     CHARGING,
@@ -70,13 +72,26 @@ STATUS_READ_TIMEOUT_SECONDS = 2.5
 STATUS_RETRIES = 2
 STATUS_RETRY_DELAY_SECONDS = 0.5
 
-APPROVAL_EXPIRED = "approval_expired"  # stored in `payment_requests.message` (as T15b)
-ACTION_APPROVAL_EXPIRED = "approval_expired"
 ACTION_PROPOSAL_EXPIRED = "proposal_expired"
 
 type RefundSettler = Callable[[AppContext], Awaitable[None]]
 
 REFUND_SETTLERS: list[RefundSettler] = []
+
+
+async def settle_open_refunds(ctx: AppContext) -> None:
+    """Settle every refund still `pending` or `unknown` by a status read of its order."""
+    async with ctx.engines.read.connect() as conn:
+        rows = (
+            await conn.execute(
+                select(refunds.c.id).where(refunds.c.state.in_(refund_service.OPEN_STATES))
+            )
+        ).all()
+    for row in rows:
+        await refund_service.settle_refund(ctx, row.id)
+
+
+REFUND_SETTLERS.append(settle_open_refunds)
 """Hook for the refund task: each `async (ctx) -> None` settles every `pending` or `unknown`
 refund by a status read (`refunds.settle_refund` per refund). The orchestrating session
 appends one after both merges; each runs in its own `try` at the end of every tick."""
@@ -120,32 +135,9 @@ async def expire_approvals(ctx: AppContext) -> int:
 
 
 async def _expire_approvals(conn: AsyncConnection, now: int) -> int:
-    """`pending_approval` past `approval_expires_at` becomes `refused`, `live=0`,
-    `message='approval_expired'`, one system audit entry each; nothing is released
-    (D2 row 21). Same effect as T19's `approvals.expire_approvals(conn, now)`: after both
-    merges this body becomes `return await approvals.expire_approvals(conn, now)`."""
-    rows = (
-        await conn.execute(
-            update(payment_requests)
-            .where(
-                payment_requests.c.state == pr_service.PENDING,
-                payment_requests.c.approval_expires_at <= now,
-            )
-            .values(state=pr_service.REFUSED, decided_at=now, live=0, message=APPROVAL_EXPIRED)
-            .returning(payment_requests.c.id)
-        )
-    ).all()
-    for row in rows:
-        await audit.append(
-            conn,
-            at=now,
-            actor=audit.ACTOR_SYSTEM,
-            action=ACTION_APPROVAL_EXPIRED,
-            subject=row.id,
-            decision=pr_service.REFUSED,
-            detail={"reason": APPROVAL_EXPIRED},
-        )
-    return len(rows)
+    """`pending_approval` past `approval_expires_at` becomes `refused`; the one
+    implementation is the approval service's (D2 row 21)."""
+    return await approval_service.expire_approvals(conn, now)
 
 
 async def expire_proposals(ctx: AppContext) -> int:
