@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
 using UcpIntegrator.Api.Middleware;
 using UcpIntegrator.Api.OpenApi;
 using UcpIntegrator.Api.Ucp;
@@ -33,6 +34,8 @@ public static class PresentationExtensions
             o.AddOperationTransformer<BearerSecuritySchemeTransformer>();
         });
 
+        services.AddReverseProxySupport(configuration);
+
         services.AddHealthChecks()
             .AddCheck("self", () => HealthCheckResult.Healthy(), tags: [EndpointExtensions.LivenessTag]);
 
@@ -51,6 +54,12 @@ public static class PresentationExtensions
 
     public static WebApplication UsePresentationPipeline(this WebApplication app)
     {
+        // First: everything after it (HSTS, rate limits, the profile's URLs, signature checks) needs the client's view.
+        if (app.Services.GetRequiredService<IOptions<ReverseProxyOptions>>().Value.Enabled)
+        {
+            app.UseForwardedHeaders();
+        }
+
         app.UseExceptionHandler();
         app.UseStatusCodePages();
         app.UseMiddleware<SecurityHeadersMiddleware>();
