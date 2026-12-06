@@ -5,39 +5,8 @@
 {% set c = view.checkout %}
 {# Georgian first, English after in smaller type, each with its lang [P10, 9.6]. #}
 {% macro ka_when(ts) %}{% set d = (ts|when).split(" ") %}{{ d[0] }} {{ {"Jan": "იან.", "Feb": "თებ.", "Mar": "მარ.", "Apr": "აპრ.", "May": "მაი.", "Jun": "ივნ.", "Jul": "ივლ.", "Aug": "აგვ.", "Sep": "სექ.", "Oct": "ოქტ.", "Nov": "ნოე.", "Dec": "დეკ."}.get(d[1], d[1]) }} {{ d[2:]|join(" ") }}{% endmacro %}
-{#
-  The broken-limit sentences come in English from services.approvals.limit_sentence
-  (T19's file). Their Georgian form is read back from that fixed wording here; a
-  sentence this does not recognise gets the generic Georgian line. Amounts sit in
-  brackets, so no case ending is joined to a number.
-#}
-{% macro ka_broken(s) -%}
-{%- if s.startswith("This takes you ") and " over your budget of " in s and ": the purchase is " in s and " and " in s and s.endswith(" was left.") -%}
-{%- set over, rest = s[15:].split(" over your budget of ", 1) -%}
-{%- set limit, rest = rest.split(": the purchase is ", 1) -%}
-{%- set req, left = rest[:-10].split(" and ", 1) -%}
-შენაძენის თანხა ({{ req }}) აღემატება ბიუჯეტის ნაშთს ({{ left }}). ჯამური ბიუჯეტი: {{ limit }}, გადაჭარბება: {{ over }}.
-{%- elif s.startswith("This purchase is in ") and ", but your limits are in " in s and s.endswith(".") -%}
-{%- set req, limit = s[20:-1].split(", but your limits are in ", 1) -%}
-შენაძენის ვალუტაა {{ req }}, თქვენი ლიმიტების ვალუტა კი {{ limit }}.
-{%- elif s.startswith("This purchase is ") and ", over your limit of " in s and s.endswith(" per purchase.") -%}
-{%- set req, limit = s[17:-14].split(", over your limit of ", 1) -%}
-შენაძენის თანხა ({{ req }}) აღემატება ერთი შენაძენის მაქსიმალურ თანხას ({{ limit }}).
-{%- elif s.startswith("This purchase is ") and ", under your minimum of " in s and s.endswith(" per purchase.") -%}
-{%- set req, limit = s[17:-14].split(", under your minimum of ", 1) -%}
-შენაძენის თანხა ({{ req }}) ნაკლებია ერთი შენაძენის მინიმალურ თანხაზე ({{ limit }}).
-{%- elif s.startswith("This would be purchase number ") and " in this period; your limit is " in s and s.endswith(".") -%}
-{%- set req, limit = s[30:-1].split(" in this period; your limit is ", 1) -%}
-ეს იქნებოდა ამ პერიოდის შენაძენი ნომერი {{ req }}. თქვენი ლიმიტია {{ limit }}.
-{%- else -%}
-ეს შენაძენი თქვენს ლიმიტს არღვევს.
-{%- endif -%}
-{%- endmacro %}
-{% set ka_blockers = {
-  "No card is saved. Save a card, then approve.": "ბარათი შენახული არ არის. შეინახეთ ბარათი და შემდეგ დაადასტურეთ.",
-  "Your limits for this agent are no longer active.": "ამ აგენტის ლიმიტები აღარ მოქმედებს.",
-  "Your limits for this agent have expired.": "ამ აგენტის ლიმიტებს ვადა გაუვიდა.",
-} %}
+{# Broken-limit and blocker sentences come in both languages from
+   services.approvals (Sentence.ka, Sentence.en). #}
 {% set ka_kid = "(კოდი " ~ view.agent_kid[:8] ~ "…)" %}
 <h1><span lang="ka">დაადასტურებთ ერთ შენაძენს, რომელიც თქვენს ლიმიტებს აღემატება?</span> <span lang="en" class="en">Approve one purchase over your limits?</span></h1>
 <p id="approval-state"><span lang="ka">{{ view.status|stamp("ka") }}</span> <span lang="en" class="en">{{ view.status|stamp }}</span></p>
@@ -58,7 +27,7 @@
 <section id="broken-limits">
   <h2><span lang="ka">ლიმიტები, რომლებსაც ეს შენაძენი არღვევს</span> <span lang="en" class="en">Limits this purchase breaks</span></h2>
   <ul>
-    {% for sentence in view.broken %}<li><span lang="ka">{{ ka_broken(sentence) }}</span> <span lang="en" class="en">{{ sentence }}</span></li>{% endfor %}
+    {% for sentence in view.broken %}<li><span lang="ka">{{ sentence.ka }}</span> <span lang="en" class="en">{{ sentence.en }}</span></li>{% endfor %}
   </ul>
   {% if view.budget is none or view.budget.budget_max is none %}
   <p lang="ka">ჯამური ლიმიტი არ არის.</p>
@@ -74,7 +43,7 @@
 <p lang="en" class="en">Answer by {{ view.approval_expires_at|when }}.</p>
 {% if view.blockers %}
 <div id="blockers" class="flash flash-error" role="alert">
-  {% for line in view.blockers %}{% if line in ka_blockers %}<p lang="ka">{{ ka_blockers[line] }}</p>{% endif %}<p lang="en" class="en">{{ line }}</p>{% endfor %}
+  {% for line in view.blockers %}<p lang="ka">{{ line.ka }}</p><p lang="en" class="en">{{ line.en }}</p>{% endfor %}
   <p><a href="{{ card_url }}"><span lang="ka">ბარათის გვერდი</span> <span lang="en" class="en-inline">Card page</span></a></p>
 </div>
 {% endif %}

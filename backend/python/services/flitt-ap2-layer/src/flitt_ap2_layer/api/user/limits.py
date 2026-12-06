@@ -21,13 +21,32 @@ from flitt_ap2_layer.web.nav import flash, see_other
 
 router = APIRouter()
 
-FLASH: dict[str, tuple[str, str]] = {
-    "confirmed": ("Limits active. Return to your chat.", "info"),
-    "refused": ("Limits refused.", "info"),
-    "already_confirmed": ("These limits were already allowed. Nothing changed.", "info"),
-    "already_refused": ("These limits were already refused. Nothing changed.", "info"),
-    "expired": ("This request has expired. Ask your agent to propose limits again.", "error"),
-    "no_card": ("Save a card first.", "error"),
+# Each flash line in Georgian, then English, then its kind. The route joins the two
+# languages with a newline into one flash value; base.html shows them as two lines, each
+# with its `lang` [P10].
+FLASH: dict[str, tuple[str, str, str]] = {
+    "confirmed": (
+        "ლიმიტები ამოქმედდა. დაბრუნდით ჩატში.",
+        "Limits active. Return to your chat.",
+        "info",
+    ),
+    "refused": ("ლიმიტებზე უარი თქვით.", "Limits refused.", "info"),
+    "already_confirmed": (
+        "ეს ლიმიტები უკვე დადასტურებულია. არაფერი შეცვლილა.",
+        "These limits were already allowed. Nothing changed.",
+        "info",
+    ),
+    "already_refused": (
+        "ამ ლიმიტებზე უარი უკვე თქვით. არაფერი შეცვლილა.",
+        "These limits were already refused. Nothing changed.",
+        "info",
+    ),
+    "expired": (
+        "ამ მოთხოვნას ვადა გაუვიდა. სთხოვეთ აგენტს, ლიმიტები თავიდან შემოგთავაზოთ.",
+        "This request has expired. Ask your agent to propose limits again.",
+        "error",
+    ),
+    "no_card": ("ჯერ შეინახეთ ბარათი.", "Save a card first.", "error"),
 }
 
 
@@ -60,8 +79,8 @@ async def decide(
         outcome = await limits.refuse(ctx, proposal_id)
     if outcome == "not_found":
         raise ApiError(404, ec.NOT_FOUND, message="no such proposal")
-    text, kind = FLASH[outcome]
-    flash(request, text, kind)
+    ka, en, kind = FLASH[outcome]
+    flash(request, f"{ka}\n{en}", kind)
     if outcome == "no_card":
         return see_other("/card?" + urlencode({"next": _page(proposal_id)}))
     if outcome in ("confirmed", "refused"):

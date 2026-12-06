@@ -25,15 +25,46 @@ from flitt_ap2_layer.web.nav import flash, see_other
 
 router = APIRouter()
 
-FLASH: dict[str, tuple[str, str]] = {
-    "approved": ("Approved. Your agent can now pay for this one purchase.", "info"),
-    "refused": ("Refused. Nothing was paid.", "info"),
-    "already_approved": ("This purchase was already decided: approved. Nothing changed.", "info"),
-    "already_refused": ("This purchase was already decided: refused. Nothing changed.", "info"),
-    "expired": ("This approval has expired. Nothing changed.", "error"),
-    "no_card": ("Not approved: no card is saved. Save a card, then approve.", "error"),
-    "set_inactive": ("Not approved: your limits for this agent are no longer active.", "error"),
-    "set_expired": ("Not approved: your limits for this agent have expired.", "error"),
+# Each flash line in Georgian, then English, then its kind. The route joins the two
+# languages with a newline into one flash value; base.html shows them as two lines, each
+# with its `lang` [P10].
+FLASH: dict[str, tuple[str, str, str]] = {
+    "approved": (
+        "დადასტურებულია. აგენტს ახლა შეუძლია ამ ერთი შენაძენის გადახდა.",
+        "Approved. Your agent can now pay for this one purchase.",
+        "info",
+    ),
+    "refused": ("უარი თქვით. თანხა არ გადახდილა.", "Refused. Nothing was paid.", "info"),
+    "already_approved": (
+        "ეს შენაძენი უკვე დადასტურებულია. არაფერი შეცვლილა.",
+        "This purchase was already decided: approved. Nothing changed.",
+        "info",
+    ),
+    "already_refused": (
+        "ამ შენაძენზე უარი უკვე თქვით. არაფერი შეცვლილა.",
+        "This purchase was already decided: refused. Nothing changed.",
+        "info",
+    ),
+    "expired": (
+        "დადასტურების ვადა ამოიწურა. არაფერი შეცვლილა.",
+        "This approval has expired. Nothing changed.",
+        "error",
+    ),
+    "no_card": (
+        "არ დადასტურდა: ბარათი შენახული არ არის. შეინახეთ ბარათი და შემდეგ დაადასტურეთ.",
+        "Not approved: no card is saved. Save a card, then approve.",
+        "error",
+    ),
+    "set_inactive": (
+        "არ დადასტურდა: ამ აგენტის ლიმიტები აღარ მოქმედებს.",
+        "Not approved: your limits for this agent are no longer active.",
+        "error",
+    ),
+    "set_expired": (
+        "არ დადასტურდა: ამ აგენტის ლიმიტებს ვადა გაუვიდა.",
+        "Not approved: your limits for this agent have expired.",
+        "error",
+    ),
 }
 
 
@@ -68,6 +99,6 @@ async def decide(
         outcome = await approvals.refuse(ctx, payment_request_id)
     if outcome == "not_found":
         raise ApiError(404, ec.NOT_FOUND, message="no such approval")
-    text, kind = FLASH[outcome]
-    flash(request, text, kind)
+    ka, en, kind = FLASH[outcome]
+    flash(request, f"{ka}\n{en}", kind)
     return see_other(page_path(payment_request_id))

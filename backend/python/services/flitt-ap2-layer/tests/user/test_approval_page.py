@@ -162,7 +162,12 @@ def section(html: str, section_id: str) -> str:
 
 
 def flashes(html: str) -> list[str]:
-    return re.findall(r'<p class="flash flash-\w+" role="status">(.*?)</p>', html)
+    """The English line of each flash (a two-language flash shows Georgian first)."""
+    lines = re.findall(r'<p class="flash flash-\w+" role="status">(.*?)</p>', html)
+    return [
+        re.sub(r'^<span lang="ka">.*?</span> <span lang="en" class="en">(.*)</span>$', r"\1", line)
+        for line in lines
+    ]
 
 
 async def press(
