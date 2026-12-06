@@ -23,6 +23,7 @@ export type NavArea = { key: string; icon: LucideIcon } & (
         | '/security'
         | '/identity'
         | '/monitoring'
+        | '/audit'
         | '/settings'
     }
   | { phase: number }
@@ -38,6 +39,6 @@ export const navAreas: readonly NavArea[] = [
   { key: 'security', icon: KeyRound, to: '/security' },
   { key: 'identity', icon: Fingerprint, to: '/identity' },
   { key: 'monitoring', icon: Activity, to: '/monitoring' },
-  { key: 'audit', icon: ScrollText, phase: 10 },
+  { key: 'audit', icon: ScrollText, to: '/audit' },
   { key: 'settings', icon: Settings, to: '/settings' },
 ]

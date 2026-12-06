@@ -132,6 +132,7 @@ services:
     ports: ["3000:3000"]
     volumes:
       - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/etc/grafana/dashboards:ro
       - grafana:/var/lib/grafana
     depends_on: [tempo, loki, prometheus]
 

@@ -6,6 +6,7 @@ using OpenTelemetry.Trace;
 using Serilog;
 using Serilog.Formatting.Compact;
 using Serilog.Sinks.OpenTelemetry;
+using UcpIntegrator.Application.Monitoring;
 
 namespace UcpIntegrator.Api.Extensions;
 
@@ -45,7 +46,8 @@ public static class ObservabilityExtensions
             .WithMetrics(m => m
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
-                .AddRuntimeInstrumentation());
+                .AddRuntimeInstrumentation()
+                .AddMeter(GatewayMetrics.MeterName));
 
         if (!string.IsNullOrWhiteSpace(otlpEndpoint))
         {

@@ -3,6 +3,7 @@ using UcpIntegrator.Application.Abstractions.Commerce;
 using UcpIntegrator.Application.Abstractions.Commerce.Inputs;
 using UcpIntegrator.Application.Abstractions.Commerce.Models;
 using UcpIntegrator.Application.Abstractions.Connectors;
+using UcpIntegrator.Application.Abstractions.Monitoring;
 using UcpIntegrator.Application.Connectors.Canonical;
 using UcpIntegrator.BuildingBlocks.Results;
 using UcpIntegrator.Domain.Connectors.Definitions;
@@ -12,7 +13,7 @@ using UcpIntegrator.Infrastructure.Connectors.Declarative.Mapping;
 namespace UcpIntegrator.Infrastructure.Connectors.Declarative;
 
 /// <summary>The canonical ports, carried out by a connector definition's declarative operations.</summary>
-internal sealed class DeclarativeConnector(ConnectorDefinition definition, IOperationExecutor executor)
+internal sealed class DeclarativeConnector(ConnectorDefinition definition, IOperationExecutor executor, IUpstreamCallRecorder? upstream = null)
     : ICatalogPort, ICartPort, IFulfillmentPort, IOrderPort, IPaymentPort, ICustomerPort, IOrderEventSource
 {
     public Task<Result<CatalogPage>> SearchAsync(CatalogSearchInput input, CancellationToken cancellationToken) =>
@@ -90,10 +91,19 @@ internal sealed class DeclarativeConnector(ConnectorDefinition definition, IOper
         var execution = await executor.ExecuteAsync(definition, operationKey, (JsonObject)CanonicalJson.ToNode(input)!, cancellationToken);
         if (execution.Failure is { } failure)
         {
+            upstream?.Record(operationKey, Outcome(failure.Stage), execution.Duration);
             return PlatformErrors.From(failure);
         }
 
         var bound = CanonicalJson.Bind<TOutput>(execution.Output);
+        upstream?.Record(operationKey, bound.IsSuccess ? UpstreamCallOutcome.Success : UpstreamCallOutcome.MappingError, execution.Duration);
         return bound.IsSuccess ? bound : PlatformErrors.ContractViolation(operationKey, bound.Error.Message);
     }
+
+    private static UpstreamCallOutcome Outcome(FailureStage stage) => stage switch
+    {
+        FailureStage.Platform => UpstreamCallOutcome.PlatformError,
+        FailureStage.Transport => UpstreamCallOutcome.TransportError,
+        _ => UpstreamCallOutcome.MappingError,
+    };
 }

@@ -1,0 +1,32 @@
+using UcpIntegrator.Application.Abstractions.Monitoring;
+using UcpIntegrator.Application.Monitoring.Queries.GetMonitoringAlerts;
+
+namespace UcpIntegrator.Application.UnitTests.Monitoring;
+
+public sealed class MonitoringAlertsTests
+{
+    [Fact]
+    public void Judge_QuietGateway_RaisesNothing()
+    {
+        GetMonitoringAlertsQueryHandler.Judge(new AlertSignals(500, 2, 300, 400, 3, 0)).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Judge_EveryThresholdCrossed_RaisesEachAlert()
+    {
+        var alerts = GetMonitoringAlertsQueryHandler.Judge(new AlertSignals(100, 10, 2500, 50, 10, 3));
+
+        alerts.Select(a => (a.Code, a.Severity)).Should().Equal(
+            ("gateway_errors", "critical"), ("upstream_failures", "critical"), ("dead_letters", "warning"), ("slow_responses", "warning"));
+        alerts[0].Value.Should().BeApproximately(0.10, 1e-9);
+        alerts[0].Threshold.Should().Be(0.05);
+        alerts[2].Value.Should().Be(3);
+    }
+
+    [Fact]
+    public void Judge_TooLittleTraffic_DoesNotAlertOnRates()
+    {
+        // Two failures out of three calls is noise, not an outage.
+        GetMonitoringAlertsQueryHandler.Judge(new AlertSignals(3, 2, 5000, 2, 2, 0)).Should().BeEmpty();
+    }
+}

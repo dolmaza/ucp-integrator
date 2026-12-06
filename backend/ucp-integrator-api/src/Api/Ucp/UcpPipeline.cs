@@ -24,6 +24,7 @@ internal sealed class UcpPipeline(
     LinkedIdentityAuthenticator linkedIdentities,
     OAuthIssuer issuer,
     IIdempotencyStore idempotency,
+    UcpCallObserver observer,
     IOptions<UcpOptions> options)
 {
     private const int MaxBodyBytes = 1024 * 1024;
@@ -73,7 +74,10 @@ internal sealed class UcpPipeline(
             route.Idempotent ? context.Request.Headers[UcpHeaders.IdempotencyKey].ToString() : string.Empty,
             $"{context.Request.Method}\n{context.Request.Path}",
             body,
-            $"{context.Request.Scheme}://{context.Request.Host}");
+            $"{context.Request.Scheme}://{context.Request.Host}")
+        {
+            RequestId = context.Response.Headers[UcpHeaders.RequestId].ToString(),
+        };
         return (await ProcessAsync(call, route, hasBody, handler, location, context.RequestAborted)).ToResult(context);
     }
 
@@ -87,6 +91,26 @@ internal sealed class UcpPipeline(
         where TBody : class
         where TResponse : class
     {
+        // Measured and audited here, so REST and MCP are covered by one hook (ADR-0018); a throw is recorded as a 500.
+        var observation = observer.Begin(call, route);
+        UcpHttpResponse? response = null;
+        try
+        {
+            response = await ProcessCoreAsync(call, route, hasBody, handler, location, observation, cancellationToken);
+            return response;
+        }
+        finally
+        {
+            observer.Complete(observation, response);
+        }
+    }
+
+    private async Task<UcpHttpResponse> ProcessCoreAsync<TBody, TResponse>(
+        UcpCall call, UcpRoute route, bool hasBody, Handler<TBody, TResponse> handler, Func<TResponse, string>? location,
+        UcpObservation observation, CancellationToken cancellationToken)
+        where TBody : class
+        where TResponse : class
+    {
         var negotiated = await negotiator.NegotiateAsync(call.AgentHeader, cancellationToken);
         if (negotiated.IsFailure)
         {
@@ -94,6 +118,7 @@ internal sealed class UcpPipeline(
         }
 
         var ucp = negotiated.Value;
+        observation.AgentProfileUrl = ucp.AgentProfileUrl;
         var admission = await agents.AdmitAsync(call.Message, new Uri(ucp.AgentProfileUrl), cancellationToken);
         if (!admission.Admitted)
         {
@@ -107,6 +132,7 @@ internal sealed class UcpPipeline(
         }
 
         ucp = ucp with { Buyer = bearer.Identity };
+        observation.BuyerLinked = ucp.Buyer is not null;
         if (!ucp.Has(route.Capability))
         {
             return UcpHttpResponse.Json(StatusCodes.Status200OK, ucp.Refusal(route.Capability, UcpMessage.Error(

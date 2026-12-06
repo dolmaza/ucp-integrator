@@ -23,6 +23,7 @@ public static class PresentationExtensions
         });
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddScoped<UcpPipeline>();
+        services.AddSingleton<UcpCallObserver>();
         services.AddScoped<UcpIntegrator.Api.Mcp.McpServer>();
         services.AddOpenApi(o =>
         {

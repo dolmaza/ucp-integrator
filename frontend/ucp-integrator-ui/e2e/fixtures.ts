@@ -36,6 +36,9 @@ export async function mockGateway(page: Page, profile = admin) {
   await page.route('**/admin/connector', (route) =>
     route.fulfill({ status: 404, json: { title: 'No connector has been set up yet.', code: 'Connector.NotFound' } }),
   )
+  await page.route('**/admin/monitoring/alerts', (route) =>
+    route.fulfill({ json: { alerts: [], windowMinutes: 15, checkedAt: new Date().toISOString() } }),
+  )
   await page.route('**/admin/auth/logout', (route) => {
     signedIn = false
     return route.fulfill({ status: 204 })

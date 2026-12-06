@@ -8,6 +8,7 @@ using UcpIntegrator.Infrastructure.Connectors;
 using UcpIntegrator.Infrastructure.Identity;
 using UcpIntegrator.Infrastructure.Linking;
 using UcpIntegrator.Infrastructure.Messaging;
+using UcpIntegrator.Infrastructure.Monitoring;
 using UcpIntegrator.Infrastructure.Orders;
 using UcpIntegrator.Infrastructure.Persistence;
 using UcpIntegrator.Infrastructure.ReadServices;
@@ -46,7 +47,8 @@ public static class DependencyInjection
             .AddRedis(configuration)
             .AddUcp(configuration)
             .AddOrders(configuration)
-            .AddIdentityLinking(configuration);
+            .AddIdentityLinking(configuration)
+            .AddMonitoring();
     }
 
     /// <summary>

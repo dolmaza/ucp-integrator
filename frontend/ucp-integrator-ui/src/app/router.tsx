@@ -1,9 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
 import { AgentPage, AgentsPage } from '@/features/agents'
+import { AuditEntryPage, AuditPage, auditSearchSchema } from '@/features/audit'
 import { ChangePasswordPage, redirectSearchSchema, resolveSession, SignInPage } from '@/features/auth'
 import { ConnectorPage, connectorSearchSchema } from '@/features/connector'
-import { DeliveryPage, MonitoringPage } from '@/features/monitoring'
+import { DeliveryPage, MonitoringPage, monitoringSearchSchema } from '@/features/monitoring'
 import { OverviewPage } from '@/features/overview'
 import { PaymentsPage } from '@/features/payments'
 import { IdentityPage } from '@/features/identity'
@@ -115,7 +116,10 @@ const identityRoute = createRoute({
 const monitoringRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/monitoring',
-  component: MonitoringPage,
+  validateSearch: monitoringSearchSchema,
+  component: function MonitoringRoute() {
+    return <MonitoringPage search={monitoringRoute.useSearch()} />
+  },
 })
 
 const deliveryRoute = createRoute({
@@ -123,6 +127,23 @@ const deliveryRoute = createRoute({
   path: '/monitoring/webhooks/$deliveryId',
   component: function DeliveryRoute() {
     return <DeliveryPage deliveryId={deliveryRoute.useParams().deliveryId} />
+  },
+})
+
+const auditRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/audit',
+  validateSearch: auditSearchSchema,
+  component: function AuditRoute() {
+    return <AuditPage search={auditRoute.useSearch()} />
+  },
+})
+
+const auditEntryRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/audit/$entryId',
+  component: function AuditEntryRoute() {
+    return <AuditEntryPage entryId={auditEntryRoute.useParams().entryId} />
   },
 })
 
@@ -147,6 +168,8 @@ export const router = createRouter({
       identityRoute,
       monitoringRoute,
       deliveryRoute,
+      auditRoute,
+      auditEntryRoute,
       settingsRoute,
     ]),
   ]),

@@ -193,7 +193,11 @@ internal sealed partial class McpServer(UcpPipeline pipeline, IActiveConnector c
             key,
             $"mcp\n{tool.Name}\n{resourceId}",
             payload,
-            $"{http.Request.Scheme}://{http.Request.Host}");
+            $"{http.Request.Scheme}://{http.Request.Host}",
+            UcpCall.Mcp)
+        {
+            RequestId = http.Response.Headers[UcpHeaders.RequestId].ToString(),
+        };
 
         UcpHttpResponse answer;
         try

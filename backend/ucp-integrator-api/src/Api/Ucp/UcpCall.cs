@@ -10,6 +10,7 @@ namespace UcpIntegrator.Api.Ucp;
 /// <param name="Operation">What the key is scoped to besides agent and buyer: method and path, or tool and resource id.</param>
 /// <param name="Payload">The operation's JSON body: the REST body, or the MCP tool's payload argument.</param>
 /// <param name="Origin">The origin the request reached, for the identity challenge's realm.</param>
+/// <param name="Transport">The binding it came over, <c>rest</c> or <c>mcp</c>, as the audit log and metrics record it.</param>
 internal sealed record UcpCall(
     HttpMessageView Message,
     string? AgentHeader,
@@ -17,4 +18,12 @@ internal sealed record UcpCall(
     string IdempotencyKey,
     string Operation,
     ReadOnlyMemory<byte> Payload,
-    string Origin);
+    string Origin,
+    string Transport = UcpCall.Rest)
+{
+    public const string Rest = "rest";
+    public const string Mcp = "mcp";
+
+    /// <summary>The <c>Request-Id</c> echoed on the answer, as the audit log records it.</summary>
+    public string RequestId { get; init; } = string.Empty;
+}

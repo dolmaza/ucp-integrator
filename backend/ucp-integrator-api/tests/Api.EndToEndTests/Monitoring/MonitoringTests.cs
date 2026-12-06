@@ -1,0 +1,109 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json.Nodes;
+using UcpIntegrator.Api.EndToEndTests.Infrastructure;
+using UcpIntegrator.Api.EndToEndTests.Ucp;
+
+namespace UcpIntegrator.Api.EndToEndTests.Monitoring;
+
+/// <summary>Every agent call is audited, masked, over both transports; reveals are Admin-only and recorded (ADR-0018).</summary>
+[Collection(UcpApiTestGroup.Name)]
+public sealed class MonitoringTests(UcpApiFactory factory)
+{
+    [Fact]
+    public async Task ACheckoutCall_IsAuditedMasked_AndOnlyAnAdminRevealsIt_WithARecord()
+    {
+        using var agent = factory.CreateAgentClient();
+        var requestId = $"req-{Guid.NewGuid():N}";
+        agent.DefaultRequestHeaders.Add("Request-Id", requestId);
+        var (created, checkout) = await agent.PostJsonAsync("/ucp/v1/checkout-sessions", new
+        {
+            line_items = new[] { new { item = new { id = "101" }, quantity = 1 } },
+            buyer = new { email = "nino@example.ge", first_name = "Nino", last_name = "Beridze", phone_number = "+995555123456" },
+        });
+        created.StatusCode.Should().Be(HttpStatusCode.Created, checkout.ToJsonString());
+
+        using var admin = await factory.CreateAdminClientAsync();
+        var summary = await EventuallyAsync(admin, $"/admin/audit?q={requestId}");
+        summary["operation"].Str().Should().Be("create_checkout");
+        summary["transport"].Str().Should().Be("rest");
+        summary["outcome"].Str().Should().Be("success");
+        summary["statusCode"]!.GetValue<int>().Should().Be(201);
+        summary["resourceId"].Str().Should().Be(checkout["id"].Str());
+        summary["resourceStatus"].Str().Should().Be("incomplete");
+        summary["agentProfileUrl"].Str().Should().Be(factory.Agents.UrlOf(AgentProfiles.Full));
+
+        var id = summary["id"].Str();
+        var entry = (await admin.GetFromJsonAsync<JsonObject>($"/admin/audit/{id}"))!;
+        entry["revealable"]!.GetValue<bool>().Should().BeTrue();
+        var masked = entry["requestMasked"].Str() + entry["responseMasked"].Str();
+        masked.Should().NotContain("Beridze").And.NotContain("555123456").And.NotContain("nino@");
+
+        using (var viewer = factory.CreateSessionClient())
+        {
+            var session = await viewer.LoginOrFailAsync("viewer@local.dev");
+            viewer.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session.AccessToken);
+            (await viewer.GetAsync(new Uri($"/admin/audit/{id}", UriKind.Relative))).StatusCode.Should().Be(HttpStatusCode.OK);
+            (await viewer.PostEmptyAsync($"/admin/audit/{id}/reveal")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        }
+
+        using var reveal = await admin.PostEmptyAsync($"/admin/audit/{id}/reveal");
+        reveal.StatusCode.Should().Be(HttpStatusCode.OK);
+        var revealed = (await reveal.Content.ReadFromJsonAsync<JsonObject>())!;
+        revealed["request"].Str().Should().Contain("Beridze").And.Contain("995555123456");
+
+        var after = (await admin.GetFromJsonAsync<JsonObject>($"/admin/audit/{id}"))!;
+        after["reveals"]!.AsArray().Should().ContainSingle().Which!["adminEmail"].Str().Should().Be("admin@local.dev");
+    }
+
+    [Fact]
+    public async Task AnMcpCall_IsAuditedUnderTheSameOperationName_AndTheDashboardCountsIt()
+    {
+        using var client = factory.CreateClient();
+        var requestId = $"req-{Guid.NewGuid():N}";
+        client.DefaultRequestHeaders.Add("Request-Id", requestId);
+        var (response, body) = await client.ToolAsync(
+            factory.Agents.UrlOf(AgentProfiles.Full), "search_catalog", new JsonObject { ["catalog"] = new JsonObject { ["query"] = "Saperavi" } });
+        response.StatusCode.Should().Be(HttpStatusCode.OK, body.ToJsonString());
+
+        using var admin = await factory.CreateAdminClientAsync();
+        var summary = await EventuallyAsync(admin, $"/admin/audit?q={requestId}");
+        summary["operation"].Str().Should().Be("search_catalog");
+        summary["transport"].Str().Should().Be("mcp");
+
+        var dashboard = (await admin.GetFromJsonAsync<JsonObject>("/admin/monitoring/summary?window=1h"))!;
+        dashboard["totals"]!["requests"]!.GetValue<int>().Should().BePositive();
+        dashboard["byTransport"]!.AsArray().Select(t => t!["key"].Str()).Should().Contain("mcp");
+        dashboard["series"]!.AsArray().Should().HaveCount(60);
+
+        (await admin.GetAsync(new Uri("/admin/monitoring/summary?window=3d", UriKind.Relative))).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await admin.GetFromJsonAsync<JsonObject>("/admin/monitoring/alerts"))!["windowMinutes"]!.GetValue<int>().Should().Be(15);
+    }
+
+    [Fact]
+    public async Task TheAuditLog_NeedsASignedInAdmin()
+    {
+        using var anonymous = factory.CreateClient();
+
+        (await anonymous.GetAsync(new Uri("/admin/audit", UriKind.Relative))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await anonymous.GetAsync(new Uri("/admin/monitoring/summary", UriKind.Relative))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    /// <summary>The audit log is written in the background: wait for the entry to land.</summary>
+    private static async Task<JsonObject> EventuallyAsync(HttpClient admin, string path)
+    {
+        for (var attempt = 0; attempt < 50; attempt++)
+        {
+            var page = (await admin.GetFromJsonAsync<JsonObject>(path))!;
+            if (page["items"]!.AsArray() is [{ } first, ..])
+            {
+                return first.AsObject();
+            }
+
+            await Task.Delay(100);
+        }
+
+        throw new TimeoutException($"No audit entry appeared for {path}.");
+    }
+}

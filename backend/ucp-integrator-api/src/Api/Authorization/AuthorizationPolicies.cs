@@ -19,4 +19,7 @@ public static class AuthorizationPolicies
 
     /// <summary>Change identity linking: its settings, SMS, OAuth clients, and revoking linked identities. Admins only.</summary>
     public const string ManageIdentityLinking = nameof(ManageIdentityLinking);
+
+    /// <summary>Open the sealed payloads of an audit entry; every reveal is itself recorded (ADR-0018). Admins only.</summary>
+    public const string RevealPersonalData = nameof(RevealPersonalData);
 }
