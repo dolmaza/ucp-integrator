@@ -43,6 +43,12 @@ public readonly record struct SignInProblem(string Key)
     public static readonly SignInProblem PhoneInvalid = new("phone_invalid");
     public static readonly SignInProblem PhoneThrottled = new("phone_throttled");
     public static readonly SignInProblem SmsFailed = new("sms_failed");
+
+    /// <summary>The phone's country is not one codes are texted to.</summary>
+    public static readonly SignInProblem PhoneCountry = new("phone_country");
+
+    /// <summary>The hour's limit on texts is reached, for every phone.</summary>
+    public static readonly SignInProblem SmsBudget = new("sms_budget");
     public static readonly SignInProblem CodeWrong = new("code_wrong");
     public static readonly SignInProblem CodeExpired = new("code_expired");
     public static readonly SignInProblem TooManyAttempts = new("too_many_attempts");

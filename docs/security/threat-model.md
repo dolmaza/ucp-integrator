@@ -75,7 +75,7 @@ B5 server → GitHub/GHCR (deploys).
 |---|---|---|
 | S1 | Authorization-code interception | PKCE S256 required; exact `redirect_uri` match at authorize and token; codes single-use |
 | S2 | Login CSRF / session fixation on hosted pages | the authorization request is bound to the browser (`IsBoundTo`), consent is explicit |
-| S3 | OTP brute force / SMS pumping | OTP hashed and compared in constant time; the sign-in fails after the maximum wrong codes, and a guess is answered only once it has been counted, so parallel guesses gain nothing (ADR-0015); wrong codes are capped per phone per hour across sign-ins; per-phone send throttle; per-IP rate limit on OAuth and sign-in endpoints (an IPv6 /64 is one client) |
+| S3 | OTP brute force / SMS pumping | OTP hashed and compared in constant time; the sign-in fails after the maximum wrong codes, and a guess is answered only once it has been counted, so parallel guesses gain nothing (ADR-0015); wrong codes are capped per phone per hour across sign-ins; per-phone send throttle; codes are texted only to allowed countries (Georgia by default), at most `MaxSmsPerHour` an hour in all, with an overview alert near the limit, and at most 30 code requests an hour per network; the text names the agent, against code relay; per-IP rate limit on OAuth and sign-in endpoints (an IPv6 /64 is one client) |
 | S4 | Refresh-token theft | rotation with reuse detection: reusing a rotated token revokes the link (`IdentityLinkingTests`) |
 | S5 | **Linking to someone else's account** through a phone number the store never verified | the plugin matches the billing phone only; a first link also needs the code emailed to the store account's address; an account without an email cannot be linked; the owner is emailed about every new link (ADR-0008 amendment) |
 
@@ -165,7 +165,7 @@ become Critical the moment saved-card payment is enabled.
 | M2 | AP2 is enforced per request, not per checkout: an agent can drop the capability at `/complete` | Medium | Open |
 | M3 | The saved-card daily limit is per link, not per shopper | Medium | Open |
 | M4 | `Idempotency-Key`, UCP's replay protection, was optional | Medium | Fixed: row A3, ADR-0012 |
-| M5 | SMS sign-in is open to cost abuse (any country, no global budget) and code relay (the text does not name the agent) | Medium | Open |
+| M5 | SMS sign-in is open to cost abuse (any country, no global budget) and code relay (the text does not name the agent) | Medium | Fixed: row S3, ADR-0015. No CAPTCHA was added; the reason is in the ADR |
 | M6 | Response signatures are not bound to the request and fail open | Medium | Open |
 | M7 | Admin console: no second factor, admin host open to all IPs by default, no audit trail of admin actions | Medium | Open |
 | M8 | One master key with no rotation path | Medium | Open (also a residual risk in section 6) |

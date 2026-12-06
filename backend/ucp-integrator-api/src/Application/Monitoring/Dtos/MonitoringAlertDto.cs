@@ -1,7 +1,7 @@
 namespace UcpIntegrator.Application.Monitoring.Dtos;
 
 /// <param name="Code">
-/// <c>gateway_errors</c>, <c>upstream_failures</c>, <c>dead_letters</c>, <c>slow_responses</c>, or <c>unsigned_requests</c>
+/// <c>gateway_errors</c>, <c>upstream_failures</c>, <c>dead_letters</c>, <c>slow_responses</c>, <c>unsigned_requests</c>, or <c>sms_budget</c>
 /// (the security policy lets unsigned requests in; it has no value or threshold).
 /// </param>
 /// <param name="Severity"><c>critical</c> or <c>warning</c>.</param>

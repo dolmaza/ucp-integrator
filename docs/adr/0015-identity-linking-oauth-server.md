@@ -33,6 +33,15 @@ ADR-0008 chose to host the OAuth 2.0 authorization server for UCP identity linki
 
 **SMS.** `ISmsSender` with a Brevo transactional SMS adapter (`POST /v3/transactionalSMS/sms`). The API key is the vault secret `brevo-api-key`, read on each send. Georgian text is sent as Unicode. In Development `Sms:Provider=Log` writes texts to the log instead.
 
+**What texts may cost** (security review finding M5). Anyone can open a sign-in and ask for a code, and every text is paid for. Four limits hold whatever numbers are tried:
+
+- **Countries.** A code is texted only to numbers whose country calling code is on the settings' list, `995` by default. Texts abroad cost the most and are what SMS pumping aims at.
+- **An hourly total.** At most `MaxSmsPerHour` sign-in codes are texted in an hour over all phones (default 200, 10 to 10000). At the limit no code is sent until the hour clears, so it also stops real shoppers: the overview warns at 80% (`sms_budget`) and turns critical at the limit.
+- **Per network.** One IP, or one IPv6 /64, may ask for 30 codes an hour by text or email (`RateLimiting:Auth:CodeSendPermitLimit`), over all its sign-ins. A mobile carrier puts many shoppers behind one address, so it is not a per-person limit.
+- **Per phone and per sign-in**, as before: five codes a phone an hour, five a sign-in, with the cooldown.
+
+The text names the agent ("123456 is your code to link Shopping Assistant to your account"), cut to 30 characters, so a shopper talked into reading out a code can see what it would be used for. No CAPTCHA or other interactive challenge was added: it would need a third-party service on a page that today loads nothing from outside, and the limits above bound the cost without one. Revisit if the hourly total is ever reached by abuse.
+
 **Email confirmation of a first link** (ADR-0008, amendment). Between the texted code and consent, a sign-in that would create a new link waits in `AwaitingEmailCode` for the code emailed to the store account's address (`POST /oauth/login/{id}/email-code`, `/email-resend`). `IEmailSender` has a Brevo transactional email adapter (`POST /v3/smtp/email`) that uses the SMS adapter's key and base URL; with `Sms:Provider=Log` in Development emails are written to the log as texts are. After the token exchange creates a link, the account's address gets a notice naming the agent.
 
 **What a link gives the agent.** The bearer's buyer is prefilled from the store profile captured at linking; the shopper's saved addresses are offered as shipping destinations `saved_<digest>`, an id derived from the address itself so it survives reordering and stops matching once the address is changed or removed, and chosen with `selected_destination_id`; saved cards work through payment path d (ADR-0013), with an SMS to the linked phone after each charge when enabled.

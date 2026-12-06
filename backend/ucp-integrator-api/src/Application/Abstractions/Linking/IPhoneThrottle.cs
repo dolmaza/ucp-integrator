@@ -8,6 +8,9 @@ public interface IPhoneThrottle
 {
     Task<int> CountAsync(string phoneHash, PhoneEventKind kind, DateTimeOffset since, CancellationToken cancellationToken);
 
+    /// <summary>Events of <paramref name="kind"/> over all phones: what the hourly limit on texts is held against.</summary>
+    Task<int> CountAllAsync(PhoneEventKind kind, DateTimeOffset since, CancellationToken cancellationToken);
+
     Task RecordAsync(string phoneHash, PhoneEventKind kind, DateTimeOffset at, CancellationToken cancellationToken);
 }
 

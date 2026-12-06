@@ -22,6 +22,8 @@ public sealed record IdentityLinkingSettingsDto(
     bool Enabled,
     string? SmsSender,
     string? EmailSender,
+    int MaxSmsPerHour,
+    IReadOnlyList<string> AllowedCountryCodes,
     OtpPolicyDto Otp,
     TokenPolicyDto Tokens,
     bool NotifySavedCardCharges,

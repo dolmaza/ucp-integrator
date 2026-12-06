@@ -4,6 +4,9 @@ public static class RateLimitPolicies
 {
     public const string Auth = "auth";
 
+    /// <summary>Asking for a sign-in code to be texted or emailed: per client network, by the hour.</summary>
+    public const string CodeSend = "code-send";
+
     /// <summary>The OAuth endpoints and hosted sign-in pages: per client IP.</summary>
     public const string OAuth = "oauth";
 

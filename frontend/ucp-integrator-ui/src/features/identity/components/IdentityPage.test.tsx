@@ -14,6 +14,8 @@ const off: IdentitySettings = {
   enabled: false,
   smsSender: null,
   emailSender: null,
+  maxSmsPerHour: 200,
+  allowedCountryCodes: ['995'],
   otp: {
     codeLength: 6,
     codeLifetimeSeconds: 300,
@@ -139,8 +141,45 @@ describe('IdentityPage', () => {
     await user.type(within(sheet).getByLabelText('Email sender'), 'no-reply@shop.ge')
     await user.click(within(sheet).getByRole('button', { name: 'Save sign-in' }))
     await waitFor(() =>
-      expect(body).toMatchObject({ revision: 0, enabled: true, smsSender: 'TestShop', emailSender: 'no-reply@shop.ge' }),
+      expect(body).toMatchObject({
+        revision: 0,
+        enabled: true,
+        smsSender: 'TestShop',
+        emailSender: 'no-reply@shop.ge',
+        maxSmsPerHour: 200,
+        allowedCountryCodes: ['995'],
+      }),
     )
+  })
+
+  it('limits what sign-in texts may cost: an hourly total and the countries texted', async () => {
+    let body: Record<string, unknown> | undefined
+    gateway({ settings: on })
+    server.use(
+      http.put(api('/admin/identity-linking'), async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>
+        return HttpResponse.json({ ...on, revision: 2 })
+      }),
+    )
+    const user = userEvent.setup()
+    await renderWithRouter(IdentityPage)
+
+    const sheet = await screen.findByRole('region', { name: 'Sign-in' })
+    const countries = within(sheet).getByLabelText('Countries codes are texted to')
+    expect(countries).toHaveValue('995')
+    await user.clear(countries)
+    await user.type(countries, 'Georgia')
+    await user.click(within(sheet).getByRole('button', { name: 'Save sign-in' }))
+    expect(within(sheet).getByText(/Enter 1 to 20 calling codes/)).toBeInTheDocument()
+    expect(body).toBeUndefined()
+
+    await user.clear(countries)
+    await user.type(countries, '995, +49')
+    const perHour = within(sheet).getByLabelText('Sign-in texts an hour, in all')
+    await user.clear(perHour)
+    await user.type(perHour, '500')
+    await user.click(within(sheet).getByRole('button', { name: 'Save sign-in' }))
+    await waitFor(() => expect(body).toMatchObject({ maxSmsPerHour: 500, allowedCountryCodes: ['995', '49'] }))
   })
 
   it('registers a client for an approved agent and shows its secret once', async () => {

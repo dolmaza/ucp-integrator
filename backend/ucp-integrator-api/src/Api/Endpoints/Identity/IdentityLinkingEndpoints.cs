@@ -35,7 +35,8 @@ internal sealed class IdentityLinkingEndpoints : IEndpointGroup
                     CancellationToken ct) =>
                 (await handler.HandleAsync(
                     new UpdateIdentityLinkingSettingsCommand(
-                        request.Revision, request.Enabled, request.SmsSender, request.Otp, request.Tokens, request.NotifySavedCardCharges, request.EmailSender),
+                        request.Revision, request.Enabled, request.SmsSender, request.Otp, request.Tokens, request.NotifySavedCardCharges, request.EmailSender,
+                        request.MaxSmsPerHour, request.AllowedCountryCodes),
                     ct)).ToHttpResult(TypedResults.Ok))
             .RequireAuthorization(AuthorizationPolicies.ManageIdentityLinking)
             .WithName("UpdateIdentityLinkingSettings")

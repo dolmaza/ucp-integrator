@@ -37,4 +37,21 @@ public sealed class MonitoringAlertsTests
 
         alerts.Select(a => (a.Code, a.Severity)).Should().Equal(("unsigned_requests", "warning"));
     }
+
+    [Theory]
+    [InlineData(100, 200, null)]
+    [InlineData(160, 200, "warning")]
+    [InlineData(200, 200, "critical")]
+    [InlineData(230, 200, "critical")]
+    public void Judge_SignInTextsNearTheirHourlyLimit_Warn_AndAtItAreCritical(int sent, int limit, string? severity)
+    {
+        var alerts = GetMonitoringAlertsQueryHandler.Judge(new AlertSignals(500, 2, 300, 400, 3, 0), requireSignedRequests: true, new SmsBudget(sent, limit));
+
+        alerts.Select(a => (a.Code, a.Severity)).Should().Equal(severity is null ? [] : [("sms_budget", severity)]);
+        if (severity is not null)
+        {
+            alerts[0].Value.Should().Be(sent);
+            alerts[0].Threshold.Should().Be(limit);
+        }
+    }
 }

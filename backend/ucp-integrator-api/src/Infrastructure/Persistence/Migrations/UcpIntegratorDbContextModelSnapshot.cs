@@ -879,6 +879,13 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("access_token_lifetime_minutes");
 
+                    b.PrimitiveCollection<string[]>("AllowedCountryCodes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("allowed_country_codes")
+                        .HasDefaultValueSql("'{995}'");
+
                     b.Property<int>("CodeLength")
                         .HasColumnType("integer")
                         .HasColumnName("code_length");
@@ -903,6 +910,12 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                     b.Property<int>("MaxCodesPerPhonePerHour")
                         .HasColumnType("integer")
                         .HasColumnName("max_codes_per_phone_per_hour");
+
+                    b.Property<int>("MaxSmsPerHour")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(200)
+                        .HasColumnName("max_sms_per_hour");
 
                     b.Property<bool>("NotifySavedCardCharges")
                         .HasColumnType("boolean")

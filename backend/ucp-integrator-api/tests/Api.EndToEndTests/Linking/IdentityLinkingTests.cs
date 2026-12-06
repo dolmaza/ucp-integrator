@@ -329,6 +329,79 @@ public sealed partial class IdentityLinkingTests(LinkingApiFactory factory)
     }
 
     [Fact]
+    public async Task ACode_IsTextedOnlyToAllowedCountries_AndNamesTheAgent()
+    {
+        // Security review M5: texts abroad are what SMS pumping aims at; Georgia only unless the admin adds a country.
+        var (clientId, _) = await EnabledClientAsync("countries");
+        using var browser = factory.CreateBrowser();
+        using var start = await browser.GetAsync(AuthorizeUrl(clientId, Base64Url(RandomNumberGenerator.GetBytes(32)), null));
+        var page = start.Headers.Location!.ToString();
+        var before = factory.Texts.Sent.Count;
+
+        using var abroad = await browser.PostAsync(page + "/phone", new FormUrlEncodedContent([new("phone", "+44 7700 900123")]));
+
+        abroad.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await abroad.Content.ReadAsStringAsync()).Should().Contain("text codes to numbers of that country");
+        factory.Texts.Sent.Count.Should().Be(before);
+
+        using var home = await browser.PostAsync(page + "/phone", new FormUrlEncodedContent([new("phone", "+995555000555")]));
+        home.StatusCode.Should().Be(HttpStatusCode.SeeOther);
+        factory.Texts.Sent.Last(t => t.To == "+995555000555").Text.Should().Contain("to link Test assistant countries to your account");
+    }
+
+    [Fact]
+    public async Task SignInTexts_StopAtTheHourlyLimit_AndTheOverviewSaysSo()
+    {
+        var (clientId, _) = await EnabledClientAsync("sms-budget");
+        using var admin = await factory.CreateAdminClientAsync();
+        (await admin.PutJsonAsync("/admin/identity-linking", Settings(await RevisionAsync(admin), enabled: true, maxSmsPerHour: 10))).Response.EnsureSuccessStatusCode();
+        try
+        {
+            // Other tests texted codes within the hour too: send until the limit says stop, which is after at most ten.
+            string? refusal = null;
+            for (var i = 0; i < 11 && refusal is null; i++)
+            {
+                using var browser = factory.CreateBrowser();
+                using var start = await browser.GetAsync(AuthorizeUrl(clientId, Base64Url(RandomNumberGenerator.GetBytes(32)), null));
+                using var sent = await browser.PostAsync(
+                    start.Headers.Location + "/phone", new FormUrlEncodedContent([new("phone", $"+9955550010{i:00}")]));
+                refusal = sent.StatusCode == HttpStatusCode.OK ? await sent.Content.ReadAsStringAsync() : null;
+            }
+
+            refusal.Should().NotBeNull("the eleventh text in an hour is never sent");
+            refusal.Should().Contain("Too many codes were texted in the last hour");
+            var alerts = (await admin.GetFromJsonAsync<JsonObject>("/admin/monitoring/alerts"))!["alerts"]!.AsArray();
+            var alert = alerts.Single(a => a!["code"].Str() == "sms_budget")!;
+            alert["severity"].Str().Should().Be("critical");
+            alert["threshold"]!.GetValue<double>().Should().Be(10);
+        }
+        finally
+        {
+            (await admin.PutJsonAsync("/admin/identity-linking", Settings(await RevisionAsync(admin), enabled: true, maxSmsPerHour: 10000))).Response.EnsureSuccessStatusCode();
+        }
+    }
+
+    [Fact]
+    public async Task OneAddress_MayAskForOnlySoManyCodesAnHour()
+    {
+        var (clientId, _) = await EnabledClientAsync("code-send-limit");
+        await using var limited = factory.WithWebHostBuilder(b => b.UseSetting("RateLimiting:Auth:CodeSendPermitLimit", "2"));
+        using var browser = limited.CreateClient(new() { BaseAddress = new Uri("https://localhost"), HandleCookies = true, AllowAutoRedirect = false });
+        using var start = await browser.GetAsync(AuthorizeUrl(clientId, Base64Url(RandomNumberGenerator.GetBytes(32)), null));
+        var page = start.Headers.Location!.ToString();
+
+        for (var i = 0; i < 2; i++)
+        {
+            using var asked = await browser.PostAsync(page + "/phone", new FormUrlEncodedContent([new("phone", "not a phone")]));
+            asked.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        using var third = await browser.PostAsync(page + "/phone", new FormUrlEncodedContent([new("phone", "+995555000666")]));
+        third.StatusCode.Should().Be(HttpStatusCode.TooManyRequests);
+        (await browser.GetAsync(page)).StatusCode.Should().Be(HttpStatusCode.OK, "only asking for codes is limited by the hour");
+    }
+
+    [Fact]
     public async Task WrongCodesSentAtOnce_GetNoMoreAnswersThanTheAttemptLimit()
     {
         // Security review H1: parallel guesses all read the same failure count, and only one of them was counted.
@@ -466,8 +539,9 @@ public sealed partial class IdentityLinkingTests(LinkingApiFactory factory)
     }
 
     /// <summary>Every test signs in with the one seeded phone, so the hourly limit is set to its highest.</summary>
-    private static object Settings(int revision, bool enabled) => new
+    private static object Settings(int revision, bool enabled, int? maxSmsPerHour = null) => new
     {
+        maxSmsPerHour,
         revision,
         enabled,
         smsSender = "TestShop",

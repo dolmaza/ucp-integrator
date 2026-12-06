@@ -106,6 +106,9 @@ sender**, an address verified as a sender in Brevo. A shopper proves their phone
 they link an agent they also confirm a code emailed to the address on their store account, and that address is told
 of every new link. A store account with no email address cannot be linked.
 
+Sign-in codes are texted to Georgian numbers only, and at most 200 an hour in all, unless an Admin changes
+**What texts may cost** under Identity. The overview warns when an hour's texts near that limit.
+
 ## 7. Let agents in
 
 **Security › Entry rules** (Admin), from the next request on:

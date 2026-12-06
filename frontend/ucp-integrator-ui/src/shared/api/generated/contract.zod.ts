@@ -597,6 +597,8 @@ export const getIdentityLinkingSettingsResponse = zod.object({
   "enabled": zod.boolean(),
   "smsSender": zod.string().nullable(),
   "emailSender": zod.string().nullable(),
+  "maxSmsPerHour": zod.number(),
+  "allowedCountryCodes": zod.array(zod.string()),
   "otp": zod.object({
   "codeLength": zod.number(),
   "codeLifetimeSeconds": zod.number(),
@@ -632,6 +634,8 @@ export const updateIdentityLinkingSettingsBody = zod.object({
   "enabled": zod.boolean(),
   "smsSender": zod.string().nullable(),
   "emailSender": zod.string().nullish(),
+  "maxSmsPerHour": zod.number().nullish(),
+  "allowedCountryCodes": zod.array(zod.string()).nullish(),
   "otp": zod.object({
   "codeLength": zod.number(),
   "codeLifetimeSeconds": zod.number(),
@@ -650,6 +654,8 @@ export const updateIdentityLinkingSettingsResponse = zod.object({
   "enabled": zod.boolean(),
   "smsSender": zod.string().nullable(),
   "emailSender": zod.string().nullable(),
+  "maxSmsPerHour": zod.number(),
+  "allowedCountryCodes": zod.array(zod.string()),
   "otp": zod.object({
   "codeLength": zod.number(),
   "codeLifetimeSeconds": zod.number(),
