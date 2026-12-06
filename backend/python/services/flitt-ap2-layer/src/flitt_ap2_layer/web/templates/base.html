@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="{% block lang %}en{% endblock %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% block head %}{% endblock %}
+<title>{% block title %}Flitt AP2 layer{% endblock %}</title>
+<link rel="stylesheet" href="/static/base.css">
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <span class="name">Flitt AP2 layer</span>
+  {% set user = request.session.get("user") if "session" in request.scope else None %}
+  {% if user %}
+  <form method="post" action="/logout">
+    <span class="muted">{{ user }}</span>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token|default('') }}">
+    <button class="btn btn-secondary" type="submit">Sign out</button>
+  </form>
+  {% endif %}
+</header>
+{% if user %}
+<nav class="main" aria-label="Main">
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/card">Card</a></li>
+    <li><a href="/audit">Audit</a></li>
+    <li><a href="/demo">Demo</a></li>
+  </ul>
+</nav>
+{% endif %}
+{% for line in pop_flashes(request) %}
+<p class="flash flash-{{ line.kind }}" role="status">{{ line.text }}</p>
+{% endfor %}
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer class="bottom">Demo sign-in, no real identity check</footer>
+</div>
+</body>
+</html>

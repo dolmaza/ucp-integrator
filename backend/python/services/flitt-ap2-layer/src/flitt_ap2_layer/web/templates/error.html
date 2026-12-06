@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Error - Flitt AP2 layer{% endblock %}
+{% block content %}
+<h1>{{ text }}</h1>
+{% if show_request_id %}
+<p class="muted">Request id: <code>{{ request_id }}</code></p>
+{% endif %}
+{% if sign_in %}
+<p><a class="btn btn-primary" href="/login">Sign in again</a></p>
+{% endif %}
+<p><a href="/">Go to the home page</a></p>
+{% endblock %}

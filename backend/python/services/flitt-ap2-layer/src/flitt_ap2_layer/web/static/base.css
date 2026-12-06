@@ -1,0 +1,43 @@
+/* The one stylesheet, on the admin UI's tokens [P1]. A file, not inline: the CSP
+   default-src 'self' [R8h] blocks inline styles. */
+:root {
+  --paper: #f3f4f1; --sheet: #ffffff; --ink: #1d2b4f; --ink-muted: #4f5a70; --rule: #c9cdd6;
+  --cleared: #2e6b4f; --pending: #5b3fa0; --refused: #b3261e; --void: #4f5a70;
+  --cleared-wash: #e3efe8; --pending-wash: #ece6f6; --refused-wash: #f8e3e1; --void-wash: #e9ebef;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink);
+  font-family: "Noto Sans", "Noto Sans Georgian", system-ui, sans-serif; font-size: 18px; line-height: 1.5; }
+.page { max-width: 44rem; margin: 0 auto; padding: 0 1rem; }
+header.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .5rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+header.top .name { font-weight: 700; }
+nav.main ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0; padding: .75rem 0; }
+nav.main a { color: var(--ink); }
+main { background: var(--sheet); border: 1px solid var(--rule); padding: 1rem 1.25rem; margin: 1rem 0; }
+h1 { font-size: 1.5rem; margin-top: 0; } h2 { font-size: 1.25rem; }
+.muted, small { color: var(--ink-muted); }
+.flash { border-left: 4px solid var(--ink); background: var(--sheet); padding: .5rem .75rem; margin: 1rem 0 0; }
+.flash-error { border-color: var(--refused); }
+.stamp { display: inline-block; text-transform: uppercase; font-weight: 800; letter-spacing: .04em;
+  padding: .1rem .5rem; font-size: .85rem; }
+.stamp-cleared { color: var(--cleared); background: var(--cleared-wash); }
+.stamp-pending { color: var(--pending); background: var(--pending-wash); }
+.stamp-refused { color: var(--refused); background: var(--refused-wash); }
+.stamp-void { color: var(--void); background: var(--void-wash); }
+.btn { display: inline-block; min-height: 44px; padding: .5rem 1.25rem; font: inherit; cursor: pointer;
+  border: 2px solid var(--ink); text-decoration: none; }
+.btn-primary { background: var(--ink); color: var(--sheet); }
+.btn-secondary { background: transparent; color: var(--ink); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+label { display: block; font-weight: 600; margin: .75rem 0 .25rem; }
+input[type=text], input[type=password] { width: 100%; min-height: 44px; font: inherit; padding: .4rem .5rem;
+  border: 1px solid var(--ink-muted); }
+a:focus, button:focus, input:focus { outline: 2px solid var(--ink); outline-offset: 2px; }
+.budget-bar { display: flex; height: 1rem; background: var(--paper); border: 1px solid var(--rule); }
+.budget-bar .spent { background: var(--cleared); }
+.budget-bar .reserved { background: var(--pending); }
+.agent-text { border: 1px dashed var(--ink-muted); padding: .5rem .75rem; white-space: pre-wrap; }
+.agent-text .label { display: block; font-size: .85rem; color: var(--ink-muted); white-space: normal; }
+footer.bottom { color: var(--ink-muted); font-size: .9rem; padding: 1rem 0 2rem; }
+@media (max-width: 480px) { .btn { width: 100%; margin-bottom: .5rem; } }
