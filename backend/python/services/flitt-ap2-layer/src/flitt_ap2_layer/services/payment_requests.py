@@ -684,6 +684,41 @@ async def _reserve(conn: AsyncConnection, mandate_set_id: str, amount: int) -> b
     return reserved is not None
 
 
+async def issue_token(
+    ctx: AppContext,
+    conn: AsyncConnection,
+    *,
+    payment_request_id: str,
+    shop_id: str,
+    transaction_id: str,
+    amount: int,
+    currency: str,
+    card_id: str,
+    now: int,
+) -> tuple[str, int]:
+    """Insert an `issued` token in the caller's write transaction, bound to `card_id` [R6]
+    and living `TOKEN_TTL_SECONDS`. Used by row 22 and by an approval Yes (T19). Returns
+    the token text and its `expires_at`."""
+    token = new_token()
+    expires_at = now + ctx.settings.token_ttl_seconds
+    await conn.execute(
+        payment_tokens.insert().values(
+            id=token_id_of(token),
+            token_clear=token,
+            payment_request_id=payment_request_id,
+            shop_id=shop_id,
+            transaction_id=transaction_id,
+            amount=amount,
+            currency=currency,
+            card_id=card_id,
+            state=ISSUED,
+            issued_at=now,
+            expires_at=expires_at,
+        )
+    )
+    return token, expires_at
+
+
 async def _persist_allow(
     ctx: AppContext, conn: AsyncConnection, request: _Request, outcome: checks.Allow, now: int
 ) -> Answer:
@@ -708,22 +743,16 @@ async def _persist_allow(
             decided_at=now,
         )
     )
-    token = new_token()
-    expires_at = now + ctx.settings.token_ttl_seconds
-    await conn.execute(
-        payment_tokens.insert().values(
-            id=token_id_of(token),
-            token_clear=token,
-            payment_request_id=payment_request_id,
-            shop_id=outcome.shop.id,
-            transaction_id=outcome.transaction_id,
-            amount=outcome.amount,
-            currency=outcome.currency,
-            card_id=outcome.card_id,
-            state=ISSUED,
-            issued_at=now,
-            expires_at=expires_at,
-        )
+    token, expires_at = await issue_token(
+        ctx,
+        conn,
+        payment_request_id=payment_request_id,
+        shop_id=outcome.shop.id,
+        transaction_id=outcome.transaction_id,
+        amount=outcome.amount,
+        currency=outcome.currency,
+        card_id=outcome.card_id,
+        now=now,
     )
     await _audit_request(
         conn,

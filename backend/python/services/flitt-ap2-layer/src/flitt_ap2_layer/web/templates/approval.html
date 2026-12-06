@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Approval - Flitt AP2 layer{% endblock %}
+{% block head %}{% if not view.final %}<meta http-equiv="refresh" content="2">{% endif %}{% endblock %}
+{% block content %}
+{% set c = view.checkout %}
+<div lang="en">
+<h1>Approve one purchase over your limits?</h1>
+<p id="approval-state">{{ view.status|stamp }}</p>
+
+<section id="purchase">
+  <h2>The purchase, as the shop signed it</h2>
+  <p>Shop: <strong>{{ view.shop }}</strong></p>
+  {% if c.items %}
+  <ul class="items">
+    {% for item in c.items %}<li>{{ item.quantity }} &times; {{ item.title }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  <p>Total: <strong>{% if c.total is not none and c.currency %}{{ c.total|money(c.currency) }}{% else %}amount unknown{% endif %}</strong></p>
+  <p class="muted">Asked by {{ view.agent_kid|short_kid }}</p>
+</section>
+
+{% if view.state == "pending" %}
+<section id="broken-limits">
+  <h2>Limits this purchase breaks</h2>
+  <ul>
+    {% for sentence in view.broken %}<li>{{ sentence }}</li>{% endfor %}
+  </ul>
+  <p id="budget">{% if view.budget is none or view.budget.budget_max is none %}No total limit.{% else %}Left in your budget now: {{ view.budget.left|money(view.currency) }} of {{ view.budget.budget_max|money(view.currency) }} (spent {{ view.budget.spent|money(view.currency) }}, reserved {{ view.budget.reserved|money(view.currency) }}).{% endif %}</p>
+</section>
+<p>Approval covers this purchase only. Your limits do not change.</p>
+<p>Answer by {{ view.approval_expires_at|when }}.</p>
+{% if view.blockers %}
+<div id="blockers" class="flash flash-error" role="alert">
+  {% for line in view.blockers %}<p>{{ line }}</p>{% endfor %}
+  <p><a href="{{ card_url }}">Card page</a></p>
+</div>
+{% endif %}
+<form method="post" action="/approvals/{{ view.id }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button class="btn btn-primary" type="submit" name="decision" value="approve">Approve this one purchase</button>
+  <button class="btn btn-secondary" type="submit" name="decision" value="refuse">Refuse</button>
+</form>
+{% elif view.state == "approved" %}
+<section id="approval-approved">
+  <p>You approved this purchase{% if view.decided_at %} on {{ view.decided_at|when }}{% endif %}. Your limits did not change.</p>
+  <p id="outcome">Now: {{ view.status.word() }}.{% if not view.final and view.token_expires_at %} The shop must charge it by {{ view.token_expires_at|when }}.{% endif %}</p>
+</section>
+{% elif view.state == "refused" %}
+<section id="approval-refused">
+  <p>You refused this purchase{% if view.decided_at %} on {{ view.decided_at|when }}{% endif %}. Nothing was paid.</p>
+</section>
+{% elif view.state == "withdrawn" %}
+<section id="approval-withdrawn">
+  <p>Your agent withdrew this request before you answered. Nothing was paid.</p>
+</section>
+{% else %}
+<section id="approval-expired">
+  <p>This approval expired before you answered it. Nothing was paid. Ask your agent to try again if you still want it.</p>
+</section>
+{% endif %}
+</div>
+{% endblock %}
