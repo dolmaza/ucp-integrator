@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}შეთავაზება · მაღაზიის ასისტენტი{% endblock %}
+{% block main %}
+{% set offer_stamp = "stamp-pending" if offer.status == "pending" else ("stamp-cleared" if offer.status == "accepted" else "stamp-void") %}
+{% set chosen = offer.purchase if (offer.purchase and offer.purchase.status in ("paid", "requires_action")) else none %}
+
+<div class="breadcrumb">
+  <a href="/">← მთავარი</a>
+  <span>/</span>
+  <span class="font-mono text-xs">{{ offer.offer_id }}</span>
+</div>
+
+<div class="page-header">
+  <div class="page-header-copy">
+    <h1 class="page-title">
+      <span>შეთავაზება</span>
+      <span class="stamp caps {{ offer_stamp }}">{{ status_ka.get(offer.status, offer.status) }}</span>
+    </h1>
+    <p class="page-subtitle">შეადარე ვარიანტები და აირჩიე სასურველი.</p>
+  </div>
+</div>
+
+{% if offer.purchase %}
+{% set p = offer.purchase %}
+{% set alert_cls = "alert-cleared" if p.status == "paid" else ("alert-pending" if p.status == "requires_action" else "alert-error") %}
+<div class="alert {{ alert_cls }}">
+  <div class="alert-content flex-between">
+    <div>
+      <strong>შესყიდვა: {{ status_ka.get(p.status, p.status) }}</strong>
+      {% if p.reason %}<span class="muted" style="margin-left:0.35rem">({{ reasons_ka.get(p.reason, p.reason) }})</span>{% endif %}
+      {% if p.total %} · <span class="font-mono">{{ p.total.display }}</span>{% endif %}
+    </div>
+    {% if p.status == "requires_action" and p.continue_url %}
+      <a class="btn btn-primary btn-sm" href="{{ p.continue_url }}">გადახდის გვერდი</a>
+    {% elif p.order and p.order.permalink_url %}
+      <a class="btn btn-quiet" href="{{ p.order.permalink_url }}">{{ p.order.label or "შეკვეთა" }}</a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<section class="sheet">
+  <div class="sheet-head">
+    <h2 class="sheet-title">შეკვეთის პირობები</h2>
+  </div>
+  <div class="perforation" aria-hidden="true"></div>
+  <div class="brief-grid">
+    <div class="brief-item">
+      <span class="brief-item-label">მისამართი</span>
+      <span class="brief-item-val">{{ offer.address_label }}</span>
+    </div>
+    <div class="brief-item">
+      <span class="brief-item-label">ბარათი</span>
+      <span class="brief-item-val">{{ offer.card_label }}</span>
+    </div>
+  </div>
+</section>
+
+<div class="options-grid">
+  {% for option in offer.options %}
+  {% set is_chosen = chosen and chosen.option == option.option %}
+  <article class="option-sheet {{ 'is-chosen' if is_chosen }} {{ 'is-changed' if option.status == 'changed' }}">
+    <div class="option-head">
+      <div class="option-merchant">
+        <span class="option-num">#{{ option.option }}</span>
+        <span>ვარიანტი {{ option.option }}</span>
+      </div>
+      {% if option.status == "changed" %}
+        <span class="state-mark state-pending">შეიცვალა</span>
+      {% elif is_chosen %}
+        <span class="state-mark state-cleared">არჩეულია</span>
+      {% endif %}
+    </div>
+    <div class="perforation" aria-hidden="true"></div>
+
+    <div class="option-body">
+      {% if option.status == "changed" %}
+      <div class="alert alert-pending mb-0" style="padding:0.65rem 0.85rem;font-size:0.8125rem">
+        ფასი ან პირობა შეიცვალა მაღაზიაში — გადაამოწმე განახლებული ჯამი დადასტურებამდე.
+      </div>
+      {% endif %}
+
+      <table class="kv-table">
+        {% for li in option.checkout.line_items %}
+        <tr>
+          <td><strong>{{ li.untrusted.title }}</strong> <span class="muted">× {{ li.quantity }}</span></td>
+          <td class="kv-val font-mono">{{ li.line_total.display }}</td>
+        </tr>
+        {% endfor %}
+        {% for o in option.checkout.fulfillment_options if o.id == option.checkout.selected_fulfillment_option_id %}
+        <tr>
+          <td class="kv-key">{{ o.untrusted.title }}</td>
+          <td class="kv-val font-mono">{{ o.price.display }}</td>
+        </tr>
+        {% endfor %}
+        {% for d in option.checkout.discounts.applied %}
+        <tr>
+          <td class="kv-key" style="color:var(--cleared)">{{ d.untrusted.title }}</td>
+          <td class="kv-val font-mono" style="color:var(--cleared)">{{ d.amount.display }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="option-total-row">
+          <th>სულ</th>
+          <th class="kv-val font-mono option-total-amount">{{ option.total.display }}</th>
+        </tr>
+      </table>
+
+      {% if option.why %}
+      <div class="assistant-note">
+        <span class="assistant-note-label">ასისტენტის შენიშვნა</span>
+        {{ option.why }}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if offer.status == "pending" %}
+    <div class="option-foot">
+      <form method="post" action="/offers/{{ offer.offer_id }}/accept/{{ option.option }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="btn btn-primary btn-block" type="submit">დადასტურება და გადახდა · {{ option.total.display }}</button>
+      </form>
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+
+{% if offer.dropped %}
+<section class="sheet">
+  <div class="sheet-head">
+    <h2 class="sheet-title">გამოტოვებული ვარიანტები</h2>
+    <span class="sheet-meta">{{ offer.dropped|length }} ვარიანტი</span>
+  </div>
+  <div class="perforation" aria-hidden="true"></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <tbody>
+      {% for d in offer.dropped %}
+        <tr>
+          <td class="font-mono text-xs muted">{{ d.item_id }}</td>
+          <td style="color:var(--refused)">{{ reasons_ka.get(d.reason, d.reason) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if offer.status == "pending" %}
+<div class="sheet">
+  <div class="sheet-body flex-between">
+    <span class="muted text-sm">არცერთი ვარიანტი არ შეესაბამება შენს მოთხოვნას?</span>
+    <form class="inline" method="post" action="/offers/{{ offer.offer_id }}/reject">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn btn-secondary btn-sm" type="submit">არცერთი</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

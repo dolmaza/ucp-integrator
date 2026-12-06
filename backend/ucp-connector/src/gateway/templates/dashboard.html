@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}მთავარი · მაღაზიის ასისტენტი{% endblock %}
+{% block main %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <h1 class="page-title">მთავარი</h1>
+    <p class="page-subtitle">შენი აქტიური შეთავაზებები, შესყიდვები და ასისტენტთან კავშირი.</p>
+  </div>
+</div>
+
+{% if pending %}
+<section class="sheet">
+  <div class="sheet-head">
+    <div>
+      <h2 class="sheet-title">ელოდება შენს დადასტურებას</h2>
+      <p class="sheet-desc">გადახედე შერჩეულ ვარიანტებს და აირჩიე სასურველი.</p>
+    </div>
+  </div>
+  <div class="perforation" aria-hidden="true"></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <tbody>
+      {% for o in pending %}
+        <tr>
+          <td class="font-mono text-xs muted">{{ o.offer_id[-6:] }}</td>
+          <td><strong><a href="/offers/{{ o.offer_id }}">{{ o.options[0].checkout.line_items[0].untrusted.title if o.options and o.options[0].checkout.line_items else o.offer_id }}</a></strong></td>
+          <td class="muted">{{ o.options|length }} ვარიანტი</td>
+          <td class="num font-mono">{{ o.options[0].total.display if o.options else "" }}</td>
+          <td class="actions"><a class="btn btn-primary btn-sm" href="/offers/{{ o.offer_id }}">გადახედვა</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<div class="ledger-strip ledger-strip-3">
+  <div class="ledger-cell">
+    <div class="ledger-label">მოლოდინში შეთავაზება</div>
+    <div class="ledger-value">{{ pending|length }}</div>
+    <div class="ledger-meta">
+      {% if pending %}საჭიროებს დადასტურებას{% else %}ყველა გადახედილია{% endif %}
+    </div>
+  </div>
+
+  <div class="ledger-cell">
+    <div class="ledger-label">შენახული მონაცემები</div>
+    <div class="ledger-value">{{ cards_count }} · {{ addresses_count }}</div>
+    <div class="ledger-meta"><a href="/cards">{{ cards_count }} ბარათი</a> · <a href="/addresses">{{ addresses_count }} მისამართი</a></div>
+  </div>
+
+  <div class="ledger-cell">
+    <div class="ledger-label">შესყიდვები</div>
+    <div class="ledger-value">{{ purchases_count }}</div>
+    <div class="ledger-meta"><a href="/purchases">ყველა შეკვეთა</a></div>
+  </div>
+</div>
+
+<div class="split-grid">
+  <section class="sheet">
+    <div class="sheet-head">
+      <div>
+        <h2 class="sheet-title">Claude-თან დაკავშირება</h2>
+        <p class="sheet-desc">დააკავშირე შენი ანგარიში Claude-ს, რომ შეთავაზებები პირდაპირ ჩატში მოგიმზადოს.</p>
+      </div>
+      <span class="sheet-meta">{{ "დაკავშირებულია" if (has_token or token) else "გამორთულია" }}</span>
+    </div>
+    <div class="perforation" aria-hidden="true"></div>
+    <div class="sheet-body">
+      {% if token %}
+      <div class="alert alert-pending">
+        <div class="alert-content">ბმული ნაჩვენებია მხოლოდ ერთხელ — დააკოპირე ახლავე.</div>
+      </div>
+      <div class="token-box">
+        <span class="token-url" id="connectorUrl">{{ connector_url }}</span>
+        <button type="button" class="btn-copy" id="copyTokenBtn">კოპირება</button>
+      </div>
+      <ol class="steps-list">
+        <li><code>claude.ai</code> → Settings → Connectors → <strong>Add custom connector</strong></li>
+        <li>Name: <code>მაღაზიის ასისტენტი</code>, URL: ზემოთ მოცემული ბმული</li>
+        <li>ჩართე ჩატში და დაწერე, რისი ყიდვა გინდა</li>
+      </ol>
+      {% elif has_token %}
+      <p class="muted mt-0">კავშირი აქტიურია. უსაფრთხოებისთვის ბმული ხელმეორედ არ ჩანს — საჭიროების შემთხვევაში შეგიძლია შექმნა ახალი ან გააუქმო არსებული.</p>
+      {% else %}
+      <p class="muted mt-0">შექმენი პირადი ბმული, რომ Claude-მა შეძლოს მაღაზიაში ძიება და შეთავაზებების მომზადება.</p>
+      {% endif %}
+
+      <div class="form-actions">
+        <form class="inline" method="post" action="/connector/token">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn btn-primary" type="submit">{{ "ახალი ბმულის შექმნა" if has_token or token else "ბმულის მიღება" }}</button>
+        </form>
+        {% if has_token %}
+        <form class="inline" method="post" action="/connector/revoke">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn btn-quiet-danger" type="submit">გაუქმება</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div>
+    <section class="sheet">
+      <div class="sheet-head">
+        <h2 class="sheet-title">ბოლო შესყიდვები</h2>
+        <a class="btn btn-quiet" href="/purchases">ყველა</a>
+      </div>
+      <div class="perforation" aria-hidden="true"></div>
+      {% if recent_purchases %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <tbody>
+          {% for p in recent_purchases %}
+            {% set st_cls = "state-cleared" if p.status == "paid" else ("state-pending" if p.status == "requires_action" else "state-refused") %}
+            <tr>
+              <td class="font-mono text-xs muted" style="white-space:nowrap">{{ p.created_at[:16].replace("T", " ") }}</td>
+              <td><span class="state-mark {{ st_cls }}">{{ status_ka.get(p.status, p.status) }}</span></td>
+              <td class="num font-mono">{{ p.total.display if p.total else "" }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state" style="padding:1.5rem 1rem">
+        <p class="empty-state-desc">შესყიდვები ჯერ არ არის.</p>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+{% if token %}
+<script>
+(function(){
+  const btn = document.getElementById("copyTokenBtn");
+  const el = document.getElementById("connectorUrl");
+  if (!btn || !el) return;
+  btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(el.textContent.trim());
+      btn.textContent = "დაკოპირდა";
+      setTimeout(() => { btn.textContent = "კოპირება"; }, 1800);
+    } catch (_) {}
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

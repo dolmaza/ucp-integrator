@@ -1,0 +1,1666 @@
+[
+  {
+    "tool": "search_catalog",
+    "args": {
+      "catalog": {
+        "query": "საფერავი",
+        "context": {
+          "language": "ka"
+        },
+        "pagination": {
+          "limit": 5
+        }
+      }
+    },
+    "status": 200,
+    "result": {
+      "ucp": {
+        "version": "2026-08-25",
+        "status": "success",
+        "capabilities": {
+          "dev.ucp.shopping.catalog.search": [
+            {
+              "version": "2026-08-25"
+            }
+          ]
+        }
+      },
+      "products": [
+        {
+          "id": "101",
+          "title": "საფერავი 2021",
+          "description": {
+            "plain": "Dry red from Kakheti, aged in qvevri."
+          },
+          "url": "http://localhost:5080/product/101",
+          "categories": [
+            {
+              "value": "wine"
+            }
+          ],
+          "price_range": {
+            "min": {
+              "amount": 3450,
+              "currency": "GEL"
+            },
+            "max": {
+              "amount": 3450,
+              "currency": "GEL"
+            }
+          },
+          "list_price_range": {
+            "min": {
+              "amount": 3900,
+              "currency": "GEL"
+            },
+            "max": {
+              "amount": 3900,
+              "currency": "GEL"
+            }
+          },
+          "media": [
+            {
+              "type": "image",
+              "url": "http://localhost:5080/images/sap-2021.jpg"
+            }
+          ],
+          "variants": [
+            {
+              "id": "101",
+              "sku": "SAP-2021",
+              "title": "საფერავი 2021",
+              "description": {
+                "plain": "Dry red from Kakheti, aged in qvevri."
+              },
+              "price": {
+                "amount": 3450,
+                "currency": "GEL"
+              },
+              "list_price": {
+                "amount": 3900,
+                "currency": "GEL"
+              },
+              "availability": {
+                "available": true,
+                "status": "in_stock"
+              },
+              "media": [
+                {
+                  "type": "image",
+                  "url": "http://localhost:5080/images/sap-2021.jpg"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "has_next_page": false
+      }
+    }
+  },
+  {
+    "tool": "search_catalog",
+    "args": {
+      "catalog": {
+        "query": "ჩურჩხელა",
+        "context": {
+          "language": "ka"
+        },
+        "pagination": {
+          "limit": 3
+        }
+      }
+    },
+    "status": 200,
+    "result": {
+      "ucp": {
+        "version": "2026-08-25",
+        "status": "success",
+        "capabilities": {
+          "dev.ucp.shopping.catalog.search": [
+            {
+              "version": "2026-08-25"
+            }
+          ]
+        }
+      },
+      "products": [
+        {
+          "id": "103",
+          "title": "ჩურჩხელა ნიგვზით",
+          "description": {
+            "plain": "Walnuts threaded and dipped in thickened grape must."
+          },
+          "url": "http://localhost:5080/product/103",
+          "categories": [
+            {
+              "value": "sweets"
+            }
+          ],
+          "price_range": {
+            "min": {
+              "amount": 650,
+              "currency": "GEL"
+            },
+            "max": {
+              "amount": 650,
+              "currency": "GEL"
+            }
+          },
+          "media": [
+            {
+              "type": "image",
+              "url": "http://localhost:5080/images/chu-wal.jpg"
+            }
+          ],
+          "variants": [
+            {
+              "id": "103",
+              "sku": "CHU-WAL",
+              "title": "ჩურჩხელა ნიგვზით",
+              "description": {
+                "plain": "Walnuts threaded and dipped in thickened grape must."
+              },
+              "price": {
+                "amount": 650,
+                "currency": "GEL"
+              },
+              "availability": {
+                "available": true,
+                "status": "in_stock"
+              },
+              "media": [
+                {
+                  "type": "image",
+                  "url": "http://localhost:5080/images/chu-wal.jpg"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "has_next_page": false
+      }
+    }
+  },
+  {
+    "tool": "lookup_catalog",
+    "args": {
+      "catalog": {
+        "ids": [
+          "105"
+        ],
+        "context": {
+          "language": "ka"
+        }
+      }
+    },
+    "status": 200,
+    "result": {
+      "ucp": {
+        "version": "2026-08-25",
+        "status": "success",
+        "capabilities": {
+          "dev.ucp.shopping.catalog.lookup": [
+            {
+              "version": "2026-08-25"
+            }
+          ]
+        }
+      },
+      "products": [
+        {
+          "id": "105",
+          "title": "სულგუნი 1 კგ",
+          "description": {
+            "plain": "Brined Megrelian cheese."
+          },
+          "url": "http://localhost:5080/product/105",
+          "categories": [
+            {
+              "value": "dairy"
+            }
+          ],
+          "price_range": {
+            "min": {
+              "amount": 2200,
+              "currency": "GEL"
+            },
+            "max": {
+              "amount": 2200,
+              "currency": "GEL"
+            }
+          },
+          "media": [
+            {
+              "type": "image",
+              "url": "http://localhost:5080/images/sul-1kg.jpg"
+            }
+          ],
+          "variants": [
+            {
+              "id": "105",
+              "sku": "SUL-1KG",
+              "title": "სულგუნი 1 კგ",
+              "description": {
+                "plain": "Brined Megrelian cheese."
+              },
+              "price": {
+                "amount": 2200,
+                "currency": "GEL"
+              },
+              "availability": {
+                "available": false,
+                "status": "out_of_stock"
+              },
+              "media": [
+                {
+                  "type": "image",
+                  "url": "http://localhost:5080/images/sul-1kg.jpg"
+                }
+              ],
+              "inputs": [
+                {
+                  "id": "105",
+                  "match": "exact"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tool": "create_checkout",
+    "args": {
+      "checkout": {
+        "line_items": [
+          {
+            "item": {
+              "id": "101"
+            },
+            "quantity": 2
+          },
+          {
+            "item": {
+              "id": "103"
+            },
+            "quantity": 1
+          }
+        ],
+        "buyer": {
+          "email": "nino.beridze@example.ge",
+          "first_name": "ნინო",
+          "last_name": "ბერიძე"
+        }
+      }
+    },
+    "status": 200,
+    "result": {
+      "ucp": {
+        "version": "2026-08-25",
+        "status": "success",
+        "capabilities": {
+          "dev.ucp.shopping.checkout": [
+            {
+              "version": "2026-08-25"
+            }
+          ],
+          "dev.ucp.shopping.discount": [
+            {
+              "version": "2026-08-25"
+            }
+          ],
+          "dev.ucp.shopping.fulfillment": [
+            {
+              "version": "2026-08-25"
+            }
+          ]
+        },
+        "payment_handlers": {
+          "com.google.pay": [
+            {
+              "id": "wallet",
+              "version": "2026-01-11",
+              "spec": "https://pay.google.com/gp/p/ucp/2026-01-11/",
+              "schema": "https://pay.google.com/gp/p/ucp/2026-01-11/schemas/config.json",
+              "available_instruments": [
+                {
+                  "type": "card"
+                }
+              ],
+              "config": {
+                "api_version": 2,
+                "merchant_info": {
+                  "merchant_name": "Mock shop"
+                }
+              }
+            }
+          ],
+          "com.ucpintegration.payment.cash_on_delivery": [
+            {
+              "id": "cash_on_delivery",
+              "version": "2026-08-25",
+              "spec": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/cash_on_delivery.json",
+              "schema": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/cash_on_delivery.json",
+              "available_instruments": [
+                {
+                  "type": "cash_on_delivery"
+                }
+              ]
+            }
+          ],
+          "com.ucpintegration.payment.hosted_page": [
+            {
+              "id": "hosted_page",
+              "version": "2026-08-25",
+              "spec": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/hosted_page.json",
+              "schema": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/hosted_page.json",
+              "available_instruments": [
+                {
+                  "type": "offsite"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "chk_01a24ab7e0717481b905e51755089c9f",
+      "status": "incomplete",
+      "currency": "GEL",
+      "line_items": [
+        {
+          "id": "1",
+          "item": {
+            "id": "101",
+            "title": "Saperavi 2021",
+            "price": 3450
+          },
+          "quantity": 2,
+          "totals": [
+            {
+              "type": "subtotal",
+              "amount": 6900
+            },
+            {
+              "type": "total",
+              "amount": 6900
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "item": {
+            "id": "103",
+            "title": "Churchkhela with walnuts",
+            "price": 650
+          },
+          "quantity": 1,
+          "totals": [
+            {
+              "type": "subtotal",
+              "amount": 650
+            },
+            {
+              "type": "total",
+              "amount": 650
+            }
+          ]
+        }
+      ],
+      "buyer": {
+        "first_name": "ნინო",
+        "last_name": "ბერიძე",
+        "email": "nino.beridze@example.ge"
+      },
+      "totals": [
+        {
+          "type": "subtotal",
+          "amount": 7550
+        },
+        {
+          "type": "total",
+          "amount": 7550
+        }
+      ],
+      "messages": [
+        {
+          "type": "error",
+          "code": "missing",
+          "path": "$.fulfillment.methods[0].destinations",
+          "content": "Provide a shipping address.",
+          "severity": "recoverable"
+        }
+      ],
+      "links": [],
+      "expires_at": "2026-12-06T15:38:14Z",
+      "fulfillment": {
+        "methods": [
+          {
+            "id": "shipping_1",
+            "type": "shipping",
+            "line_item_ids": [
+              "1",
+              "2"
+            ],
+            "destinations": [],
+            "groups": [
+              {
+                "id": "group_1",
+                "line_item_ids": [
+                  "1",
+                  "2"
+                ],
+                "options": [
+                  {
+                    "id": "courier-tbilisi",
+                    "title": "Courier, Tbilisi",
+                    "totals": [
+                      {
+                        "type": "total",
+                        "amount": 500
+                      }
+                    ],
+                    "description": {
+                      "plain": "same or next day"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "available_methods": [
+          {
+            "type": "shipping",
+            "line_item_ids": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "type": "pickup",
+            "line_item_ids": [
+              "1",
+              "2"
+            ]
+          }
+        ]
+      },
+      "discounts": {
+        "codes": [],
+        "applied": []
+      }
+    }
+  },
+  {
+    "tool": "update_checkout",
+    "args": {
+      "id": "chk_01a24ab7e0717481b905e51755089c9f",
+      "checkout": {
+        "line_items": [
+          {
+            "item": {
+              "id": "101"
+            },
+            "quantity": 2
+          },
+          {
+            "item": {
+              "id": "103"
+            },
+            "quantity": 1
+          }
+        ],
+        "buyer": {
+          "email": "nino.beridze@example.ge",
+          "first_name": "ნინო",
+          "last_name": "ბერიძე"
+        },
+        "fulfillment": {
+          "methods": [
+            {
+              "type": "shipping",
+              "destinations": [
+                {
+                  "first_name": "ნინო",
+                  "last_name": "ბერიძე",
+                  "street_address": "რუსთაველის გამზ. 12",
+                  "address_locality": "Tbilisi",
+                  "address_country": "GE",
+                  "phone_number": "+995555123456",
+                  "district": "მთაწმინდა"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "status": 200,
+    "result": {
+      "ucp": {
+        "version": "2026-08-25",
+        "status": "success",
+        "capabilities": {
+          "dev.ucp.shopping.checkout": [
+            {
+              "version": "2026-08-25"
+            }
+          ],
+          "dev.ucp.shopping.discount": [
+            {
+              "version": "2026-08-25"
+            }
+          ],
+          "dev.ucp.shopping.fulfillment": [
+            {
+              "version": "2026-08-25"
+            }
+          ]
+        },
+        "payment_handlers": {
+          "com.google.pay": [
+            {
+              "id": "wallet",
+              "version": "2026-01-11",
+              "spec": "https://pay.google.com/gp/p/ucp/2026-01-11/",
+              "schema": "https://pay.google.com/gp/p/ucp/2026-01-11/schemas/config.json",
+              "available_instruments": [
+                {
+                  "type": "card"
+                }
+              ],
+              "config": {
+                "api_version": 2,
+                "merchant_info": {
+                  "merchant_name": "Mock shop"
+                }
+              }
+            }
+          ],
+          "com.ucpintegration.payment.cash_on_delivery": [
+            {
+              "id": "cash_on_delivery",
+              "version": "2026-08-25",
+              "spec": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/cash_on_delivery.json",
+              "schema": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/cash_on_delivery.json",
+              "available_instruments": [
+                {
+                  "type": "cash_on_delivery"
+                }
+              ]
+            }
+          ],
+          "com.ucpintegration.payment.hosted_page": [
+            {
+              "id": "hosted_page",
+              "version": "2026-08-25",
+              "spec": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/hosted_page.json",
+              "schema": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/hosted_page.json",
+              "available_instruments": [
+                {
+                  "type": "offsite"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "chk_01a24ab7e0717481b905e51755089c9f",
+      "status": "incomplete",
+      "currency": "GEL",
+      "line_items": [
+        {
+          "id": "1",
+          "item": {
+            "id": "101",
+            "title": "Saperavi 2021",
+            "price": 3450
+          },
+          "quantity": 2,
+          "totals": [
+            {
+              "type": "subtotal",
+              "amount": 6900
+            },
+            {
+              "type": "total",
+              "amount": 6900
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "item": {
+            "id": "103",
+            "title": "Churchkhela with walnuts",
+            "price": 650
+          },
+          "quantity": 1,
+          "totals": [
+            {
+              "type": "subtotal",
+              "amount": 650
+            },
+            {
+              "type": "total",
+              "amount": 650
+            }
+          ]
+        }
+      ],
+      "buyer": {
+        "first_name": "ნინო",
+        "last_name": "ბერიძე",
+        "email": "nino.beridze@example.ge"
+      },
+      "totals": [
+        {
+          "type": "subtotal",
+          "amount": 7550
+        },
+        {
+          "type": "total",
+          "amount": 7550
+        }
+      ],
+      "messages": [
+        {
+          "type": "error",
+          "code": "missing",
+          "path": "$.fulfillment.methods[0].groups[0].selected_option_id",
+          "content": "Choose a shipping option.",
+          "severity": "recoverable"
+        }
+      ],
+      "links": [],
+      "expires_at": "2026-12-06T15:38:14Z",
+      "fulfillment": {
+        "methods": [
+          {
+            "id": "shipping_1",
+            "type": "shipping",
+            "line_item_ids": [
+              "1",
+              "2"
+            ],
+            "destinations": [
+              {
+                "id": "dest_1",
+                "type": "shipping_address",
+                "street_address": "რუსთაველის გამზ. 12",
+                "address_locality": "Tbilisi",
+                "address_country": "GE",
+                "first_name": "ნინო",
+                "last_name": "ბერიძე",
+                "phone_number": "+995555123456"
+              }
+            ],
+            "selected_destination_id": "dest_1",
+            "groups": [
+              {
+                "id": "group_1",
+                "line_item_ids": [
+                  "1",
+                  "2"
+                ],
+                "options": [
+                  {
+                    "id": "courier-tbilisi",
+                    "title": "Courier, Tbilisi",
+                    "totals": [
+                      {
+                        "type": "total",
+                        "amount": 500
+                      }
+                    ],
+                    "description": {
+                      "plain": "same or next day"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "available_methods": [
+          {
+            "type": "shipping",
+            "line_item_ids": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "type": "pickup",
+            "line_item_ids": [
+              "1",
+              "2"
+            ]
+          }
+        ]
+      },
+      "discounts": {
+        "codes": [],
+        "applied": []
+      }
+    }
+  },
+  {
+    "tool": "update_checkout",
+    "args": {
+      "id": "chk_01a24ab7e0717481b905e51755089c9f",
+      "checkout": {
+        "line_items": [
+          {
+            "item": {
+              "id": "101"
+            },
+            "quantity": 2
+          },
+          {
+            "item": {
+              "id": "103"
+            },
+            "quantity": 1
+          }
+        ],
+        "buyer": {
+          "email": "nino.beridze@example.ge",
+          "first_name": "ნინო",
+          "last_name": "ბერიძე"
+        },
+        "fulfillment": {
+          "methods": [
+            {
+              "type": "shipping",
+              "destinations": [
+                {
+                  "first_name": "ნინო",
+                  "last_name": "ბერიძე",
+                  "street_address": "რუსთაველის გამზ. 12",
+                  "address_locality": "Tbilisi",
+                  "address_country": "GE",
+                  "phone_number": "+995555123456",
+                  "district": "მთაწმინდა"
+                }
+              ],
+              "groups": [
+                {
+                  "selected_option_id": "courier-tbilisi"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "status": 200,
+    "result": {
+      "ucp": {
+        "version": "2026-08-25",
+        "status": "success",
+        "capabilities": {
+          "dev.ucp.shopping.checkout": [
+            {
+              "version": "2026-08-25"
+            }
+          ],
+          "dev.ucp.shopping.discount": [
+            {
+              "version": "2026-08-25"
+            }
+          ],
+          "dev.ucp.shopping.fulfillment": [
+            {
+              "version": "2026-08-25"
+            }
+          ]
+        },
+        "payment_handlers": {
+          "com.google.pay": [
+            {
+              "id": "wallet",
+              "version": "2026-01-11",
+              "spec": "https://pay.google.com/gp/p/ucp/2026-01-11/",
+              "schema": "https://pay.google.com/gp/p/ucp/2026-01-11/schemas/config.json",
+              "available_instruments": [
+                {
+                  "type": "card"
+                }
+              ],
+              "config": {
+                "api_version": 2,
+                "merchant_info": {
+                  "merchant_name": "Mock shop"
+                }
+              }
+            }
+          ],
+          "com.ucpintegration.payment.cash_on_delivery": [
+            {
+              "id": "cash_on_delivery",
+              "version": "2026-08-25",
+              "spec": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/cash_on_delivery.json",
+              "schema": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/cash_on_delivery.json",
+              "available_instruments": [
+                {
+                  "type": "cash_on_delivery"
+                }
+              ]
+            }
+          ],
+          "com.ucpintegration.payment.hosted_page": [
+            {
+              "id": "hosted_page",
+              "version": "2026-08-25",
+              "spec": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/hosted_page.json",
+              "schema": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/hosted_page.json",
+              "available_instruments": [
+                {
+                  "type": "offsite"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "chk_01a24ab7e0717481b905e51755089c9f",
+      "status": "ready_for_complete",
+      "currency": "GEL",
+      "line_items": [
+        {
+          "id": "1",
+          "item": {
+            "id": "101",
+            "title": "Saperavi 2021",
+            "price": 3450
+          },
+          "quantity": 2,
+          "totals": [
+            {
+              "type": "subtotal",
+              "amount": 6900
+            },
+            {
+              "type": "total",
+              "amount": 6900
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "item": {
+            "id": "103",
+            "title": "Churchkhela with walnuts",
+            "price": 650
+          },
+          "quantity": 1,
+          "totals": [
+            {
+              "type": "subtotal",
+              "amount": 650
+            },
+            {
+              "type": "total",
+              "amount": 650
+            }
+          ]
+        }
+      ],
+      "buyer": {
+        "first_name": "ნინო",
+        "last_name": "ბერიძე",
+        "email": "nino.beridze@example.ge"
+      },
+      "totals": [
+        {
+          "type": "subtotal",
+          "amount": 7550
+        },
+        {
+          "type": "fulfillment",
+          "amount": 500
+        },
+        {
+          "type": "total",
+          "amount": 8050
+        }
+      ],
+      "links": [],
+      "expires_at": "2026-12-06T15:38:14Z",
+      "fulfillment": {
+        "methods": [
+          {
+            "id": "shipping_1",
+            "type": "shipping",
+            "line_item_ids": [
+              "1",
+              "2"
+            ],
+            "destinations": [
+              {
+                "id": "dest_1",
+                "type": "shipping_address",
+                "street_address": "რუსთაველის გამზ. 12",
+                "address_locality": "Tbilisi",
+                "address_country": "GE",
+                "first_name": "ნინო",
+                "last_name": "ბერიძე",
+                "phone_number": "+995555123456"
+              }
+            ],
+            "selected_destination_id": "dest_1",
+            "groups": [
+              {
+                "id": "group_1",
+                "line_item_ids": [
+                  "1",
+                  "2"
+                ],
+                "options": [
+                  {
+                    "id": "courier-tbilisi",
+                    "title": "Courier, Tbilisi",
+                    "totals": [
+                      {
+                        "type": "total",
+                        "amount": 500
+                      }
+                    ],
+                    "description": {
+                      "plain": "same or next day"
+                    }
+                  }
+                ],
+                "selected_option_id": "courier-tbilisi"
+              }
+            ]
+          }
+        ],
+        "available_methods": [
+          {
+            "type": "shipping",
+            "line_item_ids": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "type": "pickup",
+            "line_item_ids": [
+              "1",
+              "2"
+            ]
+          }
+        ]
+      },
+      "discounts": {
+        "codes": [],
+        "applied": []
+      }
+    }
+  },
+  {
+    "tool": "complete_checkout",
+    "args": {
+      "id": "chk_01a24ab7e0717481b905e51755089c9f",
+      "checkout": {
+        "payment": {
+          "instruments": [
+            {
+              "id": "instr_1",
+              "handler_id": "hosted_page",
+              "type": "offsite"
+            }
+          ]
+        },
+        "risk_signals": {}
+      }
+    },
+    "status": 200,
+    "result": {
+      "ucp": {
+        "version": "2026-08-25",
+        "status": "success",
+        "capabilities": {
+          "dev.ucp.shopping.checkout": [
+            {
+              "version": "2026-08-25"
+            }
+          ],
+          "dev.ucp.shopping.discount": [
+            {
+              "version": "2026-08-25"
+            }
+          ],
+          "dev.ucp.shopping.fulfillment": [
+            {
+              "version": "2026-08-25"
+            }
+          ]
+        },
+        "payment_handlers": {
+          "com.google.pay": [
+            {
+              "id": "wallet",
+              "version": "2026-01-11",
+              "spec": "https://pay.google.com/gp/p/ucp/2026-01-11/",
+              "schema": "https://pay.google.com/gp/p/ucp/2026-01-11/schemas/config.json",
+              "available_instruments": [
+                {
+                  "type": "card"
+                }
+              ],
+              "config": {
+                "api_version": 2,
+                "merchant_info": {
+                  "merchant_name": "Mock shop"
+                }
+              }
+            }
+          ],
+          "com.ucpintegration.payment.cash_on_delivery": [
+            {
+              "id": "cash_on_delivery",
+              "version": "2026-08-25",
+              "spec": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/cash_on_delivery.json",
+              "schema": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/cash_on_delivery.json",
+              "available_instruments": [
+                {
+                  "type": "cash_on_delivery"
+                }
+              ]
+            }
+          ],
+          "com.ucpintegration.payment.hosted_page": [
+            {
+              "id": "hosted_page",
+              "version": "2026-08-25",
+              "spec": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/hosted_page.json",
+              "schema": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/hosted_page.json",
+              "available_instruments": [
+                {
+                  "type": "offsite"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "chk_01a24ab7e0717481b905e51755089c9f",
+      "status": "requires_escalation",
+      "currency": "GEL",
+      "line_items": [
+        {
+          "id": "1",
+          "item": {
+            "id": "101",
+            "title": "Saperavi 2021",
+            "price": 3450
+          },
+          "quantity": 2,
+          "totals": [
+            {
+              "type": "subtotal",
+              "amount": 6900
+            },
+            {
+              "type": "total",
+              "amount": 6900
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "item": {
+            "id": "103",
+            "title": "Churchkhela with walnuts",
+            "price": 650
+          },
+          "quantity": 1,
+          "totals": [
+            {
+              "type": "subtotal",
+              "amount": 650
+            },
+            {
+              "type": "total",
+              "amount": 650
+            }
+          ]
+        }
+      ],
+      "buyer": {
+        "first_name": "ნინო",
+        "last_name": "ბერიძე",
+        "email": "nino.beridze@example.ge"
+      },
+      "totals": [
+        {
+          "type": "subtotal",
+          "amount": 7550
+        },
+        {
+          "type": "fulfillment",
+          "amount": 500
+        },
+        {
+          "type": "total",
+          "amount": 8050
+        }
+      ],
+      "messages": [
+        {
+          "type": "error",
+          "code": "payment_pending",
+          "path": "$.payment",
+          "content": "The order is placed. The buyer finishes paying on the store's payment page at continue_url.",
+          "severity": "requires_buyer_review"
+        }
+      ],
+      "links": [],
+      "continue_url": "http://localhost:5080/pay/1063?return_url=http%3A%2F%2Flocalhost%3A8080%2Fpayments%2Freturn%2Fchk_01a24ab7e0717481b905e51755089c9f",
+      "fulfillment": {
+        "methods": [
+          {
+            "id": "shipping_1",
+            "type": "shipping",
+            "line_item_ids": [
+              "1",
+              "2"
+            ],
+            "destinations": [
+              {
+                "id": "dest_1",
+                "type": "shipping_address",
+                "street_address": "რუსთაველის გამზ. 12",
+                "address_locality": "Tbilisi",
+                "address_country": "GE",
+                "first_name": "ნინო",
+                "last_name": "ბერიძე",
+                "phone_number": "+995555123456"
+              }
+            ],
+            "selected_destination_id": "dest_1",
+            "groups": [
+              {
+                "id": "group_1",
+                "line_item_ids": [
+                  "1",
+                  "2"
+                ],
+                "options": [
+                  {
+                    "id": "courier-tbilisi",
+                    "title": "Courier, Tbilisi",
+                    "totals": [
+                      {
+                        "type": "total",
+                        "amount": 500
+                      }
+                    ],
+                    "description": {
+                      "plain": "same or next day"
+                    }
+                  }
+                ],
+                "selected_option_id": "courier-tbilisi"
+              }
+            ]
+          }
+        ],
+        "available_methods": [
+          {
+            "type": "shipping",
+            "line_item_ids": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "type": "pickup",
+            "line_item_ids": [
+              "1",
+              "2"
+            ]
+          }
+        ]
+      },
+      "discounts": {
+        "codes": [],
+        "applied": []
+      }
+    }
+  },
+  {
+    "tool": "get_checkout",
+    "args": {
+      "id": "chk_01a24ab7e0717481b905e51755089c9f"
+    },
+    "status": 200,
+    "result": {
+      "ucp": {
+        "version": "2026-08-25",
+        "status": "success",
+        "capabilities": {
+          "dev.ucp.shopping.checkout": [
+            {
+              "version": "2026-08-25"
+            }
+          ],
+          "dev.ucp.shopping.discount": [
+            {
+              "version": "2026-08-25"
+            }
+          ],
+          "dev.ucp.shopping.fulfillment": [
+            {
+              "version": "2026-08-25"
+            }
+          ]
+        },
+        "payment_handlers": {
+          "com.google.pay": [
+            {
+              "id": "wallet",
+              "version": "2026-01-11",
+              "spec": "https://pay.google.com/gp/p/ucp/2026-01-11/",
+              "schema": "https://pay.google.com/gp/p/ucp/2026-01-11/schemas/config.json",
+              "available_instruments": [
+                {
+                  "type": "card"
+                }
+              ],
+              "config": {
+                "api_version": 2,
+                "merchant_info": {
+                  "merchant_name": "Mock shop"
+                }
+              }
+            }
+          ],
+          "com.ucpintegration.payment.cash_on_delivery": [
+            {
+              "id": "cash_on_delivery",
+              "version": "2026-08-25",
+              "spec": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/cash_on_delivery.json",
+              "schema": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/cash_on_delivery.json",
+              "available_instruments": [
+                {
+                  "type": "cash_on_delivery"
+                }
+              ]
+            }
+          ],
+          "com.ucpintegration.payment.hosted_page": [
+            {
+              "id": "hosted_page",
+              "version": "2026-08-25",
+              "spec": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/hosted_page.json",
+              "schema": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/hosted_page.json",
+              "available_instruments": [
+                {
+                  "type": "offsite"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "chk_01a24ab7e0717481b905e51755089c9f",
+      "status": "requires_escalation",
+      "currency": "GEL",
+      "line_items": [
+        {
+          "id": "1",
+          "item": {
+            "id": "101",
+            "title": "Saperavi 2021",
+            "price": 3450
+          },
+          "quantity": 2,
+          "totals": [
+            {
+              "type": "subtotal",
+              "amount": 6900
+            },
+            {
+              "type": "total",
+              "amount": 6900
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "item": {
+            "id": "103",
+            "title": "Churchkhela with walnuts",
+            "price": 650
+          },
+          "quantity": 1,
+          "totals": [
+            {
+              "type": "subtotal",
+              "amount": 650
+            },
+            {
+              "type": "total",
+              "amount": 650
+            }
+          ]
+        }
+      ],
+      "buyer": {
+        "first_name": "ნინო",
+        "last_name": "ბერიძე",
+        "email": "nino.beridze@example.ge"
+      },
+      "totals": [
+        {
+          "type": "subtotal",
+          "amount": 7550
+        },
+        {
+          "type": "fulfillment",
+          "amount": 500
+        },
+        {
+          "type": "total",
+          "amount": 8050
+        }
+      ],
+      "links": [],
+      "continue_url": "http://localhost:5080/pay/1063?return_url=http%3A%2F%2Flocalhost%3A8080%2Fpayments%2Freturn%2Fchk_01a24ab7e0717481b905e51755089c9f",
+      "fulfillment": {
+        "methods": [
+          {
+            "id": "shipping_1",
+            "type": "shipping",
+            "line_item_ids": [
+              "1",
+              "2"
+            ],
+            "destinations": [
+              {
+                "id": "dest_1",
+                "type": "shipping_address",
+                "street_address": "რუსთაველის გამზ. 12",
+                "address_locality": "Tbilisi",
+                "address_country": "GE",
+                "first_name": "ნინო",
+                "last_name": "ბერიძე",
+                "phone_number": "+995555123456"
+              }
+            ],
+            "selected_destination_id": "dest_1",
+            "groups": [
+              {
+                "id": "group_1",
+                "line_item_ids": [
+                  "1",
+                  "2"
+                ],
+                "options": [
+                  {
+                    "id": "courier-tbilisi",
+                    "title": "Courier, Tbilisi",
+                    "totals": [
+                      {
+                        "type": "total",
+                        "amount": 500
+                      }
+                    ],
+                    "description": {
+                      "plain": "same or next day"
+                    }
+                  }
+                ],
+                "selected_option_id": "courier-tbilisi"
+              }
+            ]
+          }
+        ],
+        "available_methods": [
+          {
+            "type": "shipping",
+            "line_item_ids": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "type": "pickup",
+            "line_item_ids": [
+              "1",
+              "2"
+            ]
+          }
+        ]
+      },
+      "discounts": {
+        "codes": [],
+        "applied": []
+      }
+    }
+  },
+  {
+    "tool": "get_checkout",
+    "args": {
+      "id": "chk_01a24ab7e0717481b905e51755089c9f"
+    },
+    "status": 200,
+    "result": {
+      "ucp": {
+        "version": "2026-08-25",
+        "status": "success",
+        "capabilities": {
+          "dev.ucp.shopping.checkout": [
+            {
+              "version": "2026-08-25"
+            }
+          ],
+          "dev.ucp.shopping.discount": [
+            {
+              "version": "2026-08-25"
+            }
+          ],
+          "dev.ucp.shopping.fulfillment": [
+            {
+              "version": "2026-08-25"
+            }
+          ]
+        },
+        "payment_handlers": {
+          "com.google.pay": [
+            {
+              "id": "wallet",
+              "version": "2026-01-11",
+              "spec": "https://pay.google.com/gp/p/ucp/2026-01-11/",
+              "schema": "https://pay.google.com/gp/p/ucp/2026-01-11/schemas/config.json",
+              "available_instruments": [
+                {
+                  "type": "card"
+                }
+              ],
+              "config": {
+                "api_version": 2,
+                "merchant_info": {
+                  "merchant_name": "Mock shop"
+                }
+              }
+            }
+          ],
+          "com.ucpintegration.payment.cash_on_delivery": [
+            {
+              "id": "cash_on_delivery",
+              "version": "2026-08-25",
+              "spec": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/cash_on_delivery.json",
+              "schema": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/cash_on_delivery.json",
+              "available_instruments": [
+                {
+                  "type": "cash_on_delivery"
+                }
+              ]
+            }
+          ],
+          "com.ucpintegration.payment.hosted_page": [
+            {
+              "id": "hosted_page",
+              "version": "2026-08-25",
+              "spec": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/hosted_page.json",
+              "schema": "https://ucpintegration.com/ucp/2026-08-25/schemas/payment/hosted_page.json",
+              "available_instruments": [
+                {
+                  "type": "offsite"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "id": "chk_01a24ab7e0717481b905e51755089c9f",
+      "status": "completed",
+      "currency": "GEL",
+      "line_items": [
+        {
+          "id": "1",
+          "item": {
+            "id": "101",
+            "title": "Saperavi 2021",
+            "price": 3450
+          },
+          "quantity": 2,
+          "totals": [
+            {
+              "type": "subtotal",
+              "amount": 6900
+            },
+            {
+              "type": "total",
+              "amount": 6900
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "item": {
+            "id": "103",
+            "title": "Churchkhela with walnuts",
+            "price": 650
+          },
+          "quantity": 1,
+          "totals": [
+            {
+              "type": "subtotal",
+              "amount": 650
+            },
+            {
+              "type": "total",
+              "amount": 650
+            }
+          ]
+        }
+      ],
+      "buyer": {
+        "first_name": "ნინო",
+        "last_name": "ბერიძე",
+        "email": "nino.beridze@example.ge"
+      },
+      "totals": [
+        {
+          "type": "subtotal",
+          "amount": 7550
+        },
+        {
+          "type": "fulfillment",
+          "amount": 500
+        },
+        {
+          "type": "total",
+          "amount": 8050
+        }
+      ],
+      "links": [],
+      "fulfillment": {
+        "methods": [
+          {
+            "id": "shipping_1",
+            "type": "shipping",
+            "line_item_ids": [
+              "1",
+              "2"
+            ],
+            "destinations": [
+              {
+                "id": "dest_1",
+                "type": "shipping_address",
+                "street_address": "რუსთაველის გამზ. 12",
+                "address_locality": "Tbilisi",
+                "address_country": "GE",
+                "first_name": "ნინო",
+                "last_name": "ბერიძე",
+                "phone_number": "+995555123456"
+              }
+            ],
+            "selected_destination_id": "dest_1",
+            "groups": [
+              {
+                "id": "group_1",
+                "line_item_ids": [
+                  "1",
+                  "2"
+                ],
+                "options": [
+                  {
+                    "id": "courier-tbilisi",
+                    "title": "Courier, Tbilisi",
+                    "totals": [
+                      {
+                        "type": "total",
+                        "amount": 500
+                      }
+                    ],
+                    "description": {
+                      "plain": "same or next day"
+                    }
+                  }
+                ],
+                "selected_option_id": "courier-tbilisi"
+              }
+            ]
+          }
+        ],
+        "available_methods": [
+          {
+            "type": "shipping",
+            "line_item_ids": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "type": "pickup",
+            "line_item_ids": [
+              "1",
+              "2"
+            ]
+          }
+        ]
+      },
+      "discounts": {
+        "codes": [],
+        "applied": []
+      },
+      "order": {
+        "id": "1063",
+        "permalink_url": "http://localhost:8080/payments/return/chk_01a24ab7e0717481b905e51755089c9f",
+        "label": "GE-1063"
+      }
+    }
+  }
+]

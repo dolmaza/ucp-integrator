@@ -1,0 +1,197 @@
+﻿<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<title>UCP Integrator — demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="ink" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 2.0" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<div id="stage">
+
+  <!-- ============ S1 · PROBLEM ============ -->
+  <section class="scene paper" id="s1">
+    <h1 class="display" id="s1-h1">AI აგენტები უკვე ყიდულობენ ჩვენ მაგივრად.</h1>
+    <p class="display-2" id="s1-h2">მაგრამ ყველა მაღაზიას <em>თავისი ენა</em> აქვს.</p>
+
+    <div id="s1-diagram">
+      <svg id="s1-lines" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+      <div class="node agent" id="s1-agent" style="left:180px;top:610px">
+        <span class="node-k">agent</span>
+        <span class="node-t">AI აგენტი</span>
+      </div>
+      <div id="s1-stores"></div>
+      <div class="tally" id="s1-tally">
+        <span><b>5</b> API</span><span><b>5</b> ავტორიზაცია</span><span><b>5</b> გადახდის წესი</span>
+      </div>
+    </div>
+
+    <div id="s1-stats">
+      <div class="ledger-row" data-at="12.6">
+        <div class="num">~6,900</div>
+        <div class="lbl">ქართული კომპანია საკუთარი საიტით ვაჭრობს</div>
+      </div>
+      <div class="ledger-row" data-at="13.9">
+        <div class="num">60%</div>
+        <div class="lbl">მსხვილი ონლაინ მაღაზიებისა საკუთარ, ინდივიდუალურ სისტემაზე მუშაობს</div>
+      </div>
+      <div class="ledger-row" data-at="15.2">
+        <div class="num">1 × N</div>
+        <div class="lbl">ერთ აგენტს N მაღაზიისთვის N ცალკე ინტეგრაცია სჭირდება.<br>მაღაზია ამას მარტო ვერ მოერევა.</div>
+      </div>
+      <div class="stamp refused" id="s1-stamp">AI-სთვის დახურულია</div>
+      <div class="source">წყარო: Geostat / G&amp;T 2025; ტექნოლოგიური ტრეკერები; შიდა ბაზრის ანალიზი, 2026</div>
+    </div>
+  </section>
+
+  <!-- ============ S2 · SOLUTION ============ -->
+  <section class="scene paper" id="s2">
+    <svg id="s2-lines" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+    <div id="s2-agents"></div>
+    <div id="s2-gate">
+      <svg viewBox="0 0 28 28" class="gate-mark" fill="none" stroke="currentColor" stroke-width="2.1">
+        <path d="M5 25V9M23 25V9" stroke-linecap="square"/>
+        <path id="s2-barrier" d="M5 13 24 13" stroke-linecap="square"/>
+        <path d="M2 25h24" stroke-linecap="square"/>
+      </svg>
+      <div class="gate-name">UCP Integrator</div>
+      <div class="gate-sub mono">UCP 2026-08-25 · REST · MCP</div>
+      <div class="stamp cleared" id="s2-stamp">დაშვებულია</div>
+    </div>
+    <div id="s2-stores"></div>
+    <div class="s2-label mono" id="s2-l1">UCP · ერთი პროტოკოლი</div>
+    <div class="s2-label mono" id="s2-l2">კონექტორი · პლატფორმის API</div>
+    <div id="s2-copy">
+      <h2 class="display-2">ერთი კარიბჭე — ყველა პლატფორმისთვის.</h2>
+      <p class="lede">მთავარი მაინც მაღაზიაა: კატალოგი, ფასი, მარაგი, შეკვეთა და გადახდა მის პლატფორმაზე რჩება.</p>
+    </div>
+  </section>
+
+  <!-- ============ S3 · PLATFORM (real UI) ============ -->
+  <section class="scene paper" id="s3">
+    <div class="ui-caption" id="s3-cap"></div>
+    <div class="ui-frame" id="s3-frame"><div class="ui-cam" id="s3-cam"></div></div>
+    <div class="chapter mono" id="s3-chapter">ადმინისტრატორის პანელი · ნამდვილი ეკრანები</div>
+  </section>
+
+  <!-- ============ S4 · CLAUDE ============ -->
+  <section class="scene" id="s4">
+    <div id="claude">
+      <div class="cl-top">
+        <div class="cl-title">ღვინო და ჩურჩხელა საჩუქრად</div>
+      </div>
+      <div class="cl-hello" id="cl-hello"><span id="cl-hello-spark"></span><span>რით შემიძლია დაგეხმაროთ?</span></div>
+      <div class="cl-view" id="cl-view"><div class="cl-content" id="cl-content"></div></div>
+      <div class="cl-composer">
+        <div class="cl-input" id="cl-input"><span id="cl-typed"></span><span class="caret" id="cl-caret"></span><span class="ph" id="cl-ph">მისწერეთ Claude-ს…</span></div>
+        <div class="cl-bar">
+          <div class="cl-tools">
+            <span class="cl-icon">+</span>
+            <span class="cl-conn"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 25V9M23 25V9M5 13 24 5.5M2 25h24" stroke-linecap="square"/></svg>UCP Integrator</span>
+          </div>
+          <div class="cl-model">Claude <span class="cl-send" id="cl-send">↑</span></div>
+        </div>
+      </div>
+    </div>
+    <aside id="rail">
+      <div class="rail-head">
+        <div class="rail-path">
+          <span class="hop" id="hop-1">Claude</span><span class="hop-line" id="hl-1"><i></i></span>
+          <span class="hop gate" id="hop-2">UCP Integrator</span><span class="hop-line" id="hl-2"><i></i></span>
+          <span class="hop" id="hop-3">Mock shop</span>
+        </div>
+        <div class="rail-sub mono">MCP → კარიბჭე → მაღაზიის API</div>
+      </div>
+      <div class="rail-idle" id="rail-idle">კარიბჭე მზადაა · მოთხოვნა ჯერ არ შემოსულა</div>
+      <div class="rail-body" id="rail-calls"></div>
+      <div class="rail-body" id="rail-checks">
+        <h3 class="rail-h">კარიბჭე ამოწმებს · <span class="mono">complete_checkout</span></h3>
+        <div class="check" data-at="78.4"><div class="ck-t">ხელმოწერა ნამდვილია</div><div class="ck-m mono">RFC 9421 · ES256 · Content-Digest</div><span class="tick">✓</span></div>
+        <div class="check" data-at="79.6"><div class="ck-t">აგენტი ცნობილია და დაშვებული</div><div class="ck-m mono">agent registry · rate limit</div><span class="tick">✓</span></div>
+        <div class="check" data-at="80.8"><div class="ck-t">თანხა კალათას ემთხვევა</div><div class="ck-m mono">AP2 mandate · 80.50 GEL</div><span class="tick">✓</span></div>
+        <div class="check" data-at="82.0"><div class="ck-t">ორჯერ ჩამოჭრა გამორიცხულია</div><div class="ck-m mono">idempotency-key</div><span class="tick">✓</span></div>
+        <div class="stamp cleared" id="rail-stamp">დაშვებულია</div>
+      </div>
+    </aside>
+    <div class="demo-label" id="demo-label">სადემონსტრაციო სცენარი</div>
+  </section>
+
+  <!-- ============ S5 · PAYMENT PAGE ============ -->
+  <section class="scene paper" id="s5">
+    <div id="s5-callout">
+      <h2 class="display-2">აგენტი ბარათს<br>ვერასდროს ნახავს.</h2>
+      <p class="lede">ბარათს მყიდველი თავად შეიყვანს მაღაზიის გადახდის გვერდზე. Claude და კარიბჭე მხოლოდ შედეგს იგებენ: გადახდილია თუ არა.</p>
+      <div class="mono flow-note">continue_url → <b>paid</b></div>
+    </div>
+    <div id="pay-win">
+      <div class="pw-bar"><span class="pw-dot"></span><span class="pw-dot"></span><span class="pw-dot"></span>
+        <div class="pw-url"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M4 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/></svg>localhost:5080/pay/1063</div></div>
+      <div class="pw-page">
+        <div class="pw-head"><span class="pw-shop">Mock shop</span><span class="pw-secure">დაცული გადახდა</span></div>
+        <div class="pw-grid">
+          <div class="pw-order">
+            <div class="pw-k">შეკვეთა GE-1063</div>
+            <div class="pw-line"><span>საფერავი 2021 × 2</span><span>69.00 ₾</span></div>
+            <div class="pw-line"><span>ჩურჩხელა ნიგვზით × 1</span><span>6.50 ₾</span></div>
+            <div class="pw-line"><span>კურიერი, თბილისი</span><span>5.00 ₾</span></div>
+            <div class="pw-total"><span>სულ</span><span>80.50 ₾</span></div>
+          </div>
+          <div class="pw-form">
+            <label>ბარათის ნომერი</label><div class="pw-field mono" id="pw-num"></div>
+            <div class="pw-row">
+              <div><label>ვადა</label><div class="pw-field mono" id="pw-exp"></div></div>
+              <div><label>CVC</label><div class="pw-field mono" id="pw-cvc"></div></div>
+            </div>
+            <div class="pw-btn" id="pw-btn">გადახდა · 80.50 ₾</div>
+            <div class="pw-foot">გადახდას ამუშავებს მაღაზიის ბანკი · 3-D Secure</div>
+          </div>
+        </div>
+        <div class="pw-done" id="pw-done">
+          <div class="stamp cleared big" id="pw-stamp">გადახდილია</div>
+          <p>გმადლობთ! შეგიძლიათ ასისტენტს დაუბრუნდეთ.</p>
+        </div>
+      </div>
+    </div>
+    <div class="demo-label" id="demo-label-2">სადემონსტრაციო სცენარი</div>
+  </section>
+
+  <!-- ============ S5c · PAYMENT PATHS ============ -->
+  <section class="scene paper" id="s5c">
+    <div class="ui-caption" id="s5c-cap">
+      <h2 class="display-2">გადახდის ოთხი საშუალება.</h2>
+      <p class="lede">აგენტი ხედავს მხოლოდ იმას, რაც მაღაზიაში ნამდვილად მუშაობს.</p>
+    </div>
+    <div class="ui-frame wide" id="s5c-frame"><div class="ui-cam" id="s5c-cam"></div></div>
+  </section>
+
+  <!-- ============ S6 · PROOF ============ -->
+  <section class="scene paper" id="s6">
+    <div class="ui-caption" id="s6-cap"></div>
+    <div class="ui-frame" id="s6-frame"><div class="ui-cam" id="s6-cam"></div></div>
+    <div class="chapter mono" id="s6-chapter">ყველაფერი ჩაწერილია · ნამდვილი ჟურნალი</div>
+  </section>
+
+  <!-- ============ S7 · CLOSE ============ -->
+  <section class="scene paper" id="s7">
+    <h2 class="display" id="s7-h">ერთი ინტეგრაცია → <span>ყველა AI აგენტი</span></h2>
+    <div id="s7-stats">
+      <div class="ledger-row" data-at="112.0"><div class="num">~2,000</div><div class="lbl">WooCommerce მაღაზია საქართველოში — დაკავშირება დღესვე შეიძლება</div></div>
+      <div class="ledger-row" data-at="113.2"><div class="num">~85%</div><div class="lbl">ქართული ონლაინ მაღაზიებისა — როცა დაგეგმილი კონექტორები მზად იქნება</div></div>
+      <div class="ledger-row" data-at="114.4"><div class="num">0</div><div class="lbl">ბარათის მონაცემი აგენტის ხელში</div></div>
+    </div>
+    <div id="s7-end">
+      <div class="wordmark"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.25"><path d="M5 25V9M23 25V9" stroke-linecap="square"/><path id="s7-barrier" d="M5 13 24 5.5" stroke-linecap="square"/><path d="M2 25h24" stroke-linecap="square"/></svg>UCP Integrator</div>
+      <p class="tagline">თქვენი მაღაზია მზადაა AI აგენტებისთვის.</p>
+      <p class="mono proto">UCP 2026-08-25 · REST · MCP · AP2</p>
+    </div>
+  </section>
+
+  <div id="grain"></div>
+</div>
+<script src="timeline.js"></script>
+</body>
+</html>
+
+
+
+

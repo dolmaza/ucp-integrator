@@ -1,0 +1,167 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>UCP Integrator · README slides</title>
+<style>
+@font-face { font-family: 'Noto Sans'; src: url('../assets/fonts/noto-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Noto Sans Mono'; src: url('../assets/fonts/noto-sans-mono-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+:root { --navy-950:#141f3a; --navy-900:#1d2b4f; --navy-300:#aeb7cc; --paper:#f3f4f1; --sheet:#fff; --rule:#c9cdd6;
+  --ink:#1d2b4f; --muted:#4f5a70; --faint:#626a7e; --cleared:#2e6b4f; --refused:#b3261e; --pending:#5b3fa0;
+  --sans:'Noto Sans', system-ui, sans-serif; --mono:'Noto Sans Mono', ui-monospace, monospace; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #888; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.slide { position: relative; width: 1600px; height: 900px; background: var(--paper); overflow: hidden; margin-bottom: 40px; }
+.slide::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .05; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.15  0 0 0 0 0.3  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.abs { position: absolute; }
+.kicker { left: 90px; top: 64px; font-family: var(--mono); font-size: 20px; letter-spacing: .08em; color: var(--faint); }
+h1 { position: absolute; left: 90px; top: 100px; font-size: 56px; line-height: 1.12; font-weight: 800; letter-spacing: -.02em; color: var(--navy-950); }
+h1 em { font-style: normal; color: var(--refused); }
+.node { position: absolute; background: var(--sheet); border: 2px solid var(--ink); padding: 14px 20px; }
+.node .k { font-family: var(--mono); font-size: 16px; color: var(--faint); }
+.node .t { font-size: 26px; font-weight: 750; color: var(--navy-950); }
+.store { position: absolute; background: var(--sheet); border: 1.5px solid var(--rule); padding: 12px 20px; width: 520px; }
+.store .t { font-size: 24px; font-weight: 700; color: var(--navy-950); }
+.store .e { font-family: var(--mono); font-size: 17px; color: var(--muted); margin-top: 2px; }
+svg.lines { position: absolute; inset: 0; }
+svg.lines path { fill: none; stroke: var(--ink); stroke-width: 2.2; }
+.stamp { position: absolute; padding: 8px 20px 10px; border: 4px solid currentColor; border-radius: 6px; font-weight: 800; font-size: 30px; letter-spacing: .02em; white-space: nowrap; filter: url(#ink); }
+.stamp.refused { color: var(--refused); background: rgba(248,230,228,.9); transform: rotate(-5deg); }
+.stamp.cleared { color: var(--cleared); background: rgba(229,239,232,.9); transform: rotate(-4deg); }
+.rule { position: absolute; left: 90px; right: 90px; border-top: 2px dashed var(--rule); }
+.tally { font-size: 24px; color: var(--muted); display: flex; gap: 40px; align-items: baseline; }
+.tally b { color: var(--refused); font-size: 32px; margin-right: 6px; }
+.tally .arrow { color: var(--navy-950); font-weight: 700; }
+.source { font-family: var(--mono); font-size: 15px; color: var(--faint); }
+.cols { left: 90px; right: 90px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; }
+.cols h3 { font-size: 24px; font-weight: 750; color: var(--navy-950); margin-bottom: 8px; }
+.cols p { font-size: 19px; line-height: 1.5; color: var(--muted); }
+.cols .tag { font-family: var(--mono); font-size: 15px; color: var(--faint); margin-top: 10px; }
+.brand { text-align: center; }
+.brand .name { font-size: 46px; font-weight: 800; color: var(--navy-950); letter-spacing: -.015em; }
+.brand .ver { font-family: var(--mono); font-size: 18px; color: var(--muted); margin-top: 4px; }
+/* sequence */
+.lane { position: absolute; top: 210px; width: 214px; text-align: center; padding: 12px 8px; background: var(--sheet); border: 2px solid var(--ink); }
+.lane.gw { background: var(--navy-950); color: #fff; }
+.lane .t { font-size: 21px; font-weight: 750; }
+.lane .k { font-family: var(--mono); font-size: 14px; color: var(--faint); margin-top: 2px; }
+.lane.gw .k { color: var(--navy-300); }
+svg.seq line.life { stroke: var(--navy-300); stroke-width: 2; stroke-dasharray: 6 7; }
+svg.seq line.msg { stroke: var(--ink); stroke-width: 2.2; }
+svg.seq line.msg.ret { stroke-dasharray: 7 6; stroke: var(--muted); }
+svg.seq line.msg.pay { stroke: var(--cleared); }
+.lbl { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 17.5px; color: var(--ink); background: var(--paper); padding: 0 8px; line-height: 1.25; }
+.lbl.mono { font-family: var(--mono); font-size: 16px; }
+.lbl.ret { color: var(--muted); }
+.lbl.pay { color: var(--cleared); font-weight: 600; }
+.num { position: absolute; left: 34px; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); font-size: 15px; font-weight: 700; display: grid; place-items: center; background: var(--sheet); }
+.checks { position: absolute; display: flex; gap: 18px; padding: 8px 16px; border: 2.5px solid var(--cleared); border-radius: 6px; background: rgba(229,239,232,.95); color: var(--cleared); font-size: 16.5px; font-weight: 650; transform: translateX(-50%); white-space: nowrap; }
+.foot { position: absolute; left: 90px; right: 90px; font-size: 19px; color: var(--muted); display: flex; justify-content: space-between; }
+.foot b { color: var(--navy-950); }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="ink" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 2.0" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+
+<!-- 1 · PROBLEM -->
+<section class="slide" id="problem">
+  <div class="abs kicker">THE PROBLEM</div>
+  <h1>AI agents already shop for people.<br>But every store speaks <em>its own dialect.</em></h1>
+  <svg class="lines" id="p-lines" viewBox="0 0 1600 900"></svg>
+  <div class="node" style="left:90px;top:478px;width:230px"><div class="k">agent</div><div class="t">AI agent</div></div>
+  <div id="p-stores"></div>
+  <div class="stamp refused" style="left:430px;top:676px">NOT AGENT-READY</div>
+  <div class="rule" style="top:782px"></div>
+  <div class="abs tally" style="left:90px;top:800px"><span><b>5</b>APIs</span><span><b>5</b>auth schemes</span><span><b>5</b>payment flows</span><span class="arrow">→ 5 integrations for every agent</span></div>
+  <div class="abs source" style="left:90px;top:856px">Georgia: ~6,900 companies sell through their own site · 60% of large online stores run custom-built platforms (Geostat / G&amp;T 2025, tech trackers)</div>
+</section>
+
+<!-- 2 · SOLUTION -->
+<section class="slide" id="solution">
+  <div class="abs kicker">THE SOLUTION</div>
+  <h1>One gateway. Every platform.</h1>
+  <svg class="lines" id="s-lines" viewBox="0 0 1600 900"></svg>
+  <div id="s-agents"></div>
+  <div class="abs brand" style="left:560px;top:196px;width:480px">
+    <svg width="150" height="150" viewBox="0 0 28 28" fill="none" stroke="#141f3a" stroke-width="2.4" stroke-linecap="square"><path d="M5 25V9M23 25V9"/><path d="M5 13 24 5.5"/><path d="M2 25h24"/></svg>
+    <div class="name">UCP Integrator</div>
+    <div class="ver">UCP 2026-08-25 · REST · MCP · AP2</div>
+  </div>
+  <div class="stamp cleared" style="left:700px;top:476px">ADMITTED</div>
+  <div id="s-stores"></div>
+  <div class="rule" style="top:600px"></div>
+  <div class="abs cols" style="top:632px">
+    <div><h3>The store stays in charge</h3><p>Catalog, prices, stock, orders and payment stay on the merchant's own platform. The gateway translates; it keeps no second copy.</p><div class="tag">connectors · WooCommerce · Generic REST</div></div>
+    <div><h3>Only agents you admit</h3><p>Every agent is registered, approved or refused, and signs every request. Each one gets its own keys and rate limits.</p><div class="tag">agent registry · RFC 9421 · ES256</div></div>
+    <div><h3>The agent never sees the card</h3><p>Shoppers pay on the store's own page, or with an AP2 mandate capped at the cart total. The agent gets a status back, never card data.</p><div class="tag">hosted page · AP2 mandate · 3-D Secure</div></div>
+  </div>
+</section>
+
+<!-- 3 · HOW IT WORKS -->
+<section class="slide" id="flow" style="height:1060px">
+  <div class="abs kicker">HOW IT WORKS</div>
+  <h1>One order, end to end.</h1>
+  <svg class="lines seq" id="f-svg" viewBox="0 0 1600 1060"></svg>
+  <div id="f-lanes"></div>
+  <div id="f-rows"></div>
+  <div class="rule" style="top:982px"></div>
+  <div class="foot" style="top:1000px"><span><b>Card data never reaches the agent.</b> Every call lands in the audit log, personal data masked.</span><span class="mono" style="font-family:var(--mono);font-size:16px">real run · order GE-1063 · 80.50 ₾</span></div>
+</section>
+
+<script>
+const $ = (s) => document.querySelector(s)
+const el = (tag, cls, html, style) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; if (style) e.style.cssText = style; return e }
+const curve = (x1, y1, x2, y2) => { const mx = (x1 + x2) / 2; return `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}` }
+
+// problem: one agent, five tangled integrations
+const STORES = [['WooCommerce', 'GET /wp-json/wc/store/v1/products'], ['OpenCart', 'index.php?route=api/cart/add'], ['CS-Cart', 'GET /api.php?_d=products'], ['Custom · Next.js', 'POST /graphql { cart { … } }'], ['Custom · Laravel', 'POST /api/v2/basket/items']]
+const pY = [262, 360, 458, 556, 654]
+STORES.forEach(([t, e], i) => $('#p-stores').append(el('div', 'store', `<div class="t">${t}</div><div class="e">${e}</div>`, `left:990px;top:${pY[i]}px`)))
+const wig = [[-60, 90], [80, -70], [-40, 120], [110, -30], [-90, 60]]
+$('#p-lines').innerHTML = pY.map((y, i) => { const y2 = y + 40, [a, b] = wig[i]; return `<path d="M322 530 C 520 ${530 + a * 1.6}, 760 ${y2 + b * 1.4}, 990 ${y2}"/>` }).join('')
+
+// solution: agents → gateway → platforms
+const AG = [['Claude', 250], ['AI agent', 370], ['AI agent', 490]]
+AG.forEach(([t, y]) => $('#s-agents').append(el('div', 'node', `<div class="k">agent</div><div class="t">${t}</div>`, `left:90px;top:${y - 44}px;width:210px`)))
+const SS = ['WooCommerce', 'OpenCart', 'CS-Cart', 'Custom · Next.js', 'Custom · Laravel']
+const sY = [214, 280, 346, 412, 478]
+SS.forEach((t, i) => $('#s-stores').append(el('div', 'store', `<div class="t" style="font-size:21px">${t}</div>`, `left:1170px;top:${sY[i]}px;width:340px;padding:9px 18px`)))
+$('#s-lines').innerHTML = AG.map(([, y]) => `<path d="${curve(304, y, 590, 352)}"/>`).join('') + sY.map((y) => `<path d="${curve(1010, 352, 1170, y + 26)}"/>`).join('') +
+  `<text x="350" y="560" font-family="Noto Sans Mono" font-size="16" fill="#626a7e">UCP · one protocol</text><text x="1170" y="566" font-family="Noto Sans Mono" font-size="16" fill="#626a7e">connector · platform API</text>`
+
+// how it works: a sequence diagram of the real demo order
+const LANES = [['Shopper', 'Claude app'], ['Claude', 'the assistant'], ['Shopping agent', 'MCP tools'], ['UCP Integrator', 'gateway', 'gw'], ['Store platform', 'WooCommerce · custom'], ['Payment provider', "store's PSP"]]
+const X = [205, 440, 675, 910, 1145, 1380]
+LANES.forEach(([t, k, c], i) => $('#f-lanes').append(el('div', 'lane' + (c ? ' ' + c : ''), `<div class="t">${t}</div><div class="k">${k}</div>`, `left:${X[i] - 107}px`)))
+const ROWS = [
+  [0, 1, 'Gift: 2× Saperavi + churchkhela, under 100 ₾'],
+  [1, 2, 'search · create & update checkout', 'mono'],
+  [2, 3, 'MCP tools/call · signed (RFC 9421)', 'mono'],
+  [3, 4, 'catalog.search · cart.create · fulfillment.getOptions', 'mono'],
+  [4, 3, 'live prices, stock, Tbilisi courier', 'ret'],
+  [3, 1, 'total 80.50 ₾ · sulguni out of stock', 'ret'],
+  [2, 3, 'complete_checkout + AP2 mandate', 'mono'],
+  ['checks'],
+  [3, 4, 'order.placePending', 'mono'],
+  [3, 0, "continue_url → the store's own payment page", 'ret'],
+  [0, 5, 'card typed on the store page only · 3-D Secure', 'pay'],
+  [5, 4, 'paid', 'pay'],
+  [4, 1, 'order GE-1063 · completed', 'ret'],
+]
+let svg = X.map((x) => `<line class="life" x1="${x}" y1="290" x2="${x}" y2="965"/>`).join('')
+svg += `<defs>${['ink:#1d2b4f', 'ret:#4f5a70', 'pay:#2e6b4f'].map((s) => { const [id, c] = s.split(':'); return `<marker id="a-${id}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${c}"/></marker>` }).join('')}</defs>`
+let n = 0
+ROWS.forEach((r, i) => {
+  const y = 330 + i * 50
+  if (r[0] === 'checks') {
+    $('#f-rows').append(el('div', 'checks', '<span>✓ signature valid</span><span>✓ agent admitted</span><span>✓ amount = mandate</span><span>✓ no double charge</span>', `left:${X[3]}px;top:${y - 18}px`))
+    return
+  }
+  const [a, b, text, kind = ''] = r
+  const dir = b > a ? 1 : -1, x1 = X[a] + dir * 6, x2 = X[b] - dir * 8
+  const cls = kind === 'ret' ? 'ret' : kind === 'pay' ? 'pay' : ''
+  svg += `<line class="msg ${cls}" x1="${x1}" y1="${y + 12}" x2="${x2}" y2="${y + 12}" marker-end="url(#a-${cls || 'ink'})"/>`
+  $('#f-rows').append(el('div', 'lbl ' + kind, text, `left:${(X[a] + X[b]) / 2}px;top:${y - 14}px`))
+  $('#f-rows').append(el('div', 'num', String(++n), `top:${y - 3}px`))
+})
+$('#f-svg').innerHTML = svg
+window.READY = document.fonts.ready.then(() => true)
+</script>
+</body></html>

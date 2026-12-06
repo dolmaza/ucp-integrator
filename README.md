@@ -5,6 +5,14 @@ agents through the **Universal Commerce Protocol** (UCP `2026-08-25`) with **AP2
 payment mandates. The store's platform stays the source of truth for catalog,
 cart, prices, stock, orders and payment.
 
+![The problem: every store speaks its own dialect](docs/images/readme-problem.png)
+
+![The solution: one gateway for every platform](docs/images/readme-solution.png)
+
+![How it works: one order, end to end](docs/images/readme-flow.png)
+
+Demo video (2 min, Georgian): [`docs/demo-video/`](docs/demo-video/README.md)
+
 - Plan: [`docs/PLAN.md`](docs/PLAN.md) · Decisions: [`docs/adr/`](docs/adr/)
 - Rules: [backend](docs/backend/ARCHITECTURE.md) · [frontend](docs/frontend/ARCHITECTURE.md) constitutions
 - How we work: [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)
