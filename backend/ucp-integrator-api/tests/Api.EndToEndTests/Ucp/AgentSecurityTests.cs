@@ -94,6 +94,26 @@ public sealed class AgentSecurityTests(SecuredUcpApiFactory factory)
     }
 
     [Fact]
+    public async Task ASignatureWithoutCreated_IsAccepted_AsUcpSignsByDefault()
+    {
+        using var signer = new AgentSigner { OmitCreated = true };
+        using var client = SignedClient("undated", signer);
+        using var admin = await factory.CreateAdminClientAsync();
+        await RegisterAsync(admin, "undated");
+
+        var (read, _) = await client.PostJsonAsync("/ucp/v1/catalog/search", Search);
+        var (created, cart) = await client.PostJsonAsync("/ucp/v1/carts", new { line_items = new[] { new { item = new { id = "101" }, quantity = 1 } } });
+        var (unkeyed, refusal) = await client.PostJsonAsync(
+            "/ucp/v1/carts", new { line_items = new[] { new { item = new { id = "101" }, quantity = 1 } } }, UcpJsonClient.NoKey);
+
+        read.StatusCode.Should().Be(HttpStatusCode.OK);
+        created.StatusCode.Should().Be(HttpStatusCode.Created, cart.ToJsonString());
+        // Without created nothing dates the signature, so the key is what keeps a captured request from repeating.
+        unkeyed.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        refusal["content"].Str().Should().Contain("Idempotency-Key");
+    }
+
+    [Fact]
     public async Task ABodyChangedAfterSigning_FailsTheDigest()
     {
         using var signer = new AgentSigner { TamperBody = body => Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(body).Replace("wine", "beer", StringComparison.Ordinal)) };

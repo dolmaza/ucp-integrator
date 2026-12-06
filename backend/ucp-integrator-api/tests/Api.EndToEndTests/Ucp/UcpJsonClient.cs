@@ -6,6 +6,9 @@ namespace UcpIntegrator.Api.EndToEndTests.Ucp;
 
 internal static class UcpJsonClient
 {
+    /// <summary>Pass as the key to send a state-changing request without one.</summary>
+    public const string NoKey = "";
+
     public static async Task<(HttpResponseMessage Response, JsonObject Body)> SendJsonAsync(
         this HttpClient client, HttpMethod method, string path, object? body = null, string? idempotencyKey = null)
     {
@@ -15,7 +18,9 @@ internal static class UcpJsonClient
             request.Content = new StringContent(body is JsonNode node ? node.ToJsonString() : JsonContent.Create(body).ReadAsStringAsync().Result, Encoding.UTF8, "application/json");
         }
 
-        if (idempotencyKey is not null)
+        // Every state-changing UCP request carries a key; a test that does not care which gets a fresh one.
+        idempotencyKey ??= method == HttpMethod.Get ? NoKey : Guid.NewGuid().ToString();
+        if (idempotencyKey.Length > 0)
         {
             request.Headers.Add("Idempotency-Key", idempotencyKey);
         }
