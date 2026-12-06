@@ -156,7 +156,9 @@
         "audit": "See the failed calls",
         "platform": "Open the platform table",
         "deadLetters": "Open dead letters",
-        "traffic": "Open agent traffic"
+        "traffic": "Open agent traffic",
+        "security": "Open the security policy",
+        "identity": "Open identity linking"
       },
       "codes": {
         "gateway_errors": {
@@ -175,6 +177,14 @@
         "slow_responses": {
           "title": "Agents are waiting",
           "detail": "Calls took {{value}} ms at the 95th percentile, above {{threshold}} ms."
+        },
+        "unsigned_requests": {
+          "title": "Unsigned requests are allowed",
+          "detail": "The security policy lets agents in without a signature or an API key, so an agent is whoever its profile URL says it is. Require signed requests before going live."
+        },
+        "sms_budget": {
+          "title": "Sign-in texts are near their hourly limit",
+          "detail": "{{value}} sign-in codes were texted in the last hour; the limit is {{threshold}}. At the limit no shopper can sign in until the hour clears. If these are not your shoppers, someone is spending your SMS credit."
         }
       }
     }
@@ -535,7 +545,13 @@
       "valueRequired": "Enter the value to store.",
       "store": "Store credential",
       "storing": "Storing…",
-      "stored": "{{name}} stored."
+      "stored": "{{name}} stored.",
+      "sentTo": "May be sent to",
+      "unbound": "Not bound to a host: no connector can use it until an admin lists its hosts.",
+      "hosts": "Allowed hosts",
+      "hostsHint": "The hosts a connector may send this credential to, separated by commas: shop.example or shop.example:8443. Leave empty to keep the current hosts.",
+      "hostsInvalid": "List host names only, optionally with a port: no https://, path or wildcard.",
+      "bound": "{{name}} may now be sent to the listed hosts."
     },
     "errors": {
       "load": "The connector couldn't be loaded. Check that the gateway is running, then reload.",
@@ -1203,7 +1219,7 @@
   },
   "identity": {
     "title": "Identity linking",
-    "lede": "Let AI agents act for a shopper's store account. The shopper signs in on a page the gateway hosts, proves their phone with a texted code and allows the agent; the agent then checks out with their details, saved addresses and saved cards.",
+    "lede": "Let AI agents act for a shopper's store account. The shopper signs in on a page the gateway hosts, proves their phone with a texted code, confirms a code emailed to their store account the first time, and allows the agent; the agent then checks out with their details, saved addresses and saved cards.",
     "readOnly": "You can see identity linking. Only an Admin can change it, register agent clients or unlink shoppers.",
     "loading": "Loading…",
     "readiness": {
@@ -1223,9 +1239,14 @@
         "ready": "Codes are texted from the sender set below.",
         "missing": "Set the sender name shoppers see on the text."
       },
+      "emailSender": {
+        "label": "Email sender",
+        "ready": "Confirmation emails are sent from the address set below.",
+        "missing": "Set the address confirmation emails are sent from."
+      },
       "sms": {
         "label": "Brevo API key",
-        "ready": "The key is in the vault.",
+        "ready": "The key is in the vault. It sends the texts and the emails.",
         "missing": "Store the Brevo API key under SMS."
       },
       "connector": {
@@ -1253,8 +1274,18 @@
       "senderHint": "Up to 11 letters and digits, or up to 15 digits. Shown as the sender of every text.",
       "senderRequired": "Set a sender before switching linking on.",
       "senderInvalid": "Use up to 11 letters and digits, or up to 15 digits.",
+      "emailSender": "Email sender",
+      "emailSenderHint": "An address verified as a sender in Brevo. A shopper linking an agent for the first time confirms a code emailed from it to their store account, and is told by email when an agent is linked.",
+      "emailSenderRequired": "Set an email sender before switching linking on.",
+      "emailSenderInvalid": "Enter one email address, for example no-reply@yourstore.ge.",
       "codes": "Sign-in codes",
       "tokens": "Tokens",
+      "limits": "What texts may cost",
+      "limitsIntro": "Anyone can ask for a sign-in code, and every text costs money. These limits hold whatever numbers are tried.",
+      "maxSmsPerHour": "Sign-in texts an hour, in all",
+      "allowedCountryCodes": "Countries codes are texted to",
+      "allowedCountryCodesHint": "Country calling codes, separated by commas: 995 for Georgia.",
+      "allowedCountryCodesInvalid": "Enter 1 to 20 calling codes of up to four digits, for example 995, 49.",
       "codeLength": "Code length",
       "codeLifetimeSeconds": "Code valid for",
       "maxCodeAttempts": "Wrong codes allowed",
@@ -1268,6 +1299,7 @@
         "maxCodeAttempts": "tries",
         "resendCooldownSeconds": "s",
         "maxCodesPerPhonePerHour": "codes",
+        "maxSmsPerHour": "texts",
         "accessTokenLifetimeMinutes": "min",
         "refreshTokenLifetimeDays": "days"
       },
@@ -1370,6 +1402,9 @@
       "IdentityLinking_ChangedConcurrently": "Someone else saved a newer version. Load it, then make your change again.",
       "IdentityLinking_SenderInvalid": "The SMS sender must be up to 11 letters and digits, or up to 15 digits.",
       "IdentityLinking_SenderRequired": "Set an SMS sender before switching linking on.",
+      "IdentityLinking_EmailSenderInvalid": "The email sender must be one email address, for example no-reply@yourstore.ge.",
+      "IdentityLinking_EmailSenderRequired": "Set an email sender before switching linking on.",
+      "IdentityLinking_SmsLimitsInvalid": "The hourly limit must be 10 to 10000 texts, and the countries 1 to 20 calling codes such as 995.",
       "IdentityLinking_OtpPolicyInvalid": "A sign-in code setting is out of bounds.",
       "IdentityLinking_TokenPolicyInvalid": "A token lifetime is out of bounds.",
       "OAuthClient_NotFound": "That client no longer exists. Reload the page.",

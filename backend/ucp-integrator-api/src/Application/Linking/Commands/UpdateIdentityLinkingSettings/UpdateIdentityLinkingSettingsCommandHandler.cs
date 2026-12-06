@@ -37,10 +37,13 @@ internal sealed class UpdateIdentityLinkingSettingsCommandHandler(
         var updated = settings.Update(
             command.Enabled,
             command.SmsSender,
+            command.EmailSender,
             new OtpPolicy(otp.CodeLength, otp.CodeLifetimeSeconds, otp.MaxCodeAttempts, otp.ResendCooldownSeconds, otp.MaxCodesPerPhonePerHour),
             new TokenPolicy(tokens.AccessTokenLifetimeMinutes, tokens.RefreshTokenLifetimeDays),
             command.NotifySavedCardCharges,
-            now);
+            now,
+            // Left out by an older client: what is saved stays.
+            new SmsLimits(command.MaxSmsPerHour ?? settings.MaxSmsPerHour, command.AllowedCountryCodes ?? settings.AllowedCountryCodes));
         if (updated.IsFailure)
         {
             return updated.Error;

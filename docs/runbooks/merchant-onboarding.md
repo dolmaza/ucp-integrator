@@ -45,6 +45,9 @@ Five wrong passwords lock an account for 15 minutes.
    when one exists: tests create real carts and orders.
 2. **Credentials**: store every secret the definition references (API keys, the WooCommerce plugin's shared secret as
    `woocommerce-connector-secret`). They are encrypted and never shown again; the header lists any still missing.
+   An **Admin** then lists the **allowed hosts** of each secret the connector uses (the shop's host, and the token
+   URL's host if it differs). A secret with no allowed host is sent nowhere, and tests fail with `Auth.SecretNotBound`
+   until it has one. An Integrator can store and replace values but cannot set the hosts.
 3. **Other allowed addresses**: anything else the connector calls, such as a token URL. Requests to any other address
    are refused.
 4. **Payment paths**: only the ways of paying the platform can really carry (step 7 decides which are offered).
@@ -97,6 +100,14 @@ free-from amount, delivery estimate and the areas served (or a pickup address).
 Saved cards stay off until an Admin sets **Saved-card guardrails** (most for one order, most for one buyer in a day,
 optional category list) and accepts the liability terms: the store is merchant of record and handles disputes. The
 buyer must have linked their store account (Identity) and gets an SMS after every charge.
+
+Identity linking (**Identity**) needs, before it can be switched on: the Brevo API key, an SMS sender, and an **email
+sender**, an address verified as a sender in Brevo. A shopper proves their phone with a texted code; the first time
+they link an agent they also confirm a code emailed to the address on their store account, and that address is told
+of every new link. A store account with no email address cannot be linked.
+
+Sign-in codes are texted to Georgian numbers only, and at most 200 an hour in all, unless an Admin changes
+**What texts may cost** under Identity. The overview warns when an hour's texts near that limit.
 
 ## 7. Let agents in
 

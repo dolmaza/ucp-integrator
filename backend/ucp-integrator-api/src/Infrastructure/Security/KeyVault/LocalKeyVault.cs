@@ -15,10 +15,18 @@ internal sealed class LocalKeyVault(VaultStore store) : IKeyVault
             ? null
             : Encoding.UTF8.GetString(plaintext);
 
+    public async Task<ConnectorSecret?> GetConnectorSecretAsync(string name, CancellationToken cancellationToken) =>
+        VaultStore.IsReserved(name) || await store.GetBoundAsync(name, cancellationToken) is not { } bound
+            ? null
+            : new ConnectorSecret(Encoding.UTF8.GetString(bound.Plaintext), bound.AllowedHosts);
+
     public Task SetSecretAsync(string name, string value, CancellationToken cancellationToken) =>
         VaultStore.IsReserved(name)
             ? throw new ArgumentException($"Secret names starting with '{VaultStore.ReservedPrefix}' are reserved.", nameof(name))
             : store.SetAsync(name, Encoding.UTF8.GetBytes(value), cancellationToken);
+
+    public async Task<bool> BindSecretAsync(string name, IReadOnlyList<string> allowedHosts, CancellationToken cancellationToken) =>
+        !VaultStore.IsReserved(name) && await store.BindAsync(name, allowedHosts, cancellationToken);
 
     public async Task<bool> DeleteSecretAsync(string name, CancellationToken cancellationToken) =>
         !VaultStore.IsReserved(name) && await store.DeleteAsync(name, cancellationToken);

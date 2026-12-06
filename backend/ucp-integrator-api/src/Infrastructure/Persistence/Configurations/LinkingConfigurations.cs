@@ -14,6 +14,9 @@ internal sealed class IdentityLinkingSettingsConfiguration : IEntityTypeConfigur
         builder.ToTable("identity_linking_settings");
         builder.HasKey(s => s.Id);
         builder.Property(s => s.SmsSender).HasMaxLength(IdentityLinkingSettings.MaxNumericSenderLength);
+        builder.Property(s => s.EmailSender).HasMaxLength(IdentityLinkingSettings.MaxEmailLength);
+        builder.Property(s => s.MaxSmsPerHour).HasDefaultValue(200);
+        builder.Property(s => s.AllowedCountryCodes).HasColumnType("text[]").HasDefaultValueSql("'{995}'");
         builder.Property(s => s.Revision).IsConcurrencyToken();
         builder.Ignore(s => s.CodeLifetime);
         builder.Ignore(s => s.ResendCooldown);
@@ -65,6 +68,8 @@ internal sealed class AuthorizationRequestConfiguration : IEntityTypeConfigurati
         builder.Property(r => r.MaskedPhone).HasMaxLength(32);
         builder.Property(r => r.OtpHash).HasMaxLength(64);
         builder.Property(r => r.CustomerRef).HasMaxLength(256);
+        builder.Property(r => r.MaskedEmail).HasMaxLength(IdentityLinkingSettings.MaxEmailLength);
+        builder.Property(r => r.EmailCodeHash).HasMaxLength(64);
         builder.Property(r => r.CodeHash).HasMaxLength(64);
         builder.Property(r => r.CreatedAt);
         builder.Property(r => r.ExpiresAt);

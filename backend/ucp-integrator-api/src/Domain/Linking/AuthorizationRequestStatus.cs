@@ -8,6 +8,12 @@ public enum AuthorizationRequestStatus
     /// <summary>A code was texted; the shopper has yet to enter it.</summary>
     AwaitingCode,
 
+    /// <summary>
+    /// The phone is proven and names a store customer no link exists for yet: a code was emailed to that customer's
+    /// address, and the shopper has yet to enter it (ADR-0008: the phone alone does not prove the account).
+    /// </summary>
+    AwaitingEmailCode,
+
     /// <summary>The phone is proven and names a store customer; the shopper has yet to allow or deny the agent.</summary>
     AwaitingConsent,
 

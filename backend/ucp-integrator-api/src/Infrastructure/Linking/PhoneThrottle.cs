@@ -15,6 +15,15 @@ internal sealed class PhoneThrottle(NpgsqlDataSource dataSource) : IPhoneThrottl
             cancellationToken: cancellationToken));
     }
 
+    public async Task<int> CountAllAsync(PhoneEventKind kind, DateTimeOffset since, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        return await connection.ExecuteScalarAsync<int>(new CommandDefinition(
+            "select count(*) from phone_events where kind = @kind and at >= @since",
+            new { kind = kind.ToString(), since },
+            cancellationToken: cancellationToken));
+    }
+
     public async Task RecordAsync(string phoneHash, PhoneEventKind kind, DateTimeOffset at, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);

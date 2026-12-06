@@ -87,6 +87,10 @@ public class UcpApiFactory : ApiFactory
     {
         builder.UseSetting("Connectors:Templates:MockShopBaseUrl", MockShopBaseUrl);
         builder.UseSetting("Ucp:AllowInsecureProfileUrls", "true");
+        // Every test agent's profile is served from one origin, so a slow answer to one test must not be remembered
+        // against the next (PlatformProfileFetcherTests covers the memory).
+        builder.UseSetting("Ucp:ProfileFailureCacheTtl", "00:00:00");
+        builder.UseSetting("Ucp:MaxDiscoveredAgentsPerOrigin", "100000");
         builder.UseSetting("Ucp:PublicBaseUrl", "https://agents.shop.test");
         builder.UseSetting("PlatformWebhooks:Enabled", "true");
         builder.UseSetting("PlatformWebhooks:SignaturePrefix", "sha256=");
@@ -101,7 +105,7 @@ public class UcpApiFactory : ApiFactory
     {
         using var admin = await CreateAdminClientAsync();
         (await admin.PostAsJsonAsync("/admin/connector", new { name = "Mock shop", templateKey = "mock-shop" })).EnsureSuccessStatusCode();
-        (await admin.PutAsJsonAsync("/admin/secrets/mock-shop-api-key", new { value = RecordedShop.ApiKey })).EnsureSuccessStatusCode();
+        (await admin.PutAsJsonAsync("/admin/secrets/mock-shop-api-key", new { value = RecordedShop.ApiKey, allowedHosts = new[] { new Uri(MockShopBaseUrl).Host } })).EnsureSuccessStatusCode();
 
         using var run = await admin.PostAsJsonAsync("/admin/connector/versions/1/test-runs", new { });
         var result = await run.Content.ReadFromJsonAsync<JsonObject>();

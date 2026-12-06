@@ -649,6 +649,27 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(256)")
                         .HasColumnName("customer_ref");
 
+                    b.Property<DateTimeOffset?>("EmailCodeExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("email_code_expires_at");
+
+                    b.Property<int>("EmailCodeFailures")
+                        .HasColumnType("integer")
+                        .HasColumnName("email_code_failures");
+
+                    b.Property<string>("EmailCodeHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("email_code_hash");
+
+                    b.Property<int>("EmailCodeSends")
+                        .HasColumnType("integer")
+                        .HasColumnName("email_code_sends");
+
+                    b.Property<DateTimeOffset?>("EmailCodeSentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("email_code_sent_at");
+
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
@@ -662,6 +683,11 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("character varying(8)")
                         .HasColumnName("locale");
+
+                    b.Property<string>("MaskedEmail")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("masked_email");
 
                     b.Property<string>("MaskedPhone")
                         .HasMaxLength(32)
@@ -853,6 +879,13 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("access_token_lifetime_minutes");
 
+                    b.PrimitiveCollection<string[]>("AllowedCountryCodes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("allowed_country_codes")
+                        .HasDefaultValueSql("'{995}'");
+
                     b.Property<int>("CodeLength")
                         .HasColumnType("integer")
                         .HasColumnName("code_length");
@@ -860,6 +893,11 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                     b.Property<int>("CodeLifetimeSeconds")
                         .HasColumnType("integer")
                         .HasColumnName("code_lifetime_seconds");
+
+                    b.Property<string>("EmailSender")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email_sender");
 
                     b.Property<bool>("Enabled")
                         .HasColumnType("boolean")
@@ -872,6 +910,12 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                     b.Property<int>("MaxCodesPerPhonePerHour")
                         .HasColumnType("integer")
                         .HasColumnName("max_codes_per_phone_per_hour");
+
+                    b.Property<int>("MaxSmsPerHour")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(200)
+                        .HasColumnName("max_sms_per_hour");
 
                     b.Property<bool>("NotifySavedCardCharges")
                         .HasColumnType("boolean")
@@ -1983,6 +2027,13 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
                         .HasColumnName("name");
+
+                    b.PrimitiveCollection<List<string>>("AllowedHosts")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("allowed_hosts")
+                        .HasDefaultValueSql("'{}'");
 
                     b.Property<byte[]>("Ciphertext")
                         .IsRequired()

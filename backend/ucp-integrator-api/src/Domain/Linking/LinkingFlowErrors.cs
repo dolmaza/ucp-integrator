@@ -15,6 +15,12 @@ public static class LinkingFlowErrors
 
     public static readonly Error PhoneInvalid = Error.Validation("Linking.PhoneInvalid", "Enter a mobile number with its country code.");
 
+    public static readonly Error PhoneCountry = Error.Validation("Linking.PhoneCountry", "Codes are not texted to numbers of that country.");
+
+    public static readonly Error SmsBudget = Error.Failure("Linking.SmsBudget", "Too many codes were texted in the last hour. Try again later.");
+
+    public static readonly Error EmailFailed = Error.Failure("Linking.EmailFailed", "The confirmation email could not be sent. Try again in a moment.");
+
     public static readonly Error SmsFailed = Error.Failure("Linking.SmsFailed", "The code could not be sent. Try again in a moment.");
 
     public static readonly Error CodeWrong = Error.Validation("Linking.CodeWrong", "That code is not right.");

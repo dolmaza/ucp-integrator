@@ -1,4 +1,5 @@
 using UcpIntegrator.Application.Abstractions.Commerce;
+using UcpIntegrator.Application.Abstractions.Email;
 using UcpIntegrator.Application.Abstractions.Sms;
 using UcpIntegrator.Domain.Connectors.Operations;
 using UcpIntegrator.Domain.Linking;
@@ -6,10 +7,10 @@ using UcpIntegrator.Domain.Linking;
 namespace UcpIntegrator.Application.Linking;
 
 /// <summary>
-/// Whether identity linking is live: switched on, an SMS sender and credential in place, and a published connector
-/// that can find customers by phone. Only then is it advertised and are shopper sign-ins and tokens honoured.
+/// Whether identity linking is live: switched on, an SMS sender, an email sender and their credential in place, and
+/// a published connector that can find customers by phone. Only then is it advertised and are shopper sign-ins and tokens honoured.
 /// </summary>
-public sealed class IdentityLinkingReadiness(IdentityLinkingSettingsProvider settings, IActiveConnector connector, ISmsSender sms)
+public sealed class IdentityLinkingReadiness(IdentityLinkingSettingsProvider settings, IActiveConnector connector, ISmsSender sms, IEmailSender email)
 {
     private LinkingStatus? _status;
 
@@ -30,7 +31,7 @@ public sealed class IdentityLinkingReadiness(IdentityLinkingSettingsProvider set
         var smsReady = await sms.IsReadyAsync(cancellationToken);
         return new LinkingStatus(
             candidate, smsReady, ports?.Customer is not null, ports?.Manifest.Supports(OperationKeys.CustomerGetAddresses) == true,
-            ports?.Manifest.Supports(OperationKeys.CustomerListSavedPaymentTokens) == true);
+            ports?.Manifest.Supports(OperationKeys.CustomerListSavedPaymentTokens) == true, await email.IsReadyAsync(cancellationToken));
     }
 }
 
@@ -38,7 +39,10 @@ public sealed class IdentityLinkingReadiness(IdentityLinkingSettingsProvider set
 /// <param name="ConnectorReady">The published connector maps <c>customer.findByPhone</c>.</param>
 /// <param name="SavedAddresses">It also maps <c>customer.getAddresses</c>, so linked buyers are offered their addresses.</param>
 /// <param name="SavedCards">It also maps <c>customer.listSavedPaymentTokens</c> (saved-card path, ADR-0006).</param>
-public sealed record LinkingStatus(IdentityLinkingSettings Settings, bool SmsReady, bool ConnectorReady, bool SavedAddresses = false, bool SavedCards = false)
+/// <param name="EmailReady">The email provider has its credential.</param>
+public sealed record LinkingStatus(
+    IdentityLinkingSettings Settings, bool SmsReady, bool ConnectorReady, bool SavedAddresses = false, bool SavedCards = false, bool EmailReady = false)
 {
-    public bool Active => Settings.Enabled && Settings.SmsSender is not null && SmsReady && ConnectorReady;
+    public bool Active =>
+        Settings.Enabled && Settings.SmsSender is not null && Settings.EmailSender is not null && SmsReady && EmailReady && ConnectorReady;
 }

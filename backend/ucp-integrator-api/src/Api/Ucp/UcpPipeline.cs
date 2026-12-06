@@ -111,6 +111,16 @@ internal sealed class UcpPipeline(
         where TBody : class
         where TResponse : class
     {
+        // UCP's replay protection (signatures.md; the key is required on these operations in rest.openapi.json): a
+        // captured request repeats nothing, because the same key answers the first result. It is checked before the
+        // profile is fetched, as any malformed request is.
+        if (route.Idempotent && call.IdempotencyKey.Length == 0)
+        {
+            return UcpProtocolErrors.Of(
+                StatusCodes.Status400BadRequest, UcpErrorCodes.InvalidRequest,
+                $"{route.Operation} needs an Idempotency-Key: send a unique value (a UUID), and the same one only to retry the same request.");
+        }
+
         var negotiated = await negotiator.NegotiateAsync(call.AgentHeader, cancellationToken);
         if (negotiated.IsFailure)
         {
