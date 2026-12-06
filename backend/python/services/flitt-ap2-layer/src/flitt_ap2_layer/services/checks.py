@@ -20,7 +20,7 @@ Order, as part 02 section 9 with the decisions of `00-decisions.md`:
 - 11: amount and currency: 1 to 10^12, `GEL`, the set's and the limits' currency, the
   checkout `currency`, exactly one `total` entry equal to the amount [D2 rows 31-34,
   note "Currency (from T08)"];
-- 12: `checkout.allowed_merchants`; `checkout.line_items` is a fail-closed stub (T20);
+- 12: `checkout.allowed_merchants` and `checkout.line_items` (buy orders, T20);
 - 13: `payment.allowed_payees`; 14: `payment.reference`;
 - 17 before 15 [D2 row 36]: a saved card exists (409, no row, no receipt);
 - 15: `payment_instrument.id` is the saved card;
@@ -45,6 +45,7 @@ from ap2_mandates.constraints import (
     AmountRange,
     BrokenLimit,
     Budget,
+    CheckoutLine,
     LineItems,
     Merchant,
     Reference,
@@ -53,6 +54,7 @@ from ap2_mandates.constraints import (
     check_allowed_merchants,
     check_allowed_payees,
     check_known_types,
+    check_line_items,
     check_reference,
     constraints_of,
 )
@@ -639,26 +641,62 @@ def _stored_open_checkout(st: _State) -> OpenCheckoutContent:
     return st.open_checkout
 
 
+def _checkout_lines(checkout: Mapping[str, Any]) -> list[CheckoutLine] | None:
+    """The verified checkout's `line_items` as the evaluator reads them: one line per
+    entry, `id` = the entry's `item.id`, `quantity` = its `quantity` (as the gateway's
+    `MandateConstraints.Items` reads them). An absent `line_items` is no line. None when
+    the list or a line is malformed (no string `item.id`, a quantity that is not an
+    integer); the quantity range is the evaluator's."""
+    found = checkout.get("line_items", [])
+    if not isinstance(found, list):
+        return None
+    lines: list[CheckoutLine] = []
+    for line in found:
+        if not isinstance(line, Mapping):
+            return None
+        item = line.get("item")
+        quantity = line.get("quantity")
+        if not isinstance(item, Mapping) or not isinstance(item.get("id"), str):
+            return None
+        if not isinstance(quantity, int) or isinstance(quantity, bool):
+            return None
+        title = item.get("title")
+        lines.append(
+            CheckoutLine(
+                id=item["id"],
+                title=title if isinstance(title, str) else None,
+                quantity=quantity,
+            )
+        )
+    return lines
+
+
 def row_12_checkout_scope(st: _State) -> Deny | None:
-    """Row 12: the checkout fits the set's open checkout mandate. `allowed_merchants` is
-    checked against the registry entry found through `payee.id` [N15g]; an entry left
-    undisclosed is absent [R8j]. `line_items` is not built in this stage (T20): a set that
-    carries one is denied, fail closed."""
+    """Row 12: the checkout fits the set's open checkout mandate, every constraint in
+    mandate order. `allowed_merchants` is checked against the registry entry found through
+    `payee.id` [N15g]; `line_items` against the lines of the verified checkout, by
+    `check_line_items` (exactly the units the requirements ask for, each unit an
+    acceptable item). An `allowed[]` or `acceptable_items[]` entry left undisclosed is
+    absent [R8j]."""
     shop = st.shop
-    if shop is None:
-        raise RuntimeError("check order broken: no shop after row 8")
+    checkout = st.checkout
+    if shop is None or checkout is None:
+        raise RuntimeError("check order broken: no shop or checkout after rows 8 and 9")
     merchant = Merchant(id=shop.id, name=shop.name, website=shop.website)
     for constraint in _stored_open_checkout(st).constraints:
         try:
             if isinstance(constraint, AllowedMerchants):
                 check_allowed_merchants(constraint, merchant)
             elif isinstance(constraint, LineItems):
-                return st.deny(
-                    "12",
-                    codes.MANDATE_SCOPE_MISMATCH,
-                    constraint.type,
-                    "line-item limits are not evaluated by this layer yet",
-                )
+                lines = _checkout_lines(checkout)
+                if lines is None:
+                    return st.deny(
+                        "12",
+                        codes.MANDATE_SCOPE_MISMATCH,
+                        constraint.type,
+                        "the checkout has a line without an item id or an integer quantity",
+                    )
+                check_line_items(constraint, lines)
         except Ap2Error as exc:
             return st.deny_from("12", exc)
     return None

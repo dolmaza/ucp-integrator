@@ -13,13 +13,14 @@ from pathlib import Path
 
 import pytest
 
+from ap2_mandates import sdjwt
+from ap2_mandates.checkout_jwt import checkout_hash
 from ap2_mandates.constraints import (
-    AcceptableItem,
     AgentRecurrence,
     AllowedMerchants,
-    LineItemRequirement,
-    LineItems,
+    AllowedPaymentInstruments,
     Payee,
+    PaymentInstrument,
 )
 from ap2_mandates.keys import kid_of
 from flitt_ap2_layer.services import checks
@@ -101,15 +102,67 @@ def _undisclosed_set() -> cs.IssuedSet:
     return replace(issued, row=row)
 
 
-def _line_items_set() -> cs.IssuedSet:
-    items = LineItems(
-        items=[
-            LineItemRequirement(
-                id="r1", quantity=1, acceptable_items=[AcceptableItem(id="tea-01", title="Tea")]
-            )
-        ]
+# A buy order: 2 units of tea (either kind) and 1 cup.
+BUY_SET = cs.buy_order_set((2, ["tea-01", "tea-02"]), (1, ["cup-01"]))
+BUY_LINES = [("tea-01", 1), ("tea-02", 1), ("cup-01", 1)]
+
+
+def _buy(lines: list[tuple[str, int]], issued: cs.IssuedSet = BUY_SET) -> cs.Purchase:
+    return VALID.replace(issued=issued, checkout=cs.buy_checkout(lines))
+
+
+def _buy_raw(raw_lines: list[dict[str, object]]) -> cs.Purchase:
+    checkout = cs.buy_checkout([]) | {"line_items": raw_lines}
+    return VALID.replace(issued=BUY_SET, checkout=checkout)
+
+
+def _buy_undisclosed_set() -> cs.IssuedSet:
+    return cs.with_undisclosed(
+        BUY_SET, lambda value: isinstance(value, dict) and value.get("id") == "cup-01"
     )
-    return cs.issue_set(checkout=[*cs.checkout_constraints(), items])
+
+
+def _payment_instruments_set() -> cs.IssuedSet:
+    instrument = PaymentInstrument(id=cs.CARD_ID, type="card")
+    return cs.issue_set(
+        payment=[*cs.payment_constraints(), AllowedPaymentInstruments(allowed=[instrument])]
+    )
+
+
+def _hop_typ_chain() -> str:
+    """A closing hop signed by the agent key with `typ` `jwt` instead of `kb+sd-jwt`."""
+    jwt = VALID.checkout_jwt()
+    txn = checkout_hash(jwt)
+    open_payment = cs.DEFAULT_SET.pair.open_payment
+    claims = {"sd_hash": cs.hashing.sd_hash(open_payment), "iat": cs.NOW}
+    hop = sdjwt.build_token(
+        header={"typ": "jwt"},
+        content=_raw_content(transaction_id=txn),
+        nested=[],
+        key=cs.KEYS.agent,
+        claims=claims | {"aud": cs.ISSUER, "nonce": txn},
+    )
+    return sdjwt.join_chain(open_payment, hop)
+
+
+def _hop_sd_hash_chain() -> str:
+    """A closing hop bound to another presentation (the open checkout)."""
+    jwt = VALID.checkout_jwt()
+    txn = checkout_hash(jwt)
+    hop = sdjwt.build_hop(
+        _raw_content(transaction_id=txn),
+        [],
+        key=cs.KEYS.agent,
+        open_presentation=cs.DEFAULT_SET.pair.open_checkout,
+        iat=cs.NOW,
+        aud=cs.ISSUER,
+        nonce=txn,
+    )
+    return sdjwt.join_chain(cs.DEFAULT_SET.pair.open_payment, hop)
+
+
+def _chain_of_valid(change: Callable[[str], str]) -> cs.Purchase:
+    return VALID.replace(payment_mandate=change(VALID.chain(VALID.checkout_jwt())))
 
 
 def _recurrence_set() -> cs.IssuedSet:
@@ -146,11 +199,21 @@ CASES: list[Case] = [
         invalid("1", "chain.tokens", receipt=False),
     ),
     (
+        "1 a disclosure nothing references",
+        lambda: _chain_of_valid(cs.with_extra_disclosure),
+        invalid("1", "token.disclosures", receipt=False),
+    ),
+    (
         "2 root signed by an unknown consent key",
         lambda: VALID.replace(issued=cs.issue_set(consent=cs.KEYS.other_consent)),
         Expect("2", 403, "agent_missing_key", "root.kid", receipt=False),
     ),
     ("2 root signature fails", _bad_root_signature, invalid("2", "root.signature", receipt=False)),
+    (
+        "2 root typ not dc+sd-jwt",
+        lambda: _chain_of_valid(lambda c: cs.retyped_root(c, "jwt", cs.KEYS.consent)),
+        invalid("2", "root.typ", receipt=False),
+    ),
     ("3 no mandate set", lambda: VALID.replace(no_mandate_set=True), scope("3", "mandate.unknown")),
     (
         "3 set revoked",
@@ -179,6 +242,16 @@ CASES: list[Case] = [
         lambda: VALID.replace(closing_key=cs.KEYS.other_agent),
         invalid("5", "hop.signature"),
     ),
+    (
+        "5 hop typ",
+        lambda: VALID.replace(payment_mandate=_hop_typ_chain()),
+        invalid("5", "hop.typ"),
+    ),
+    (
+        "5 hop bound to another presentation",
+        lambda: VALID.replace(payment_mandate=_hop_sd_hash_chain()),
+        invalid("5", "hop.sd_hash"),
+    ),
     ("5 hop aud", lambda: VALID.replace(aud="http://elsewhere.test"), invalid("5", "hop.aud")),
     (
         "5 chain for another checkout",
@@ -189,6 +262,11 @@ CASES: list[Case] = [
         "6 closed mandate expired",
         lambda: VALID.replace(closed_at=cs.NOW - 1000),
         Expect("6", 403, "mandate_expired", "time.exp"),
+    ),
+    (
+        "6 closed mandate issued in the future",
+        lambda: VALID.replace(closed_at=cs.NOW + 1000),
+        Expect("6", 403, "mandate_expired", "time.iat"),
     ),
     ("7 closed vct", lambda: _with_txn(VALID, vct="mandate.payment.2"), scope("7", "vct")),
     (
@@ -265,8 +343,38 @@ CASES: list[Case] = [
         scope("12", "checkout.allowed_merchants"),
     ),
     (
-        "12 line_items not built (T20 stub, fails closed)",
-        lambda: VALID.replace(issued=_line_items_set()),
+        "12 buy order: an item missing",
+        lambda: _buy([("tea-01", 2)]),
+        scope("12", "checkout.line_items"),
+    ),
+    (
+        "12 buy order: an extra item",
+        lambda: _buy([("tea-01", 2), ("cup-01", 1), ("spoon-01", 1)]),
+        scope("12", "checkout.line_items"),
+    ),
+    (
+        "12 buy order: a wrong quantity",
+        lambda: _buy([("tea-01", 3), ("cup-01", 1)]),
+        scope("12", "checkout.line_items"),
+    ),
+    (
+        "12 buy order: an item not among the acceptable ones",
+        lambda: _buy([("tea-01", 2), ("mug-01", 1)]),
+        scope("12", "checkout.line_items"),
+    ),
+    (
+        "12 buy order: an undisclosed acceptable item counts as absent",
+        lambda: _buy(BUY_LINES, issued=_buy_undisclosed_set()),
+        scope("12", "checkout.line_items"),
+    ),
+    (
+        "12 buy order: a line without an item id",
+        lambda: _buy_raw([{"id": "li_1", "quantity": 3, "item": {"title": "Tea"}}]),
+        scope("12", "checkout.line_items"),
+    ),
+    (
+        "12 buy order: a line quantity of zero",
+        lambda: _buy([("tea-01", 2), ("cup-01", 1), ("tea-02", 0)]),
         scope("12", "checkout.line_items"),
     ),
     (
@@ -300,6 +408,11 @@ CASES: list[Case] = [
         "16 stage-3 constraint type",
         lambda: VALID.replace(issued=_recurrence_set()),
         scope("16", "payment.agent_recurrence"),
+    ),
+    (
+        "16 stage-3 type of row 15 (allowed_payment_instruments) stays refused",
+        lambda: VALID.replace(issued=_payment_instruments_set()),
+        scope("16", "payment.allowed_payment_instruments"),
     ),
     (
         "18 replayed transaction_id",
@@ -636,3 +749,61 @@ def test_removing_a_row_turns_the_table_red(name: str, monkeypatch: pytest.Monke
     )
     monkeypatch.setattr(checks, name, removed)
     assert not _table_passes()
+
+
+# Buy orders (row 12, `checkout.line_items`): the passing cases.
+
+BUY_ALLOWED: list[tuple[str, Callable[[], cs.Purchase]]] = [
+    ("one of each acceptable tea and the cup", lambda: _buy(BUY_LINES)),
+    ("both units of one acceptable tea", lambda: _buy([("tea-02", 2), ("cup-01", 1)])),
+    ("the same item over two lines", lambda: _buy([("cup-01", 1), ("tea-01", 1), ("tea-01", 1)])),
+]
+
+
+@pytest.mark.parametrize("build", [b for _, b in BUY_ALLOWED], ids=[n for n, _ in BUY_ALLOWED])
+def test_buy_order_checkout_that_fits_is_allowed(build: Callable[[], cs.Purchase]) -> None:
+    assert isinstance(outcome_of(build()), Allow)
+
+
+def test_buy_order_limits_still_pause() -> None:
+    """A fitting buy order over `amount_range` pauses like any purchase."""
+    purchase = _buy(BUY_LINES).replace(amount=cs.AMOUNT_MAX + 1)
+    purchase = purchase.replace(checkout=cs.buy_checkout(BUY_LINES, amount=cs.AMOUNT_MAX + 1))
+    outcome = outcome_of(purchase)
+    assert isinstance(outcome, Pause)
+    assert [b.rule for b in outcome.broken_limits] == ["payment.amount_range"]
+
+
+def test_buy_order_deny_has_an_error_receipt_with_the_reference() -> None:
+    inp = _buy([("tea-01", 2)]).build()
+    outcome = evaluate(inp)
+    assert isinstance(outcome, Deny)
+    claims = outcome.error_receipt(iss=cs.ISSUER, iat=cs.NOW, payment_id="pr_1")
+    assert claims is not None
+    assert (claims.error, claims.payment_id) == ("mandate_scope_mismatch", "pr_1")
+    assert claims.reference == checks.receipts.chain_reference(inp.payment_mandate)
+    assert outcome.facts.shop_id == cs.SHOP_A.id and outcome.facts.mandate_set_id == cs.SET_ID
+
+
+BUY_PAIRS: list[tuple[str, Callable[[], cs.Purchase], str]] = [
+    (
+        "11 before 12",
+        lambda: _buy([("tea-01", 2)]).replace(checkout=cs.buy_checkout([("tea-01", 2)], amount=1)),
+        "11",
+    ),
+    ("12 before 17", lambda: _buy([("tea-01", 2)]).replace(card=None), "12"),
+    (
+        "12 before 18",
+        lambda: _buy([("tea-01", 2)]).replace(
+            live_request=LiveRequest(id="pr_live", agent_kid=AGENT_KID)
+        ),
+        "12",
+    ),
+]
+
+
+@pytest.mark.parametrize(("name", "build", "row"), BUY_PAIRS, ids=[p[0] for p in BUY_PAIRS])
+def test_buy_order_earlier_row_wins(name: str, build: Callable[[], cs.Purchase], row: str) -> None:
+    outcome = outcome_of(build())
+    assert isinstance(outcome, Deny)
+    assert outcome.row == row, name

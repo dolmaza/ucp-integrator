@@ -14,3 +14,11 @@ website = "http://shop-a.localhost:5080"
 gateway_url = "http://gateway-a.localhost:8080"
 gateway_profile_url = "http://gateway-a.localhost:8080/.well-known/ucp"
 shop_key_sha256 = "<64 hex chars>"
+
+[[shop]]
+id = "gateway-b.localhost"
+name = "Shop B"
+website = "http://shop-b.localhost:5081"
+gateway_url = "http://gateway-b.localhost:8080"
+gateway_profile_url = "http://gateway-b.localhost:8080/.well-known/ucp"
+shop_key_sha256 = "<64 hex chars>"
