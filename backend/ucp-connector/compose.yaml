@@ -1,0 +1,31 @@
+# The gateway on one host: Caddy (HTTPS) → gateway (MCP and platform), talking to the UCP integrator at MERCHANT_URL.
+# Needs PUBLIC_HOST, GATEWAY_ENCRYPTION_KEY and MERCHANT_URL in the environment or a .env next to this file.
+services:
+  caddy:
+    image: caddy:2.10.2-alpine
+    ports: ["80:80", "443:443"]
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?set PUBLIC_HOST}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+    depends_on: [gateway]
+
+  gateway:
+    build: .
+    image: ucp-gateway:latest
+    environment:
+      GATEWAY_PUBLIC_BASE_URL: https://${PUBLIC_HOST}
+      GATEWAY_MERCHANT_URL: ${MERCHANT_URL:?set MERCHANT_URL to the UCP integrator base URL}
+      GATEWAY_ENCRYPTION_KEY: ${GATEWAY_ENCRYPTION_KEY:?set GATEWAY_ENCRYPTION_KEY}
+      GATEWAY_DATA_DIR: /data
+      GATEWAY_SIGNING_KEY_PATH: /data/agent-signing-key.pem
+    volumes: [gateway-data:/data]
+    restart: unless-stopped
+
+volumes:
+  gateway-data:
+  caddy-data:
+  caddy-config:
