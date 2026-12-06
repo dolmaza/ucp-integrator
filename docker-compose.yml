@@ -18,6 +18,10 @@ services:
       # Local agents (the conformance suite's mock agent) serve their profile over http on private addresses.
       Ucp__AllowInsecureProfileUrls: "true"
       Ucp__PublicBaseUrl: http://localhost:8080
+      # The conformance suite and the k6 runs call from one address and serve every agent profile from one origin,
+      # so the per-IP limit and the per-origin enrolment cap that production keeps are lifted here.
+      RateLimiting__Auth__UcpPermitLimit: "1000000"
+      Ucp__MaxDiscoveredAgentsPerOrigin: "1000"
       # The mock shop's order webhooks (MockShop__Webhooks__* below) land here; the secret is the mock shop's default.
       PlatformWebhooks__Enabled: "true"
       PlatformWebhooks__DevelopmentSecret: mock-shop-webhook-secret

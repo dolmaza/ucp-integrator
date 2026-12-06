@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useCurrentAdmin } from '@/features/auth'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { PasswordField } from '@/components/PasswordField'
@@ -11,20 +12,28 @@ import { Sheet } from '@/components/Sheet'
 import { useWorkspace } from '../workspace'
 
 const secretName = /^[a-z0-9][a-z0-9._-]{0,63}$/
+/** A host, or a host and port: no scheme, path or wildcard (the API checks the same). */
+const secretHost = /^(?:[\p{L}\p{N}.-]+|\[[0-9a-f:.]+\])(?::\d{1,5})?$/iu
+
+const parseHosts = (text: string) => text.split(/[\s,]+/).filter(Boolean)
 
 /**
- * The key vault. Values go in and never come back out: the list shows names and when each was last
- * set, and the definition refers to them by name.
+ * The key vault. Values go in and never come back out: the list shows names, when each was last set and the
+ * hosts it may be sent to, and the definition refers to them by name. Only an admin says where a secret may
+ * go: whoever edits the connector picks its base URL, so that choice is what keeps a secret from being sent
+ * to another server.
  */
 export function CredentialsSheet() {
   const { t, i18n } = useTranslation()
   const { canEdit, version } = useWorkspace()
+  const canBind = (useCurrentAdmin().data?.roles ?? []).includes('Admin')
   const secrets = useSecrets()
   const store = useSetSecret()
   const remove = useDeleteSecret()
   const [name, setName] = useState(version.missingSecrets[0] ?? '')
   const [value, setValue] = useState('')
-  const [errors, setErrors] = useState<{ name?: string; value?: string }>({})
+  const [hosts, setHosts] = useState('')
+  const [errors, setErrors] = useState<{ name?: string; value?: string; hosts?: string }>({})
   const [notice, setNotice] = useState('')
   const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -33,18 +42,23 @@ export function CredentialsSheet() {
 
   function submit(event: FormEvent) {
     event.preventDefault()
+    const allowedHosts = canBind ? parseHosts(hosts) : []
+    // An admin may change only where a stored secret goes, without typing its value again.
+    const bindingOnly = !value && allowedHosts.length > 0 && stored.some((secret) => secret.name === name)
     const next = {
       name: secretName.test(name) ? undefined : t('connector.credentials.nameInvalid'),
-      value: value ? undefined : t('connector.credentials.valueRequired'),
+      value: value || bindingOnly ? undefined : t('connector.credentials.valueRequired'),
+      hosts: allowedHosts.every((host) => secretHost.test(host)) ? undefined : t('connector.credentials.hostsInvalid'),
     }
     setErrors(next)
-    if (next.name || next.value) return
+    if (next.name || next.value || next.hosts) return
     store.mutate(
-      { name, value },
+      { name, ...(value ? { value } : {}), ...(allowedHosts.length > 0 ? { allowedHosts } : {}) },
       {
         onSuccess: () => {
           setValue('')
-          setNotice(t('connector.credentials.stored', { name }))
+          setHosts('')
+          setNotice(t(bindingOnly ? 'connector.credentials.bound' : 'connector.credentials.stored', { name }))
         },
       },
     )
@@ -71,6 +85,13 @@ export function CredentialsSheet() {
               <p className="text-xs text-ink-muted tabular-nums">
                 {t('connector.credentials.updated', { when: dates.format(new Date(secret.updatedAt)) })}
               </p>
+              {secret.allowedHosts.length > 0 ? (
+                <p className="text-xs text-ink-muted">
+                  {t('connector.credentials.sentTo')} <span className="font-mono break-all">{secret.allowedHosts.join(', ')}</span>
+                </p>
+              ) : (
+                <p className="text-xs text-pending">{t('connector.credentials.unbound')}</p>
+              )}
             </div>
             {canEdit && (
               <ConfirmButton
@@ -120,6 +141,18 @@ export function CredentialsSheet() {
               onChange={(event) => setValue(event.target.value)}
               error={errors.value}
             />
+            {canBind && (
+              <TextField
+                label={t('connector.credentials.hosts')}
+                hint={t('connector.credentials.hostsHint')}
+                value={hosts}
+                autoComplete="off"
+                spellCheck={false}
+                className="md:col-span-2 [&_input]:font-mono"
+                onChange={(event) => setHosts(event.target.value)}
+                error={errors.hosts}
+              />
+            )}
             <div className="flex flex-col gap-3 md:col-span-2">
               {(store.isError || remove.isError) && <Alert>{t(actionErrorKey(store.error ?? remove.error))}</Alert>}
               <div>

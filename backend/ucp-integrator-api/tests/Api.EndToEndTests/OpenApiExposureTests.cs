@@ -15,7 +15,9 @@ public sealed class OpenApiExposureTests(ApiFactory factory)
         await using var host = factory.WithWebHostBuilder(b => b
             .UseEnvironment(environment)
             // Required outside Development.
-            .UseSetting("Ucp:PublicBaseUrl", "https://agents.shop.test"));
+            .UseSetting("Ucp:PublicBaseUrl", "https://agents.shop.test")
+            // The fixture's development switch is refused outside Development.
+            .UseSetting("Connectors:Outbound:AllowPrivateNetworks", environment == "Development" ? "true" : "false"));
         using var client = host.CreateClient();
 
         var response = await client.GetAsync(new Uri("/openapi/v1.json", UriKind.Relative));

@@ -80,8 +80,11 @@ export const rollBackTo = (number: number) => apiRequest(`${version(number)}/rol
 export const fetchSecrets = (signal?: AbortSignal) =>
   apiRequest('/admin/secrets', { schema: listSecretsResponse, signal })
 
-export const setSecret = (name: string, value: string) =>
-  apiRequest(`/admin/secrets/${encodeURIComponent(name)}`, { method: 'PUT', body: { value } })
+/** `allowedHosts` (admin only) says where a connector may send the secret; left out, the hosts stay as they are. */
+export type SecretChange = { value?: string; allowedHosts?: string[] }
+
+export const setSecret = (name: string, change: SecretChange) =>
+  apiRequest(`/admin/secrets/${encodeURIComponent(name)}`, { method: 'PUT', body: change })
 
 export const deleteSecret = (name: string) =>
   apiRequest(`/admin/secrets/${encodeURIComponent(name)}`, { method: 'DELETE' })

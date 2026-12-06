@@ -17,7 +17,11 @@ function Page() {
   return <ConnectorPage search={connectorSearchSchema.parse(search)} />
 }
 
-function gateway({ roles = ['Admin'], exists = true } = {}) {
+function gateway({
+  roles = ['Admin'],
+  exists = true,
+  secrets = [] as { name: string; updatedAt: string; allowedHosts: string[] }[],
+} = {}) {
   const calls: { method: string; path: string; body: unknown }[] = []
   const record = async (request: Request) => {
     const body = request.method === 'GET' ? undefined : await request.json().catch(() => undefined)
@@ -40,7 +44,7 @@ function gateway({ roles = ['Admin'], exists = true } = {}) {
     http.get(api('/admin/connector/versions/:number/test-runs'), ({ params }) =>
       HttpResponse.json(Number(params.number) === 2 ? runs : []),
     ),
-    http.get(api('/admin/secrets'), () => HttpResponse.json([])),
+    http.get(api('/admin/secrets'), () => HttpResponse.json(secrets)),
     http.post(api('/admin/connector'), async ({ request }) => {
       await record(request)
       return HttpResponse.json({ id: connector.id }, { status: 201 })
@@ -187,6 +191,42 @@ describe('ConnectorPage', () => {
       }),
     )
     expect(screen.getByLabelText('Value')).toHaveValue('')
+  })
+
+  it('lets an admin say which hosts a stored credential may be sent to', async () => {
+    const calls = gateway({
+      secrets: [{ name: 'mock-shop-api-key', updatedAt: '2026-12-06T10:00:00+00:00', allowedHosts: [] }],
+    })
+    await renderWithRouter(Page, { path: '/connector?tab=connection' })
+
+    expect(await screen.findByText(/Not bound to a host/)).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Allowed hosts'), 'https://shop.example')
+    await userEvent.click(screen.getByRole('button', { name: 'Store credential' }))
+    expect(await screen.findByText(/List host names only/)).toBeInTheDocument()
+
+    await userEvent.clear(screen.getByLabelText('Allowed hosts'))
+    await userEvent.type(screen.getByLabelText('Allowed hosts'), 'shop.example, shop.example:8443')
+    await userEvent.click(screen.getByRole('button', { name: 'Store credential' }))
+
+    await waitFor(() =>
+      expect(calls).toContainEqual({
+        method: 'PUT',
+        path: '/admin/secrets/mock-shop-api-key',
+        body: { allowedHosts: ['shop.example', 'shop.example:8443'] },
+      }),
+    )
+  })
+
+  it('shows an integrator where a credential goes but not the field that changes it', async () => {
+    gateway({
+      roles: ['Integrator'],
+      secrets: [{ name: 'mock-shop-api-key', updatedAt: '2026-12-06T10:00:00+00:00', allowedHosts: ['shop.example'] }],
+    })
+    await renderWithRouter(Page, { path: '/connector?tab=connection' })
+
+    expect(await screen.findByText('shop.example')).toBeInTheDocument()
+    expect(screen.getByLabelText('Value')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Allowed hosts')).not.toBeInTheDocument()
   })
 
   it('lets a viewer read everything but change nothing', async () => {
