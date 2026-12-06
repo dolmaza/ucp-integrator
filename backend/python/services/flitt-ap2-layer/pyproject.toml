@@ -1,0 +1,15 @@
+[project]
+name = "flitt-ap2-layer"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["ap2-mandates", "fastapi==0.165.2", "uvicorn>=0.55,<0.56", "jinja2>=3.1.6,<4",
+  "python-multipart>=0.0.34", "itsdangerous>=2.2,<3", "pydantic-settings>=2.16,<3",
+  "structlog>=26.1", "sqlalchemy[asyncio]>=2.1.10,<2.2", "aiosqlite>=0.22,<0.23", "httpx2>=2.18,<3",
+  "tzdata>=2026.1"]
+
+[tool.uv.sources]
+ap2-mandates = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"

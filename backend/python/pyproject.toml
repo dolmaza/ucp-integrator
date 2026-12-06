@@ -1,0 +1,22 @@
+[tool.uv.workspace]
+members = ["packages/*", "services/*"]
+
+[tool.uv.sources]
+ap2-mandates = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest>=9.2,<10", "ruff>=0.17.6,<0.18", "ty==1.2.0", "anyio>=4.16"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]
+
+[tool.pytest.ini_options]
+addopts = "-q --import-mode=importlib"
+testpaths = ["packages", "services"]
+markers = ["integration: runs only in the full gate on the integration branch"]
