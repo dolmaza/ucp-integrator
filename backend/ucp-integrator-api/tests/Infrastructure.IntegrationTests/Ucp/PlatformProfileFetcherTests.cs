@@ -83,12 +83,16 @@ public sealed class PlatformProfileFetcherTests : IDisposable
     }
 
     [Fact]
-    public async Task Fetch_DoesNotContactAnOriginThatCouldNotBeReached_UntilTheMemoryLapses()
+    public async Task Fetch_DoesNotContactAnOriginThatKeepsBeingUnreachable_UntilTheMemoryLapses()
     {
         var fetcher = Fetcher(allowPrivate: true);
         var port = FreePort();
-        var first = await fetcher.FetchAsync(new Uri($"http://127.0.0.1:{port}/profiles/a.json"), default);
-        first.Error.Code.Should().Be(UcpErrorCodes.ProfileUnreachable);
+        // One failure could be a blip; the third within the minute (the default threshold) marks the origin down.
+        for (var i = 0; i < 3; i++)
+        {
+            var failed = await fetcher.FetchAsync(new Uri($"http://127.0.0.1:{port}/profiles/a.json?try={i}"), default);
+            failed.Error.Code.Should().Be(UcpErrorCodes.ProfileUnreachable);
+        }
 
         // The origin comes up, but a caller varying the path within the minute does not get the gateway to try it again.
         using var late = WireMockServer.Start(port);
@@ -112,6 +116,19 @@ public sealed class PlatformProfileFetcherTests : IDisposable
         results.Count(r => r.IsSuccess).Should().Be(4);
         results.Where(r => r.IsFailure).Should().OnlyContain(r => r.Error.Code == UcpErrorCodes.ProfileUnreachable);
         _agent.LogEntries.Should().HaveCount(4);
+    }
+
+    [Fact]
+    public async Task Fetch_ASingleUnreachableFetch_DoesNotShutTheOriginOut()
+    {
+        var fetcher = Fetcher(allowPrivate: true);
+        var port = FreePort();
+        (await fetcher.FetchAsync(new Uri($"http://127.0.0.1:{port}/profiles/a.json"), default)).IsFailure.Should().BeTrue();
+
+        using var back = WireMockServer.Start(port);
+        back.Given(Request.Create().UsingGet()).RespondWith(Response.Create().WithBody(Profile));
+
+        (await fetcher.FetchAsync(new Uri($"http://127.0.0.1:{port}/profiles/a.json"), default)).IsSuccess.Should().BeTrue();
     }
 
     private static int FreePort()

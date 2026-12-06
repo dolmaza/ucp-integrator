@@ -87,7 +87,9 @@ public class UcpApiFactory : ApiFactory
     {
         builder.UseSetting("Connectors:Templates:MockShopBaseUrl", MockShopBaseUrl);
         builder.UseSetting("Ucp:AllowInsecureProfileUrls", "true");
-        // Every test agent's profile is served from one origin.
+        // Every test agent's profile is served from one origin, so a slow answer to one test must not be remembered
+        // against the next (PlatformProfileFetcherTests covers the memory).
+        builder.UseSetting("Ucp:ProfileFailureCacheTtl", "00:00:00");
         builder.UseSetting("Ucp:MaxDiscoveredAgentsPerOrigin", "100000");
         builder.UseSetting("Ucp:PublicBaseUrl", "https://agents.shop.test");
         builder.UseSetting("PlatformWebhooks:Enabled", "true");

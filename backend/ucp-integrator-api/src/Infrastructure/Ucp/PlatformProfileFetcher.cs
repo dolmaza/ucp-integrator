@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Net.Http.Headers;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Caching.Memory;
@@ -14,8 +15,9 @@ namespace UcpIntegrator.Infrastructure.Ucp;
 /// <summary>
 /// Fetches agent profiles over the SSRF-guarded client: no redirects, a size cap, a short timeout. Profiles are
 /// kept per their <c>Cache-Control</c> max-age, bounded by configuration and never less than the 60-second floor
-/// (overview, Profile Caching; signatures.md, Key Discovery). Failures are remembered briefly too, per URL and, when
-/// the origin could not be reached, per origin; and only a few fetches run against one origin at a time. The
+/// (overview, Profile Caching; signatures.md, Key Discovery). Failures are remembered briefly too: a bad answer per
+/// URL, and an origin that repeatedly could not be reached as a whole; and only a few fetches run against one origin
+/// at a time. The
 /// <c>UCP-Agent</c> header is unauthenticated input, so each of these bounds what a caller can make the gateway send.
 /// </summary>
 internal sealed partial class PlatformProfileFetcher(
@@ -77,7 +79,14 @@ internal sealed partial class PlatformProfileFetcher(
             var (fetched, unreachable) = await FetchOnceAsync(profileUrl, cacheKey, cancellationToken);
             if (fetched.IsFailure && !cancellationToken.IsCancellationRequested)
             {
-                Remember(unreachable ? downKey : failedKey, fetched.Error);
+                if (!unreachable)
+                {
+                    Remember(failedKey, fetched.Error);
+                }
+                else if (CountUnreachable(origin) >= options.Value.ProfileOriginFailureThreshold)
+                {
+                    Remember(downKey, fetched.Error);
+                }
             }
 
             return fetched;
@@ -142,6 +151,24 @@ internal sealed partial class PlatformProfileFetcher(
             LogUnreachable(logger, profileUrl.Host, exception.Message);
             return (UcpErrors.ProfileUnreachable("The agent profile could not be fetched."), true);
         }
+    }
+
+    /// <summary>How many times the origin could not be reached within the failure memory, this one included.</summary>
+    private int CountUnreachable(string origin)
+    {
+        var ttl = options.Value.ProfileFailureCacheTtl;
+        if (ttl <= TimeSpan.Zero)
+        {
+            return 0;
+        }
+
+        var counter = cache.GetOrCreate("ucp-profile-unreachable:" + origin, entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = ttl;
+            entry.Size = origin.Length + sizeof(int);
+            return new StrongBox<int>();
+        })!;
+        return Interlocked.Increment(ref counter.Value);
     }
 
     private void Remember(string key, Error error)

@@ -28,11 +28,18 @@ public sealed class UcpOptions
     public TimeSpan ProfileCacheMaxTtl { get; init; } = TimeSpan.FromHours(24);
 
     /// <summary>
-    /// How long a failed profile fetch is remembered. A profile that could not be read is not fetched again within it,
-    /// and an origin that could not be reached at all is not contacted again within it, so repeating a bad
-    /// <c>UCP-Agent</c> costs the gateway and the origin one request. Zero switches the memory off.
+    /// How long a failed profile fetch is remembered. A profile the origin answered badly for (an error status, a
+    /// document that is not a profile) is not fetched again within it; an origin that could not be reached
+    /// <see cref="ProfileOriginFailureThreshold"/> times within it is not contacted again until it lapses. Zero
+    /// switches the memory off.
     /// </summary>
     public TimeSpan ProfileFailureCacheTtl { get; init; } = TimeSpan.FromSeconds(60);
+
+    /// <summary>
+    /// Unreachable fetches (a refused connection, a timeout) after which an origin counts as down. More than one, so
+    /// that a single slow answer does not shut out every agent of a platform for a minute.
+    /// </summary>
+    public int ProfileOriginFailureThreshold { get; init; } = 3;
 
     /// <summary>Profile fetches in flight to one origin at a time; one more is refused at once rather than queued.</summary>
     public int MaxConcurrentProfileFetchesPerOrigin { get; init; } = 4;
