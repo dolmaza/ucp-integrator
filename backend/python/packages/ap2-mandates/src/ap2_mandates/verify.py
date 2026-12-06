@@ -42,12 +42,20 @@ carries `expected` and `received`.
 Bodies are filled by task T07; signatures are frozen by T06.
 """
 
+import json
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
-from typing import Final, Literal, overload
+from typing import Any, Final, Literal, NoReturn, TypeIs, overload
 
-from ap2_mandates import hashing
+from pydantic import BaseModel, ValidationError
+
+from ap2_mandates import errors, hashing, sdjwt
 from ap2_mandates.mandates import (
+    OPEN_ONLY_CLAIMS,
+    VCT_CHECKOUT,
+    VCT_OPEN_CHECKOUT,
+    VCT_OPEN_PAYMENT,
+    VCT_PAYMENT,
     ClosedCheckoutContent,
     ClosedMandateContent,
     ClosedPaymentContent,
@@ -61,7 +69,15 @@ MAX_CHAIN_BYTES: Final = 64 * 1024
 MAX_TOKENS: Final = 2
 SKEW_SECONDS: Final = 300
 
+_SCOPE: Final = errors.MANDATE_SCOPE_MISMATCH
+_OPEN_VCTS: Final = frozenset({VCT_OPEN_CHECKOUT, VCT_OPEN_PAYMENT})
+
 type Kind = Literal["checkout", "payment"]
+
+_VCTS: Final[Mapping[str, tuple[str, str]]] = {
+    "checkout": (VCT_OPEN_CHECKOUT, VCT_CHECKOUT),
+    "payment": (VCT_OPEN_PAYMENT, VCT_PAYMENT),
+}
 type RootKeys = Mapping[str, Mapping[str, object]]
 """Public JWKs of accepted root signers, by `kid` (RFC 7638 thumbprint) [D4 rows 5-8]."""
 
@@ -173,7 +189,53 @@ def verify_root(
     of this verifier rather than a rule of the specification, on a one-token chain too
     [D4 row 10]. Raises `Ap2Error`.
     """
-    raise NotImplementedError("T07")
+    if len(chain.encode("utf-8")) > MAX_CHAIN_BYTES:
+        _fail(errors.RULE_CHAIN_SIZE, f"a mandate chain is larger than {MAX_CHAIN_BYTES} bytes")
+    if not chain.isascii():
+        _fail(errors.RULE_TOKEN_FORMAT, "a mandate chain holds a character outside ASCII")
+    texts = sdjwt.split_chain(chain)
+    if len(texts) > MAX_TOKENS:
+        _fail(errors.RULE_CHAIN_TOKENS, f"a mandate chain has at most {MAX_TOKENS} tokens")
+    # V2 and the disclosure count of V3, then resolution and the one content (V3).
+    tokens = tuple(sdjwt.parse(text) for text in texts)
+    contents = tuple(token.content() for token in tokens)
+    # V4 [P0(4); D4 row 10].
+    if any(token.key_binding is not None for token in tokens):
+        _fail(errors.RULE_CHAIN_KEY_BINDING, "a mandate chain may not carry a Key Binding JWT")
+    root = tokens[0]
+    kid = root.jws.header.get("kid")
+    if not isinstance(kid, str) or kid not in root_keys:
+        _fail(
+            errors.RULE_ROOT_KID,
+            "the root mandate names no known signing key",
+            errors.AGENT_MISSING_KEY,
+        )
+    if kid in own_root_kids and root.jws.header.get("typ") != sdjwt.TYP_ROOT:
+        _fail(errors.RULE_ROOT_TYP, f"a root mandate of this layer must have typ {sdjwt.TYP_ROOT}")
+    if not sdjwt.signature_valid(root.issuer_jwt, root_keys[kid]):
+        _fail(errors.RULE_ROOT_SIGNATURE, "the root mandate signature does not verify")
+    agent_jwk = _cnf_jwk(contents[0]) if len(tokens) == MAX_TOKENS else None
+    if kind == "payment":
+        return VerifiedRoot[OpenPaymentContent, ClosedPaymentContent](
+            kind=kind,
+            root_kid=kid,
+            root_jwt=root.issuer_jwt,
+            agent_jwk=agent_jwk,
+            tokens=tokens,
+            contents=contents,
+            open_model=OpenPaymentContent,
+            closed_model=ClosedPaymentContent,
+        )
+    return VerifiedRoot[OpenCheckoutContent, ClosedCheckoutContent](
+        kind=kind,
+        root_kid=kid,
+        root_jwt=root.issuer_jwt,
+        agent_jwk=agent_jwk,
+        tokens=tokens,
+        contents=contents,
+        open_model=OpenCheckoutContent,
+        closed_model=ClosedCheckoutContent,
+    )
 
 
 def verify_rest[O: OpenMandateContent, C: ClosedMandateContent](
@@ -189,7 +251,71 @@ def verify_rest[O: OpenMandateContent, C: ClosedMandateContent](
     `expected_nonce` = the `transaction_id` it computed from the request's checkout JWT
     [D4 rows 5-8]. Raises `Ap2Error`.
     """
-    raise NotImplementedError("T07")
+    tokens, contents = root.tokens, root.contents
+    open_vct, closed_vct = _VCTS[root.kind]
+    hop_aud: str | None = None
+    hop_nonce: str | None = None
+    open_presentation: str | None = None
+    if len(tokens) == MAX_TOKENS:
+        open_presentation = tokens[0].presentation
+        hop_aud, hop_nonce = _check_hop(
+            root,
+            open_presentation,
+            expected_aud=expected_aud,
+            expected_nonce=expected_nonce,
+        )
+    # V14: the chain ends in a closed content.
+    if contents[-1].get("vct") in _OPEN_VCTS:
+        _fail(errors.RULE_CHAIN_UNCLOSED, "the mandate chain ends in an open mandate")
+    # V15: times on every content, and the hop's own iat.
+    for content in contents:
+        _check_time(content, now)
+    if len(tokens) == MAX_TOKENS:
+        _check_iat(tokens[1].jws.payload.get("iat"), now)
+    # V16: vct values, then the content models.
+    if contents[-1].get("vct") != closed_vct or (
+        len(contents) == MAX_TOKENS and contents[0].get("vct") != open_vct
+    ):
+        _fail(errors.RULE_VCT, "a mandate vct does not match the chain kind", _SCOPE)
+    closed_content = _parse(root.closed_model, contents[-1])
+    open_content: Any = None
+    agent_jwk: dict[str, str] | None = None
+    if len(contents) == MAX_TOKENS:
+        open_content = _parse(root.open_model, contents[0])
+        agent_jwk = dict(open_content.cnf.jwk)
+        # V17: open claims outside OPEN_ONLY_CLAIMS reappear unchanged.
+        for name, value in contents[0].items():
+            if name in OPEN_ONLY_CLAIMS:
+                continue
+            if name not in contents[1] or _canonical(contents[1][name]) != _canonical(value):
+                _fail(
+                    errors.claim_rule(name),
+                    "an open mandate claim changed in the closed mandate",
+                    _SCOPE,
+                )
+    # V18: checkout_hash is the hash of the disclosed checkout_jwt.
+    if isinstance(closed_content, ClosedCheckoutContent):
+        checkout_jwt = closed_content.checkout_jwt
+        if not checkout_jwt.isascii() or (
+            hashing.sd_hash(checkout_jwt) != closed_content.checkout_hash
+        ):
+            _fail(
+                errors.RULE_CHECKOUT_HASH,
+                "checkout_hash is not the hash of the mandate's checkout_jwt",
+                _SCOPE,
+            )
+    return VerifiedChain(
+        kind=root.kind,
+        root_kid=root.root_kid,
+        root_jwt=root.root_jwt,
+        open_content=open_content,
+        closed_content=closed_content,
+        agent_jwk=agent_jwk,
+        open_presentation=open_presentation,
+        final_presentation=tokens[-1].presentation,
+        hop_aud=hop_aud,
+        hop_nonce=hop_nonce,
+    )
 
 
 @overload
@@ -229,4 +355,111 @@ def verify_chain(
     Checkout chains: `kind="checkout"`, `expected_aud` = the gateway's public base URL.
     Raises `Ap2Error`.
     """
-    raise NotImplementedError("T07")
+    if kind == "payment":
+        payment_root = verify_root(
+            chain, root_keys=root_keys, own_root_kids=own_root_kids, kind="payment"
+        )
+        return verify_rest(
+            payment_root, expected_aud=expected_aud, expected_nonce=expected_nonce, now=now
+        )
+    checkout_root = verify_root(
+        chain, root_keys=root_keys, own_root_kids=own_root_kids, kind="checkout"
+    )
+    return verify_rest(
+        checkout_root, expected_aud=expected_aud, expected_nonce=expected_nonce, now=now
+    )
+
+
+def _fail(rule: str, message: str, code: str = errors.MANDATE_INVALID_SIGNATURE) -> NoReturn:
+    raise errors.Ap2Error(code, rule, message)
+
+
+def _cnf_jwk(content: Mapping[str, Any]) -> Mapping[str, object] | None:
+    cnf = content.get("cnf")
+    jwk = cnf.get("jwk") if isinstance(cnf, dict) else None
+    return jwk if isinstance(jwk, dict) else None
+
+
+def _check_hop(
+    root: VerifiedRoot[Any, Any],
+    open_presentation: str,
+    *,
+    expected_aud: str | None,
+    expected_nonce: str | None,
+) -> tuple[str, str]:
+    """V8 to V13 on the closing hop; return its `aud` and `nonce`."""
+    hop = root.tokens[1]
+    claims = hop.jws.payload
+    if hop.jws.header.get("typ") not in sdjwt.HOP_TYPES:
+        _fail(errors.RULE_HOP_TYP, "the closing mandate does not carry a key-binding hop typ")
+    if root.agent_jwk is None:
+        _fail(errors.RULE_CNF, "the open mandate confirms no agent key in cnf.jwk")
+    if not sdjwt.signature_valid(hop.issuer_jwt, root.agent_jwk):
+        _fail(errors.RULE_HOP_SIGNATURE, "the closing mandate is not signed by the confirmed key")
+    if claims.get("sd_hash") != hashing.sd_hash(open_presentation):
+        _fail(errors.RULE_HOP_SD_HASH, "the closing mandate is not bound to the open mandate")
+    if "cnf" in claims or "cnf" in root.contents[1]:
+        _fail(errors.RULE_CNF, "a closing mandate may not carry cnf")
+    aud = _binding(claims, "aud", expected_aud, errors.RULE_HOP_AUD)
+    nonce = _binding(claims, "nonce", expected_nonce, errors.RULE_HOP_NONCE)
+    return aud, nonce
+
+
+def _binding(claims: Mapping[str, Any], name: str, expected: str | None, rule: str) -> str:
+    """V12 and V13: the claim is a non-empty string, equal to `expected` when given."""
+    value = claims.get(name)
+    if not isinstance(value, str) or not value:
+        raise errors.Ap2Error(
+            errors.MANDATE_INVALID_SIGNATURE,
+            rule,
+            f"the closing mandate carries no {name}",
+            expected=expected,
+        )
+    if expected is not None and value != expected:
+        raise errors.Ap2Error(
+            errors.MANDATE_INVALID_SIGNATURE,
+            rule,
+            f"the closing mandate {name} is not the expected value",
+            expected=expected,
+            received=value,
+        )
+    return value
+
+
+def _is_int(value: object) -> TypeIs[int]:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _check_time(content: Mapping[str, Any], now: int) -> None:
+    """V15 on one content: integer `exp` not past (with skew), then `iat`."""
+    exp = content.get("exp")
+    if not _is_int(exp):
+        _fail(errors.RULE_TIME_EXP, "a mandate carries no integer exp", errors.MANDATE_EXPIRED)
+    if now > exp + SKEW_SECONDS:
+        _fail(errors.RULE_TIME_EXP, "a mandate has expired", errors.MANDATE_EXPIRED)
+    _check_iat(content.get("iat"), now)
+
+
+def _check_iat(iat: object, now: int) -> None:
+    if not _is_int(iat):
+        _fail(errors.RULE_TIME_IAT, "a mandate carries no integer iat", errors.MANDATE_EXPIRED)
+    if iat > now + SKEW_SECONDS:
+        _fail(errors.RULE_TIME_IAT, "a mandate is issued in the future", errors.MANDATE_EXPIRED)
+
+
+def _parse[M: BaseModel](model: type[M], content: Mapping[str, Any]) -> M:
+    """V16: parse a content as its model; the pydantic error (which quotes input) is
+    dropped, so no token text reaches the `Ap2Error`."""
+    parsed: M | None = None
+    try:
+        parsed = model.model_validate(content)
+    except ValidationError:
+        pass
+    if parsed is None:
+        _fail(errors.RULE_CONTENT, "a mandate content does not match its kind", _SCOPE)
+    return parsed
+
+
+def _canonical(value: object) -> str:
+    """Compare JSON values strictly (`true` is not `1`, `1.0` is not `1`)."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
