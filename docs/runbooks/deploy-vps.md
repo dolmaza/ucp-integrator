@@ -166,7 +166,7 @@ collector somewhere and point `OTEL_ENDPOINT` at it; the dashboards and alert ru
 |---|---|
 | `deploy.sh` says the stack did not become healthy | the printed api/worker logs; a missing secret file names the setting (`Jwt:SigningKeyPem must be configured …`) |
 | Certificates not issued | DNS for both names points here; ports 80/443 open; `docker compose logs caddy` |
-| Admin host answers 403 | your address is outside `ADMIN_ALLOWED_IPS` |
+| Admin host answers 403 | your address is outside `ADMIN_ALLOWED_IPS` (only `/health` is open to everyone, for `deploy.sh`) |
 | `/admin/...` on the agent host answers 404 | by design: the admin API is served only on the admin host |
 | Agents get `signature_invalid` only in production | a proxy in front of Caddy (a CDN) changing the host or path; the api trusts forwarded headers from Caddy only |
 | Order webhooks pile up | Monitoring → Webhooks (dead letters, replay); `docker compose logs worker` |

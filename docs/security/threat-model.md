@@ -89,7 +89,7 @@ B5 server → GitHub/GHCR (deploys).
 | C2 | Session theft | access token 15 min in memory only; refresh token HttpOnly, Secure, path `/admin/auth`, rotated with reuse detection |
 | C3 | Privilege escalation | secure-by-default fallback policy; role policies per area (security, payments, linking and reveal are Admin-only) |
 | C4 | XSS in the console | React escaping; strict CSP from Caddy (`script-src 'self'`, `connect-src 'self'`, `frame-ancestors 'none'`); no third-party scripts or fonts |
-| C5 | Admin surface exposed to the internet | admin API answers only on the admin host; optional `ADMIN_ALLOWED_IPS` allow-list |
+| C5 | Admin surface exposed to the internet | admin API answers only on the admin host; optional `ADMIN_ALLOWED_IPS` allow-list (everything but `/health`, which the agent host serves anyway) |
 | C6 | Insider reading personal data | masked everywhere by default; reveal is Admin-only and audited **before** the payload is decrypted (ADR-0018) |
 
 ### Data at rest and operations
@@ -114,6 +114,7 @@ B5 server → GitHub/GHCR (deploys).
 | SR-5 | The admin UI image's base (`nginx:1.27-alpine`) had 80 fixable HIGH/CRITICAL CVEs | Medium | Fixed: `nginx:1.30-alpine` + `apk upgrade`; Trivy now gates CI and releases |
 | SR-6 | The UI image's health check called `localhost`, which resolves to `::1` where nginx does not listen: the container never became healthy | Low | Fixed |
 | SR-7 | `orval` (development-only code generator) has critical advisories fixed only in a major version that renames every generated export | Low (never shipped; reads only our own OpenAPI document) | Accepted for now; follow-up to upgrade |
+| SR-8 | The admin host's `ADMIN_ALLOWED_IPS` rule never applied: Caddy orders `handle` before `respond`, so every request was proxied before the 403 | Medium | Fixed: the rules sit in a `route` block (verified with a restricted and an open list); `/health` is exempt so the deploy probe passes from the server |
 
 ## 6. Residual risks (accepted, with the reason)
 
