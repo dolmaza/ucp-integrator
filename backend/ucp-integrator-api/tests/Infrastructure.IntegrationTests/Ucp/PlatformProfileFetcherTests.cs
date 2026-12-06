@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting.Internal;
 using UcpIntegrator.Application.Abstractions.Ucp;
 using UcpIntegrator.Application.Ucp;
 using UcpIntegrator.Infrastructure.Ucp;
@@ -72,9 +74,14 @@ public sealed class PlatformProfileFetcherTests : IDisposable
     private static IPlatformProfileFetcher Fetcher(bool allowPrivate)
     {
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["Ucp:AllowInsecureProfileUrls"] = allowPrivate.ToString() })
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Ucp:AllowInsecureProfileUrls"] = allowPrivate.ToString(),
+                ["Ucp:PublicBaseUrl"] = "https://agents.shop.test",
+            })
             .Build();
-        var services = new ServiceCollection().AddLogging().AddSingleton(TimeProvider.System);
+        var services = new ServiceCollection().AddLogging().AddSingleton(TimeProvider.System)
+            .AddSingleton<IHostEnvironment>(new HostingEnvironment { EnvironmentName = Environments.Production });
         services.AddUcp(configuration);
         return services.BuildServiceProvider().GetRequiredService<IPlatformProfileFetcher>();
     }

@@ -12,7 +12,6 @@ x-app: &app
 
 x-dotnet-env: &dotnet-env
   ASPNETCORE_ENVIRONMENT: Production
-  ConnectionStrings__Database: Host=postgres;Port=5432;Database=ucp_integrator;Username=ucp;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
   Redis__ConnectionString: redis:6379
   RabbitMq__ConnectionString: amqp://ucp:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}@rabbitmq:5672
   Ucp__PublicBaseUrl: https://${UCP_DOMAIN:?set UCP_DOMAIN in .env}
@@ -44,6 +43,11 @@ services:
     image: ${REGISTRY:-ghcr.io/dolmaza}/ucp-integrator-api:${UCP_VERSION:?set UCP_VERSION in .env}
     environment:
       <<: *dotnet-env
+      # Bounded pools, api + worker under Postgres' max_connections (100): at the limit requests queue for a
+      # connection instead of being refused (docs/performance/baseline.md).
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=ucp_integrator;Username=ucp;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env};Maximum Pool Size=50
+      # Answers only for its own names (localhost: the container health check).
+      AllowedHosts: ${UCP_DOMAIN};${ADMIN_DOMAIN};localhost
       # Only Caddy's address may set the client IP and scheme (X-Forwarded-For / -Proto).
       ReverseProxy__Enabled: "true"
       ReverseProxy__KnownProxies__0: 172.30.0.10
@@ -63,7 +67,9 @@ services:
   worker:
     <<: *app
     image: ${REGISTRY:-ghcr.io/dolmaza}/ucp-integrator-worker:${UCP_VERSION}
-    environment: *dotnet-env
+    environment:
+      <<: *dotnet-env
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=ucp_integrator;Username=ucp;Password=${POSTGRES_PASSWORD};Maximum Pool Size=20
     secrets:
       # The worker shares the api's infrastructure, whose start-up checks want the JWT key too.
       - { source: jwt_signing_key, target: Jwt__SigningKeyPem }
