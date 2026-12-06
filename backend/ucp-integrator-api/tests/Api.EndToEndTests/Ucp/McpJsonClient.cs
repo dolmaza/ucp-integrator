@@ -38,7 +38,11 @@ internal static class McpJsonClient
         this HttpClient client, string profile, string tool, JsonObject arguments, string? idempotencyKey = null)
     {
         var meta = new JsonObject { ["ucp-agent"] = new JsonObject { ["profile"] = profile } };
-        if (idempotencyKey is not null)
+        // Every state-changing tool carries a key; a test that does not care which gets a fresh one.
+        idempotencyKey ??= tool.StartsWith("get_", StringComparison.Ordinal) || tool.EndsWith("_catalog", StringComparison.Ordinal)
+            ? UcpJsonClient.NoKey
+            : Guid.NewGuid().ToString();
+        if (idempotencyKey.Length > 0)
         {
             meta["idempotency-key"] = idempotencyKey;
         }

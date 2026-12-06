@@ -38,7 +38,11 @@ internal sealed record McpToolCall(UcpPipeline Pipeline, UcpCall Call, string? I
 /// operation's payload, whether it addresses a resource by <c>id</c>, and the same Application handler REST calls.
 /// </summary>
 /// <param name="Payload">The argument holding the operation's body (<c>checkout</c>, <c>cart</c>, <c>catalog</c>), if it takes one.</param>
-/// <param name="RequiresIdempotencyKey">The binding makes <c>meta["idempotency-key"]</c> mandatory (complete and cancel).</param>
+/// <param name="RequiresIdempotencyKey">
+/// <c>meta["idempotency-key"]</c> is mandatory: on every state-changing tool. The OpenRPC binding requires it on
+/// complete and cancel only; the gateway asks for it on create and update too, as REST does, because the key is
+/// UCP's replay protection (ADR-0012). The tool's input schema says so.
+/// </param>
 internal sealed record UcpTool(
     string Name,
     string Title,
@@ -170,7 +174,7 @@ internal static class UcpTools
                 null, c.Aborted)),
 
         new("create_cart", "Create a cart", "Create a new cart session.",
-            UcpRoutes.CreateCart, "cart", CartSchema, TakesId: false, RequiresIdempotencyKey: false, CartSchema,
+            UcpRoutes.CreateCart, "cart", CartSchema, TakesId: false, RequiresIdempotencyKey: true, CartSchema,
             c => c.Pipeline.ProcessAsync<CartRequest, CartResponse>(c.Call, UcpRoutes.CreateCart, hasBody: true,
                 (s, body, ct) => c.Handler<ICommandHandler<CreateCartCommand, UcpOutcome<CartResponse>>>().HandleAsync(new(s, body), ct),
                 null, c.Aborted)),
@@ -180,7 +184,7 @@ internal static class UcpTools
                 (s, _, ct) => c.Handler<IQueryHandler<GetCartQuery, UcpOutcome<CartResponse>>>().HandleAsync(new(s, c.Id!), ct),
                 null, c.Aborted)),
         new("update_cart", "Update cart", "Replace the cart's contents.",
-            UcpRoutes.UpdateCart, "cart", CartSchema, TakesId: true, RequiresIdempotencyKey: false, CartSchema,
+            UcpRoutes.UpdateCart, "cart", CartSchema, TakesId: true, RequiresIdempotencyKey: true, CartSchema,
             c => c.Pipeline.ProcessAsync<CartRequest, CartResponse>(c.Call, UcpRoutes.UpdateCart, hasBody: true,
                 (s, body, ct) => c.Handler<ICommandHandler<UpdateCartCommand, UcpOutcome<CartResponse>>>().HandleAsync(new(s, c.Id!, body), ct),
                 null, c.Aborted)),
@@ -191,7 +195,7 @@ internal static class UcpTools
                 null, c.Aborted)),
 
         new("create_checkout", "Create a checkout", "Create a new checkout session.",
-            UcpRoutes.CreateCheckout, "checkout", CheckoutSchema, TakesId: false, RequiresIdempotencyKey: false, CheckoutSchema,
+            UcpRoutes.CreateCheckout, "checkout", CheckoutSchema, TakesId: false, RequiresIdempotencyKey: true, CheckoutSchema,
             c => c.Pipeline.ProcessAsync<CheckoutRequest, CheckoutResponse>(c.Call, UcpRoutes.CreateCheckout, hasBody: true,
                 (s, body, ct) => c.Handler<ICommandHandler<CreateCheckoutCommand, UcpOutcome<CheckoutResponse>>>().HandleAsync(new(s, body), ct),
                 null, c.Aborted)),
@@ -202,7 +206,7 @@ internal static class UcpTools
                 null, c.Aborted)),
         new("update_checkout", "Update checkout",
             "Update Checkout is a full replacement operation. It is not permitted while the checkout is complete_in_progress.",
-            UcpRoutes.UpdateCheckout, "checkout", CheckoutSchema, TakesId: true, RequiresIdempotencyKey: false, CheckoutSchema,
+            UcpRoutes.UpdateCheckout, "checkout", CheckoutSchema, TakesId: true, RequiresIdempotencyKey: true, CheckoutSchema,
             c => c.Pipeline.ProcessAsync<CheckoutRequest, CheckoutResponse>(c.Call, UcpRoutes.UpdateCheckout, hasBody: true,
                 (s, body, ct) => c.Handler<ICommandHandler<UpdateCheckoutCommand, UcpOutcome<CheckoutResponse>>>().HandleAsync(new(s, c.Id!, body), ct),
                 null, c.Aborted)),

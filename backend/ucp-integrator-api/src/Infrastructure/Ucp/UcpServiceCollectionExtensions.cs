@@ -30,6 +30,10 @@ internal static class UcpServiceCollectionExtensions
             .Validate<IHostEnvironment>(
                 (o, env) => env.IsDevelopment() || IsHttpsOrigin(o.PublicBaseUrl),
                 $"{UcpOptions.SectionName}:{nameof(UcpOptions.PublicBaseUrl)} must be the gateway's public https origin, e.g. https://agents.shop.ge (required outside Development).")
+            // The flag switches off the SSRF guard on profile fetches and webhook deliveries: never outside Development.
+            .Validate<IHostEnvironment>(
+                (o, env) => env.IsDevelopment() || !o.AllowInsecureProfileUrls,
+                $"{UcpOptions.SectionName}:{nameof(UcpOptions.AllowInsecureProfileUrls)} is a development switch and must not be set outside Development.")
             .ValidateOnStart();
         services.AddMemoryCache(o => o.SizeLimit = 64 * 1024 * 1024);
 

@@ -156,7 +156,8 @@
         "audit": "See the failed calls",
         "platform": "Open the platform table",
         "deadLetters": "Open dead letters",
-        "traffic": "Open agent traffic"
+        "traffic": "Open agent traffic",
+        "security": "Open the security policy"
       },
       "codes": {
         "gateway_errors": {
@@ -175,6 +176,10 @@
         "slow_responses": {
           "title": "Agents are waiting",
           "detail": "Calls took {{value}} ms at the 95th percentile, above {{threshold}} ms."
+        },
+        "unsigned_requests": {
+          "title": "Unsigned requests are allowed",
+          "detail": "The security policy lets agents in without a signature or an API key, so an agent is whoever its profile URL says it is. Require signed requests before going live."
         }
       }
     }
@@ -535,7 +540,13 @@
       "valueRequired": "Enter the value to store.",
       "store": "Store credential",
       "storing": "Storing…",
-      "stored": "{{name}} stored."
+      "stored": "{{name}} stored.",
+      "sentTo": "May be sent to",
+      "unbound": "Not bound to a host: no connector can use it until an admin lists its hosts.",
+      "hosts": "Allowed hosts",
+      "hostsHint": "The hosts a connector may send this credential to, separated by commas: shop.example or shop.example:8443. Leave empty to keep the current hosts.",
+      "hostsInvalid": "List host names only, optionally with a port: no https://, path or wildcard.",
+      "bound": "{{name}} may now be sent to the listed hosts."
     },
     "errors": {
       "load": "The connector couldn't be loaded. Check that the gateway is running, then reload.",

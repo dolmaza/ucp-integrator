@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using UcpIntegrator.Application.Abstractions.Connectors;
 using UcpIntegrator.Domain.Connectors;
@@ -21,7 +22,13 @@ internal static class ConnectorServiceCollectionExtensions
 {
     public static IServiceCollection AddConnectors(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<OutboundOptions>(configuration.GetSection(OutboundOptions.SectionName));
+        // The flag switches off the SSRF guard on connector calls: never outside Development.
+        services.AddOptions<OutboundOptions>()
+            .Bind(configuration.GetSection(OutboundOptions.SectionName))
+            .Validate<IHostEnvironment>(
+                (o, env) => env.IsDevelopment() || !o.AllowPrivateNetworks,
+                $"{OutboundOptions.SectionName}:{nameof(OutboundOptions.AllowPrivateNetworks)} is a development switch and must not be set outside Development.")
+            .ValidateOnStart();
         services.Configure<ConnectorTemplateOptions>(configuration.GetSection(ConnectorTemplateOptions.SectionName));
 
         services.AddSingleton<ScribanSandbox>();
