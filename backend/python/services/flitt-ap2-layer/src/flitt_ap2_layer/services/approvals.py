@@ -276,11 +276,37 @@ async def refuse(ctx: AppContext, payment_request_id: str) -> Decision:
 
 type PageState = Literal["pending", "approved", "refused", "withdrawn", "expired"]
 
-BLOCKERS: Final[dict[str, str]] = {
-    "no_card": "No card is saved. Save a card, then approve.",
-    "set_inactive": "Your limits for this agent are no longer active.",
-    "set_expired": "Your limits for this agent have expired.",
+
+@dataclass(frozen=True, slots=True)
+class Sentence:
+    """One page sentence in both languages, built from the same numbers [P10]: the page
+    prints `ka` first, then `en`. `key` is the broken rule (`payment.budget`, ...) or the
+    blocker code (`no_card`, ...)."""
+
+    key: str
+    en: str
+    ka: str
+
+
+BLOCKERS: Final[dict[str, Sentence]] = {
+    "no_card": Sentence(
+        "no_card",
+        "No card is saved. Save a card, then approve.",
+        "ბარათი შენახული არ არის. შეინახეთ ბარათი და შემდეგ დაადასტურეთ.",
+    ),
+    "set_inactive": Sentence(
+        "set_inactive",
+        "Your limits for this agent are no longer active.",
+        "ამ აგენტის ლიმიტები აღარ მოქმედებს.",
+    ),
+    "set_expired": Sentence(
+        "set_expired",
+        "Your limits for this agent have expired.",
+        "ამ აგენტის ლიმიტებს ვადა გაუვიდა.",
+    ),
 }
+
+GENERIC_KA: Final = "ეს შენაძენი თქვენს ლიმიტს არღვევს."
 
 
 @dataclass(frozen=True, slots=True)
@@ -307,48 +333,74 @@ class PageView:
     checkout: Checkout
     currency: str
     amount: int
-    broken: tuple[str, ...]
+    broken: tuple[Sentence, ...]
     budget: Budget | None
     agent_kid: str
     approval_expires_at: int
     decided_at: int | None
-    blockers: tuple[str, ...]
+    blockers: tuple[Sentence, ...]
     token_expires_at: int | None
     final: bool
 
 
-def limit_sentence(entry: Any, currency: str) -> str:
-    """One broken limit as a plain sentence with the limit and the requested value."""
+def limit_sentence(entry: Any, currency: str) -> Sentence:
+    """One broken limit as a plain sentence in English and Georgian, with the limit and the
+    requested value. In Georgian the amounts sit in brackets, so no case ending is joined
+    to a number. An unknown rule gets a generic sentence in both languages."""
     if not isinstance(entry, dict):
-        return "A limit was broken."
+        return Sentence("", "A limit was broken.", GENERIC_KA)
     rule = entry.get("rule")
+    key = rule if isinstance(rule, str) else ""
     limit = entry.get("limit")
     requested = entry.get("requested")
     if isinstance(limit, str) or isinstance(requested, str):
-        return f"This purchase is in {requested}, but your limits are in {limit}."
+        return Sentence(
+            key,
+            f"This purchase is in {requested}, but your limits are in {limit}.",
+            f"შენაძენის ვალუტაა {requested}, თქვენი ლიმიტების ვალუტა კი {limit}.",
+        )
     if not isinstance(limit, int) or not isinstance(requested, int):
-        return f"A limit was broken ({rule})."
+        return Sentence(key, f"A limit was broken ({rule}).", GENERIC_KA)
     if rule == "payment.budget":
         remaining = entry.get("remaining")
-        over = requested - remaining if isinstance(remaining, int) else requested
-        return (
-            f"This takes you {money(over, currency)} over your budget of "
-            f"{money(limit, currency)}: the purchase is {money(requested, currency)} "
-            f"and {money(remaining if isinstance(remaining, int) else 0, currency)} was left."
+        left = remaining if isinstance(remaining, int) else 0
+        over = money(requested - remaining if isinstance(remaining, int) else requested, currency)
+        budget, asked, rest = (
+            money(limit, currency),
+            money(requested, currency),
+            money(left, currency),
+        )
+        return Sentence(
+            key,
+            f"This takes you {over} over your budget of {budget}: the purchase is {asked} "
+            f"and {rest} was left.",
+            f"შენაძენის თანხა ({asked}) აღემატება ბიუჯეტის ნაშთს ({rest}). "
+            f"ჯამური ბიუჯეტი: {budget}, გადაჭარბება: {over}.",
         )
     if rule == "payment.amount_range":
+        asked, bound = money(requested, currency), money(limit, currency)
         if requested > limit:
-            return (
-                f"This purchase is {money(requested, currency)}, over your limit of "
-                f"{money(limit, currency)} per purchase."
+            return Sentence(
+                key,
+                f"This purchase is {asked}, over your limit of {bound} per purchase.",
+                f"შენაძენის თანხა ({asked}) აღემატება ერთი შენაძენის მაქსიმალურ თანხას ({bound}).",
             )
-        return (
-            f"This purchase is {money(requested, currency)}, under your minimum of "
-            f"{money(limit, currency)} per purchase."
+        return Sentence(
+            key,
+            f"This purchase is {asked}, under your minimum of {bound} per purchase.",
+            f"შენაძენის თანხა ({asked}) ნაკლებია ერთი შენაძენის მინიმალურ თანხაზე ({bound}).",
         )
     if rule == "payment.agent_recurrence":
-        return f"This would be purchase number {requested} in this period; your limit is {limit}."
-    return f"A limit was broken ({rule}): the limit is {limit}, this purchase asks for {requested}."
+        return Sentence(
+            key,
+            f"This would be purchase number {requested} in this period; your limit is {limit}.",
+            f"ეს იქნებოდა ამ პერიოდის შენაძენი ნომერი {requested}. თქვენი ლიმიტია {limit}.",
+        )
+    return Sentence(
+        key,
+        f"A limit was broken ({rule}): the limit is {limit}, this purchase asks for {requested}.",
+        GENERIC_KA,
+    )
 
 
 def _state_of(row: Any, now: int) -> PageState:
@@ -408,7 +460,7 @@ async def page_view(ctx: AppContext, payment_request_id: str) -> PageView | None
         )
         card = await limits.saved_instrument(conn)
     state = _state_of(row, now)
-    blockers: list[str] = []
+    blockers: list[Sentence] = []
     if state == "pending":
         if card is None:
             blockers.append(BLOCKERS["no_card"])

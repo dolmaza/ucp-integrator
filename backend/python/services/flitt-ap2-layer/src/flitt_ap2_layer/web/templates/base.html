@@ -31,7 +31,13 @@
 </nav>
 {% endif %}
 {% for line in pop_flashes(request) %}
+{# A two-language flash is "Georgian\nEnglish": Georgian first, English after it. #}
+{% set ka, two, en = line.text.partition("\n") %}
+{% if two %}
+<p class="flash flash-{{ line.kind }}" role="status"><span lang="ka">{{ ka }}</span> <span lang="en" class="en">{{ en }}</span></p>
+{% else %}
 <p class="flash flash-{{ line.kind }}" role="status">{{ line.text }}</p>
+{% endif %}
 {% endfor %}
 <main>
 {% block content %}{% endblock %}
