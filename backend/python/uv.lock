@@ -69,6 +69,7 @@ source = { editable = "packages/ap2-mandates" }
 dependencies = [
     { name = "cryptography" },
     { name = "http-message-signatures" },
+    { name = "http-sf" },
     { name = "httpx2" },
     { name = "jcs" },
     { name = "joserfc" },
@@ -79,6 +80,7 @@ dependencies = [
 requires-dist = [
     { name = "cryptography", specifier = ">=51,<52" },
     { name = "http-message-signatures", specifier = ">=3.1,<4" },
+    { name = "http-sf", specifier = ">=1.0" },
     { name = "httpx2", specifier = ">=2.18,<3" },
     { name = "jcs", specifier = ">=0.3,<0.4" },
     { name = "joserfc", specifier = ">=1.8,<2" },
