@@ -1,0 +1,10 @@
+# Secret scanning (CI `security` job). Default rules, plus paths that only ever hold generated, non-secret data.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated files"
+paths = [
+  # graphify's knowledge graph and cache: content hashes of source files, which look like API keys.
+  '''^graphify-out/''',
+]
