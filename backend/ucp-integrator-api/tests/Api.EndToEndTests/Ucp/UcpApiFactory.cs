@@ -87,6 +87,8 @@ public class UcpApiFactory : ApiFactory
     {
         builder.UseSetting("Connectors:Templates:MockShopBaseUrl", MockShopBaseUrl);
         builder.UseSetting("Ucp:AllowInsecureProfileUrls", "true");
+        // Every test agent's profile is served from one origin.
+        builder.UseSetting("Ucp:MaxDiscoveredAgentsPerOrigin", "100000");
         builder.UseSetting("Ucp:PublicBaseUrl", "https://agents.shop.test");
         builder.UseSetting("PlatformWebhooks:Enabled", "true");
         builder.UseSetting("PlatformWebhooks:SignaturePrefix", "sha256=");

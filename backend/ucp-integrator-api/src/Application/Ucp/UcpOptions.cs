@@ -27,6 +27,23 @@ public sealed class UcpOptions
 
     public TimeSpan ProfileCacheMaxTtl { get; init; } = TimeSpan.FromHours(24);
 
+    /// <summary>
+    /// How long a failed profile fetch is remembered. A profile that could not be read is not fetched again within it,
+    /// and an origin that could not be reached at all is not contacted again within it, so repeating a bad
+    /// <c>UCP-Agent</c> costs the gateway and the origin one request. Zero switches the memory off.
+    /// </summary>
+    public TimeSpan ProfileFailureCacheTtl { get; init; } = TimeSpan.FromSeconds(60);
+
+    /// <summary>Profile fetches in flight to one origin at a time; one more is refused at once rather than queued.</summary>
+    public int MaxConcurrentProfileFetchesPerOrigin { get; init; } = 4;
+
+    /// <summary>
+    /// Agents one origin may enrol by calling, whatever their status; admin-registered agents do not count. An agent is
+    /// its exact profile URL, so without the cap one origin could fill the approval queue, or multiply its rate limit,
+    /// by varying the URL. Past it, an admin registers the agent.
+    /// </summary>
+    public int MaxDiscoveredAgentsPerOrigin { get; init; } = 5;
+
     /// <summary>The spec asks for at least 24 hours and recommends 48 (signatures.md, Replay Protection).</summary>
     public TimeSpan IdempotencyRetention { get; init; } = TimeSpan.FromHours(48);
 
