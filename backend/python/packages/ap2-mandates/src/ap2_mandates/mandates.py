@@ -13,18 +13,22 @@ Bodies are filled by task T07; signatures are frozen by T06.
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Final, Literal
+from typing import Any, Final, Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from ap2_mandates import hashing, sdjwt
+from ap2_mandates import hashing, keys, sdjwt
 from ap2_mandates.constraints import (
+    CHECKOUT_TYPES,
+    PAYMENT_TYPES,
     CheckoutConstraint,
     Payee,
     PaymentAmount,
     PaymentConstraint,
     PaymentInstrument,
     Pisp,
+    Reference,
+    UnknownConstraint,
 )
 
 VCT_OPEN_CHECKOUT: Final = "mandate.checkout.open.1"
@@ -161,7 +165,15 @@ def issue_open_checkout(
     `agent_jwk` is reduced to its public members. Raises ValueError for an
     `UnknownConstraint`, a private `agent_jwk`, a public `consent_key`, or `exp <= iat`.
     """
-    raise NotImplementedError("T07")
+    return _issue_open(
+        VCT_OPEN_CHECKOUT,
+        constraints,
+        CHECKOUT_TYPES,
+        agent_jwk=agent_jwk,
+        consent_key=consent_key,
+        iat=iat,
+        exp=exp,
+    )
 
 
 def issue_open_payment(
@@ -178,7 +190,15 @@ def issue_open_payment(
     disclosure per `allowed[]` entry of `allowed_payees` (and of the stage-3 `allowed`
     lists). Raises ValueError as `issue_open_checkout` does.
     """
-    raise NotImplementedError("T07")
+    return _issue_open(
+        VCT_OPEN_PAYMENT,
+        constraints,
+        PAYMENT_TYPES,
+        agent_jwk=agent_jwk,
+        consent_key=consent_key,
+        iat=iat,
+        exp=exp,
+    )
 
 
 def issue_open_pair(
@@ -198,7 +218,23 @@ def issue_open_pair(
     Used by `services/limits.py` when the user says Yes. Raises ValueError when
     `valid_days` is outside 1 to 30, and as `issue_open_checkout` does.
     """
-    raise NotImplementedError("T07")
+    if not VALID_DAYS_MIN <= valid_days <= VALID_DAYS_MAX:
+        raise ValueError(f"valid_days must be {VALID_DAYS_MIN} to {VALID_DAYS_MAX}")
+    if any(isinstance(c, Reference) for c in payment_constraints):
+        raise ValueError("payment_constraints already hold a payment.reference")
+    exp = now + valid_days * DAY_SECONDS
+    open_checkout = issue_open_checkout(
+        checkout_constraints, agent_jwk=agent_jwk, consent_key=consent_key, iat=now, exp=exp
+    )
+    reference = Reference(conditional_transaction_id=hashing.sd_hash(open_checkout))
+    open_payment = issue_open_payment(
+        [*payment_constraints, reference],
+        agent_jwk=agent_jwk,
+        consent_key=consent_key,
+        iat=now,
+        exp=exp,
+    )
+    return IssuedOpenPair(open_checkout=open_checkout, open_payment=open_payment, iat=now, exp=exp)
 
 
 def close_checkout(
@@ -220,7 +256,25 @@ def close_checkout(
     "exp":now+600}` with `Dcj = [salt, "checkout_jwt", checkout_jwt]`.
     Raises ValueError when `open_checkout` does not end in `~` or `agent_key` is public.
     """
-    raise NotImplementedError("T07")
+    _check_close(open_checkout, agent_key)
+    checkout_disclosure = sdjwt.property_disclosure("checkout_jwt", checkout_jwt)
+    content = {
+        "vct": VCT_CHECKOUT,
+        "_sd": [checkout_disclosure.digest],
+        "checkout_hash": hashing.sd_hash(checkout_jwt),
+        "iat": now,
+        "exp": now + CLOSED_TTL_SECONDS,
+    }
+    hop = sdjwt.build_hop(
+        content,
+        [checkout_disclosure],
+        key=agent_key,
+        open_presentation=open_checkout,
+        iat=now,
+        aud=aud,
+        nonce=sdjwt.new_nonce() if nonce is None else nonce,
+    )
+    return sdjwt.join_chain(open_checkout, hop)
 
 
 def close_payment(
@@ -244,7 +298,27 @@ def close_payment(
     `ClosedPaymentContent` with `iat = now`, `exp = now + CLOSED_TTL_SECONDS`; absent
     optional fields are left out. Raises ValueError as `close_checkout` does.
     """
-    raise NotImplementedError("T07")
+    _check_close(open_payment, agent_key)
+    content = _closed_payment_content(
+        transaction_id=transaction_id,
+        payee=payee,
+        payment_amount=payment_amount,
+        payment_instrument=payment_instrument,
+        now=now,
+        ttl=CLOSED_TTL_SECONDS,
+        execution_date=execution_date,
+        pisp=pisp,
+    )
+    hop = sdjwt.build_hop(
+        content,
+        [],
+        key=agent_key,
+        open_presentation=open_payment,
+        iat=now,
+        aud=aud,
+        nonce=transaction_id,
+    )
+    return sdjwt.join_chain(open_payment, hop)
 
 
 def issue_approval(
@@ -265,4 +339,104 @@ def issue_approval(
     `iat = now` and `exp = now + APPROVAL_TTL_SECONDS` [part 02, 9.1 step 3]. Used by
     `services/approvals.py`; the result goes into `payment_requests.approval_mandate`.
     """
-    raise NotImplementedError("T07")
+    if not keys.is_private(consent_key):
+        raise ValueError("consent_key must be a private key")
+    content = _closed_payment_content(
+        transaction_id=transaction_id,
+        payee=payee,
+        payment_amount=payment_amount,
+        payment_instrument=payment_instrument,
+        now=now,
+        ttl=APPROVAL_TTL_SECONDS,
+        execution_date=execution_date,
+        pisp=pisp,
+    )
+    return sdjwt.build_root(content, [], key=consent_key)
+
+
+def _dump(model: BaseModel) -> dict[str, Any]:
+    return model.model_dump(mode="json", exclude_none=True)
+
+
+def _conceal(values: object, nested: list[sdjwt.Disclosure]) -> list[dict[str, str]]:
+    if not isinstance(values, list):
+        raise ValueError("a selectively disclosed list is not a list")
+    placeholders, disclosures = sdjwt.conceal_elements(values)
+    nested.extend(disclosures)
+    return placeholders
+
+
+def _open_constraint(
+    constraint: BaseModel, known: frozenset[str], nested: list[sdjwt.Disclosure]
+) -> dict[str, Any]:
+    """Dump one constraint, making each `allowed[]` and `acceptable_items[]` entry its
+    own array-element disclosure [N14(4), N15(d)]."""
+    if isinstance(constraint, UnknownConstraint):
+        raise ValueError("an unknown constraint type is never signed")
+    value = _dump(constraint)
+    if value.get("type") not in known:
+        raise ValueError("a constraint type does not belong to this mandate kind")
+    if "allowed" in value:
+        value["allowed"] = _conceal(value["allowed"], nested)
+    for item in value.get("items", []):
+        item["acceptable_items"] = _conceal(item["acceptable_items"], nested)
+    return value
+
+
+def _issue_open(
+    vct: str,
+    constraints: Sequence[BaseModel],
+    known: frozenset[str],
+    *,
+    agent_jwk: Mapping[str, object],
+    consent_key: Mapping[str, object],
+    iat: int,
+    exp: int,
+) -> str:
+    if keys.is_private(agent_jwk):
+        raise ValueError("agent_jwk must be a public key")
+    if not keys.is_private(consent_key):
+        raise ValueError("consent_key must be a private key")
+    if exp <= iat:
+        raise ValueError("exp must be after iat")
+    nested: list[sdjwt.Disclosure] = []
+    content = {
+        "vct": vct,
+        "constraints": [_open_constraint(c, known, nested) for c in constraints],
+        "cnf": {"jwk": keys.public_jwk(agent_jwk)},
+        "iat": iat,
+        "exp": exp,
+    }
+    return sdjwt.build_root(content, nested, key=consent_key)
+
+
+def _check_close(open_presentation: str, agent_key: Mapping[str, object]) -> None:
+    if not open_presentation.endswith("~"):
+        raise ValueError("the open presentation must end in ~")
+    if not keys.is_private(agent_key):
+        raise ValueError("agent_key must be a private key")
+
+
+def _closed_payment_content(
+    *,
+    transaction_id: str,
+    payee: Payee,
+    payment_amount: PaymentAmount,
+    payment_instrument: PaymentInstrument,
+    now: int,
+    ttl: int,
+    execution_date: str | None,
+    pisp: Pisp | None,
+) -> dict[str, Any]:
+    content: dict[str, Any] = {
+        "vct": VCT_PAYMENT,
+        "transaction_id": transaction_id,
+        "payee": _dump(payee),
+        "payment_amount": _dump(payment_amount),
+        "payment_instrument": _dump(payment_instrument),
+    }
+    if execution_date is not None:
+        content["execution_date"] = execution_date
+    if pisp is not None:
+        content["pisp"] = _dump(pisp)
+    return content | {"iat": now, "exp": now + ttl}
