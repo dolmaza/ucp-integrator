@@ -12,7 +12,7 @@ Pure helpers, no pytest. Tests import this file after putting its folder on `sys
 """
 
 import dataclasses
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -24,11 +24,14 @@ from ap2_mandates.checkout_jwt import (
     verify_checkout_jwt,
 )
 from ap2_mandates.constraints import (
+    AcceptableItem,
     AllowedMerchants,
     AllowedPayees,
     AmountRange,
     Budget,
     CheckoutConstraint,
+    LineItemRequirement,
+    LineItems,
     Merchant,
     Payee,
     PaymentAmount,
@@ -374,8 +377,85 @@ def other_signature(chain: str, donor: str) -> str:
     return f"{head}.{payload}.{donor_sig}" + chain[len(sdjwt.issuer_jwt(chain)) :]
 
 
+def buy_checkout(
+    lines: Sequence[tuple[str, int]], *, amount: int = AMOUNT, checkout_id: str = "chk_buy0001"
+) -> dict[str, Any]:
+    """`make_checkout` whose `line_items` are the given (`item.id`, `quantity`) pairs, one
+    line each (UCP shape: `{"id", "quantity", "item": {"id", "title", "price"}}`); the
+    totals stay `amount`."""
+    checkout = make_checkout(amount=amount, checkout_id=checkout_id)
+    checkout["line_items"] = [
+        {"id": f"li_{n}", "quantity": quantity, "item": {"id": item, "title": item, "price": 1}}
+        for n, (item, quantity) in enumerate(lines, start=1)
+    ]
+    return checkout
+
+
+def line_items(*requirements: tuple[int, Sequence[str]]) -> LineItems:
+    """`checkout.line_items` with one requirement per (`quantity`, acceptable item ids);
+    requirement ids `r1`, `r2`, ... and each item's title equal to its id."""
+    return LineItems(
+        items=[
+            LineItemRequirement(
+                id=f"r{n}",
+                quantity=quantity,
+                acceptable_items=[AcceptableItem(id=item, title=item) for item in items],
+            )
+            for n, (quantity, items) in enumerate(requirements, start=1)
+        ]
+    )
+
+
+def buy_order_set(*requirements: tuple[int, Sequence[str]]) -> IssuedSet:
+    """A set issued from a buy-order proposal: shop A's `allowed_merchants` plus
+    `line_items(*requirements)`, the default payment limits."""
+    return issue_set(checkout=[*checkout_constraints(), line_items(*requirements)])
+
+
+def drop_disclosures_where(presentation: str, undisclose: Callable[[Any], bool]) -> str:
+    """The presentation without the disclosures whose value `undisclose` accepts (an
+    `acceptable_items[]` or `allowed[]` entry the holder chose not to show). The issuer
+    JWT is untouched, so its signature still verifies."""
+    jwt, *rest = presentation.split("~")
+    kept = [text for text in rest if text and not undisclose(sdjwt.parse_disclosure(text).value)]
+    return sdjwt.presentation(jwt, kept)
+
+
+def with_undisclosed(issued: IssuedSet, undisclose: Callable[[Any], bool]) -> IssuedSet:
+    """`issued` whose stored open checkout lacks the disclosures `undisclose` accepts; the
+    stored digests stay those of the token as issued."""
+    open_checkout = drop_disclosures_where(issued.pair.open_checkout, undisclose)
+    return dataclasses.replace(
+        issued, row=dataclasses.replace(issued.row, open_checkout=open_checkout)
+    )
+
+
+def retyped_root(chain: str, typ: str, key: Jwk) -> str:
+    """`chain` whose root JWT is signed again by `key` with header `typ` (same payload):
+    the root `kid` is known and the signature verifies, the `typ` is wrong."""
+    root = sdjwt.issuer_jwt(chain)
+    header = sdjwt.parse_jws(root).header | {"typ": typ}
+    payload = sdjwt.parse_jws(root).payload
+    return sdjwt.sign_jws(header, payload, key) + chain[len(root) :]
+
+
+def with_extra_disclosure(chain: str) -> str:
+    """`chain` with one disclosure the root token does not reference (row 1,
+    `token.disclosures`)."""
+    root = sdjwt.issuer_jwt(chain)
+    extra = sdjwt.element_disclosure("not referenced").text
+    return f"{root}~{extra}" + chain[len(root) :]
+
+
 __all__ = [
     "AMOUNT",
+    "buy_checkout",
+    "buy_order_set",
+    "drop_disclosures_where",
+    "line_items",
+    "retyped_root",
+    "with_extra_disclosure",
+    "with_undisclosed",
     "CARD_ID",
     "DEFAULT_SET",
     "ISSUER",
