@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Audit - Flitt AP2 layer{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<section id="chain">
+  {% if check.ok %}
+  <p><span class="stamp stamp-cleared">Chain verified: yes</span> <span class="muted">{{ check.count }} entries checked</span></p>
+  {% else %}
+  <p role="alert"><span class="stamp stamp-refused">Chain verified: no</span> broken at entry {{ check.broken_at }}</p>
+  {% endif %}
+</section>
+<section id="entries">
+  {% if entries %}
+  <p class="muted">The newest {{ entries|length }} entries, newest first.</p>
+  <table>
+    <thead><tr><th scope="col">#</th><th scope="col">Time</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      {% for e in entries %}
+      <tr id="entry-{{ e.seq }}">
+        <td>{{ e.seq }}</td>
+        <td>{{ e.at|when }}</td>
+        <td>{{ e.who }}</td>
+        <td>{{ e.action }}{% for name, value in e.ids %}<br><small>{{ name }}: {{ value }}</small>{% endfor %}</td>
+        <td>{{ e.result }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>Nothing recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
