@@ -1984,6 +1984,13 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("name");
 
+                    b.PrimitiveCollection<List<string>>("AllowedHosts")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("allowed_hosts")
+                        .HasDefaultValueSql("'{}'");
+
                     b.Property<byte[]>("Ciphertext")
                         .IsRequired()
                         .HasColumnType("bytea")

@@ -292,20 +292,22 @@ export const revokeSigningKeyParams = zod.object({
  */
 export const listSecretsResponseItem = zod.object({
   "name": zod.string(),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  "updatedAt": zod.iso.datetime({"offset":true}),
+  "allowedHosts": zod.array(zod.string())
 })
 export const listSecretsResponse = zod.array(listSecretsResponseItem)
 
 
 /**
- * @summary Store or replace a secret.
+ * @summary Store or replace a secret's value, and (admin only) the hosts a connector may send it to.
  */
 export const setSecretParams = zod.object({
   "name": zod.string()
 })
 
 export const setSecretBody = zod.object({
-  "value": zod.string()
+  "value": zod.string().nullish(),
+  "allowedHosts": zod.array(zod.string()).nullish()
 })
 
 

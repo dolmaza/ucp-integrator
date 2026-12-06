@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -222,6 +223,85 @@ public sealed partial class IdentityLinkingTests(LinkingApiFactory factory)
         using var refused = await browser.PostAsync(page + "/code", new FormUrlEncodedContent([new("code", wrong)]));
         refused.StatusCode.Should().Be(HttpStatusCode.OK);
         (await refused.Content.ReadAsStringAsync()).Should().Contain("კოდი არასწორია").And.Contain("aria-invalid=\"true\"");
+    }
+
+    [Fact]
+    public async Task WrongCodesSentAtOnce_GetNoMoreAnswersThanTheAttemptLimit()
+    {
+        // Security review H1: parallel guesses all read the same failure count, and only one of them was counted.
+        const string phone = "+995555000111";
+        var (clientId, _) = await EnabledClientAsync("parallel-guesses");
+        using var browser = factory.CreateBrowser();
+        var (page, otp) = await CodeSentAsync(browser, clientId, phone);
+        var wrong = Enumerable.Range(0, 40).Select(i => (100000 + i).ToString(CultureInfo.InvariantCulture)).Where(c => c != otp).ToList();
+
+        var answers = await Task.WhenAll(wrong.Take(30).Select(c => GuessAsync(browser, page, c)));
+
+        // Each answer about a code cost one counted attempt; a guess that lost the race learned nothing.
+        var answered = answers.Count(IsAnswerAboutTheCode);
+        answered.Should().BeInRange(1, 5);
+        foreach (var code in wrong.Skip(30))
+        {
+            if (answered == 5)
+            {
+                break;
+            }
+
+            IsAnswerAboutTheCode(await GuessAsync(browser, page, code)).Should().BeTrue();
+            answered++;
+        }
+
+        // The fifth counted guess ended the sign-in: the right code is worth nothing now.
+        using var late = await browser.PostAsync(page + "/code", new FormUrlEncodedContent([new("code", otp)]));
+        late.StatusCode.Should().NotBe(HttpStatusCode.SeeOther);
+        (await browser.GetStringAsync(page)).Should().Contain("This sign-in has ended");
+    }
+
+    [Fact]
+    public async Task WrongCodesForOnePhone_AreCountedAcrossItsSignIns()
+    {
+        const string phone = "+995555000222";
+        var (clientId, _) = await EnabledClientAsync("guesses-per-phone");
+        using var first = factory.CreateBrowser();
+        using var second = factory.CreateBrowser();
+        var (firstPage, firstOtp) = await CodeSentAsync(first, clientId, phone);
+        var (secondPage, secondOtp) = await CodeSentAsync(second, clientId, phone);
+        var wrong = Enumerable.Range(0, 8).Select(i => (200000 + i).ToString(CultureInfo.InvariantCulture))
+            .Where(c => c != firstOtp && c != secondOtp).ToList();
+
+        for (var i = 0; i < 3; i++)
+        {
+            (await GuessAsync(first, firstPage, wrong[i])).Should().Contain("That code is not right");
+        }
+
+        for (var i = 3; i < 5; i++)
+        {
+            (await GuessAsync(second, secondPage, wrong[i])).Should().Contain("That code is not right");
+        }
+
+        // Five wrong codes for this phone within the hour: neither sign-in may guess on, not even rightly.
+        (await GuessAsync(second, secondPage, secondOtp)).Should().Contain("Too many wrong codes for this number");
+        (await GuessAsync(first, firstPage, firstOtp)).Should().Contain("Too many wrong codes for this number");
+    }
+
+    private static bool IsAnswerAboutTheCode(string html) =>
+        html.Contains("That code is not right", StringComparison.Ordinal) || html.Contains("Too many wrong codes. Go back", StringComparison.Ordinal);
+
+    private static async Task<string> GuessAsync(HttpClient browser, string page, string code)
+    {
+        using var response = await browser.PostAsync(page + "/code", new FormUrlEncodedContent([new("code", code)]));
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        return await response.Content.ReadAsStringAsync();
+    }
+
+    /// <summary>Starts a sign-in and has a code texted to <paramref name="phone"/>.</summary>
+    private async Task<(string Page, string Otp)> CodeSentAsync(HttpClient browser, string clientId, string phone)
+    {
+        using var start = await browser.GetAsync(AuthorizeUrl(clientId, Base64Url(RandomNumberGenerator.GetBytes(32)), null));
+        var page = start.Headers.Location!.ToString();
+        using var sent = await browser.PostAsync(page + "/phone", new FormUrlEncodedContent([new("phone", phone)]));
+        sent.StatusCode.Should().Be(HttpStatusCode.SeeOther, await sent.Content.ReadAsStringAsync());
+        return (page, OtpPattern().Match(factory.Texts.Sent.Last(t => t.To == phone).Text).Value);
     }
 
     private async Task<string> SignInAsync(string clientId, string verifier, string? state)

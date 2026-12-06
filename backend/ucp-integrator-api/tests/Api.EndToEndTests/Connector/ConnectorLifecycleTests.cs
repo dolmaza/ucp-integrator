@@ -56,6 +56,20 @@ public sealed class ConnectorLifecycleTests(ApiFactory factory)
 
         (await api.GetStringAsync("/admin/secrets")).Should().Contain("mock-shop-api-key").And.NotContain(RecordedShop.ApiKey);
 
+        // A stored secret goes nowhere until an admin lists the hosts it may be sent to.
+        var unbound = await RunAsync(api, 1);
+        unbound["run"]!["passed"]!.GetValue<bool>().Should().BeFalse();
+        unbound["run"]!["results"]![0]!["failure"]!["code"]!.GetValue<string>().Should().Be("Auth.SecretNotBound");
+
+        var shopHost = new Uri(factory.Shop.Url).Authority;
+        using (var bound = await api.PutAsJsonAsync("/admin/secrets/mock-shop-api-key", new { allowedHosts = new[] { shopHost } }))
+        {
+            bound.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        var listed = await api.GetFromJsonAsync<JsonArray>("/admin/secrets");
+        listed!.Single(s => (string)s!["name"]! == "mock-shop-api-key")!["allowedHosts"]!.AsArray().Select(h => (string)h!).Should().Equal(shopHost);
+
         // A passing full run marks the draft tested; the trace never shows the key.
         var tested = await RunAsync(api, 1);
         tested["run"]!["passed"]!.GetValue<bool>().Should().BeTrue(tested.ToJsonString());

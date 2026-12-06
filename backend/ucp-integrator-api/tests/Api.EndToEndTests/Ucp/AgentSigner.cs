@@ -35,6 +35,9 @@ public sealed class AgentSigner : DelegatingHandler
 
     public JsonObject Jwk { get; }
 
+    /// <summary>Signs without <c>created</c>, as UCP allows on its own signatures.</summary>
+    public bool OmitCreated { get; set; }
+
     /// <summary>Changes the body after signing, as a tampering proxy would.</summary>
     public Func<byte[], byte[]>? TamperBody { get; set; }
 
@@ -73,7 +76,9 @@ public sealed class AgentSigner : DelegatingHandler
         components.AddRange(SignedHeaders.Where(h => view.Header(h) is not null));
         var input = new SfItem(
             components.Select(c => new SfItem(c)).ToList().AsReadOnly(),
-            new OrderedDictionary<string, object>(StringComparer.Ordinal) { ["created"] = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), ["keyid"] = KeyId });
+            OmitCreated
+                ? new OrderedDictionary<string, object>(StringComparer.Ordinal) { ["keyid"] = KeyId }
+                : new OrderedDictionary<string, object>(StringComparer.Ordinal) { ["created"] = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), ["keyid"] = KeyId });
         if (!SignatureBase.TryBuild(view, input, out var signatureBase, out var failure))
         {
             throw new InvalidOperationException(failure);

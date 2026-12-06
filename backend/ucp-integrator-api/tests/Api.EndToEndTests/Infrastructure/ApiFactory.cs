@@ -44,6 +44,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Bootstrap:Admin:Email", BootstrapAdminEmail);
         builder.UseSetting("Bootstrap:Admin:Password", BootstrapAdminPassword);
         builder.UseSetting("RateLimiting:Auth:PermitLimit", "10000");
+        // Every test calls from the test server's one (absent) address.
+        builder.UseSetting("RateLimiting:Auth:UcpPermitLimit", "1000000");
+        builder.UseSetting("RateLimiting:Auth:OAuthPermitLimit", "1000000");
         builder.UseSetting("Otel:Endpoint", string.Empty);
         builder.UseSetting("KeyVault:MasterKey", Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
         builder.UseSetting("Connectors:Outbound:AllowPrivateNetworks", "true");

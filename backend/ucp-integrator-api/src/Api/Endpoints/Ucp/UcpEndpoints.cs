@@ -1,3 +1,4 @@
+using UcpIntegrator.Api.Authorization;
 using UcpIntegrator.Api.Ucp;
 using UcpIntegrator.Application.Abstractions.Messaging;
 using UcpIntegrator.Application.Carts.Commands.CancelCart;
@@ -33,7 +34,7 @@ internal sealed class UcpEndpoints : IEndpointGroup
 
     public void Map(IEndpointRouteBuilder app)
     {
-        var ucp = app.MapGroup(BusinessProfileBuilder.RestPath).AllowAnonymous().ExcludeFromDescription();
+        var ucp = app.MapGroup(BusinessProfileBuilder.RestPath).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.Ucp).ExcludeFromDescription();
 
         app.MapGet(PaymentReturnPath + "/{id}", async (HttpContext http, string id, ICommandHandler<ReturnFromPaymentCommand, string?> handler, CancellationToken ct) =>
             {

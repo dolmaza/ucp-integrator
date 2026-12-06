@@ -28,6 +28,9 @@ internal sealed class AuthorizationRequestRepository(UcpIntegratorDbContext db) 
     public Task<AuthorizationRequest?> FindByCodeHashAsync(string codeHash, CancellationToken cancellationToken) =>
         db.AuthorizationRequests.FirstOrDefaultAsync(r => r.CodeHash == codeHash, cancellationToken);
 
+    public Task ReloadAsync(AuthorizationRequest request, CancellationToken cancellationToken) =>
+        db.Entry(request).ReloadAsync(cancellationToken);
+
     public void Add(AuthorizationRequest request) => db.AuthorizationRequests.Add(request);
 }
 

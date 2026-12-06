@@ -76,14 +76,42 @@ public sealed class RequestSignatureVerifierTests : IDisposable
     }
 
     [Fact]
-    public async Task ASignatureWithoutCreated_IsRefused_SinceItWouldNeverGoStale()
+    public async Task ASignatureWithoutCreated_IsAccepted_AsUcpSignsByDefault()
     {
+        // UCP makes created optional (signatures.md, Replay Protection); the signed Idempotency-Key stops replays.
         var signed = _signer.Sign(Post(), FullCoverage, p => p.Remove("created"));
 
-        var result = await _verifier.VerifyAsync(signed, ProfileUrl, default);
+        (await _verifier.VerifyAsync(signed, ProfileUrl, default)).Outcome.Should().Be(SignatureOutcome.Verified);
+    }
 
-        result.Error!.Code.Should().Be(UcpErrorCodes.SignatureInvalid);
-        result.Error.Message.Should().Contain("created");
+    [Fact]
+    public async Task ASignatureWithoutCreated_IsStillHeldToItsExpires()
+    {
+        var signed = _signer.Sign(Post(), FullCoverage, p =>
+        {
+            p.Remove("created");
+            p["expires"] = DateTimeOffset.UtcNow.AddMinutes(-10).ToUnixTimeSeconds();
+        });
+
+        (await _verifier.VerifyAsync(signed, ProfileUrl, default)).Error!.Message.Should().Contain("expired");
+    }
+
+    [Fact]
+    public async Task WebBotAuth_StillNeedsCreatedAndExpires()
+    {
+        var withAgent = Post(("Signature-Agent", "sig1=\"https://agent.example/.well-known/ucp\";type=jwks_uri"));
+        string[] coverage = [.. FullCoverage, "\"signature-agent\";key=\"sig1\""];
+
+        var undated = _signer.Sign(withAgent, coverage, p =>
+        {
+            p.Remove("created");
+            p["expires"] = DateTimeOffset.UtcNow.AddMinutes(5).ToUnixTimeSeconds();
+            p["tag"] = "web-bot-auth";
+        });
+        var unbounded = _signer.Sign(withAgent, coverage, p => p["tag"] = "web-bot-auth");
+
+        (await _verifier.VerifyAsync(undated, ProfileUrl, default)).Error!.Message.Should().Contain("created and expires");
+        (await _verifier.VerifyAsync(unbounded, ProfileUrl, default)).Error!.Message.Should().Contain("created and expires");
     }
 
     [Fact]
