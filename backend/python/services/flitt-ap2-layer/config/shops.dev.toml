@@ -1,0 +1,21 @@
+# Development registry: the mock client's stand-in gateway, which serves both shops on
+# port 8091 and picks the shop by host name. Selected by the default SHOP_REGISTRY_PATH.
+# Each id is the AP2 merchant id: the gateway's host name.
+
+# Development only: hash of the committed key "dev-shop-a-key-not-a-secret".
+[[shop]]
+id = "mock-gateway-a.localhost"
+name = "Shop A"
+website = "http://mock-gateway-a.localhost:8091"
+gateway_url = "http://mock-gateway-a.localhost:8091"
+gateway_profile_url = "http://mock-gateway-a.localhost:8091/.well-known/ucp"
+shop_key_sha256 = "c4def98bbf291102c40130938a9bc5a9a94515502f8e3efa2fa7270a6c532093"
+
+# Development only: hash of the committed key "dev-shop-b-key-not-a-secret".
+[[shop]]
+id = "mock-gateway-b.localhost"
+name = "Shop B"
+website = "http://mock-gateway-b.localhost:8091"
+gateway_url = "http://mock-gateway-b.localhost:8091"
+gateway_profile_url = "http://mock-gateway-b.localhost:8091/.well-known/ucp"
+shop_key_sha256 = "6392095cead4f454457241de94b83ecceaefd036f10e56f6d1084bce4cc1bec3"
