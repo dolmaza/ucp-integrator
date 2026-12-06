@@ -4,7 +4,8 @@ A hackathon pitch video, Georgian on-screen text, no voice-over. Rendered from c
 
 | File | What |
 |---|---|
-| `out/ucp-integrator-demo.mp4` | 1920×1080, 30 fps, H.264 + AAC, 2:00, with the „სადემონსტრაციო სცენარი“ label on the staged Claude scenes |
+| [`ucp-integrator-demo-ka.mp4`](ucp-integrator-demo-ka.mp4) | Published Georgian demo video (committed) |
+| `out/ucp-integrator-demo.mp4` | Local re-render output with the „სადემონსტრაციო სცენარი“ label |
 | `out/ucp-integrator-demo-nolabel.mp4` | the same cut without that label |
 | `out/poster.png` | poster frame (the gateway scene) |
 | `out/sfx.wav` | the effects track on its own |

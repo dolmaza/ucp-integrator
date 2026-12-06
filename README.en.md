@@ -12,7 +12,7 @@ The store's platform stays the single source of truth for catalog, cart, prices,
 
 ![How it works: one order, end to end](docs/images/readme-flow.png)
 
-Demo video (2 min, Georgian): [`docs/demo-video/`](docs/demo-video/README.md)
+Demo video (Georgian): [`docs/demo-video/ucp-integrator-demo-ka.mp4`](docs/demo-video/ucp-integrator-demo-ka.mp4) · Details: [`docs/demo-video/`](docs/demo-video/README.md)
 
 ## System design and architecture
 
@@ -20,7 +20,7 @@ The store platform, UCP Integrator's control and security gate, and the AI shopp
 
 ```mermaid
 flowchart LR
-    AGENT["AI Shopping Agent<br/>e.g. Claude MCP Connector<br/>(backend/ucp-connector/)"]
+    AGENT["AI Shopping Agent<br/>(UCP REST / MCP)"]
     ADMIN["Merchant Admin<br/>Browser"]
 
     subgraph Integrator["UCP Integrator (.NET 10 + React 19)"]
@@ -45,46 +45,16 @@ flowchart LR
     ADMIN --> AUI --> UAPI
 ```
 
-### End-to-end flow with the Claude MCP Connector
+## Live demo and local run (UCP Integrator)
 
-To demonstrate the integrator with a real AI agent, this repository includes the **Claude MCP Connector** ([`backend/ucp-connector/`](backend/ucp-connector/README.en.md)): a Georgian shopper adds it once to `claude.ai` as a custom connector and stores their delivery address and sandbox card in an encrypted vault. In chat, Claude calls UCP Integrator using RFC 9421-signed UCP requests, searches the store's catalog, clarifies only what matters, and renders an in-chat MCP App offer card with 1–3 options. The shopper presses **Accept** themselves (using an app-only one-time token invisible to the model), which calls UCP Integrator's `/checkout-sessions/{id}/complete` with the card token — the integrator re-validates the cart and price, the store creates the order and charges via its own PSP, and Claude never sees any card or personal data.
+### Live Admin UI
 
-See [`backend/ucp-connector/README.en.md`](backend/ucp-connector/README.en.md) for the connector's detailed architecture and local setup.
+- **URL:** https://admin.207-154-208-228.sslip.io/
+- **Account:** `giorgi.dolmazashvili@gmail.com` / `AIHack!@1234`
 
-## How the AI solves the task
+### Add a store connector in UCP Integrator
 
-The AI (Claude or any UCP/MCP agent) handles only what requires judgement:
-- understanding free-form requests (in Georgian or English) and deciding which clarifying questions matter based on the live store catalog;
-- dynamically searching, comparing products, explaining its choices, and handling error scenarios (declined cards, out-of-stock items, price changes) without scripted flows.
-
-Everything touching security, authorization, pricing, mandates, and payment — agent approval, RFC 9421 signatures, AP2 mandate verification, cart re-validation on `/complete`, rate limiting, and the encrypted vault — runs entirely in **deterministic code**.
-
-**Why UCP + AP2 for Georgia:** global agentic commerce stacks are tied to Stripe/Visa/Mastercard rails, whereas Georgian online stores rely on local bank terminals and diverse platforms (WooCommerce, custom REST). **UCP** decouples the commerce protocol from the payment rail: UCP Integrator onboards a store onto one standard contract while payment settles through the store's own PSP.
-
-## Live demo, accounts and adding a connector
-
-### Live environments and demo accounts
-
-| Service | URL | Demo account |
-| --- | --- | --- |
-| **UCP Integrator — Admin UI** | https://admin.207-154-208-228.sslip.io/ | `giorgi.dolmazashvili@gmail.com` / `AIHack!@1234` |
-| **AI Connector (Claude MCP)** | https://ucp-gateway-ge.swedencentral.cloudapp.azure.com/ | Register directly on the platform (sandbox cards below) |
-
-### 1. Add the Claude MCP Connector (`claude.ai`)
-
-1. Open the **AI Connector**: https://ucp-gateway-ge.swedencentral.cloudapp.azure.com/
-2. Register an account and add:
-   - a delivery address (e.g., label `სახლი`);
-   - sandbox test cards:
-     - **Approve (`ძირითადი`):** `4111 1111 1111 1111` (any future expiry and CVC)
-     - **Decline (`უარყოფილი`):** `4000 0000 0000 0002`
-3. On the Dashboard, generate your personal connector URL (`https://ucp-gateway-ge.swedencentral.cloudapp.azure.com/mcp/<token>`).
-4. In `claude.ai`, go to **Settings → Connectors → Add custom connector**, paste the URL, and save.
-5. Enable the connector in a new chat and keep **UCP Integrator Admin UI** (`https://admin.207-154-208-228.sslip.io/`) open in another window to watch signed agent requests, orders, and audit logs live.
-
-### 2. Add a store connector in UCP Integrator
-
-1. Sign in to UCP Integrator Admin UI (`https://admin.207-154-208-228.sslip.io/` or locally at `http://localhost:5173` with `admin@local.dev` / `Dev!Passw0rd`).
+1. Sign in to the Admin UI (`https://admin.207-154-208-228.sslip.io/` or locally at `http://localhost:5173` with `admin@local.dev` / `Dev!Passw0rd`).
 2. Open **Connector**, choose a template (**Mock shop (Generic REST)** or **WooCommerce**), and create a draft.
 3. Under **Connection → Credentials**, store the store's API key (for Mock shop: `mock-shop-api-key` = `mock-shop-dev-key`).
 4. Click **Test all operations** (verifies catalog, cart, and order create/cancel), then **Publish**.
@@ -92,24 +62,7 @@ Everything touching security, authorization, pricing, mandates, and payment — 
 
 See [`docs/connectors/MAPPING.md`](docs/connectors/MAPPING.md) for mapping your own store platform.
 
-### 3. Example scenarios (in Claude chat)
-
-Seeded mock-shop catalog: `საფერავი 2021` (34.50 GEL), `ქინძმარაული` (29.90 GEL), `ჩურჩხელა ნიგვზით` (6.50 GEL), `სვანური მარილი 250 გ` (8.00 GEL), `ხმელი სუნელი 100 გ` (4.75 GEL), `სულგუნი 1 კგ` (22.00 GEL, out of stock).
-
-| # | Prompt or action | Expected result in chat | What UCP Integrator Admin shows |
-| --- | --- | --- | --- |
-| 1 | `მაჩვენე საფერავი` | Shows `საფერავი 2021` with price and availability | Signed `catalog.search` request |
-| 2 | `ღვინო მიყიდე` | Claude does not buy on a vague prompt — asks which wine (`საფერავი 2021` or `ქინძმარაული`), quantity, and budget | — |
-| 3 | Answer the questions and ask for options | In-chat offer card (1–3 options) with delivery, total, and reasoning | Prepared UCP checkout sessions |
-| 4 | Press **Accept** on one option | Card shows paid ✓ with order number | `/complete`, paid order; remaining checkouts cancelled |
-| 5 | `ჩურჩხელა მიყიდე, ბარათით „უარყოფილი“` → **Accept** | Declined with store reason; offer stays open | `/complete` returns `payment_failed`; order stays unpaid |
-| 6 | `რა სტატუსშია ჩემი შეკვეთა?` | Returns order number, line items, and shipment status | Signed `GET /orders/{id}` |
-
-See [`backend/ucp-connector/docs/demo/scenarios.md`](backend/ucp-connector/docs/demo/scenarios.md) for the full scenario sheet.
-
-## Local setup and run
-
-Prerequisite: Docker only.
+### Local run (Docker)
 
 ```bash
 docker compose up -d --build                                    # API + Worker + Admin UI + Mock Shop
@@ -120,7 +73,17 @@ docker compose --profile observability up -d --build            # + OTel Collect
 - **UCP API & Swagger:** `http://localhost:8080/.well-known/ucp` · `http://localhost:8080/swagger`
 - **Mock Shop:** `http://localhost:5080`
 
-See [`docs/developer-guide.md`](docs/developer-guide.md) for all ports, containerless development, and production settings, and [`backend/ucp-connector/README.en.md`](backend/ucp-connector/README.en.md) for running the Claude MCP Connector locally.
+See [`docs/developer-guide.md`](docs/developer-guide.md) for all ports, containerless development, and production settings.
+
+## How the AI solves the task
+
+The AI (Claude or any UCP/MCP agent) handles only what requires judgement:
+- understanding free-form requests (in Georgian or English) and deciding which clarifying questions matter based on the live store catalog;
+- dynamically searching, comparing products, explaining its choices, and handling error scenarios (declined cards, out-of-stock items, price changes) without scripted flows.
+
+Everything touching security, authorization, pricing, mandates, and payment — agent approval, RFC 9421 signatures, AP2 mandate verification, cart re-validation on `/complete`, rate limiting, and the encrypted vault — runs entirely in **deterministic code**.
+
+**Why UCP + AP2 for Georgia:** global agentic commerce stacks are tied to Stripe/Visa/Mastercard rails, whereas Georgian online stores rely on local bank terminals and diverse platforms (WooCommerce, custom REST). **UCP** decouples the commerce protocol from the payment rail: UCP Integrator onboards a store onto one standard contract while payment settles through the store's own PSP.
 
 ## Real vs. mock
 
@@ -162,23 +125,25 @@ See [`docs/developer-guide.md`](docs/developer-guide.md) for all ports, containe
 | Store or agent webhook delivery failure | Worker delivers from Outbox via RabbitMQ (retries + polling fallback); inbound store webhooks are HMAC-verified |
 | Malicious URL / SSRF attempt in connector or agent profile | Outbound HTTP calls are SSRF-guarded and block internal networks |
 
-## Trade-offs
+## Claude MCP Connector integration (`backend/ucp-connector/`)
 
-- **Store stays source of truth (ADR-0003):** the integrator does not mirror catalogs or inventory — avoiding price drift at the cost of depending on store API latency (mitigated with Redis caching).
-- **Single-tenant architecture:** one instance per store simplifies isolation and security (separate vault and signing keys), while onboarding many stores requires per-store deployment or orchestration.
-- **Declarative HTTP connector + compiled adapters (ADR-0001/0002):** standard REST stores connect from the UI with zero code (JSONPath + Scriban), while complex platforms (WooCommerce) use a compiled adapter and companion plugin.
-- **Payment runs on the store's platform (ADR-0005):** the integrator never stores card numbers or replaces the merchant's PSP, reducing PCI-DSS scope and fitting Georgian local banks.
-- **Sandbox cards and mock shop in demo:** real cards and production credentials are excluded per hackathon rules.
+To test UCP Integrator with a real AI agent, this repository includes the **Claude MCP Connector** ([`backend/ucp-connector/README.en.md`](backend/ucp-connector/README.en.md)): a shopper adds it once to `claude.ai` as a custom connector and stores their address and sandbox card in an encrypted vault. In chat, Claude calls UCP Integrator with RFC 9421-signed UCP requests, searches the catalog, clarifies details, and renders an in-chat MCP App offer card with 1–3 options — the shopper presses **Accept** themselves (using a one-time token invisible to the model), the connector calls UCP Integrator's `/checkout-sessions/{id}/complete` with the card token, the store creates the order and charges through its PSP, and Claude never sees any card or personal data.
 
-## Scaling
+- **Live AI Connector:** https://ucp-gateway-ge.swedencentral.cloudapp.azure.com/ (register on the platform)
+- **Add to `claude.ai`:** register → add an address (`სახლი`) and sandbox cards (`4111 1111 1111 1111` approve / `4000 0000 0000 0002` decline) → generate the connector URL on the Dashboard → in `claude.ai`, go to **Settings → Connectors → Add custom connector** and paste the URL.
+- **Example chat scenarios** (keep [Admin UI](https://admin.207-154-208-228.sslip.io/) open alongside):
 
-- **Performance targets & k6 baseline ([`docs/performance/baseline.md`](docs/performance/baseline.md)):** on a 2–4 vCPU VPS, one instance targets `catalog` p95 < 300 ms (50 req/s) and `checkout` p95 < 600 ms (10 checkouts/s).
-- **Multi-merchant rollout:** each store runs as an isolated Docker/VPS/K8s deployment using `deploy/vps/`, shared GHCR images (`release.yml`), and Prometheus/Grafana/Tempo/Loki observability.
-- **Async workload isolation:** order sync and webhooks run in a separate Worker (RabbitMQ + Outbox) so slow webhook targets never block the API.
-- **New platforms and payment rails:** canonical ports (`ICatalogPort`, `ICartPort`, `IOrderPort`) allow adding CS-Cart, OpenCart, local couriers, and real TBC/BOG PSP adapters without touching the core.
+| # | Prompt | Result |
+| --- | --- | --- |
+| 1 | `მაჩვენე საფერავი` | Shows `საფერავი 2021` (34.50 GEL); Admin shows signed `catalog.search` |
+| 2 | `ღვინო მიყიდე` | Does not buy vaguely — clarifies wine (`საფერავი 2021` / `ქინძმარაული`), quantity, and budget, then shows offer card → **Accept** creates a paid order |
+| 3 | `ჩურჩხელა მიყიდე, ბარათით „უარყოფილი“` → **Accept** | `/complete` returns `payment_failed`; offer remains open |
+| 4 | `რა სტატუსშია ჩემი შეკვეთა?` | Returns order number, line items, and status (`GET /orders/{id}`) |
+
+See [`backend/ucp-connector/README.en.md`](backend/ucp-connector/README.en.md) and [`backend/ucp-connector/docs/demo/scenarios.md`](backend/ucp-connector/docs/demo/scenarios.md) for full setup and scenario details.
 
 ## Further documentation
 
-- **UCP Integrator:** [Developer guide (ports, accounts, containerless dev)](docs/developer-guide.md) · [Plan](docs/PLAN.md) · [ADRs](docs/adr/) · [Connector mapping](docs/connectors/MAPPING.md) · [Merchant onboarding](docs/runbooks/merchant-onboarding.md) · [VPS runbook](docs/runbooks/deploy-vps.md) · [Threat model](docs/security/threat-model.md) · [Performance baseline](docs/performance/baseline.md) · [Georgia e-commerce research](docs/research/georgia-ecommerce-market/REPORT.md)
-- **Claude MCP Connector:** [`backend/ucp-connector/README.en.md`](backend/ucp-connector/README.en.md) · [Security](backend/ucp-connector/docs/security.md) · [Deployment](backend/ucp-connector/docs/deployment.md) · [Demo scenarios](backend/ucp-connector/docs/demo/scenarios.md)
-- **Demo & languages:** [Demo video (2 min)](docs/demo-video/README.md) · [ქართული README](README.md)
+- **UCP Integrator:** [Developer guide](docs/developer-guide.md) · [Plan](docs/PLAN.md) · [ADRs](docs/adr/) · [Connector mapping](docs/connectors/MAPPING.md) · [Merchant onboarding](docs/runbooks/merchant-onboarding.md) · [VPS runbook](docs/runbooks/deploy-vps.md) · [Threat model](docs/security/threat-model.md) · [Performance baseline](docs/performance/baseline.md) · [Georgia e-commerce research](docs/research/georgia-ecommerce-market/REPORT.md)
+- **Claude MCP Connector:** [`backend/ucp-connector/README.en.md`](backend/ucp-connector/README.en.md) · [Security](backend/ucp-connector/docs/security.md) · [Deployment](backend/ucp-connector/docs/deployment.md)
+- **Demo & languages:** [Demo video (MP4)](docs/demo-video/ucp-integrator-demo-ka.mp4) · [ქართული README](README.md)

@@ -12,7 +12,7 @@
 
 ![როგორ მუშაობს: ერთი შეკვეთა თავიდან ბოლომდე](docs/images/readme-flow.png)
 
-დემო ვიდეო (2 წთ, ქართულად): [`docs/demo-video/`](docs/demo-video/README.md)
+დემო ვიდეო (ქართულად): [`docs/demo-video/ucp-integrator-demo-ka.mp4`](docs/demo-video/ucp-integrator-demo-ka.mp4) · დეტალები: [`docs/demo-video/`](docs/demo-video/README.md)
 
 ## სისტემის დიზაინი და არქიტექტურა
 
@@ -20,7 +20,7 @@
 
 ```mermaid
 flowchart LR
-    AGENT["AI სავაჭრო აგენტი<br/>მაგ. Claude MCP Connector<br/>(backend/ucp-connector/)"]
+    AGENT["AI სავაჭრო აგენტი<br/>(UCP REST / MCP)"]
     ADMIN["მაღაზიის ადმინი<br/>ბრაუზერი"]
 
     subgraph Integrator["UCP Integrator (.NET 10 + React 19)"]
@@ -45,46 +45,16 @@ flowchart LR
     ADMIN --> AUI --> UAPI
 ```
 
-### როგორ მუშაობს სრული პროცესი Claude MCP Connector-თან
+## ლაივ დემო და ლოკალური გაშვება (UCP Integrator)
 
-მაღაზიის რეალურ აგენტთან გამოცდისთვის რეპოზიტორიაში შედის **Claude MCP Connector** ([`backend/ucp-connector/`](backend/ucp-connector/README.md)): ქართველი მომხმარებელი მას ერთჯერადად ამატებს `claude.ai`-ში როგორც Custom Connector-ს და ინახავს საკუთარ მისამართსა და სენდბოქს ბარათს დაშიფრულ Vault-ში. ჩატში Claude უკავშირდება UCP Integrator-ს RFC 9421-ით ხელმოწერილი UCP მოთხოვნებით, ეძებს მაღაზიის კატალოგში, აზუსტებს მომხმარებლის საჭიროებას და ჩატშივე აჩვენებს MCP App შეთავაზების ბარათს 1–3 ვარიანტით. მომხმარებელი თავად აჭერს **დადასტურებას (Accept)** (აპლიკაციის-მხოლოდ ერთჯერადი ტოკენით, რომელსაც მოდელი ვერ ხედავს), რის შემდეგაც კონექტორი იძახებს UCP Integrator-ის `/checkout-sessions/{id}/complete`-ს ბარათის ტოკენით — ინტეგრატორი ხელახლა ამოწმებს კალათასა და ფასს, მაღაზია ქმნის შეკვეთას და თანხას მისი PSP ჭრის, Claude კი ვერასდროს ხედავს ბარათის ან პირად მონაცემებს.
+### ლაივ Admin UI
 
-კონექტორის დეტალური არქიტექტურა და ლოკალური გაშვება იხილეთ [`backend/ucp-connector/README.md`](backend/ucp-connector/README.md)-ში.
+- **მისამართი:** https://admin.207-154-208-228.sslip.io/
+- **ანგარიში:** `giorgi.dolmazashvili@gmail.com` / `AIHack!@1234`
 
-## როგორ აგვარებს კონკრეტულად AI ამოცანას
+### მაღაზიის კონექტორის დამატება UCP Integrator-ში
 
-AI (Claude ან ნებისმიერი UCP/MCP აგენტი) ასრულებს იმ ნაწილს, რასაც მსჯელობა სჭირდება:
-- იგებს თავისუფალი ტექსტით (ქართულად ან ინგლისურად) დაწერილ მოთხოვნას და ცოცხალი კატალოგის მიხედვით წყვეტს, რა დამაზუსტებელი კითხვები დასვას;
-- დინამიურად ეძებს, ადარებს პროდუქტებს, ასაბუთებს არჩევანს და ამუშავებს შეცდომის სცენარებს (უარყოფილი ბარათი, ამოწურული მარაგი, ფასის ცვლილება) წინასწარ გაწერილი სცენარების გარეშე.
-
-ყველაფერი, რაც უსაფრთხოებას, ავტორიზაციას, ფასს, მანდატსა და გადახდას ეხება — აგენტის დამტკიცება, RFC 9421 ხელმოწერები, AP2 მანდატების შემოწმება, კალათის ხელახალი ვალიდაცია `/complete`-ზე, Rate Limit და დაშიფრული Vault — მთლიანად **დეტერმინისტულ კოდში** სრულდება.
-
-**რატომ UCP + AP2 ქართული ბაზრისთვის:** გლობალური აგენტური გადახდის სტეკები Stripe/Visa/Mastercard ინფრასტრუქტურაზეა მიბმული, ხოლო ქართული ონლაინ მაღაზიები იყენებენ ადგილობრივ საბანკო ტერმინალებსა და განსხვავებულ პლატფორმებს (WooCommerce, custom REST). **UCP** აშორებს კომერციულ პროტოკოლს გადახდის არხისგან: UCP Integrator ერთხელ აერთებს მაღაზიას სტანდარტულ კონტრაქტზე, ხოლო გადახდა მაღაზიის საკუთარი PSP-ით სრულდება.
-
-## ლაივ დემო, ანგარიშები და კონექტორის დამატება
-
-### ლაივ გარემოები და დემო ანგარიშები
-
-| სერვისი | მისამართი | დემო ანგარიში |
-| --- | --- | --- |
-| **UCP Integrator — Admin UI** | https://admin.207-154-208-228.sslip.io/ | `giorgi.dolmazashvili@gmail.com` / `AIHack!@1234` |
-| **AI Connector (Claude MCP)** | https://ucp-gateway-ge.swedencentral.cloudapp.azure.com/ | დარეგისტრირდით პირდაპირ პლატფორმაზე (სატესტო ბარათები ქვემოთ) |
-
-### 1. Claude MCP კონექტორის დამატება (`claude.ai`)
-
-1. გახსენით **AI Connector**: https://ucp-gateway-ge.swedencentral.cloudapp.azure.com/
-2. დარეგისტრირდით ახალი ანგარიშით და დაამატეთ:
-   - მიწოდების მისამართი (მაგ. იარლიყით `სახლი`);
-   - სენდბოქს ბარათები:
-     - **წარმატებული გადახდა (`ძირითადი`):** `4111 1111 1111 1111` (ნებისმიერი მომავალი ვადა და CVC)
-     - **უარყოფილი გადახდა (`უარყოფილი`):** `4000 0000 0000 0002`
-3. Dashboard-ზე დააგენერირეთ თქვენი პერსონალური კონექტორის URL (`https://ucp-gateway-ge.swedencentral.cloudapp.azure.com/mcp/<token>`).
-4. `claude.ai`-ში გადადით: **Settings → Connectors → Add custom connector**, ჩასვით URL და შეინახეთ.
-5. ახალ ჩატში ჩართეთ კონექტორი და პარალელურად გახსენით **UCP Integrator Admin UI** (`https://admin.207-154-208-228.sslip.io/`), სადაც ლაივში ჩანს აგენტის ხელმოწერილი მოთხოვნები, შეკვეთები და აუდიტის ლოგი.
-
-### 2. მაღაზიის კონექტორის დამატება UCP Integrator-ში
-
-1. შედით UCP Integrator-ის Admin UI-ში (`https://admin.207-154-208-228.sslip.io/` ან ლოკალურად `http://localhost:5173`, `admin@local.dev` / `Dev!Passw0rd`).
+1. შედით Admin UI-ში (`https://admin.207-154-208-228.sslip.io/` ან ლოკალურად `http://localhost:5173`, `admin@local.dev` / `Dev!Passw0rd`).
 2. გახსენით **Connector**, აირჩიეთ შაბლონი (**Mock shop (Generic REST)** ან **WooCommerce**) და შექმენით draft.
 3. **Connection → Credentials**-ში შეინახეთ მაღაზიის API გასაღები (Mock shop-ისთვის: `mock-shop-api-key` = `mock-shop-dev-key`).
 4. დააჭირეთ **Test all operations** (ამოწმებს კატალოგს, კალათას და შეკვეთის შექმნა/გაუქმებას), შემდეგ **Publish**.
@@ -92,24 +62,7 @@ AI (Claude ან ნებისმიერი UCP/MCP აგენტი) ა
 
 საკუთარი მაღაზიის მეპინგი იხილეთ [`docs/connectors/MAPPING.md`](docs/connectors/MAPPING.md)-ში.
 
-### 3. მაგალითი სცენარები (Claude ჩატში)
-
-სატესტო მაღაზიის კატალოგი: `საფერავი 2021` (34.50 ₾), `ქინძმარაული` (29.90 ₾), `ჩურჩხელა ნიგვზით` (6.50 ₾), `სვანური მარილი 250 გ` (8.00 ₾), `ხმელი სუნელი 100 გ` (4.75 ₾), `სულგუნი 1 კგ` (22.00 ₾, მარაგში არ არის).
-
-| # | მოთხოვნა ან ქმედება | მოსალოდნელი შედეგი ჩატში | რა ჩანს UCP Integrator Admin-ში |
-| --- | --- | --- | --- |
-| 1 | `მაჩვენე საფერავი` | აჩვენებს `საფერავი 2021`-ს ფასითა და მარაგით | ხელმოწერილი `catalog.search` მოთხოვნა |
-| 2 | `ღვინო მიყიდე` | Claude არ ყიდულობს ბუნდოვან მოთხოვნაზე — აზუსტებს რომელი ღვინო (`საფერავი 2021` თუ `ქინძმარაული`), რაოდენობა და ბიუჯეტი | — |
-| 3 | დააზუსტეთ დეტალები და მოითხოვეთ ვარიანტები | ჩატში ჩნდება შეთავაზების ბარათი (1–3 ვარიანტი) მიწოდებით, ჯამური ფასით და დასაბუთებით | შექმნილი UCP checkout სესიები |
-| 4 | დააჭირეთ **Accept** ერთ ვარიანტზე | ბარათზე ჩნდება `გადახდილია ✓` შეკვეთის ნომრით | `/complete`, გადახდილი შეკვეთა; სხვა checkout-ები გაუქმდა |
-| 5 | `ჩურჩხელა მიყიდე, ბარათით „უარყოფილი“` → **Accept** | გადახდა უარყოფილია მაღაზიის მიზეზით; შეთავაზება ღია რჩება | `/complete` პასუხობს `payment_failed`; შეკვეთა გადაუხდელია |
-| 6 | `რა სტატუსშია ჩემი შეკვეთა?` | აბრუნებს შეკვეთის ნომერს, პოზიციებსა და მიწოდების სტატუსს | ხელმოწერილი `GET /orders/{id}` |
-
-სრული სცენარების ფურცელი იხილეთ [`backend/ucp-connector/docs/demo/scenarios.md`](backend/ucp-connector/docs/demo/scenarios.md)-ში.
-
-## ლოკალური გაშვება (Setup & Run)
-
-საჭიროა მხოლოდ Docker.
+### ლოკალური გაშვება (Docker)
 
 ```bash
 docker compose up -d --build                                    # API + Worker + Admin UI + Mock Shop
@@ -120,7 +73,17 @@ docker compose --profile observability up -d --build            # + OTel Collect
 - **UCP API & Swagger:** `http://localhost:8080/.well-known/ucp` · `http://localhost:8080/swagger`
 - **Mock Shop:** `http://localhost:5080`
 
-პორტების სრული სია, კონტეინერების გარეშე დეველოპმენტი და production პარამეტრები იხილეთ [`docs/developer-guide.md`](docs/developer-guide.md)-ში, ხოლო Claude MCP Connector-ის ლოკალური გაშვება — [`backend/ucp-connector/README.md`](backend/ucp-connector/README.md)-ში.
+პორტების სრული სია, კონტეინერების გარეშე დეველოპმენტი და production პარამეტრები იხილეთ [`docs/developer-guide.md`](docs/developer-guide.md)-ში.
+
+## როგორ აგვარებს კონკრეტულად AI ამოცანას
+
+AI (Claude ან ნებისმიერი UCP/MCP აგენტი) ასრულებს იმ ნაწილს, რასაც მსჯელობა სჭირდება:
+- იგებს თავისუფალი ტექსტით (ქართულად ან ინგლისურად) დაწერილ მოთხოვნას და ცოცხალი კატალოგის მიხედვით წყვეტს, რა დამაზუსტებელი კითხვები დასვას;
+- დინამიურად ეძებს, ადარებს პროდუქტებს, ასაბუთებს არჩევანს და ამუშავებს შეცდომის სცენარებს (უარყოფილი ბარათი, ამოწურული მარაგი, ფასის ცვლილება) წინასწარ გაწერილი სცენარების გარეშე.
+
+ყველაფერი, რაც უსაფრთხოებას, ავტორიზაციას, ფასს, მანდატსა და გადახდას ეხება — აგენტის დამტკიცება, RFC 9421 ხელმოწერები, AP2 მანდატების შემოწმება, კალათის ხელახალი ვალიდაცია `/complete`-ზე, Rate Limit და დაშიფრული Vault — მთლიანად **დეტერმინისტულ კოდში** სრულდება.
+
+**რატომ UCP + AP2 ქართული ბაზრისთვის:** გლობალური აგენტური გადახდის სტეკები Stripe/Visa/Mastercard ინფრასტრუქტურაზეა მიბმული, ხოლო ქართული ონლაინ მაღაზიები იყენებენ ადგილობრივ საბანკო ტერმინალებსა და განსხვავებულ პლატფორმებს (WooCommerce, custom REST). **UCP** აშორებს კომერციულ პროტოკოლს გადახდის არხისგან: UCP Integrator ერთხელ აერთებს მაღაზიას სტანდარტულ კონტრაქტზე, ხოლო გადახდა მაღაზიის საკუთარი PSP-ით სრულდება.
 
 ## რა არის რეალური და რა არის Mock/სატესტო
 
@@ -159,26 +122,28 @@ docker compose --profile observability up -d --build            # + OTel Collect
 | ბარათის უარყოფა PSP/მაღაზიის მიერ | `/complete` აბრუნებს `payment_failed` / `declined`; შეკვეთა რჩება გადაუხდელი |
 | გადახდის ესკალაცია (Hosted Page / 3-D Secure) | `requires_escalation` / `requires_action` მაღაზიის `continue_url`-ით |
 | ორჯერ `/complete` ან დაკარგული ქსელის პასუხი | Idempotency key იცავს ორმაგი შეკვეთისგან და აბრუნებს უკვე შექმნილ შეკვეთას |
-| მაღაზიის Webhook-ის ან აგენტის Webhook-ის ხარვეზი | Worker აგზავნის Outbox-იდან RabbitMQ-ით (retry + polling fallback); მაღაზიის webhook-ები HMAC-ით მოწმდება |
+| მაღაზიის ან აგენტის Webhook-ის ხარვეზი | Worker აგზავნის Outbox-იდან RabbitMQ-ით (retry + polling fallback); მაღაზიის webhook-ები HMAC-ით მოწმდება |
 | მავნე URL / SSRF მცდელობა კონექტორში ან აგენტის პროფილში | გამავალი HTTP მოთხოვნები SSRF-დაცულია და ბლოკავს შიდა ქსელებს |
 
-## ტექნიკური კომპრომისები (Trade-offs)
+## Claude MCP კონექტორთან ინტეგრაცია (`backend/ucp-connector/`)
 
-- **მაღაზია რჩება სიმართლის წყაროდ (ADR-0003):** ინტეგრატორი არ აკოპირებს კატალოგს და მარაგებს — ეს გამორიცხავს ფასების აცდენას, თუმცა დაყოვნება დამოკიდებულია მაღაზიის API-ზე (რისთვისაც გამოიყენება Redis ქეში).
-- **Single-tenant არქიტექტურა:** ერთი ინსტანცია = ერთი მაღაზია; მარტივია იზოლაცია და უსაფრთხოება (ცალკე Vault და გასაღებები), მაგრამ ბევრი მაღაზიისთვის საჭიროა ცალ-ცალკე დეპლოი ან orchestration.
-- **დეკლარაციული HTTP კონექტორი + კომპილირებული ადაპტერები (ADR-0001/0002):** მარტივი REST მაღაზიები კოდის გარეშე ერთდება UI-დან (JSONPath + Scriban), რთული პლატფორმები კი (WooCommerce) — კომპილირებული ადაპტერით და თანმხლები პლაგინით.
-- **გადახდა მაღაზიის პლატფორმაზე (ADR-0005):** ინტეგრატორი არ ინახავს ბარათის ნომრებს და არ ცვლის მაღაზიის PSP-ს, რაც ამცირებს PCI-DSS ტვირთს და ერგება ქართულ ბანკებს.
-- **დემოში სენდბოქს ბარათები და Mock Shop:** ჰაკათონის წესების შესაბამისად რეალური ბარათები და Production გასაღებები არ გამოიყენება.
+UCP Integrator-ის რეალურ AI აგენტთან გამოსაცდელად რეპოზიტორიაში შედის **Claude MCP Connector** ([`backend/ucp-connector/README.md`](backend/ucp-connector/README.md)): მომხმარებელი მას ერთჯერადად ამატებს `claude.ai`-ში როგორც Custom Connector-ს და ინახავს საკუთარ მისამართსა და სენდბოქს ბარათს დაშიფრულ Vault-ში. ჩატში Claude უკავშირდება UCP Integrator-ს RFC 9421-ით ხელმოწერილი UCP მოთხოვნებით, ეძებს კატალოგში, აზუსტებს დეტალებს და აჩვენებს MCP App შეთავაზების ბარათს 1–3 ვარიანტით — მომხმარებელი თავად აჭერს **Accept**-ს (ერთჯერადი ტოკენით, რომელსაც მოდელი ვერ ხედავს), კონექტორი იძახებს UCP Integrator-ის `/checkout-sessions/{id}/complete`-ს ბარათის ტოკენით, მაღაზია ქმნის შეკვეთას და თანხას მისი PSP ჭრის, Claude კი ვერასდროს ხედავს ბარათის ან პირად მონაცემებს.
 
-## მასშტაბირება (Scaling)
+- **ლაივ AI Connector:** https://ucp-gateway-ge.swedencentral.cloudapp.azure.com/ (დარეგისტრირდით პლატფორმაზე)
+- **დამატება `claude.ai`-ში:** დარეგისტრირდით → დაამატეთ მისამართი (`სახლი`) და სენდბოქს ბარათები (`4111 1111 1111 1111` წარმატებული / `4000 0000 0000 0002` უარყოფილი) → Dashboard-ზე დააგენერირეთ კონექტორის URL → `claude.ai`-ში **Settings → Connectors → Add custom connector** და ჩასვით URL.
+- **მაგალითი სცენარები ჩატში** (პარალელურად გახსენით [Admin UI](https://admin.207-154-208-228.sslip.io/)):
 
-- **წარმადობის სამიზნეები და k6 ბაზა ([`docs/performance/baseline.md`](docs/performance/baseline.md)):** 2–4 vCPU VPS-ზე ერთი ინსტანცია გათვლილია `catalog` p95 < 300ms (50 req/s) და `checkout` p95 < 600ms (10 checkouts/s) დატვირთვაზე.
-- **მრავალი მაღაზია:** თითოეული მაღაზია ეშვება იზოლირებულ Docker/VPS/K8s ინსტანციად `deploy/vps/` ბანდლით, საერთო GHCR იმიჯებით (`release.yml`) და Prometheus/Grafana/Tempo/Loki მონიტორინგით.
-- **ასინქრონული დატვირთვა:** შეკვეთების სინქრონიზაცია და webhook-ები გატანილია ცალკე Worker-ში (RabbitMQ + Outbox), ამიტომ API არ იბლოკება ნელი webhook-ებით.
-- **ახალი პლატფორმები და გადახდის არხები:** კანონიკური პორტები (`ICatalogPort`, `ICartPort`, `IOrderPort`) იძლევა CS-Cart, OpenCart, ლოკალური კურიერებისა და რეალური TBC/BOG PSP ადაპტერების დამატების საშუალებას ბირთვის შეცვლის გარეშე.
+| # | მოთხოვნა | შედეგი |
+| --- | --- | --- |
+| 1 | `მაჩვენე საფერავი` | აჩვენებს `საფერავი 2021`-ს (34.50 ₾); Admin-ში ჩანს ხელმოწერილი `catalog.search` |
+| 2 | `ღვინო მიყიდე` | არ ყიდულობს ბუნდოვნად — აზუსტებს ღვინოს (`საფერავი 2021` / `ქინძმარაული`), რაოდენობასა და ბიუჯეტს, შემდეგ აჩვენებს ბარათს → **Accept** ქმნის გადახდილ შეკვეთას |
+| 3 | `ჩურჩხელა მიყიდე, ბარათით „უარყოფილი“` → **Accept** | `/complete` აბრუნებს `payment_failed`; შეთავაზება ღია რჩება |
+| 4 | `რა სტატუსშია ჩემი შეკვეთა?` | აბრუნებს შეკვეთის ნომერს, პოზიციებსა და სტატუსს (`GET /orders/{id}`) |
+
+დეტალური გაშვება და სრული სცენარები იხილეთ [`backend/ucp-connector/README.md`](backend/ucp-connector/README.md) და [`backend/ucp-connector/docs/demo/scenarios.md`](backend/ucp-connector/docs/demo/scenarios.md)-ში.
 
 ## დამატებითი დოკუმენტაცია
 
-- **UCP Integrator:** [დეველოპერის გზამკვლევი (პორტები, ანგარიშები, კონტეინერების გარეშე გაშვება)](docs/developer-guide.md) · [გეგმა](docs/PLAN.md) · [ADR-ები](docs/adr/) · [მაღაზიის მეპინგი](docs/connectors/MAPPING.md) · [Onboarding](docs/runbooks/merchant-onboarding.md) · [VPS Runbook](docs/runbooks/deploy-vps.md) · [Threat Model](docs/security/threat-model.md) · [Performance Baseline](docs/performance/baseline.md) · [ქართული ელ-კომერციის კვლევა](docs/research/georgia-ecommerce-market/REPORT.md)
-- **Claude MCP Connector:** [`backend/ucp-connector/README.md`](backend/ucp-connector/README.md) · [უსაფრთხოება](backend/ucp-connector/docs/security.md) · [დეპლოი](backend/ucp-connector/docs/deployment.md) · [დემო სცენარები](backend/ucp-connector/docs/demo/scenarios.md)
-- **დემო და ენები:** [დემო ვიდეო (2 წთ)](docs/demo-video/README.md) · [English README](README.en.md)
+- **UCP Integrator:** [დეველოპერის გზამკვლევი](docs/developer-guide.md) · [გეგმა](docs/PLAN.md) · [ADR-ები](docs/adr/) · [მაღაზიის მეპინგი](docs/connectors/MAPPING.md) · [Onboarding](docs/runbooks/merchant-onboarding.md) · [VPS Runbook](docs/runbooks/deploy-vps.md) · [Threat Model](docs/security/threat-model.md) · [Performance Baseline](docs/performance/baseline.md) · [ქართული ელ-კომერციის კვლევა](docs/research/georgia-ecommerce-market/REPORT.md)
+- **Claude MCP Connector:** [`backend/ucp-connector/README.md`](backend/ucp-connector/README.md) · [უსაფრთხოება](backend/ucp-connector/docs/security.md) · [დეპლოი](backend/ucp-connector/docs/deployment.md)
+- **დემო და ენები:** [დემო ვიდეო (MP4)](docs/demo-video/ucp-integrator-demo-ka.mp4) · [English README](README.en.md)
