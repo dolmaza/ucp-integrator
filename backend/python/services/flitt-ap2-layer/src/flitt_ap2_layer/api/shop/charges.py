@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from flitt_ap2_layer.api.auth_shop import ShopAuth
 from flitt_ap2_layer.context import Ctx
-from flitt_ap2_layer.services import charges
+from flitt_ap2_layer.services import charges, refunds
 
 router = APIRouter()
 
@@ -70,4 +70,6 @@ async def post_charge(body: ChargeBody, shop: ShopAuth, ctx: Ctx) -> JSONRespons
     "/payments/{payment_id}", response_model=PaymentAnswer, response_model_exclude_none=True
 )
 async def get_payment(payment_id: str, shop: ShopAuth, ctx: Ctx) -> dict[str, Any]:
-    return await charges.payment_view(ctx, shop, payment_id)
+    body = await charges.payment_view(ctx, shop, payment_id)
+    body["refunds"] = await refunds.refund_list(ctx, payment_id)
+    return body
