@@ -1,6 +1,6 @@
 # UCP in the gateway
 
-The gateway speaks the Universal Commerce Protocol, release **2026-08-25**, over REST. This note covers what is implemented as of Phase 4, where the contract lives, and the decisions that are not obvious from the spec.
+The gateway speaks the Universal Commerce Protocol, release **2026-08-25**, over REST and MCP. This note covers what is implemented as of Phase 11 (catalog, carts, checkout, payments and AP2, orders, identity linking, the MCP binding), where the contract lives, and the decisions that are not obvious from the spec.
 
 ## Contract
 
@@ -55,7 +55,7 @@ Business outcomes are `200` with `ucp.status: "error"` and `messages[]`: an unkn
 ## Idempotency and request ids
 
 - `Request-Id` is echoed on every response.
-- `Idempotency-Key` is optional on mutating routes. The key is scoped to the agent profile, method and path. The first request claims it in Redis (`SET NX`) under a random owner token, as a 60-second lease that it renews every 20 seconds while it runs. Only the owner can store the response or release the key, so a request that lost its lease can't overwrite or free another's claim. The response is stored for 48 hours, and a repeat with the same body replays it. A different body gets `idempotency_conflict`, and a repeat while the first is still running gets `request_in_progress`. A `5xx` releases the key so the agent can retry. If Redis is unreachable, keyed requests fail closed with `503`.
+- `Idempotency-Key` is required on every state-changing route (create, update, complete and cancel of carts and checkouts), as `rest.openapi.json` marks it; a request without one is `invalid_request` (400). It is UCP's replay protection, which is why a signature need not carry `created` (ADR-0012). The key is scoped to the agent profile, method and path. The first request claims it in Redis (`SET NX`) under a random owner token, as a 60-second lease that it renews every 20 seconds while it runs. Only the owner can store the response or release the key, so a request that lost its lease can't overwrite or free another's claim. The response is stored for 48 hours, and a repeat with the same body replays it. A different body gets `idempotency_conflict`, and a repeat while the first is still running gets `request_in_progress`. A `5xx` releases the key so the agent can retry. If Redis is unreachable, keyed requests fail closed with `503`.
 
 ## Sessions
 

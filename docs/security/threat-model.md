@@ -6,6 +6,10 @@ PLAN Phase 11.2, written against the code at the end of Phase 11 and the VPS dep
 agent authentication, PII), ADR-0015 (OAuth server), ADR-0016 (MCP), ADR-0018 (audit), ADR-0019 (deployment).
 Review it whenever a trust boundary moves: a new transport, a new outbound call, a new secret.
 
+Section 7 lists the findings of the architecture and security review of 6 December 2026 with their status and what
+each one gates. Identity linking, AP2 and saved-card payments stay switched off until the findings that gate them are
+fixed.
+
 ## 1. What we protect
 
 | Asset | Why it matters | Where it lives |
@@ -54,11 +58,12 @@ B5 server → GitHub/GHCR (deploys).
 |---|---|---|---|
 | A1 | **Spoofing** an approved agent | RFC 9421 signature over method, target, `content-digest`, `ucp-agent`; keys only from the agent's own profile; `created`/`expires` window; API key bound to the profile URL; admission refuses `PendingApproval`/`Denied` | `AgentAuthenticator`, `RequestSignatureVerifier`, `AgentSecurityTests` |
 | A2 | Body **tampering** in transit | TLS; `Content-Digest` checked in constant time and covered by the signature | `ContentDigest` |
-| A3 | **Replay** of a signed request | signatures older than `SignatureMaxAge` are refused; writes carry `Idempotency-Key` (Redis); the checkout state machine refuses a second completion | `RequestSignatureVerifier`, `IIdempotencyStore`, `CheckoutTests` |
+| A3 | **Replay** of a signed request | every state-changing request must carry a signed `Idempotency-Key`, whose first answer is replayed for 48 hours (Redis), so a captured request repeats nothing; a signature that carries `created` is refused once older than `SignatureMaxAge` (`created` itself is optional, as in UCP); the checkout state machine refuses a second completion | `RequestSignatureVerifier`, `IIdempotencyStore`, `CheckoutTests` |
 | A4 | Completing with a **price or cart the shopper never approved** | AP2 mandate verification (SD-JWT + key binding, `vct`, `exp`, our `merchant_authorization` by `kid`), then the platform cart is re-read and compared; mismatch → `mandate_scope_mismatch` | ADR-0004, `PaymentTests` (price drift) |
 | A5 | Saved-card **abuse** | off by default; Admin opt-in with liability acceptance; linked identity required; per-order and per-day limits and category allow-list on top of mandate constraints; SMS after every charge | ADR-0006, `SavedCardGuard` |
 | A6 | Reading **another agent's** checkout or order | sessions are scoped to the agent that created them (`not_found` otherwise) | `Checkout_OfAnotherAgent_IsNotFound` |
 | A7 | **DoS** by one agent | per-agent token bucket (Redis); body cap 1 MiB on UCP, 4 MiB overall | `RedisAgentRateLimiter`, `UcpPipeline` |
+| A7a | **DoS, reflection and enrolment flooding** through the unauthenticated `UCP-Agent` header (each call fetches the named profile before any signature is checked) | per-IP limit on `/ucp/*` and `/ucp/mcp` (IPv6 counted per /64) ahead of negotiation; bad answers remembered for 60 s per URL, and an origin that could not be reached 3 times within 60 s left alone until it lapses; at most 4 fetches in flight per origin; at most 5 self-enrolled agents per origin, the rest need an admin to register them | `PlatformProfileFetcherTests`, `AgentSecurityTests`, `ClientNetworkTests` |
 | A8 | **SSRF** through the agent profile URL | https only (http only when `AllowInsecureProfileUrls`, a dev setting); private, loopback and link-local addresses refused at connect time (DNS rebinding included); no redirects; size and time limits | `NetworkGuard`, `PlatformProfileFetcherTests` |
 | A9 | **DNS rebinding / cross-site** calls to MCP | `Origin` must match the gateway's own origin | `McpServer` |
 | A10 | Profile and links **poisoned through the Host header** | `Ucp:PublicBaseUrl` is required (https origin) outside Development and used for the profile, OAuth issuer and order links; production also filters `AllowedHosts` | `PublicBaseUrlValidationTests` (Phase 11) |
@@ -70,8 +75,9 @@ B5 server → GitHub/GHCR (deploys).
 |---|---|---|
 | S1 | Authorization-code interception | PKCE S256 required; exact `redirect_uri` match at authorize and token; codes single-use |
 | S2 | Login CSRF / session fixation on hosted pages | the authorization request is bound to the browser (`IsBoundTo`), consent is explicit |
-| S3 | OTP brute force / SMS pumping | OTP hashed and compared in constant time; the sign-in fails after the maximum wrong codes; per-phone send throttle; per-IP rate limit on OAuth and sign-in endpoints |
-| S4 | Refresh-token theft | rotation with reuse detection: reusing a rotated token revokes the link (`IdentityLinkingTests`) |
+| S3 | OTP brute force / SMS pumping | OTP hashed and compared in constant time; the sign-in fails after the maximum wrong codes, and a guess is answered only once it has been counted, so parallel guesses gain nothing (ADR-0015); wrong codes are capped per phone per hour across sign-ins; per-phone send throttle; codes are texted only to allowed countries (Georgia by default), at most `MaxSmsPerHour` an hour in all, with an overview alert near the limit, and at most 30 code requests an hour per network; the text names the agent, against code relay; per-IP rate limit on OAuth and sign-in endpoints (an IPv6 /64 is one client) |
+| S4 | Refresh-token theft | rotation with reuse detection: reusing a rotated token revokes the link (`IdentityLinkingTests`); a resend within 30 seconds is answered as a retry with the same tokens, so a lost response does not end the link (ADR-0015 amendment) |
+| S5 | **Linking to someone else's account** through a phone number the store never verified | the plugin matches the billing phone only; a first link also needs the code emailed to the store account's address; an account without an email cannot be linked; the owner is emailed about every new link (ADR-0008 amendment) |
 
 ### Platform side
 
@@ -88,6 +94,7 @@ B5 server → GitHub/GHCR (deploys).
 | C1 | Credential stuffing / brute force | lockout after 5 failures for 15 minutes; per-IP rate limit on `/admin/auth/*`; bootstrap Admin must change its password |
 | C2 | Session theft | access token 15 min in memory only; refresh token HttpOnly, Secure, path `/admin/auth`, rotated with reuse detection |
 | C3 | Privilege escalation | secure-by-default fallback policy; role policies per area (security, payments, linking and reveal are Admin-only) |
+| C3a | An **Integrator reading secrets** by pointing a connector draft at their own server | each secret is bound to the hosts it may be sent to, and only an Admin sets them; the engine neither sends nor signs with a secret for any other host; the gateway's own secrets have no host | `SecretBindingTests`, `OperationExecutorTests`, ADR-0007 |
 | C4 | XSS in the console | React escaping; strict CSP from Caddy (`script-src 'self'`, `connect-src 'self'`, `frame-ancestors 'none'`); no third-party scripts or fonts |
 | C5 | Admin surface exposed to the internet | admin API answers only on the admin host; optional `ADMIN_ALLOWED_IPS` allow-list (everything but `/health`, which the agent host serves anyway) |
 | C6 | Insider reading personal data | masked everywhere by default; reveal is Admin-only and audited **before** the payload is decrypted (ADR-0018) |
@@ -120,10 +127,62 @@ B5 server → GitHub/GHCR (deploys).
 
 | Risk | Why accepted | Revisit when |
 |---|---|---|
-| A signed request can be replayed inside its validity window | no nonce store; writes are idempotent and the checkout state machine refuses repeats, so a replay re-reads or no-ops | an operation becomes non-idempotent |
-| Profile fetches for **unknown** agents are not rate-limited per client IP (an attacker can make the gateway fetch many URLs) | fetches are SSRF-guarded, small and time-bounded; agent platforms often share egress IPs, so a per-IP limit risks throttling real agents | abuse is seen in the audit log; add a per-IP limiter on enrollment |
+| A signed **read** can be replayed by whoever captured it | UCP makes `created` optional and puts replay protection on the `Idempotency-Key`, which only state-changing requests carry (ADR-0012); a replayed read changes nothing and needs the TLS session to have been broken first | reads start returning more than the agent already saw |
+| An agent platform sending more than the per-IP limit (600 a minute) from one address is throttled whatever its per-agent limit | the limit has to sit ahead of the profile fetch, where the agent is not yet known (row A7a) | a partner needs more: raise `RateLimiting:Auth:UcpPermitLimit`ment |
 | The vault master key cannot be rotated in place | rotation needs re-encryption of every sealed value; no tool yet | before a second deployment shares an operator, or on suspected exposure |
 | One server: no redundancy | single-tenant v1 scope (ADR-0010); nightly off-site backups and a tested restore bound the loss to a day | a store needs an availability SLO |
 | The admin console is reachable from the internet unless `ADMIN_ALLOWED_IPS` is set | merchants without fixed IPs; lockout, rate limits and short-lived tokens apply | always set the allow-list where the merchant has stable addresses |
 | No WAF / bot protection in front of Caddy | traffic is machine-to-machine by design; per-agent limits and signatures do the gating | volumetric attacks: put a CDN/WAF in front (then extend `ReverseProxy:KnownNetworks`) |
-| `Unsigned requests` can be allowed by policy | needed for early partners and the conformance suite; on by default (signatures required) and only an Admin can change it | AP2 agents all sign |
+| `Unsigned requests` can be allowed by policy | needed for early partners and the conformance suite; on by default (signatures required) and only an Admin can change it; the overview shows a standing warning while it is off | AP2 agents all sign |
+
+## 7. Security review of 6 December 2026: findings and status
+
+An architecture and security review read the docs, the vendored UCP schemas and the backend, and compared the code with
+the UCP spec prose, the AP2 specification and the Delegate SD-JWT draft (GitHub issues #9 to #11). It found no Critical
+issue in the default configuration (signed requests required, linking off, saved cards off). H1, H2 and H3 together
+become Critical the moment saved-card payment is enabled.
+
+**Gates.** A feature stays off until every finding in its row is fixed.
+
+| Before | Findings |
+|---|---|
+| any go-live | H4, H5, M9, M12, M4 with M13 |
+| enabling identity linking | H1, H2, M5, L2 |
+| advertising AP2 | H3, M2, M11, M14, and the trust model from M1 written down |
+| enabling saved cards (payment path d) | everything above, plus M1, M3, M10 |
+| the next hardening pass | M6, M7, M8, then the Low findings |
+
+**Findings.**
+
+| ID | Finding | Severity | Status |
+|---|---|---|---|
+| H1 | The OTP attempt limit can be bypassed with parallel wrong guesses: each reads the same revision and only one failure is saved | High | Fixed: row S3, ADR-0015 |
+| H2 | Identity linking trusts a phone number the platform never verified (`billing_phone` or `shipping_phone`) | High | Fixed: row S5, ADR-0008 amendment |
+| H3 | A mandate approves prices and items but not the destination, fulfillment option, buyer or discount codes | High | Open |
+| H4 | Unauthenticated callers could make the gateway fetch arbitrary URLs with no rate limit, and enrol agents without end | High | Fixed: row A7a, ADR-0012 |
+| H5 | The Integrator role could read every platform secret by pointing a connector draft at its own server | High | Fixed: row C3a, ADR-0007 |
+| M1 | Saved-card authorisation rests on the agent platform plus the SMS link: optional `exp`, Key Binding JWT checked only if present, unconstrained open mandates accepted | Medium (Critical with H1 and H2 if path d is on) | Open |
+| M2 | AP2 is enforced per request, not per checkout: an agent can drop the capability at `/complete` | Medium | Open |
+| M3 | The saved-card daily limit is per link, not per shopper | Medium | Open |
+| M4 | `Idempotency-Key`, UCP's replay protection, was optional | Medium | Fixed: row A3, ADR-0012 |
+| M5 | SMS sign-in is open to cost abuse (any country, no global budget) and code relay (the text does not name the agent) | Medium | Fixed: row S3, ADR-0015. No CAPTCHA was added; the reason is in the ADR |
+| M6 | Response signatures are not bound to the request and fail open | Medium | Open |
+| M7 | Admin console: no second factor, admin host open to all IPs by default, no audit trail of admin actions | Medium | Open |
+| M8 | One master key with no rotation path | Medium | Open (also a residual risk in section 6) |
+| M9 | Nothing stopped the development flags reaching production; unsigned mode had no standing warning | Medium | Fixed: both flags are refused on start outside Development; the overview warns while unsigned requests are allowed |
+| M10 | The audit trail can drop entries (bounded in-memory queue) | Medium | Open |
+| M11 | AP2 interop is untested against a real implementation | Medium | Open |
+| M12 | Documentation behind the code: no threat model or deploy runbook, a missing ADR-0019, a session field in PLAN that was never built, a stale note in `research/ucp.md` | Medium | Fixed: this document, `docs/runbooks/deploy-vps.md` and ADR-0019 exist; PLAN §3.3 and `research/ucp.md` corrected |
+| M13 | Signatures without `created` were refused, though UCP makes it optional | Medium | Fixed: ADR-0012 |
+| M14 | The mandate verifier accepts delegation hops the Delegate SD-JWT draft forbids | Medium | Open |
+| L1 | The Host header is not pinned in `appsettings.json` (the VPS stack filters `AllowedHosts`) | Low | Open |
+| L2 | Refresh-token edge cases: a lost response looks like reuse; replay is checked before PKCE; old tokens are revoked outside the transaction | Low | Fixed: ADR-0015 amendment |
+| L3 | The platform webhook has no timestamp, and one secret signs both directions | Low | Open |
+| L4 | The SSRF guard misses the NAT64 and 6to4 ranges | Low | Open |
+| L5 | Redis holds replayable responses in clear for 48 hours, with no password | Low | Open |
+| L6 | Rate limiting fails open when Redis is down, with no alert | Low | Open |
+| L7 | The payment return page is unauthenticated and unthrottled | Low | Open |
+| L8 | No data-subject export or erasure tooling | Low | Open |
+| L9 | No AP2 Checkout Receipt is returned (UCP defines no field for one) | Low | Open: no code change planned until UCP defines where it goes |
+
+Update a row's status in the pull request that fixes it.

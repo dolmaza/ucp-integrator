@@ -109,8 +109,14 @@ into connectors.
 
 ### 3.3 Checkout flow (thin session, platform as source of truth — ADR-0003)
 The integrator stores only `CheckoutSession { UcpId, PlatformCartRef,
-PlatformOrderRef?, Status, LastSignedCheckoutHash, ContinueUrl?, AgentId,
-LinkedIdentityId?, timestamps }` — **no prices, lines or stock**.
+PlatformOrderRef?, Status, ContinueUrl?, AgentId, LinkedIdentityId?,
+timestamps }` — **no prices, lines or stock**.
+
+> The first plan also listed a `LastSignedCheckoutHash` on the session. It was
+> never built: at `/complete` the mandate is compared with the cart as the
+> platform holds it then (ADR-0013). The session does not yet record that AP2
+> was negotiated either; security review finding M2 tracks that
+> (`docs/security/threat-model.md`, section 7).
 
 | UCP call | Behaviour |
 |---|---|

@@ -22,7 +22,7 @@ what the Store API lacks, for the gateway only:
 * paying it through the shop's own payment plugins: the pay-for-order page (any gateway, such as Bank of Georgia,
   TBC or Flitt), cash on delivery, saved cards of gateways that support them, and wallet tokens where a payment
   plugin accepts them;
-* finding a registered customer by phone, with their addresses and saved cards, for identity linking;
+* finding a registered customer by billing phone, with their addresses and saved cards, for identity linking;
 * order status changes, as signed webhooks to the gateway and as a feed it can poll;
 * product variations with prices, cart line product ids, and a buyer's personal ID and a delivery address's district
   and landmark, in the Store API's responses.

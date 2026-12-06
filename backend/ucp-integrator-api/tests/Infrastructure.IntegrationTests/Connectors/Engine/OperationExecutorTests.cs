@@ -120,6 +120,47 @@ public sealed class OperationExecutorTests : IDisposable
         execution.Exchange!.Request.Url.Should().NotContain(Secret);
     }
 
+    [Theory]
+    [InlineData(AuthScheme.ApiKey)]
+    [InlineData(AuthScheme.Basic)]
+    [InlineData(AuthScheme.Hmac)]
+    public async Task Execute_ASecretBoundToAnotherHost_IsNeitherSentNorSignedWith(AuthScheme scheme)
+    {
+        // Whoever edits a connector picks its base URL and its secret: the secret's own binding is what keeps a draft
+        // pointed at another server from being handed it.
+        _engine.Vault.Set("shop-key", Secret, "shop.example");
+        var definition = Ping() with
+        {
+            Auth = new()
+            {
+                Scheme = scheme, SecretRef = "shop-key", HeaderName = "X-Key", Username = "ck", PayloadTemplate = "{{ method }}{{ path }}",
+            },
+        };
+
+        var execution = await _engine.ExecuteAsync(definition, OperationKeys.OrderGet);
+
+        execution.Failure!.Code.Should().Be(RequestAuthenticator.SecretNotBoundCode);
+        _platform.LogEntries.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Execute_OAuth2_DoesNotSendTheClientSecretToATokenUrlOnAnUnboundHost()
+    {
+        using var elsewhere = WireMockServer.Start();
+        _engine.Vault.Set("shop-key", Secret, new Uri(_platform.Url!).Authority);
+        var definition = Ping() with
+        {
+            AllowedUrls = [elsewhere.Url!],
+            Auth = new() { Scheme = AuthScheme.OAuth2ClientCredentials, SecretRef = "shop-key", ClientId = "c", TokenUrl = $"{elsewhere.Url}/oauth/token" },
+        };
+
+        var execution = await _engine.ExecuteAsync(definition, OperationKeys.OrderGet);
+
+        execution.Failure!.Code.Should().Be(RequestAuthenticator.SecretNotBoundCode);
+        elsewhere.LogEntries.Should().BeEmpty();
+        _platform.LogEntries.Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Execute_BasicAuth_SendsTheEncodedCredentials()
     {

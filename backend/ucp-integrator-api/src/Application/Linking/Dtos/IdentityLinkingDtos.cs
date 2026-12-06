@@ -13,12 +13,17 @@ public sealed record TokenPolicyDto(int AccessTokenLifetimeMinutes, int RefreshT
 /// <param name="SavedAddresses">It maps <c>customer.getAddresses</c>: linked buyers are offered their saved addresses.</param>
 /// <param name="SavedCards">It maps <c>customer.listSavedPaymentTokens</c>: linked buyers can pay with a saved card, where payments allow it.</param>
 /// <param name="Issuer">The authorization server's issuer, when the public base URL is configured.</param>
-public sealed record IdentityLinkingStatusDto(bool Active, bool SmsReady, bool ConnectorReady, bool SavedAddresses, bool SavedCards, string? Issuer);
+/// <param name="EmailReady">The email provider has its credential (the same Brevo API key).</param>
+public sealed record IdentityLinkingStatusDto(
+    bool Active, bool SmsReady, bool ConnectorReady, bool SavedAddresses, bool SavedCards, string? Issuer, bool EmailReady);
 
 /// <param name="Revision">0 until first saved.</param>
 public sealed record IdentityLinkingSettingsDto(
     bool Enabled,
     string? SmsSender,
+    string? EmailSender,
+    int MaxSmsPerHour,
+    IReadOnlyList<string> AllowedCountryCodes,
     OtpPolicyDto Otp,
     TokenPolicyDto Tokens,
     bool NotifySavedCardCharges,

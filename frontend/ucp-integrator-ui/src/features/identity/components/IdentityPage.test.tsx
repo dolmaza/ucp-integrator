@@ -13,6 +13,9 @@ const api = (path: string) => new URL(path, env.VITE_API_URL).toString()
 const off: IdentitySettings = {
   enabled: false,
   smsSender: null,
+  emailSender: null,
+  maxSmsPerHour: 200,
+  allowedCountryCodes: ['995'],
   otp: {
     codeLength: 6,
     codeLifetimeSeconds: 300,
@@ -25,6 +28,7 @@ const off: IdentitySettings = {
   status: {
     active: false,
     smsReady: false,
+    emailReady: false,
     connectorReady: true,
     savedAddresses: true,
     savedCards: false,
@@ -39,7 +43,8 @@ const on: IdentitySettings = {
   ...off,
   enabled: true,
   smsSender: 'TestShop',
-  status: { ...off.status, active: true, smsReady: true, issuer: 'https://agents.shop.test' },
+  emailSender: 'no-reply@shop.ge',
+  status: { ...off.status, active: true, smsReady: true, emailReady: true, issuer: 'https://agents.shop.test' },
   revision: 3,
   updatedAt: '2026-12-05T10:00:00+00:00',
 }
@@ -96,8 +101,9 @@ describe('IdentityPage', () => {
 
     const readiness = await screen.findByRole('region', { name: 'Readiness' })
     expect(within(readiness).getByText('Not offered')).toBeInTheDocument()
-    const [, , sms, connector] = within(readiness).getAllByRole('listitem')
-    expect(within(readiness).getAllByRole('listitem')).toHaveLength(4)
+    const [, , emailSender, sms, connector] = within(readiness).getAllByRole('listitem')
+    expect(within(readiness).getAllByRole('listitem')).toHaveLength(5)
+    expect(emailSender).toHaveTextContent('Set the address confirmation emails are sent from.')
     expect(sms).toHaveTextContent('Store the Brevo API key under SMS.')
     expect(connector).toHaveTextContent('Ready')
     expect(await screen.findByText('No agent has a client yet.')).toBeInTheDocument()
@@ -123,7 +129,57 @@ describe('IdentityPage', () => {
 
     await user.type(within(sheet).getByLabelText('SMS sender'), 'TestShop')
     await user.click(within(sheet).getByRole('button', { name: 'Save sign-in' }))
-    await waitFor(() => expect(body).toMatchObject({ revision: 0, enabled: true, smsSender: 'TestShop' }))
+    expect(within(sheet).getByText('Set an email sender before switching linking on.')).toBeInTheDocument()
+    expect(body).toBeUndefined()
+
+    await user.type(within(sheet).getByLabelText('Email sender'), 'Shop <no-reply@shop.ge>')
+    await user.click(within(sheet).getByRole('button', { name: 'Save sign-in' }))
+    expect(within(sheet).getByText('Enter one email address, for example no-reply@yourstore.ge.')).toBeInTheDocument()
+    expect(body).toBeUndefined()
+
+    await user.clear(within(sheet).getByLabelText('Email sender'))
+    await user.type(within(sheet).getByLabelText('Email sender'), 'no-reply@shop.ge')
+    await user.click(within(sheet).getByRole('button', { name: 'Save sign-in' }))
+    await waitFor(() =>
+      expect(body).toMatchObject({
+        revision: 0,
+        enabled: true,
+        smsSender: 'TestShop',
+        emailSender: 'no-reply@shop.ge',
+        maxSmsPerHour: 200,
+        allowedCountryCodes: ['995'],
+      }),
+    )
+  })
+
+  it('limits what sign-in texts may cost: an hourly total and the countries texted', async () => {
+    let body: Record<string, unknown> | undefined
+    gateway({ settings: on })
+    server.use(
+      http.put(api('/admin/identity-linking'), async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>
+        return HttpResponse.json({ ...on, revision: 2 })
+      }),
+    )
+    const user = userEvent.setup()
+    await renderWithRouter(IdentityPage)
+
+    const sheet = await screen.findByRole('region', { name: 'Sign-in' })
+    const countries = within(sheet).getByLabelText('Countries codes are texted to')
+    expect(countries).toHaveValue('995')
+    await user.clear(countries)
+    await user.type(countries, 'Georgia')
+    await user.click(within(sheet).getByRole('button', { name: 'Save sign-in' }))
+    expect(within(sheet).getByText(/Enter 1 to 20 calling codes/)).toBeInTheDocument()
+    expect(body).toBeUndefined()
+
+    await user.clear(countries)
+    await user.type(countries, '995, +49')
+    const perHour = within(sheet).getByLabelText('Sign-in texts an hour, in all')
+    await user.clear(perHour)
+    await user.type(perHour, '500')
+    await user.click(within(sheet).getByRole('button', { name: 'Save sign-in' }))
+    await waitFor(() => expect(body).toMatchObject({ maxSmsPerHour: 500, allowedCountryCodes: ['995', '49'] }))
   })
 
   it('registers a client for an approved agent and shows its secret once', async () => {

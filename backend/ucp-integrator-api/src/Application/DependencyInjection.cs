@@ -58,6 +58,7 @@ public static class DependencyInjection
         services.AddScoped<IdentityLinkingReadiness>();
         services.AddScoped<HostedSignIn>();
         services.AddScoped<OAuthTokenService>();
+        services.AddScoped<LinkEmailNotifier>();
         services.AddScoped<LinkedIdentityAuthenticator>();
         services.AddSingleton<OAuthIssuer>();
         services.AddScoped<IdentityLinkingSettingsView>();

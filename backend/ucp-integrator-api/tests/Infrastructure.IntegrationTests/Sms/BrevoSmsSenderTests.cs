@@ -79,7 +79,11 @@ public sealed class BrevoSmsSenderTests : IDisposable
 
         public Task<string?> GetSecretAsync(string name, CancellationToken cancellationToken) => Task.FromResult(name == "brevo-api-key" ? Key : null);
 
+        public Task<ConnectorSecret?> GetConnectorSecretAsync(string name, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public Task SetSecretAsync(string name, string value, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<bool> BindSecretAsync(string name, IReadOnlyList<string> allowedHosts, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<bool> DeleteSecretAsync(string name, CancellationToken cancellationToken) => throw new NotSupportedException();
 

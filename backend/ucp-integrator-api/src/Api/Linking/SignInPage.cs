@@ -69,6 +69,28 @@ internal static class SignInPage
                     """);
                 return Page(view, title, T("code.intro"), 2, body.ToString(), basePath);
 
+            case SignInStep.Email:
+                title = T("email.title");
+                var wrongEmailCode = view.Problem is { } e && (e == SignInProblem.CodeWrong || e == SignInProblem.CodeExpired);
+                body.Append(Problem(view, T));
+                body.Append(CultureInfo.InvariantCulture, $"""
+                    <form method="post" action="{action}/email-code" novalidate>
+                      <div class="field">
+                        <label for="code">{T("email.label")}</label>
+                        <input id="code" name="code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*"
+                          maxlength="{view.CodeLength}" required autofocus{(wrongEmailCode ? " aria-invalid=\"true\" aria-describedby=\"problem\"" : string.Empty)}>
+                      </div>
+                      <button type="submit" class="button primary wide submit">{T("email.submit")}</button>
+                    </form>
+                    <div class="actions">
+                      <form method="post" action="{action}/email-resend">
+                        <button class="button quiet" type="submit" data-wait="{view.ResendInSeconds}" data-ready="{Attr(T("email.resend"))}"
+                          data-template="{Attr(T("code.wait"))}">{T("email.resend")}</button>
+                      </form>
+                    </div>
+                    """);
+                return Page(view, title, T("email.intro"), 2, body.ToString(), basePath);
+
             case SignInStep.Consent:
                 title = T("consent.title");
                 body.Append(Problem(view, T));
@@ -216,7 +238,8 @@ internal static class SignInPage
             : string.Empty;
 
     private static bool IsPhoneProblem(SignInView view) =>
-        view.Problem is { } p && (p == SignInProblem.PhoneInvalid || p == SignInProblem.NoAccount || p == SignInProblem.SmsFailed);
+        view.Problem is { } p && (p == SignInProblem.PhoneInvalid || p == SignInProblem.NoAccount || p == SignInProblem.NoEmail || p == SignInProblem.SmsFailed
+            || p == SignInProblem.PhoneCountry);
 
     private static string Item(string text) => $"""<li>{CheckIcon}<span>{text}</span></li>""";
 
@@ -225,6 +248,7 @@ internal static class SignInPage
         .Replace("{agent}", $"<strong>{Html.Encode(view.ClientName)}</strong>", StringComparison.Ordinal)
         .Replace("{store}", Html.Encode(view.StoreName), StringComparison.Ordinal)
         .Replace("{phone}", $"<strong>{Html.Encode(view.MaskedPhone ?? string.Empty)}</strong>", StringComparison.Ordinal)
+        .Replace("{email}", $"<strong>{Html.Encode(view.MaskedEmail ?? string.Empty)}</strong>", StringComparison.Ordinal)
         .Replace("{n}", view.CodeLength.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
     /// <summary>An attribute value: markup stripped, then encoded.</summary>

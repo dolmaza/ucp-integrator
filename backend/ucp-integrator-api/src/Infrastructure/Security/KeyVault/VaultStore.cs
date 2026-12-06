@@ -52,7 +52,10 @@ internal sealed partial class VaultStore
 
     public static bool IsReserved(string name) => name.StartsWith(ReservedPrefix, StringComparison.Ordinal);
 
-    public async Task<byte[]?> GetAsync(string name, CancellationToken cancellationToken)
+    public async Task<byte[]?> GetAsync(string name, CancellationToken cancellationToken) =>
+        (await GetBoundAsync(name, cancellationToken))?.Plaintext;
+
+    public async Task<(byte[] Plaintext, IReadOnlyList<string> AllowedHosts)?> GetBoundAsync(string name, CancellationToken cancellationToken)
     {
         var secret = await _db.VaultSecrets.AsNoTracking().SingleOrDefaultAsync(s => s.Name == name, cancellationToken);
         if (secret is null)
@@ -65,7 +68,7 @@ internal sealed partial class VaultStore
             var plaintext = new byte[secret.Ciphertext.Length];
             using var aes = new AesGcm(_key, TagBytes);
             aes.Decrypt(secret.Nonce, secret.Ciphertext, secret.Tag, plaintext, Encoding.UTF8.GetBytes(name));
-            return plaintext;
+            return (plaintext, secret.AllowedHosts);
         }
         catch (AuthenticationTagMismatchException)
         {
@@ -100,15 +103,31 @@ internal sealed partial class VaultStore
         await _db.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task<bool> BindAsync(string name, IReadOnlyList<string> allowedHosts, CancellationToken cancellationToken)
+    {
+        var existing = await _db.VaultSecrets.SingleOrDefaultAsync(s => s.Name == name, cancellationToken);
+        if (existing is null)
+        {
+            return false;
+        }
+
+        existing.AllowedHosts = [.. allowedHosts];
+        existing.UpdatedAt = _clock.GetUtcNow();
+        await _db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
     public async Task<bool> DeleteAsync(string name, CancellationToken cancellationToken) =>
         await _db.VaultSecrets.Where(s => s.Name == name).ExecuteDeleteAsync(cancellationToken) > 0;
 
-    public async Task<IReadOnlyList<SecretMetadata>> ListAsync(CancellationToken cancellationToken) =>
-        await _db.VaultSecrets.AsNoTracking()
+    public async Task<IReadOnlyList<SecretMetadata>> ListAsync(CancellationToken cancellationToken)
+    {
+        var secrets = await _db.VaultSecrets.AsNoTracking()
             .Where(s => !s.Name.StartsWith(ReservedPrefix))
             .OrderBy(s => s.Name)
-            .Select(s => new SecretMetadata(s.Name, s.UpdatedAt))
             .ToListAsync(cancellationToken);
+        return [.. secrets.Select(s => new SecretMetadata(s.Name, s.UpdatedAt, s.AllowedHosts))];
+    }
 
     [LoggerMessage(Level = LogLevel.Error,
         Message = "Vault secret {Name} cannot be decrypted with the configured master key; it is treated as missing.")]

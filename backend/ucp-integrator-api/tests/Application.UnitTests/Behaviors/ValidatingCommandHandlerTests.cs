@@ -128,6 +128,7 @@ public sealed class ValidatingCommandHandlerTests
         .AddSingleton(Mock.Of<IPhoneThrottle>())
         .AddSingleton(Mock.Of<ILinkingProtector>())
         .AddSingleton(Mock.Of<ISmsSender>())
+        .AddSingleton(Mock.Of<UcpIntegrator.Application.Abstractions.Email.IEmailSender>())
         .AddSingleton(Options.Create(new OrderOptions()))
         .AddSingleton(Options.Create(new WebhookOptions()))
         .AddSingleton(Options.Create(new SigningKeyOptions()))

@@ -60,6 +60,14 @@ public sealed class McpTests(UcpApiFactory factory)
         var complete = tools.Single(t => t["name"].Str() == "complete_checkout");
         complete["inputSchema"]!["required"]!.AsArray().Select(r => r.Str()).Should().Equal("meta", "id", "checkout");
         complete["inputSchema"]!["properties"]!["meta"]!["required"]!.AsArray().Select(r => r.Str()).Should().Equal("ucp-agent", "idempotency-key");
+        foreach (var changing in new[] { "create_cart", "update_cart", "cancel_cart", "create_checkout", "update_checkout", "cancel_checkout" })
+        {
+            tools.Single(t => t["name"].Str() == changing)["inputSchema"]!["properties"]!["meta"]!["required"]!.AsArray().Select(r => r.Str())
+                .Should().Equal(["ucp-agent", "idempotency-key"], "{0} changes state", changing);
+        }
+
+        tools.Single(t => t["name"].Str() == "get_checkout")["inputSchema"]!["properties"]!["meta"]!["required"]!.AsArray().Select(r => r.Str())
+            .Should().Equal("ucp-agent");
         bool Hint(string tool, string hint) => tools.Single(t => t["name"].Str() == tool)["annotations"]![hint]!.GetValue<bool>();
         Hint("get_order", "readOnlyHint").Should().BeTrue();
         Hint("update_checkout", "destructiveHint").Should().BeTrue("an update replaces the checkout whole");
@@ -177,11 +185,14 @@ public sealed class McpTests(UcpApiFactory factory)
     [InlineData("get_checkout", "{}")]
     [InlineData("create_cart", "{\"cart\": []}")]
     [InlineData("complete_checkout", "{\"id\": \"x\", \"checkout\": {}}")]
+    [InlineData("create_checkout", "{\"checkout\": {}}")]
+    [InlineData("update_cart", "{\"id\": \"x\", \"cart\": {}}")]
     public async Task BadToolArguments_AreInvalidParams(string tool, string arguments)
     {
         using var client = factory.CreateClient();
 
-        var (response, body) = await client.ToolAsync(Full, tool, JsonNode.Parse(arguments)!.AsObject());
+        // No key is sent: for the state-changing tools that is itself what is wrong with the arguments.
+        var (response, body) = await client.ToolAsync(Full, tool, JsonNode.Parse(arguments)!.AsObject(), UcpJsonClient.NoKey);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         body["error"]!["code"]!.GetValue<int>().Should().Be(-32602, body.ToJsonString());

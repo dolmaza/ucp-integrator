@@ -1,3 +1,4 @@
+using UcpIntegrator.Api.Authorization;
 using UcpIntegrator.Api.Mcp;
 using UcpIntegrator.Application.Ucp.Profile;
 
@@ -13,6 +14,7 @@ internal sealed class McpEndpoints : IEndpointGroup
     {
         app.MapPost(BusinessProfileBuilder.McpPath, (HttpContext http, McpServer server) => server.HandleAsync(http))
             .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.Ucp)
             .ExcludeFromDescription();
 
         app.MapMethods(BusinessProfileBuilder.McpPath, [HttpMethods.Get, HttpMethods.Delete], (HttpContext http) =>

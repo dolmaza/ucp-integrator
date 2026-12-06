@@ -91,6 +91,19 @@ public sealed class AuthorizationRequest : AggregateRoot<AuthorizationRequestId>
     /// <summary>The customer's details as the platform gave them, sealed by the caller.</summary>
     public string? SealedProfile { get; private set; }
 
+    /// <summary>The customer's email as the shopper may see it, most of it hidden.</summary>
+    public string? MaskedEmail { get; private set; }
+
+    public string? EmailCodeHash { get; private set; }
+
+    public DateTimeOffset? EmailCodeSentAt { get; private set; }
+
+    public DateTimeOffset? EmailCodeExpiresAt { get; private set; }
+
+    public int EmailCodeSends { get; private set; }
+
+    public int EmailCodeFailures { get; private set; }
+
     public string? CodeHash { get; private set; }
 
     public DateTimeOffset? CodeExpiresAt { get; private set; }
@@ -109,7 +122,11 @@ public sealed class AuthorizationRequest : AggregateRoot<AuthorizationRequestId>
 
     /// <summary>Still waiting on the shopper: not yet decided, failed or past its lifetime.</summary>
     public bool IsOpen(DateTimeOffset now) =>
-        !IsExpired(now) && Status is AuthorizationRequestStatus.AwaitingPhone or AuthorizationRequestStatus.AwaitingCode or AuthorizationRequestStatus.AwaitingConsent;
+        !IsExpired(now) && Status is AuthorizationRequestStatus.AwaitingPhone or AuthorizationRequestStatus.AwaitingCode
+            or AuthorizationRequestStatus.AwaitingEmailCode or AuthorizationRequestStatus.AwaitingConsent;
+
+    /// <summary>The phone step is behind it: the phone is proven and the customer known.</summary>
+    private bool PhoneIsProven => Status is AuthorizationRequestStatus.AwaitingEmailCode or AuthorizationRequestStatus.AwaitingConsent;
 
     public static AuthorizationRequest Start(
         OAuthClient client, string redirectUri, IReadOnlyList<string> scopes, string? state, string codeChallenge, string locale,
@@ -130,7 +147,7 @@ public sealed class AuthorizationRequest : AggregateRoot<AuthorizationRequestId>
     /// <summary>Whether a code may be texted to the phone now: the sign-in is at the phone or code step, under its code cap, past the cooldown.</summary>
     public Result CanSendCode(string phoneHash, TimeSpan cooldown, DateTimeOffset now)
     {
-        if (!IsOpen(now) || Status == AuthorizationRequestStatus.AwaitingConsent)
+        if (!IsOpen(now) || PhoneIsProven)
         {
             return Result.Failure(LinkingFlowErrors.NotOpen);
         }
@@ -220,6 +237,95 @@ public sealed class AuthorizationRequest : AggregateRoot<AuthorizationRequestId>
         Touch(now);
     }
 
+    /// <summary>
+    /// The proven phone belongs to <paramref name="customerRef"/>, who has no link with this agent yet. The store
+    /// never verified that phone, so the shopper must also enter the code emailed to the customer's address.
+    /// </summary>
+    public void PhoneProvenAwaitingEmail(
+        string customerRef, string sealedProfile, string maskedEmail, string emailCodeHash, TimeSpan codeLifetime, DateTimeOffset now)
+    {
+        CustomerRef = customerRef;
+        SealedProfile = sealedProfile;
+        MaskedEmail = maskedEmail;
+        EmailCodeHash = emailCodeHash;
+        EmailCodeSentAt = now;
+        EmailCodeExpiresAt = now + codeLifetime;
+        EmailCodeSends = 1;
+        EmailCodeFailures = 0;
+        Status = AuthorizationRequestStatus.AwaitingEmailCode;
+        Touch(now);
+    }
+
+    /// <summary>When the next code may be emailed.</summary>
+    public DateTimeOffset? NextEmailCodeAllowedAt(TimeSpan cooldown) => EmailCodeSentAt is { } sent ? sent + cooldown : null;
+
+    /// <summary>Records a fresh code emailed to the customer, after the cooldown and under the per-sign-in cap.</summary>
+    public Result EmailCodeSent(string emailCodeHash, TimeSpan codeLifetime, TimeSpan cooldown, DateTimeOffset now)
+    {
+        if (!IsOpen(now) || Status != AuthorizationRequestStatus.AwaitingEmailCode)
+        {
+            return Result.Failure(LinkingFlowErrors.NotOpen);
+        }
+
+        if (EmailCodeSends >= MaxCodesPerRequest)
+        {
+            return Result.Failure(LinkingFlowErrors.TooManyCodes);
+        }
+
+        if (NextEmailCodeAllowedAt(cooldown) is { } next && now < next)
+        {
+            return Result.Failure(LinkingFlowErrors.ResendTooSoon);
+        }
+
+        EmailCodeHash = emailCodeHash;
+        EmailCodeSentAt = now;
+        EmailCodeExpiresAt = now + codeLifetime;
+        EmailCodeSends++;
+        Touch(now);
+        return Result.Success();
+    }
+
+    /// <summary>The emailed code never left: it can no longer be used, and another may be asked for at once. The send still counts.</summary>
+    public void EmailCodeNotDelivered(DateTimeOffset now)
+    {
+        EmailCodeHash = null;
+        EmailCodeSentAt = null;
+        EmailCodeExpiresAt = null;
+        Touch(now);
+    }
+
+    /// <summary>Checks the emailed code. Each wrong code counts; after <paramref name="maxAttempts"/> the sign-in fails.</summary>
+    public Result VerifyEmailCode(string emailCodeHash, int maxAttempts, DateTimeOffset now)
+    {
+        if (!IsOpen(now) || Status != AuthorizationRequestStatus.AwaitingEmailCode)
+        {
+            return Result.Failure(LinkingFlowErrors.NotOpen);
+        }
+
+        if (EmailCodeHash is null || now >= EmailCodeExpiresAt)
+        {
+            return Result.Failure(LinkingFlowErrors.CodeExpired);
+        }
+
+        if (FixedTimeEquals(EmailCodeHash, emailCodeHash))
+        {
+            EmailCodeHash = null;
+            Status = AuthorizationRequestStatus.AwaitingConsent;
+            Touch(now);
+            return Result.Success();
+        }
+
+        EmailCodeFailures++;
+        if (EmailCodeFailures >= maxAttempts)
+        {
+            EmailCodeHash = null;
+            Status = AuthorizationRequestStatus.Failed;
+        }
+
+        Touch(now);
+        return Result.Failure(Status == AuthorizationRequestStatus.Failed ? LinkingFlowErrors.TooManyAttempts : LinkingFlowErrors.CodeWrong);
+    }
+
     /// <summary>The proven phone has no store account: the shopper may give another phone.</summary>
     public void PhoneHasNoAccount(DateTimeOffset now)
     {
@@ -231,7 +337,7 @@ public sealed class AuthorizationRequest : AggregateRoot<AuthorizationRequestId>
     /// <summary>Back to the phone step, to use a different number.</summary>
     public Result ChangePhone(DateTimeOffset now)
     {
-        if (!IsOpen(now) || Status == AuthorizationRequestStatus.AwaitingConsent)
+        if (!IsOpen(now) || PhoneIsProven)
         {
             return Result.Failure(LinkingFlowErrors.NotOpen);
         }

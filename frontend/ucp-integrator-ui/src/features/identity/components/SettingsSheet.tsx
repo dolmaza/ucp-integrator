@@ -15,6 +15,7 @@ import {
   otpFields,
   toDraft,
   toInput,
+  limitFields,
   tokenFields,
   type NumberField,
   type SettingsDraft,
@@ -96,9 +97,48 @@ export function SettingsSheet({ saved, canEdit, onReload }: SettingsSheetProps) 
           onChange={(event) => edit({ smsSender: event.target.value })}
         />
 
+        <TextField
+          label={t('identity.settings.emailSender')}
+          hint={t('identity.settings.emailSenderHint')}
+          type="email"
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={254}
+          readOnly={!canEdit}
+          className="sm:max-w-sm"
+          value={draft.emailSender}
+          error={
+            problems.emailSender &&
+            t(
+              draft.emailSender.trim()
+                ? 'identity.settings.emailSenderInvalid'
+                : 'identity.settings.emailSenderRequired',
+            )
+          }
+          onChange={(event) => edit({ emailSender: event.target.value })}
+        />
+
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-1.5 text-sm font-semibold">{t('identity.settings.codes')}</legend>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{otpFields.map(number)}</div>
+        </fieldset>
+
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-1.5 text-sm font-semibold">{t('identity.settings.limits')}</legend>
+          <p className="max-w-prose text-sm text-pretty text-ink-muted">{t('identity.settings.limitsIntro')}</p>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {limitFields.map(number)}
+            <TextField
+              label={t('identity.settings.allowedCountryCodes')}
+              hint={t('identity.settings.allowedCountryCodesHint')}
+              inputMode="numeric"
+              autoComplete="off"
+              readOnly={!canEdit}
+              value={draft.allowedCountryCodes}
+              error={problems.allowedCountryCodes && t('identity.settings.allowedCountryCodesInvalid')}
+              onChange={(event) => edit({ allowedCountryCodes: event.target.value })}
+            />
+          </div>
         </fieldset>
 
         <fieldset className="flex flex-col gap-3">

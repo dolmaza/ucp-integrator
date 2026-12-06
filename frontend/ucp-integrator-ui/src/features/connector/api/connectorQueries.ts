@@ -16,6 +16,7 @@ import {
   setSecret,
   startDraft,
   type Definition,
+  type SecretChange,
 } from './connectorApi'
 
 export const connectorKeys = {
@@ -99,7 +100,7 @@ export const useRollBack = () => useConnectorMutation((number: number) => rollBa
 export function useSetSecret() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ name, value }: { name: string; value: string }) => setSecret(name, value),
+    mutationFn: ({ name, ...change }: { name: string } & SecretChange) => setSecret(name, change),
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: connectorKeys.secrets }),
