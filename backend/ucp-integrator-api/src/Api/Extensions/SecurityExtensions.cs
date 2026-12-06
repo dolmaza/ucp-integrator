@@ -49,7 +49,7 @@ public static class SecurityExtensions
                 ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.PermitLimit, Window = limits.Window }));
             o.AddPolicy(RateLimitPolicies.OAuth, ctx => RateLimitPartition.GetFixedWindowLimiter(
-                ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                ClientNetwork.Of(ctx.Connection.RemoteIpAddress),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.OAuthPermitLimit, Window = TimeSpan.FromMinutes(1) }));
             o.AddPolicy(RateLimitPolicies.Ucp, ctx => RateLimitPartition.GetFixedWindowLimiter(
                 ClientNetwork.Of(ctx.Connection.RemoteIpAddress),
