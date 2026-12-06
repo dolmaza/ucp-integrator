@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { Stamp } from '@/components/Stamp'
 import { useMonitoringAlerts, type MonitoringAlert } from '../api/useMonitoringAlerts'
 
-/** Where each alert is followed up: the traffic that tripped it, or the calls that failed. */
+/** Where each alert is followed up: the traffic that tripped it, the calls that failed, or the setting behind it. */
 const destinations = {
   gateway_errors: { to: '/audit', search: { outcome: 'failed' }, hash: undefined, label: 'audit' },
   upstream_failures: { to: '/monitoring', search: {}, hash: 'platform', label: 'platform' },
   dead_letters: { to: '/monitoring', search: {}, hash: 'dead-letters', label: 'deadLetters' },
   slow_responses: { to: '/monitoring', search: {}, hash: 'traffic', label: 'traffic' },
+  unsigned_requests: { to: '/security', search: {}, hash: undefined, label: 'security' },
 } as const
 
 /**
