@@ -106,11 +106,12 @@ Sending the same token twice is safe: the second call returns the first payment 
 | Flitt: card save, charge, refund | proven on Flitt's test merchant on 6 December 2026 (`docs/flitt-proof.md`) |
 | Agent door: shops and limits (propose, confirm) | built and tested |
 | Agent door: payment requests (check, token, release) | built and tested |
-| Approval page for a purchase over the limits | in progress |
+| Approval page for a purchase over the limits | built and tested |
 | Shop door: charge, payment status, signed receipt | built and tested |
 | Shop door: refund | built and tested |
-| Shop door: void | in progress |
-| Mock client (stand-in gateway, mock agent, mock shop) | built; the end-to-end run against the real routes is in progress |
+| Shop door: void | built and tested |
+| Reconciler (expiry of tokens, approvals, proposals; settling unclear charges and refunds) | built and tested |
+| Mock client (stand-in gateway, mock agent, mock shop) | built; all eight scenarios pass in process and in Docker |
 | Demo reset (`python -m flitt_ap2_layer.reset`) | built and tested |
 
 ## Quickstart (offline profile, Docker)
