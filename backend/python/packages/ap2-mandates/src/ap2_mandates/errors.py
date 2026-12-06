@@ -57,6 +57,11 @@ RULE_MANDATE_DISCLOSURES: Final = "mandate.disclosures"
 RULE_SIGNATURE_CREATED: Final = "signature.created"
 RULE_SIGNATURE_MULTIPLE: Final = "signature.multiple"
 RULE_SIGNATURE_COMPONENTS: Final = "signature.components"
+# Added by T06 (second slice).
+RULE_TOKEN_HEADER: Final = "token.header"
+RULE_CONTENT: Final = "content"
+RULE_CHECKOUT_KID: Final = "checkout.kid"
+RULE_CHECKOUT_SIGNATURE: Final = "checkout.signature"
 
 
 def claim_rule(name: str) -> str:
