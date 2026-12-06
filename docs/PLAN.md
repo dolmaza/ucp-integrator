@@ -352,6 +352,13 @@ shop. Skills named per step are the ones to invoke.
 4. VPS deployment: compose + Caddy (TLS), backups, runbook
    (`docs/runbooks/deploy-vps.md`); `release-pipeline` (semver, images, SBOM).
 5. Merchant onboarding guide (connect store → map → test → publish → approve agents).
+   *Delivered as a k6 baseline under `perf/` (`docs/performance/baseline.md`; one bounded Npgsql pool per
+   process fixed refused connections under bursts), the threat model with its findings fixed (trusted-proxy
+   forwarded headers, a required public origin, body limits), an audit of every screen in en and ka at desktop
+   and phone widths with axe and the design detector, the `deploy/vps/` bundle (Caddy with an agent host and a
+   same-origin admin host, file secrets, backups) with its runbook, a manual semver release to GHCR with Trivy
+   and SBOMs, gated deploy and rollback workflows (`docs/cicd/PIPELINE.md`), and the merchant onboarding guide
+   (`docs/runbooks/merchant-onboarding.md`); see ADR-0019.*
 
 ---
 
