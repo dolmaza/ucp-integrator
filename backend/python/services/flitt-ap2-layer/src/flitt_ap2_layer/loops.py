@@ -8,10 +8,11 @@ again at the next interval; ticks are cancelled at shutdown.
 from collections.abc import Awaitable, Callable
 
 from flitt_ap2_layer.context import AppContext
+from flitt_ap2_layer.services import reconciler
 
 type Tick = Callable[[AppContext], Awaitable[None]]
 
 
 def background_ticks() -> list[Tick]:
-    """The ticks to run. Empty until T21 adds the reconciler."""
-    return []
+    """The ticks to run: the reconciler (T21)."""
+    return [reconciler.tick]

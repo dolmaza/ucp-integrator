@@ -6,7 +6,8 @@ signature whose `order_id` is one of our orders that is not final, read that ord
 status and act on the status answer, never on the callback body. A repeat callback is
 stored again but changes nothing once the order is final (the save is gated on `pending`).
 
-T13 handles card-save orders; T21 extends `_settle` with payment orders.
+T13 handles card-save orders; T21 added payment orders: an open payment (`charging` or
+`needs_review`) is settled by the reconciler's own status read and the charge's finalize.
 """
 
 import json
@@ -25,6 +26,7 @@ from flitt_ap2_layer.db.schema import flitt_events
 from flitt_ap2_layer.flitt.signature import verify_signature
 from flitt_ap2_layer.log import get_logger
 from flitt_ap2_layer.services import cards as card_service
+from flitt_ap2_layer.services import reconciler
 
 router = APIRouter()
 
@@ -70,7 +72,8 @@ async def _settle(ctx: AppContext, event_id: int, order_id: str) -> None:
     200 is sent, so a failure is logged here (class name only) and the event stays
     unhandled."""
     try:
-        await card_service.settle_save_order(ctx, order_id)
+        if await card_service.settle_save_order(ctx, order_id) is None:
+            await reconciler.settle_payment_order(ctx, order_id)
     except Exception as exc:
         _log.error("flitt_callback_settle_failed", event_id=event_id, error=type(exc).__name__)
         return
