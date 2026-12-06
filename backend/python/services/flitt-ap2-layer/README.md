@@ -14,6 +14,8 @@ A person lets a shopping agent buy things for them, inside limits they set once.
 
 No AI model runs here. It only checks signatures and numbers.
 
+What the person sees is in [`docs/pages.md`](docs/pages.md), with a screenshot of each page.
+
 It has two clients: **the shopping agent** and **the UCP side** (each shop's gateway and shop server). The full reference for both, with every field, example and error code, is [`CONTRACTS.md`](CONTRACTS.md). The two sections below are the short version.
 
 ### One purchase, start to end
@@ -103,9 +105,11 @@ Sending the same token twice is safe: the second call returns the first payment 
 | Card saving, sign-in, home and audit pages | built and tested |
 | Flitt: card save, charge, refund | proven on Flitt's test merchant on 6 December 2026 (`docs/flitt-proof.md`) |
 | Agent door: shops and limits (propose, confirm) | built and tested |
-| Agent door: payment requests (the checks are built; the route is in progress) | in progress |
+| Agent door: payment requests (check, token, release) | built and tested |
+| Approval page for a purchase over the limits | in progress |
 | Shop door: charge, payment status, signed receipt | built and tested |
-| Shop door: refund and void | in progress |
+| Shop door: refund | built and tested |
+| Shop door: void | in progress |
 | Mock client (stand-in gateway, mock agent, mock shop) | built; the end-to-end run against the real routes is in progress |
 | Demo reset (`python -m flitt_ap2_layer.reset`) | built and tested |
 
