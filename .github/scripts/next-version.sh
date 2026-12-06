@@ -18,9 +18,9 @@ subjects="$(git log --no-merges --format='%s' "$range")"
 bodies="$(git log --no-merges --format='%b' "$range")"
 
 if [[ "$bump" == auto ]]; then
-  if grep -qE '^[a-z]+(\([^)]*\))?!:' <<<"$subjects" || grep -q '^BREAKING[ -]CHANGE:' <<<"$bodies"; then bump=major
-  elif grep -qE '^feat(\([^)]*\))?:' <<<"$subjects"; then bump=minor
-  elif grep -qE '^(fix|perf)(\([^)]*\))?:' <<<"$subjects"; then bump=patch
+  if grep -qE '^[a-z]+(\([^)]*\))?!:' <<<"$subjects" || grep -q '^BREAKING[ -]CHANGE:' <<<"$bodies"; then bump="major"
+  elif grep -qE '^feat(\([^)]*\))?:' <<<"$subjects"; then bump="minor"
+  elif grep -qE '^(fix|perf)(\([^)]*\))?:' <<<"$subjects"; then bump="patch"
   else echo "No feat, fix, perf or breaking commits since ${last:-the first commit}: nothing to release." >&2; exit 3
   fi
 fi

@@ -11,15 +11,20 @@ app_uid=1654   # $APP_UID of the .NET runtime images
 umask 077
 mkdir -p secrets
 
-write_once() { # name, generator command
-  if [[ -s "secrets/$1" ]]; then echo "keep     secrets/$1"; else eval "$2" > "secrets/$1"; echo "created  secrets/$1"; fi
+write_once() { # name, then the command that prints the value
+  local name="$1"; shift
+  if [[ -s "secrets/$name" ]]; then echo "keep     secrets/$name"; else "$@" > "secrets/$name"; echo "created  secrets/$name"; fi
 }
 
-write_once jwt-signing-key.pem 'openssl ecparam -name prime256v1 -genkey -noout | openssl pkcs8 -topk8 -nocrypt'
-write_once vault-master-key 'openssl rand -base64 32 | tr -d "\n"'
-write_once bootstrap-admin-email 'printf %s "$admin_email"'
+jwt_key() { openssl ecparam -name prime256v1 -genkey -noout | openssl pkcs8 -topk8 -nocrypt; }
+master_key() { openssl rand -base64 32 | tr -d '\r\n'; }
 # Used once, for the first Admin, who must change it at first sign-in.
-write_once bootstrap-admin-password 'printf "%s-Aa1!" "$(openssl rand -base64 18 | tr -d "/+=\n")"'
+first_password() { printf '%s-Aa1!' "$(openssl rand -base64 18 | tr -d '/+=\r\n')"; }
+
+write_once jwt-signing-key.pem jwt_key
+write_once vault-master-key master_key
+write_once bootstrap-admin-email printf %s "$admin_email"
+write_once bootstrap-admin-password first_password
 
 # The containers run as the app user, and secrets are bind-mounted with the host's ownership.
 chown "$app_uid:$app_uid" secrets/* 2>/dev/null || sudo chown "$app_uid:$app_uid" secrets/*

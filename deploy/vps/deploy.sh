@@ -28,7 +28,7 @@ fi
 admin_domain="$(sed -n 's/^ADMIN_DOMAIN=//p' .env)"
 ucp_domain="$(sed -n 's/^UCP_DOMAIN=//p' .env)"
 for url in "https://$admin_domain/health" "https://$ucp_domain/.well-known/ucp"; do
-  for attempt in $(seq 1 30); do
+  for _ in $(seq 1 30); do
     if curl -fsS -o /dev/null "$url"; then echo "ok       $url"; continue 2; fi
     sleep 2
   done

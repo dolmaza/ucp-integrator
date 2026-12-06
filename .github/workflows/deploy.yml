@@ -1,0 +1,89 @@
+# Deploys a released version to the VPS (deploy/vps, docs/runbooks/deploy-vps.md): copies that version's compose
+# file and scripts to the server and runs deploy.sh there, which pulls the images, recreates the stack and waits
+# for health through Caddy. Called by release.yml and rollback.yml; can be run by hand for any released version.
+name: deploy
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Released version without the "v" (e.g. 1.2.0)
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released version without the "v" (e.g. 1.2.0)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://${{ vars.ADMIN_DOMAIN }}
+    # Never two deploys at once; a queued one waits rather than cancelling a deploy halfway.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ inputs.version }}
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/ucp-integrator' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: v${{ inputs.version }}
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Images exist for this version
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          for name in api worker ui; do
+            docker manifest inspect "ghcr.io/$owner/ucp-integrator-$name:$VERSION" >/dev/null \
+              || { echo "::error::ghcr.io/$owner/ucp-integrator-$name:$VERSION not found"; exit 1; }
+          done
+      - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
+      - name: Trust the server's host key
+        env:
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      # .env and secrets/ live only on the server and are never copied.
+      - name: Copy this version's compose file and scripts
+        run: |
+          scp deploy/vps/compose.yml deploy/vps/Caddyfile deploy/vps/.env.example deploy/vps/*.sh \
+            "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+      - name: Deploy
+        # Expanded here on purpose: the server gets the literal path and version.
+        run: |
+          # shellcheck disable=SC2029
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "chmod +x '$DEPLOY_PATH'/*.sh && '$DEPLOY_PATH/deploy.sh' '$VERSION'"
+      - name: Summary
+        if: always()
+        env:
+          OUTCOME: ${{ job.status }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          if [[ "$OUTCOME" == success ]]; then
+            message="Deployed v$VERSION to production."
+          else
+            message="Deploy of v$VERSION to production failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Roll back with the rollback workflow and the previous version."
+          fi
+          echo "$message" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$SLACK_WEBHOOK_URL" ]]; then
+            curl -fsS -X POST -H 'Content-Type: application/json' \
+              -d "$(jq -n --arg text "$message" '{text: $text}')" "$SLACK_WEBHOOK_URL" || true
+          fi

@@ -1,0 +1,53 @@
+# Puts an earlier release back in production, through the same deploy path as a release.
+# The api migrates the database forward on start and migrations are not reversed: rolling back across a release
+# that changed the schema needs a database restore as well (docs/runbooks/deploy-vps.md, "Roll back").
+name: rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released version to put back, without the "v" (e.g. 1.1.0)
+        type: string
+        required: true
+      schema_checked:
+        description: I checked that no migration was added since this version (or a restore is planned)
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirmation
+        if: ${{ !inputs.schema_checked }}
+        run: |
+          echo "::error::Confirm schema_checked: see docs/runbooks/deploy-vps.md, Roll back."
+          exit 1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Migrations added since v${{ inputs.version }}
+        run: |
+          git rev-parse -q --verify "refs/tags/v${{ inputs.version }}" >/dev/null \
+            || { echo "::error::v${{ inputs.version }} is not a release tag."; exit 1; }
+          added="$(git diff --name-only --diff-filter=A "v${{ inputs.version }}" HEAD -- backend/ucp-integrator-api/src/Infrastructure/Persistence/Migrations | grep -v Designer || true)"
+          if [[ -n "$added" ]]; then
+            { echo "### Migrations added since v${{ inputs.version }}"; echo; echo '```'; echo "$added"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::The schema changed since v${{ inputs.version }}; the old version may not run on it."
+          fi
+
+  deploy:
+    needs: check
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/deploy.yml
+    with:
+      version: ${{ inputs.version }}
+    secrets: inherit
