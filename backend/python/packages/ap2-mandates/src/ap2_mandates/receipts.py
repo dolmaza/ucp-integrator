@@ -12,7 +12,10 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from ap2_mandates import hashing
+from ap2_mandates import errors, hashing, sdjwt
+from ap2_mandates import keys as jwk_tools
+
+_TYP: Final = "JWT"
 
 STATUS_SUCCESS: Final = "Success"
 STATUS_ERROR: Final = "Error"
@@ -86,7 +89,8 @@ type Receipt = PaymentReceipt | ErrorReceipt | RefundRecord
 def sign_receipt(claims: Receipt, *, receipt_key: Mapping[str, object]) -> str:
     """Sign the claims with the private receipt key and return the compact JWS. Raises
     ValueError for a public key."""
-    raise NotImplementedError("T09")
+    header = {"kid": jwk_tools.kid_of(receipt_key), "typ": _TYP}
+    return sdjwt.sign_jws(header, claims.model_dump(exclude_none=True), receipt_key)
 
 
 def verify_receipt(token: str, keys: Sequence[Mapping[str, object]]) -> Receipt:
@@ -95,7 +99,34 @@ def verify_receipt(token: str, keys: Sequence[Mapping[str, object]]) -> Receipt:
     when `type` is `refund`, else a `PaymentReceipt` when `jti` is present, else an
     `ErrorReceipt`. Raises ValueError when the shape, the `kid`, the `alg` (ES256 only)
     or the signature is wrong."""
-    raise NotImplementedError("T09")
+    try:
+        jws = sdjwt.parse_jws(token)
+    except errors.Ap2Error as exc:
+        raise ValueError(f"a receipt is not a valid JWS ({exc.rule})") from None
+    kid = jws.header.get("kid")
+    if not isinstance(kid, str) or jws.header.get("typ") != _TYP:
+        raise ValueError("a receipt header needs a kid and typ JWT")
+    candidates = [jwk for jwk in keys if _key_id(jwk) == kid]
+    if not candidates:
+        raise ValueError("no key of the set matches the receipt kid")
+    if not any(sdjwt.signature_valid(token, jwk) for jwk in candidates):
+        raise ValueError("the receipt signature does not verify")
+    claims = jws.payload
+    if claims.get("type") == "refund":
+        return RefundRecord.model_validate(claims)
+    if "jti" in claims:
+        return PaymentReceipt.model_validate(claims)
+    return ErrorReceipt.model_validate(claims)
+
+
+def _key_id(jwk: Mapping[str, object]) -> str | None:
+    """The key's `kid` member, else its thumbprint; None for a key that is not P-256."""
+    try:
+        thumbprint = jwk_tools.kid_of(jwk)
+    except ValueError:
+        return None
+    kid = jwk.get("kid")
+    return kid if isinstance(kid, str) else thumbprint
 
 
 def reference_of(final_presentation: str) -> str:
@@ -108,4 +139,10 @@ def chain_reference(chain: str) -> str | None:
     """Return `reference_of` the last token of a chain that may have failed verification
     (for an error receipt), or None when the chain does not split into tokens that each
     parse as an SD-JWT presentation [N15(d)]."""
-    raise NotImplementedError("T09")
+    try:
+        tokens = sdjwt.split_chain(chain)
+        for token in tokens:
+            sdjwt.parse(token)
+        return reference_of(tokens[-1])
+    except errors.Ap2Error, ValueError:
+        return None
