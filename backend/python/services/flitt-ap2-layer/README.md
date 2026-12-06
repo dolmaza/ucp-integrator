@@ -134,6 +134,23 @@ curl -s http://127.0.0.1:8090/.well-known/jwks.json
 
 If a setting is wrong the container exits with status 2 and one line per problem in `docker compose logs ap2-layer`; no line shows a value.
 
+### One purchase with the mock client (stage 1)
+
+Hello world, no Docker, from `backend/python`: `uv sync --locked`, then `uv run pytest services/flitt-ap2-layer/tests/e2e/test_stage1_purchase.py -s` prints the numbered steps of one in-limit purchase (the real layer app and the real mock client, in one process).
+
+Against the containers, from the repository root:
+
+```sh
+(cd backend/python && uv run python tools/dev_init.py)
+docker compose --profile mock up --build -d
+docker compose --profile mock exec mock-client python -m mock_client in-limit --auto-approve
+```
+
+- The `mock-client` service serves both stand-in shops on port 8091 under the aliases `mock-gateway-a.localhost` and `mock-gateway-b.localhost`, and runs the scenarios. `--auto-approve` signs in as the demo user and presses the buttons a person would.
+- `up` without a service name starts the whole stack; `docker compose --profile mock up --build -d mock-client` starts only the layer and the mock client.
+- Measured on 6 December 2026 (offline profile, Apple Silicon, Docker build cache partly warm): the three commands took 0.06 s, 57 s and 0.7 s; the scenario printed 10 steps and `Scenario in-limit: passed`.
+- Stop with `docker compose --profile mock down` (never `-v`).
+
 ## Settings
 
 Every setting, with its default, is in `.env.example`. The ones to know:

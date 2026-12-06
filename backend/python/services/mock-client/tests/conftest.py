@@ -1,10 +1,12 @@
 """Fixtures for the mock client's tests: settings, the stand-in gateway, and a fake layer.
 
-The fake layer is TEST-ONLY and is thrown away by T17b, which runs the mock client
-against the real layer app. It is written from CONTRACTS.md (sections 3, 6, 10 and the
-pages of part 03 section 9.7): a few Starlette routes that answer with the contract's
-example bodies, sign real mandates and receipts, and verify every agent request's
-signature and every payment chain with `ap2_mandates`. It never imports the layer.
+The fake layer is TEST-ONLY. It stays for the tests of the client alone (the shop's
+answer mapping: 202, 402, holds, retries), which the real layer cannot be made to give
+on demand; the real end-to-end run is `services/flitt-ap2-layer/tests/e2e/`. It is
+written from CONTRACTS.md (sections 3, 6, 10 and the pages of part 03 section 9.7): a
+few Starlette routes that answer with the contract's example bodies, sign real mandates
+and receipts, and verify every agent request's signature and every payment chain with
+`ap2_mandates`. It never imports the layer.
 """
 
 import os
