@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Card - Flitt AP2 layer{% endblock %}
+{% block head %}{% if pending %}<meta http-equiv="refresh" content="2">{% endif %}{% endblock %}
+{% macro save_form(label, primary=True) %}
+<form method="post" action="/card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn {{ 'btn-primary' if primary else 'btn-secondary' }}" type="submit">{{ label }}</button>
+</form>
+{% endmacro %}
+{% block content %}
+<h1>Card</h1>
+{% if pending %}
+<section id="card-pending">
+  <p><span class="stamp stamp-pending">Waiting for Flitt</span></p>
+  <p>Finish the card form on Flitt's page. This page updates by itself.</p>
+</section>
+{% endif %}
+{% if saved %}
+<section id="card-saved">
+  <h2>Saved card</h2>
+  <p>
+    <strong>{{ saved.masked_card or "Card" }}</strong>
+    {% if saved.card_type %} &middot; {{ saved.card_type }}{% endif %}
+    {% if saved.simulated %}<span class="stamp stamp-void">Simulated</span>{% else %}<span class="muted">Flitt sandbox</span>{% endif %}
+  </p>
+  {% if saved.saved_at %}<p class="muted">Saved {{ saved.saved_at|when }}</p>{% endif %}
+  {% if continue_to %}<p><a class="btn btn-primary" href="{{ continue_to }}">Continue</a></p>{% endif %}
+  {% if not pending %}
+  <p>Your agent must read its limits again after a card change.</p>
+  {{ save_form("Replace card", primary=False) }}
+  {% endif %}
+</section>
+{% elif not pending %}
+<section id="card-none">
+  <p>No card saved</p>
+</section>
+{% endif %}
+{% if failure_reason %}
+<section id="card-failed">
+  <p class="flash flash-error" role="alert">The card was not saved: {{ failure_reason }}</p>
+</section>
+{% elif stale %}
+<section id="card-stale">
+  <p class="flash flash-error" role="alert">The last card save was not finished in time.</p>
+</section>
+{% endif %}
+{% if not saved and not pending %}
+{% if real_mode %}<p class="muted">Flitt will show a 1.00 GEL hold that is released</p>{% else %}<p class="muted">Card mode is simulated: a labelled stand-in card is saved at once.</p>{% endif %}
+{{ save_form("Try again" if failure_reason or stale else "Save a card") }}
+{% endif %}
+{% endblock %}
