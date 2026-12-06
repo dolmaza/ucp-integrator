@@ -79,12 +79,23 @@ type RefundSettler = Callable[[AppContext], Awaitable[None]]
 REFUND_SETTLERS: list[RefundSettler] = []
 
 
+REFUND_QUIET_SECONDS = 15
+
+
 async def settle_open_refunds(ctx: AppContext) -> None:
-    """Settle every refund still `pending` or `unknown` by a status read of its order."""
+    """Settle every refund still `pending` or `unknown` by a status read of its order.
+
+    A refund younger than `REFUND_QUIET_SECONDS` is left alone: its own request is still
+    handling it, and a second reverse call from here would race that request.
+    """
+    cutoff = ctx.clock() - REFUND_QUIET_SECONDS
     async with ctx.engines.read.connect() as conn:
         rows = (
             await conn.execute(
-                select(refunds.c.id).where(refunds.c.state.in_(refund_service.OPEN_STATES))
+                select(refunds.c.id).where(
+                    refunds.c.state.in_(refund_service.OPEN_STATES),
+                    refunds.c.created_at <= cutoff,
+                )
             )
         ).all()
     for row in rows:

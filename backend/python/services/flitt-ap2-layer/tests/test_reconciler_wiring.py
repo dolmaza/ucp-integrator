@@ -28,7 +28,7 @@ async def test_approval_expiry_is_the_approval_services(
     assert 123 in seen  # the start-up tick may have called it too
 
 
-async def test_tick_settles_only_refunds_that_are_not_final(
+async def test_tick_settles_only_old_refunds_that_are_not_final(
     ctx: AppContext, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     assert reconciler.settle_open_refunds in reconciler.REFUND_SETTLERS
@@ -39,14 +39,18 @@ async def test_tick_settles_only_refunds_that_are_not_final(
 
     monkeypatch.setattr(refund_service, "settle_refund", fake)
 
+    young = ctx.clock() - reconciler.REFUND_QUIET_SECONDS + 1
+
     def insert_rows() -> None:
         # Plain sqlite3 leaves foreign keys off, so the rows need no payments behind them.
         database = sqlite3.connect(ctx.settings.data_dir / "ap2-layer.db", timeout=10)
-        for n, state in enumerate(("pending", "unknown", "done", "failed")):
+        rows = [("pending", 1), ("unknown", 1), ("done", 1), ("failed", 1), ("young", young)]
+        for n, (name, created_at) in enumerate(rows):
+            state = "pending" if name == "young" else name
             database.execute(
                 "INSERT INTO refunds (id, payment_id, amount, state, simulated, shop_id,"
-                " idem_key, request_hash, created_at) VALUES (?, ?, 100, ?, 0, 'shop', ?, 'h', 1)",
-                (f"rf_{state}", f"pay_{n}", state, f"k{n}"),
+                " idem_key, request_hash, created_at) VALUES (?, ?, 100, ?, 0, 'shop', ?, 'h', ?)",
+                (f"rf_{name}", f"pay_{n}", state, f"k{n}", created_at),
             )
         database.commit()
         database.close()
