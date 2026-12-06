@@ -114,3 +114,17 @@ Written by the script after every run; do not edit between the markers.
 | duplicate-reverse | 200 | response_status=success, reverse_status=approved, reversal_amount=100 | done | 167 | 2026-12-06 07:25:36 |
 | status-after-duplicate-reverse | 200 | response_status=success, order_status=approved, actual_amount=200, reversal_amount=100 | approved | 121 | 2026-12-06 07:25:36 |
 <!-- flitt-proof-results:end -->
+
+## Live run through the layer (6 December 2026)
+
+After the script proof above, the whole layer was run against Flitt's test merchant: the layer and the mock client in Docker, with `FLITT_CARD_MODE`, `FLITT_CHARGE_MODE` and `FLITT_REFUND_MODE` all `real`, and no tunnel (no server callbacks; status reads decide).
+
+- **Card:** saved through the layer's own `/card` page. The page sent the browser to Flitt's test page, a person typed the test card and passed 3-D Secure, Flitt sent the browser back, and the page showed the card `444455XXXXXX1111` as saved and not simulated.
+- **Scenarios:** all eight mock-client scenarios passed with exit status 0: `in-limit`, `refund`, `decline`, `over-budget-approval`, `two-shops`, `reused-token`, `replay`, `wrong-agent-key`.
+- **Real charges:** 10 charges of 80.00 GEL by saved-card token, each approved by Flitt; the charge call took 566 to 1127 ms as seen by the shop (the layer's own steps took 1 to 19 ms).
+- **Real refunds:** one payment refunded in two parts, 30.00 GEL (468 ms) and 50.00 GEL (457 ms); both refund records verify.
+- **Decline:** the one declined charge is the demo switch (labelled simulated); Flitt was not called for it.
+- **Ledger after the run:** 9 payments `charged` (720.00 GEL), 1 `refunded`, 2 refunds `done`; `spent` 720.00 GEL and `reserved` 0 across the limit sets, which matches. `/healthz` showed no Flitt error and the audit chain verified after every scenario.
+
+Not covered by this run: a real decline by Flitt (a declined test card), a Flitt timeout, and server callbacks.
+

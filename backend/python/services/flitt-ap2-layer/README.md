@@ -103,7 +103,7 @@ Sending the same token twice is safe: the second call returns the first payment 
 |---|---|
 | `ap2-mandates` package (keys, mandates, verifier, request signing, receipts) | built and tested |
 | Card saving, sign-in, home and audit pages | built and tested |
-| Flitt: card save, charge, refund | proven on Flitt's test merchant on 6 December 2026 (`docs/flitt-proof.md`) |
+| Flitt: card save, charge, refund | proven on Flitt's test merchant on 6 December 2026, first by script and then through the whole layer: a card saved on our `/card` page and all eight scenarios with real charges and refunds (`docs/flitt-proof.md`) |
 | Agent door: shops and limits (propose, confirm) | built and tested |
 | Agent door: payment requests (check, token, release) | built and tested |
 | Approval page for a purchase over the limits | built and tested |
