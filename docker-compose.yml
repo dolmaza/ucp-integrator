@@ -56,6 +56,20 @@ services:
       - /app/node_modules
     depends_on: { api: { condition: service_started } }
 
+  # Flitt AP2 layer. Settings: backend/python/services/flitt-ap2-layer/.env
+  # (`uv run python tools/dev_init.py` in backend/python writes it); without it the layer
+  # does not start and the rest of the stack is unaffected. Published on this machine only.
+  ap2-layer:
+    build: { context: ./backend/python, dockerfile: services/flitt-ap2-layer/Dockerfile }
+    env_file:
+      - path: ./backend/python/services/flitt-ap2-layer/.env
+        required: false
+    restart: "no"
+    ports: ["127.0.0.1:8090:8090"]
+    volumes: ["ap2data:/data", "./backend/python/services/flitt-ap2-layer/config:/app/config:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/healthz')"]
+
   otel-collector:
     profiles: [observability]
     image: otel/opentelemetry-collector-contrib:0.166.0
@@ -106,3 +120,4 @@ volumes:
   loki: {}
   prometheus: {}
   grafana: {}
+  ap2data: {}
