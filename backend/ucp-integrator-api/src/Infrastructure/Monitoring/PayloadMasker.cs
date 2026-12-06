@@ -64,6 +64,15 @@ internal static class PayloadMasker
             return JsonValue.Create(Redacted);
         }
 
+        // A personal value is hidden whatever its JSON type: a number or object under "phone_number" is still the
+        // buyer's. Only a string keeps a readable part; an array hands the key to its items.
+        if (key is not null && IsPersonal(key) && node is not JsonArray)
+        {
+            return node is JsonValue text && text.GetValueKind() == JsonValueKind.String
+                ? JsonValue.Create(MaskText(key, text.GetValue<string>()))
+                : JsonValue.Create(Hidden);
+        }
+
         switch (node)
         {
             case JsonObject obj:
@@ -80,18 +89,15 @@ internal static class PayloadMasker
                 }
 
                 return array;
-            case JsonValue value when key is not null && value.GetValueKind() == JsonValueKind.String:
-                var text = value.GetValue<string>();
-                return PhoneKeys.Contains(key) ? JsonValue.Create(MaskPhone(text))
-                    : EmailKeys.Contains(key) ? JsonValue.Create(MaskEmail(text))
-                    : PersonalKeys.Contains(key) ? JsonValue.Create(Hidden)
-                    : value;
-            case JsonValue value when key is not null && PersonalKeys.Contains(key):
-                return JsonValue.Create(Hidden);
             default:
                 return node;
         }
     }
+
+    private static bool IsPersonal(string key) => PhoneKeys.Contains(key) || EmailKeys.Contains(key) || PersonalKeys.Contains(key);
+
+    private static string MaskText(string key, string text) =>
+        PhoneKeys.Contains(key) ? MaskPhone(text) : EmailKeys.Contains(key) ? MaskEmail(text) : Hidden;
 
     private static bool IsSecret(string key) =>
         SecretKeys.Contains(key) || key.EndsWith("_token", StringComparison.OrdinalIgnoreCase) || key.EndsWith("_mandate", StringComparison.OrdinalIgnoreCase)

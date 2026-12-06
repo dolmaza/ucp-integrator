@@ -51,6 +51,26 @@ public sealed class PayloadMaskerTests
     }
 
     [Fact]
+    public void Mask_HidesPersonalValuesOfAnyJsonType()
+    {
+        // Typed deserialization would reject these, but the audit log keeps the raw request all the same.
+        var payload = """
+            { "buyer": { "phone_number": 995555123456, "email": { "user": "nino", "domain": "example.ge" },
+                         "first_name": ["Nino", { "alt": "Nina" }], "personal_id": 1001012345, "last_name": null } }
+            """;
+
+        var masked = PayloadMasker.Mask(Encoding.UTF8.GetBytes(payload))!;
+
+        var buyer = JsonNode.Parse(masked)!["buyer"]!;
+        buyer["phone_number"]!.GetValue<string>().Should().Be("•••");
+        buyer["email"]!.GetValue<string>().Should().Be("•••");
+        buyer["first_name"]!.AsArray().Select(name => name!.GetValue<string>()).Should().Equal("•••", "•••");
+        buyer["personal_id"]!.GetValue<string>().Should().Be("•••");
+        buyer["last_name"].Should().BeNull();
+        masked.Should().NotContain("123456").And.NotContain("nino").And.NotContain("Nina").And.NotContain("1001012345");
+    }
+
+    [Fact]
     public void Mask_NotesAPayloadThatIsNotJson()
     {
         PayloadMasker.Mask("not json"u8).Should().Be("[not JSON: 8 bytes]");
