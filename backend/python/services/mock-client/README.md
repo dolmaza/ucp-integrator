@@ -52,5 +52,6 @@ A scenario is an `async def name(w: World) -> None` built from the helpers in
 `scenarios.py` (`list_shops`, `set_limits`, `checkout`, `request_payment`, `charge`,
 `read_result`, `summary`) and added to `SCENARIOS`.
 
-The fake layer in `tests/conftest.py` is test-only, written from CONTRACTS.md, so the
-client can be tested before the layer's routes exist.
+The fake layer in `tests/conftest.py` is test-only, written from CONTRACTS.md; it tests
+the client alone (answer mapping, holds, retries). The run against the real layer app is
+`services/flitt-ap2-layer/tests/e2e/test_stage1_purchase.py`.
