@@ -1707,6 +1707,10 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasColumnType("text[]")
                         .HasColumnName("scopes");
 
+                    b.Property<string>("SealedSuccessor")
+                        .HasColumnType("text")
+                        .HasColumnName("sealed_successor");
+
                     b.Property<string>("TokenHash")
                         .IsRequired()
                         .HasMaxLength(64)

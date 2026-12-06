@@ -52,6 +52,13 @@ public sealed class UcpOptions
     public int MaxDiscoveredAgentsPerOrigin { get; init; } = 5;
 
     /// <summary>The spec asks for at least 24 hours and recommends 48 (signatures.md, Replay Protection).</summary>
+    /// <summary>
+    /// How long after a refresh token was exchanged the same token may be sent again and get the same new tokens.
+    /// A platform whose connection dropped before the answer arrived retries; without this its retry would look
+    /// like a stolen token and end the shopper's link. After it, a second use is theft and revokes the link.
+    /// </summary>
+    public TimeSpan RefreshRetryGrace { get; init; } = TimeSpan.FromSeconds(30);
+
     public TimeSpan IdempotencyRetention { get; init; } = TimeSpan.FromHours(48);
 
     /// <summary>

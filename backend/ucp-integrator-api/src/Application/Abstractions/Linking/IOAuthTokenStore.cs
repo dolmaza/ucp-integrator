@@ -12,7 +12,14 @@ public interface IOAuthTokenStore
         IdentityLinkId linkId, OAuthClientId clientId, IReadOnlyList<string> scopes, TimeSpan accessLifetime, TimeSpan refreshLifetime,
         CancellationToken cancellationToken);
 
-    Task<RefreshRedemption> RedeemRefreshAsync(string rawToken, OAuthClientId clientId, CancellationToken cancellationToken);
+    /// <summary>
+    /// Consumes a refresh token. A token consumed less than <paramref name="retryGrace"/> ago whose new tokens were
+    /// remembered is a retry, not a theft.
+    /// </summary>
+    Task<RefreshRedemption> RedeemRefreshAsync(string rawToken, OAuthClientId clientId, TimeSpan retryGrace, CancellationToken cancellationToken);
+
+    /// <summary>Keeps, sealed, the tokens the consumed refresh token <paramref name="tokenId"/> was exchanged for, to answer a retry.</summary>
+    Task RememberSuccessorAsync(Guid tokenId, string sealedSuccessor, CancellationToken cancellationToken);
 
     /// <summary>The live grant an access token carries, or null when it is unknown, expired, revoked, or its link or client is.</summary>
     Task<AccessGrant?> ValidateAccessAsync(string rawToken, CancellationToken cancellationToken);
@@ -23,6 +30,10 @@ public interface IOAuthTokenStore
     /// </summary>
     Task<IdentityLinkId?> RevokeAsync(string rawToken, OAuthClientId clientId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Revokes every token of the link within the request's unit of work: it takes effect when the unit of work is
+    /// saved, together with the change to the link, or not at all.
+    /// </summary>
     Task RevokeLinkTokensAsync(IdentityLinkId linkId, CancellationToken cancellationToken);
 }
 
@@ -37,7 +48,11 @@ public abstract record RefreshRedemption
     {
     }
 
-    public sealed record Redeemed(IdentityLinkId LinkId, IReadOnlyList<string> Scopes) : RefreshRedemption;
+    /// <param name="TokenId">The consumed token, to remember its successor against.</param>
+    public sealed record Redeemed(IdentityLinkId LinkId, IReadOnlyList<string> Scopes, Guid TokenId) : RefreshRedemption;
+
+    /// <summary>Sent again within the grace period: the answer to the first exchange, sealed.</summary>
+    public sealed record Retried(IdentityLinkId LinkId, string SealedSuccessor) : RefreshRedemption;
 
     /// <summary>Already used: a stolen copy, or the legitimate one after theft.</summary>
     public sealed record Reused(IdentityLinkId LinkId) : RefreshRedemption;

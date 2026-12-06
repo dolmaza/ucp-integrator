@@ -52,3 +52,10 @@ The text names the agent ("123456 is your code to link Shopping Assistant to you
 - Agents onboard through the store's Admin, as for API keys (ADR-0012).
 - A disabled client or switched-off linking stops every token at once, without deleting links.
 - The OTP sender ID must be registered with Brevo for Georgian carriers before go-live; this is operational, not code.
+
+## Amendment (6 December 2026): token edge cases (security review L2)
+
+- **Who is asking is settled before the replay rule.** At the token endpoint the redirect URI and the PKCE verifier are checked before a spent authorization code is treated as replayed. Only the party that knows the verifier can trigger the revocation RFC 6749 §4.1.2 asks for. Before, anyone who saw a spent code (in a log or a browser history) could end the shopper's link with it.
+- **A refresh sent again right away is a retry.** For `Ucp:RefreshRetryGrace` (30 seconds) after a refresh token is exchanged, sending it again returns the same new tokens and issues nothing. The answer to the first exchange is kept for that time on the consumed token's row, sealed with the vault key, and cleared at the link's next refresh. After the grace period a second use is still theft: the link and all its tokens are revoked. Someone who steals a refresh token and replays it inside the 30 seconds gets the same tokens the platform got; the next rotation then has two holders of one token, and the second to use it is caught by the rule above. While the first exchange is still being answered a duplicate gets `invalid_grant` and revokes nothing.
+- **Revoking a link's tokens commits with the link.** `RevokeLinkTokensAsync` runs in a transaction that `UnitOfWork.SaveChangesAsync` commits with the tracked changes: the link's new state and, on linking again, the new tokens. Before, the old tokens were revoked on a connection of their own, so a failed save left a link with no tokens at all. RFC 7009 revocation by the platform still takes effect at once.
+

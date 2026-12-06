@@ -1,4 +1,5 @@
 using Dapper;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using UcpIntegrator.Application.Abstractions.Linking;
 using UcpIntegrator.Application.Linking;
@@ -8,8 +9,9 @@ using UcpIntegrator.Infrastructure.Persistence;
 namespace UcpIntegrator.Infrastructure.Linking;
 
 /// <summary>
-/// Issues tokens into the request's unit of work (so they commit with the link they belong to) and checks, consumes
-/// and revokes them with single statements, so two redemptions of one refresh token can never both succeed.
+/// Issues tokens into the request's unit of work (so they commit with the link they belong to) and revokes a link's
+/// tokens in it too. Checking and consuming are single statements of their own, so two redemptions of one refresh
+/// token can never both succeed.
 /// </summary>
 internal sealed class OAuthTokenStore(UcpIntegratorDbContext db, NpgsqlDataSource dataSource, TimeProvider clock) : IOAuthTokenStore
 {
@@ -39,7 +41,7 @@ internal sealed class OAuthTokenStore(UcpIntegratorDbContext db, NpgsqlDataSourc
         };
     }
 
-    public async Task<RefreshRedemption> RedeemRefreshAsync(string rawToken, OAuthClientId clientId, CancellationToken cancellationToken)
+    public async Task<RefreshRedemption> RedeemRefreshAsync(string rawToken, OAuthClientId clientId, TimeSpan retryGrace, CancellationToken cancellationToken)
     {
         if (!rawToken.StartsWith(LinkingCrypto.RefreshTokenPrefix, StringComparison.Ordinal))
         {
@@ -54,21 +56,52 @@ internal sealed class OAuthTokenStore(UcpIntegratorDbContext db, NpgsqlDataSourc
             update oauth_tokens set consumed_at = @now
             where token_hash = @hash and kind = 'refresh' and client_id = @client
               and consumed_at is null and revoked_at is null and expires_at > @now
-            returning link_id, scopes
+            returning id, link_id, scopes
             """,
             new { hash, client = clientId.Value, now },
             cancellationToken: cancellationToken));
         if (consumed is not null)
         {
-            return new RefreshRedemption.Redeemed(new IdentityLinkId(consumed.LinkId), consumed.Scopes);
+            // Answers remembered for retries are of no use once their grace period is over.
+            await connection.ExecuteAsync(new CommandDefinition(
+                "update oauth_tokens set sealed_successor = null where link_id = @link and sealed_successor is not null and consumed_at <= @cutoff",
+                new { link = consumed.LinkId, cutoff = now - retryGrace },
+                cancellationToken: cancellationToken));
+            return new RefreshRedemption.Redeemed(new IdentityLinkId(consumed.LinkId), consumed.Scopes, consumed.Id);
         }
 
-        // Already exchanged once: whoever holds it now may not be the platform.
-        var reused = await connection.QuerySingleOrDefaultAsync<Guid?>(new CommandDefinition(
-            "select link_id from oauth_tokens where token_hash = @hash and kind = 'refresh' and client_id = @client and consumed_at is not null",
+        var used = await connection.QuerySingleOrDefaultAsync<UsedRow>(new CommandDefinition(
+            """
+            select link_id, consumed_at, revoked_at, sealed_successor from oauth_tokens
+            where token_hash = @hash and kind = 'refresh' and client_id = @client and consumed_at is not null
+            """,
             new { hash, client = clientId.Value },
             cancellationToken: cancellationToken));
-        return reused is { } link ? new RefreshRedemption.Reused(new IdentityLinkId(link)) : new RefreshRedemption.Rejected();
+        if (used is null)
+        {
+            return new RefreshRedemption.Rejected();
+        }
+
+        if (used.RevokedAt is null && now - used.ConsumedAt < retryGrace)
+        {
+            // Sent again moments after it was exchanged: the platform did not get the answer. It gets the same one.
+            // While the first exchange is still being answered there is nothing to give yet; that is not theft either.
+            return used.SealedSuccessor is { } successor
+                ? new RefreshRedemption.Retried(new IdentityLinkId(used.LinkId), successor)
+                : new RefreshRedemption.Rejected();
+        }
+
+        // Exchanged a while ago: whoever holds it now may not be the platform.
+        return new RefreshRedemption.Reused(new IdentityLinkId(used.LinkId));
+    }
+
+    public async Task RememberSuccessorAsync(Guid tokenId, string sealedSuccessor, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await connection.ExecuteAsync(new CommandDefinition(
+            "update oauth_tokens set sealed_successor = @sealedSuccessor where id = @tokenId and consumed_at is not null",
+            new { tokenId, sealedSuccessor },
+            cancellationToken: cancellationToken));
     }
 
     public async Task<AccessGrant?> ValidateAccessAsync(string rawToken, CancellationToken cancellationToken)
@@ -121,22 +154,44 @@ internal sealed class OAuthTokenStore(UcpIntegratorDbContext db, NpgsqlDataSourc
             return null;
         }
 
-        // A refresh token takes every token of its link with it (UCP identity linking, Token Revocation).
-        await RevokeLinkTokensAsync(new IdentityLinkId(revoked.LinkId), cancellationToken);
+        // A refresh token takes every token of its link with it (UCP identity linking, Token Revocation). At once:
+        // the platform asked for exactly this, whatever happens to the link's own record afterwards.
+        await connection.ExecuteAsync(new CommandDefinition(
+            "update oauth_tokens set revoked_at = @now where link_id = @link and revoked_at is null",
+            new { link = revoked.LinkId, now = clock.GetUtcNow() },
+            cancellationToken: cancellationToken));
         return new IdentityLinkId(revoked.LinkId);
     }
 
     public async Task RevokeLinkTokensAsync(IdentityLinkId linkId, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await connection.ExecuteAsync(new CommandDefinition(
-            "update oauth_tokens set revoked_at = @now where link_id = @link and revoked_at is null",
-            new { link = linkId.Value, now = clock.GetUtcNow() },
-            cancellationToken: cancellationToken));
+        // In a transaction the unit of work commits with its own changes (UnitOfWork.SaveChangesAsync). Revoked on a
+        // connection of its own, as it once was, a failed save left the link with its old tokens gone and no new ones.
+        if (db.Database.CurrentTransaction is null)
+        {
+            await db.Database.BeginTransactionAsync(cancellationToken);
+        }
+
+        var now = clock.GetUtcNow();
+        await db.OAuthTokens.Where(t => t.LinkId == linkId && t.RevokedAt == null)
+            .ExecuteUpdateAsync(set => set.SetProperty(t => t.RevokedAt, now), cancellationToken);
+    }
+
+    private sealed class UsedRow
+    {
+        public Guid LinkId { get; init; }
+
+        public DateTimeOffset ConsumedAt { get; init; }
+
+        public DateTimeOffset? RevokedAt { get; init; }
+
+        public string? SealedSuccessor { get; init; }
     }
 
     private sealed class TokenRow
     {
+        public Guid Id { get; init; }
+
         public Guid LinkId { get; init; }
 
         public string[] Scopes { get; init; } = [];

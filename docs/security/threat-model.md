@@ -76,7 +76,7 @@ B5 server → GitHub/GHCR (deploys).
 | S1 | Authorization-code interception | PKCE S256 required; exact `redirect_uri` match at authorize and token; codes single-use |
 | S2 | Login CSRF / session fixation on hosted pages | the authorization request is bound to the browser (`IsBoundTo`), consent is explicit |
 | S3 | OTP brute force / SMS pumping | OTP hashed and compared in constant time; the sign-in fails after the maximum wrong codes, and a guess is answered only once it has been counted, so parallel guesses gain nothing (ADR-0015); wrong codes are capped per phone per hour across sign-ins; per-phone send throttle; codes are texted only to allowed countries (Georgia by default), at most `MaxSmsPerHour` an hour in all, with an overview alert near the limit, and at most 30 code requests an hour per network; the text names the agent, against code relay; per-IP rate limit on OAuth and sign-in endpoints (an IPv6 /64 is one client) |
-| S4 | Refresh-token theft | rotation with reuse detection: reusing a rotated token revokes the link (`IdentityLinkingTests`) |
+| S4 | Refresh-token theft | rotation with reuse detection: reusing a rotated token revokes the link (`IdentityLinkingTests`); a resend within 30 seconds is answered as a retry with the same tokens, so a lost response does not end the link (ADR-0015 amendment) |
 | S5 | **Linking to someone else's account** through a phone number the store never verified | the plugin matches the billing phone only; a first link also needs the code emailed to the store account's address; an account without an email cannot be linked; the owner is emailed about every new link (ADR-0008 amendment) |
 
 ### Platform side
@@ -176,7 +176,7 @@ become Critical the moment saved-card payment is enabled.
 | M13 | Signatures without `created` were refused, though UCP makes it optional | Medium | Fixed: ADR-0012 |
 | M14 | The mandate verifier accepts delegation hops the Delegate SD-JWT draft forbids | Medium | Open |
 | L1 | The Host header is not pinned in `appsettings.json` (the VPS stack filters `AllowedHosts`) | Low | Open |
-| L2 | Refresh-token edge cases: a lost response looks like reuse; replay is checked before PKCE; old tokens are revoked outside the transaction | Low | Open |
+| L2 | Refresh-token edge cases: a lost response looks like reuse; replay is checked before PKCE; old tokens are revoked outside the transaction | Low | Fixed: ADR-0015 amendment |
 | L3 | The platform webhook has no timestamp, and one secret signs both directions | Low | Open |
 | L4 | The SSRF guard misses the NAT64 and 6to4 ranges | Low | Open |
 | L5 | Redis holds replayable responses in clear for 48 hours, with no password | Low | Open |

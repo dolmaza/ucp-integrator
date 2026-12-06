@@ -1,5 +1,8 @@
+using System.Text.Json;
+using Microsoft.Extensions.Options;
 using UcpIntegrator.Application.Abstractions.Linking;
 using UcpIntegrator.Application.Abstractions.Persistence;
+using UcpIntegrator.Application.Ucp;
 using UcpIntegrator.Domain.Agents;
 using UcpIntegrator.Domain.Linking;
 
@@ -19,6 +22,7 @@ public sealed class OAuthTokenService(
     IOAuthTokenStore tokens,
     ILinkingProtector protector,
     LinkEmailNotifier notifier,
+    IOptions<UcpOptions> options,
     IUnitOfWork unitOfWork,
     TimeProvider clock)
 {
@@ -108,16 +112,9 @@ public sealed class OAuthTokenService(
             return OAuthError.InvalidGrant("The authorization code is invalid or expired.");
         }
 
-        var now = clock.GetUtcNow();
-        if (authorization.Status == AuthorizationRequestStatus.Completed)
-        {
-            // Replayed: the code leaked, so what it was exchanged for is withdrawn too.
-            authorization.Redeem(authorization.LinkId!.Value, now);
-            await RevokeLinkAsync(authorization.LinkId!.Value, "code_replayed", now, cancellationToken);
-            await unitOfWork.SaveChangesAsync(LinkingFlowErrors.CodeReused, cancellationToken);
-            return OAuthError.InvalidGrant("The authorization code was already used.");
-        }
-
+        // Who is asking is settled first: only the party that started this sign-in, which alone knows the verifier,
+        // can exchange the code, and only that party's second exchange counts as a replay. Checked the other way
+        // round, anyone who saw a spent code could end the shopper's link with it.
         if (!string.Equals(authorization.RedirectUri, request.RedirectUri, StringComparison.Ordinal))
         {
             return OAuthError.InvalidGrant("redirect_uri does not match the authorization request.");
@@ -126,6 +123,16 @@ public sealed class OAuthTokenService(
         if (!LinkingCrypto.VerifyPkce(request.CodeVerifier, authorization.CodeChallenge))
         {
             return OAuthError.InvalidGrant("code_verifier does not match the code challenge.");
+        }
+
+        var now = clock.GetUtcNow();
+        if (authorization.Status == AuthorizationRequestStatus.Completed)
+        {
+            // Replayed: the code leaked, so what it was exchanged for is withdrawn too.
+            authorization.Redeem(authorization.LinkId!.Value, now);
+            await RevokeLinkAsync(authorization.LinkId!.Value, "code_replayed", now, cancellationToken);
+            await unitOfWork.SaveChangesAsync(LinkingFlowErrors.CodeReused, cancellationToken);
+            return OAuthError.InvalidGrant("The authorization code was already used.");
         }
 
         if (authorization.CustomerRef is not { } customerRef || authorization.SealedProfile is not { } sealedProfile
@@ -180,8 +187,15 @@ public sealed class OAuthTokenService(
         }
 
         var now = clock.GetUtcNow();
-        switch (await tokens.RedeemRefreshAsync(request.RefreshToken, client.Id, cancellationToken))
+        switch (await tokens.RedeemRefreshAsync(request.RefreshToken, client.Id, options.Value.RefreshRetryGrace, cancellationToken))
         {
+            case RefreshRedemption.Retried retried:
+                // The first answer was lost on the way: the same tokens again, and nothing new is issued.
+                return await links.GetAsync(retried.LinkId, cancellationToken) is { IsActive: true }
+                    && protector.Open(retried.SealedSuccessor, SuccessorPurpose) is { } json
+                    && JsonSerializer.Deserialize<Successor>(json, Json) is { } first
+                        ? Respond(first.Tokens, first.Scopes, now)
+                        : OAuthError.InvalidGrant("The refresh token is invalid or expired.");
             case RefreshRedemption.Reused reused:
                 await RevokeLinkAsync(reused.LinkId, "refresh_token_replayed", now, cancellationToken);
                 await unitOfWork.SaveChangesAsync(IdentityLinkingErrors.LinkNotFound, cancellationToken);
@@ -206,12 +220,27 @@ public sealed class OAuthTokenService(
                 }
 
                 var issued = await tokens.IssueAsync(link.Id, client.Id, scopes, settings.AccessTokenLifetime, settings.RefreshTokenLifetime, cancellationToken);
-                await unitOfWork.SaveChangesAsync(IdentityLinkingErrors.LinkNotFound, cancellationToken);
+                if ((await unitOfWork.SaveChangesAsync(IdentityLinkingErrors.LinkNotFound, cancellationToken)).IsFailure)
+                {
+                    return OAuthError.InvalidGrant("The refresh token is invalid or expired.");
+                }
+
+                // Kept sealed for the grace period, so a retry of this exchange gets this answer (UcpOptions.RefreshRetryGrace).
+                await tokens.RememberSuccessorAsync(
+                    redeemed.TokenId, protector.Seal(JsonSerializer.Serialize(new Successor(issued, [.. scopes]), Json), SuccessorPurpose),
+                    cancellationToken);
                 return Respond(issued, scopes, now);
             default:
                 return OAuthError.InvalidGrant("The refresh token is invalid or expired.");
         }
     }
+
+    private const string SuccessorPurpose = "identity-link/rotation";
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    /// <summary>What a refresh token was exchanged for.</summary>
+    private sealed record Successor(IssuedTokenPair Tokens, string[] Scopes);
 
     private async Task RevokeLinkAsync(IdentityLinkId linkId, string reason, DateTimeOffset now, CancellationToken cancellationToken)
     {
