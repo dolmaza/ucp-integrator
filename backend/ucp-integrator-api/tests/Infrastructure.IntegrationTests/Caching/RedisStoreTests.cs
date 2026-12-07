@@ -10,6 +10,8 @@ namespace UcpIntegrator.Infrastructure.IntegrationTests.Caching;
 
 public sealed class RedisStoreTests : IAsyncLifetime
 {
+    private static readonly string MasterKey = Security.TestPii.NewKey();
+
     private static readonly TimeSpan Minute = TimeSpan.FromMinutes(1);
 
     private readonly RedisContainer _redis = new RedisBuilder("redis:8.4-alpine").Build();
@@ -87,6 +89,43 @@ public sealed class RedisStoreTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Idempotency_AStoredResponseIsSealed_AndOnlyTheMasterKeyOpensIt()
+    {
+        // Security review L5: the stored answer holds buyer details, and Redis kept it in clear.
+        var store = IdempotencyStore(_connection);
+        var claim = await store.ClaimAsync("k6", "hash", Minute, default);
+        var body = """{"buyer":{"email":"nino@example.ge"}}"""u8.ToArray();
+        await store.CompleteAsync("k6", claim.Token!, "hash", new StoredResponse(200, "application/json", body, "/checkout/1"), Minute, default);
+
+        var raw = (string)(await _connection.GetDatabase().StringGetAsync(new RedisOptions().KeyPrefix + "idem:k6"))!;
+        raw.Should().Contain("pii2:").And.NotContain("nino").And.NotContain(Convert.ToBase64String(body));
+
+        var replay = await store.ClaimAsync("k6", "hash", Minute, default);
+        replay.Outcome.Should().Be(IdempotencyClaimOutcome.Replay);
+        replay.Replay!.Body.Should().Equal(body);
+        replay.Replay.Location.Should().Be("/checkout/1");
+        (await store.ClaimAsync("k6", "other", Minute, default)).Outcome.Should().Be(IdempotencyClaimOutcome.PayloadMismatch);
+
+        // Without the key that sealed it the request is neither answered nor run again.
+        (await IdempotencyStore(_connection, Security.TestPii.NewKey()).ClaimAsync("k6", "hash", Minute, default)).Outcome
+            .Should().Be(IdempotencyClaimOutcome.StoreUnavailable);
+    }
+
+    [Fact]
+    public async Task Idempotency_AResponseStoredInClearBefore_IsStillReplayed()
+    {
+        await _connection.GetDatabase().StringSetAsync(
+            new RedisOptions().KeyPrefix + "idem:k7",
+            """{"requestHash":"hash","response":{"statusCode":201,"contentType":"application/json","body":"e30=","location":null},"owner":null}""",
+            Minute);
+
+        var replay = await IdempotencyStore(_connection).ClaimAsync("k7", "hash", Minute, default);
+
+        replay.Outcome.Should().Be(IdempotencyClaimOutcome.Replay);
+        replay.Replay!.StatusCode.Should().Be(201);
+    }
+
+    [Fact]
     public async Task Idempotency_FailsClosedWhenRedisIsDown()
     {
         var unreachable = await ConnectionMultiplexer.ConnectAsync(new ConfigurationOptions
@@ -110,8 +149,8 @@ public sealed class RedisStoreTests : IAsyncLifetime
         (await cache.GetAsync<CachedThing>("absent", default)).Should().BeNull();
     }
 
-    private static RedisIdempotencyStore IdempotencyStore(IConnectionMultiplexer connection) =>
-        new(connection, Options.Create(new RedisOptions()), NullLogger<RedisIdempotencyStore>.Instance);
+    private static RedisIdempotencyStore IdempotencyStore(IConnectionMultiplexer connection, string? masterKey = null) =>
+        new(connection, Security.TestPii.Create(masterKey ?? MasterKey), Options.Create(new RedisOptions()), NullLogger<RedisIdempotencyStore>.Instance);
 
     private sealed record CachedThing(string Id, long Amount);
 
