@@ -166,7 +166,7 @@ become Critical the moment saved-card payment is enabled.
 | M3 | The saved-card daily limit is per link, not per shopper | Medium | Fixed: counted per store customer, across links and agents (ADR-0006 amendment) |
 | M4 | `Idempotency-Key`, UCP's replay protection, was optional | Medium | Fixed: row A3, ADR-0012 |
 | M5 | SMS sign-in is open to cost abuse (any country, no global budget) and code relay (the text does not name the agent) | Medium | Fixed: row S3, ADR-0015. No CAPTCHA was added; the reason is in the ADR |
-| M6 | Response signatures are not bound to the request and fail open | Medium | Open |
+| M6 | Response signatures are not bound to the request and fail open | Medium | Fixed in part: the signature covers the echoed `Request-Id`; an unsigned response is counted and alerted on. It is still sent (ADR-0012 amendment) |
 | M7 | Admin console: no second factor, admin host open to all IPs by default, no audit trail of admin actions | Medium | Open |
 | M8 | One master key with no rotation path | Medium | Open (also a residual risk in section 6) |
 | M9 | Nothing stopped the development flags reaching production; unsigned mode had no standing warning | Medium | Fixed: both flags are refused on start outside Development; the overview warns while unsigned requests are allowed |

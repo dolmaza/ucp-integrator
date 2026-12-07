@@ -1,3 +1,4 @@
+using UcpIntegrator.Application.Monitoring;
 using System.Text.Json;
 using UcpIntegrator.Application.Ucp;
 using UcpIntegrator.Application.Ucp.Signatures;
@@ -55,17 +56,30 @@ internal sealed record UcpHttpResponse(int StatusCode, byte[] Body, string? Loca
         var signer = httpContext.RequestServices.GetRequiredService<ResponseSigner>();
         try
         {
-            if (await signer.SignAsync(StatusCode, ContentType, Body, httpContext.RequestAborted) is { } signed)
+            var requestId = httpContext.Response.Headers[UcpHeaders.RequestId].ToString();
+            if (await signer.SignAsync(StatusCode, ContentType, Body, requestId, httpContext.RequestAborted) is { } signed)
             {
                 httpContext.Response.Headers[ContentDigest.HeaderName] = signed.ContentDigest;
                 httpContext.Response.Headers[RequestSignatureVerifier.SignatureInputHeader] = signed.SignatureInput;
                 httpContext.Response.Headers[RequestSignatureVerifier.SignatureHeader] = signed.Signature;
             }
+            else
+            {
+                Unsigned(httpContext, "no_key", "no signing key is active");
+            }
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            // An unsigned answer beats no answer; signatures on these responses are optional (signatures.md, When Signatures Apply).
-            UcpResponseLog.Unsigned(httpContext.RequestServices.GetRequiredService<ILogger<UcpHttpResponse>>(), exception.Message);
+            // The operation has already run: an order may be placed, a card charged. Refusing to answer now would hide
+            // that from the agent and invite a retry, so the answer goes out unsigned, and loudly (security review M6).
+            Unsigned(httpContext, "error", exception.Message);
         }
+    }
+
+    /// <summary>An error in the log and a count the alert rule watches: an agent cannot tell an outage from tampering, the operator must.</summary>
+    private static void Unsigned(HttpContext httpContext, string reason, string detail)
+    {
+        GatewayMetrics.RecordUnsignedResponse(reason);
+        UcpResponseLog.Unsigned(httpContext.RequestServices.GetRequiredService<ILogger<UcpHttpResponse>>(), reason, detail);
     }
 }

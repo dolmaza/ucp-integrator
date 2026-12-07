@@ -54,3 +54,19 @@ groups:
           - refId: C
             datasourceUid: __expr__
             model: { type: threshold, expression: A, refId: C, conditions: [{ evaluator: { type: gt, params: [2] } }] }
+      - uid: ucp-unsigned-responses
+        title: Responses are going out unsigned
+        condition: C
+        for: 0s
+        labels: { severity: critical }
+        annotations: { summary: The gateway sent UCP responses without a signature in the last 15 minutes. No signing key is active or signing is failing. Agents that require signatures will reject these answers. }
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 900, to: 0 }
+            model:
+              expr: sum(increase(ucp_responses_unsigned_total[15m])) or vector(0)
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model: { type: threshold, expression: A, refId: C, conditions: [{ evaluator: { type: gt, params: [0] } }] }
