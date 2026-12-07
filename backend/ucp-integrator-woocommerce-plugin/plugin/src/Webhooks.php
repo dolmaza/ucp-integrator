@@ -17,6 +17,7 @@ use WC_Order;
 final class Webhooks {
 
 	public const SIGNATURE_HEADER = 'X-UCP-Signature';
+	public const TIMESTAMP_HEADER = 'X-UCP-Timestamp';
 
 	private const RETRY_HOOK   = 'ucp_integrator_send_webhook';
 	private const MAX_ATTEMPTS = 5;
@@ -114,10 +115,13 @@ final class Webhooks {
 	 */
 	private static function send( string $body ): bool {
 		$url    = Settings::webhook_url();
-		$secret = Settings::secret();
+		$secret = Settings::webhook_secret();
 		if ( '' === $url || '' === $secret ) {
 			return true; // Turned off since: nothing to retry.
 		}
+
+		// Signed with the time of this send, not of the event: a retry is fresh, a copy sent later by someone else is not.
+		$timestamp = (string) time();
 
 		// The destination is the shop admin's own setting, and the integrator often runs on a private network or on a
 		// port WordPress's safe HTTP API refuses. That one host and port are trusted for this request only; redirects
@@ -136,7 +140,8 @@ final class Webhooks {
 				'redirection' => 0,
 				'headers'     => array(
 					'Content-Type'         => 'application/json',
-					self::SIGNATURE_HEADER => Signature::webhook_header( $body, $secret ),
+					self::TIMESTAMP_HEADER => $timestamp,
+					self::SIGNATURE_HEADER => Signature::webhook_header( $body, $secret, $timestamp ),
 					'User-Agent'           => 'UCP-Integrator-Connector/' . UCP_INTEGRATOR_CONNECTOR_VERSION,
 				),
 				'body'        => $body,

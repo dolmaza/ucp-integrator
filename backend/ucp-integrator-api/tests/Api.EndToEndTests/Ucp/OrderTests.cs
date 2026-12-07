@@ -86,11 +86,36 @@ public sealed class OrderTests(UcpApiFactory factory)
         using var platform = factory.CreateClient();
         var body = """{"event":"order.updated","order_id":1001,"status":"shipped"}"""u8.ToArray();
 
-        (await platform.SendAsync(Webhook(body, "sha256=" + new string('0', 64)))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await platform.SendAsync(Webhook(body, signature: null))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await platform.SendAsync(Webhook("""{"order_id":1001}"""u8.ToArray(), Sign(body)))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        var now = Timestamp(TimeSpan.Zero);
 
-        (await platform.SendAsync(Webhook(body, Sign(body)))).StatusCode.Should().Be(HttpStatusCode.Accepted);
+        (await platform.SendAsync(Webhook(body, "sha256=" + new string('0', 64), now))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await platform.SendAsync(Webhook(body, signature: null, now))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await platform.SendAsync(Webhook("""{"order_id":1001}"""u8.ToArray(), Sign(body, now), now))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+        (await platform.SendAsync(Webhook(body, Sign(body, now), now))).StatusCode.Should().Be(HttpStatusCode.Accepted);
+    }
+
+    [Fact]
+    public async Task PlatformWebhook_CapturedAndSentAgainLater_IsRefused()
+    {
+        // Security review L3: the signature covered the body only, so a captured webhook replayed for ever.
+        using var admin = await factory.CreateAdminClientAsync();
+        (await admin.PutAsJsonAsync("/admin/secrets/platform-webhook-secret", new { value = PlatformWebhookSecret })).EnsureSuccessStatusCode();
+        using var platform = factory.CreateClient();
+        var body = """{"event":"order.updated","order_id":1001,"status":"shipped"}"""u8.ToArray();
+        var old = Timestamp(TimeSpan.FromMinutes(-6));
+        var now = Timestamp(TimeSpan.Zero);
+
+        // Correctly signed, but too long ago.
+        (await platform.SendAsync(Webhook(body, Sign(body, old), old))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        // The old signature with a fresh timestamp: the timestamp is part of what was signed.
+        (await platform.SendAsync(Webhook(body, Sign(body, old), now))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        // Signed over the body alone, as before.
+        (await platform.SendAsync(Webhook(body, LegacySign(body), now))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await platform.SendAsync(Webhook(body, LegacySign(body), timestamp: null))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await platform.SendAsync(Webhook(body, Sign(body, "soon"), "soon"))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+        (await platform.SendAsync(Webhook(body, Sign(body, now), now))).StatusCode.Should().Be(HttpStatusCode.Accepted);
     }
 
     [Fact]
@@ -140,7 +165,10 @@ public sealed class OrderTests(UcpApiFactory factory)
         return delivery.Id.Value;
     }
 
-    private static HttpRequestMessage Webhook(byte[] body, string? signature)
+    private static string Timestamp(TimeSpan offset) =>
+        DateTimeOffset.UtcNow.Add(offset).ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private static HttpRequestMessage Webhook(byte[] body, string? signature, string? timestamp)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, "/platform/webhooks/orders") { Content = new ByteArrayContent(body) };
         request.Content.Headers.ContentType = new("application/json");
@@ -149,10 +177,18 @@ public sealed class OrderTests(UcpApiFactory factory)
             request.Headers.Add("X-Shop-Signature", signature);
         }
 
+        if (timestamp is not null)
+        {
+            request.Headers.Add("X-Shop-Timestamp", timestamp);
+        }
+
         return request;
     }
 
-    private static string Sign(byte[] body) =>
+    private static string Sign(byte[] body, string timestamp) =>
+        LegacySign([.. Encoding.ASCII.GetBytes(timestamp + "."), .. body]);
+
+    private static string LegacySign(byte[] body) =>
         "sha256=" + Convert.ToHexStringLower(HMACSHA256.HashData(Encoding.UTF8.GetBytes(PlatformWebhookSecret), body));
 
     private static async Task<(string CheckoutId, string OrderId)> CompletedOrderAsync(HttpClient agent)

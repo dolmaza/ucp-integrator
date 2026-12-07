@@ -148,8 +148,8 @@ public sealed class ShopApiTests(WebApplicationFactory<Program> factory) : IClas
     }
 
     [Fact]
-    public void WebhookSignature_IsHmacSha256OfTheBody() =>
-        WebhookDispatcher.Sign("secret", """{"order_id":1}""").Should().Be("sha256=c91ebd5ebc23cd86bed7aa8397b0d60427a15abeef393f8c2599e2a172077634");
+    public void WebhookSignature_IsHmacSha256OfTheTimestampAndTheBody() =>
+        WebhookDispatcher.Sign("secret", "1796650000", """{"order_id":1}""").Should().Be("sha256=e81a2362b9637444e970bd41c3eb7f79dde4c0b820294472fa9ff1ea920fa924");
 
     private HttpClient Client()
     {

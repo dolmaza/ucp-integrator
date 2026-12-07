@@ -34,8 +34,15 @@ Errors are WordPress REST errors: `{"code": "...", "message": "...", "data": {"s
 `{"status": "paid|redirect|deferred|failed", "redirect_url", "transaction_id", "message", "order"}`.
 
 Order webhooks: `POST` to the configured URL (trusted as configured, even on a private network or an unusual port; redirects are not followed) with `{"event_id","order_id","status","occurred_at"}` and
-`X-UCP-Signature: sha256=<hex HMAC of the body>`; configure the integrator with
-`PlatformWebhooks__SignatureHeader=X-UCP-Signature`, `PlatformWebhooks__SignaturePrefix=sha256=`.
+`X-UCP-Timestamp` (Unix seconds, the time of this send) and `X-UCP-Signature: sha256=<hex HMAC of "{timestamp}.{body}">`;
+configure the integrator with `PlatformWebhooks__SignatureHeader=X-UCP-Signature`,
+`PlatformWebhooks__TimestampHeader=X-UCP-Timestamp`, `PlatformWebhooks__SignaturePrefix=sha256=`. The integrator
+refuses a webhook whose timestamp is more than five minutes off.
+
+Webhooks are signed with the **webhook secret**, not the shared secret the integrator signs its requests with, so
+neither direction's secret is of use in the other. A new install generates both. A shop set up before the webhook
+secret existed keeps signing with the shared secret until one is set under WooCommerce → UCP Integrator (or
+`UCP_INTEGRATOR_WEBHOOK_SECRET` in `wp-config.php`) and stored in the integrator as `platform-webhook-secret`.
 
 ## Develop
 

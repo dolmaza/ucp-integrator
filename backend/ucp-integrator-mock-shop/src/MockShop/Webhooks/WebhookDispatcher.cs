@@ -6,14 +6,17 @@ using UcpIntegrator.MockShop.Store;
 
 namespace UcpIntegrator.MockShop.Webhooks;
 
-/// <summary>POSTs every order status change to the configured URL, signed the way most shops do: HMAC-SHA256 of the body.</summary>
+/// <summary>POSTs every order status change to the configured URL, signed with HMAC-SHA256 over the time it was sent and the body.</summary>
 internal sealed partial class WebhookDispatcher(
     ShopStore store, IHttpClientFactory http, IOptions<ShopOptions> options, ILogger<WebhookDispatcher> logger) : BackgroundService
 {
     public const string SignatureHeader = "X-Shop-Signature";
 
-    public static string Sign(string secret, string body) =>
-        "sha256=" + Convert.ToHexStringLower(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes(body)));
+    public const string TimestampHeader = "X-Shop-Timestamp";
+
+    /// <summary>Over <c>{timestamp}.{body}</c>, so the receiver can refuse an old webhook sent again.</summary>
+    public static string Sign(string secret, string timestamp, string body) =>
+        "sha256=" + Convert.ToHexStringLower(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes($"{timestamp}.{body}")));
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -32,7 +35,9 @@ internal sealed partial class WebhookDispatcher(
                 ["changed_at"] = change.ChangedAt,
             });
             using var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
-            request.Headers.Add(SignatureHeader, Sign(options.Value.Webhooks.Secret, body));
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
+            request.Headers.Add(TimestampHeader, timestamp);
+            request.Headers.Add(SignatureHeader, Sign(options.Value.Webhooks.Secret, timestamp, body));
 
             try
             {

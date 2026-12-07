@@ -22,4 +22,7 @@ public sealed class AuthRateLimitOptions
     /// calls from few addresses, so this sits well above the default per-agent limit; raise it with that one.
     /// </summary>
     public int UcpPermitLimit { get; init; } = 600;
+
+    /// <summary>Platform order webhooks a minute from one network (security review L3). A shop sends one per status change.</summary>
+    public int PlatformWebhookPermitLimit { get; init; } = 300;
 }

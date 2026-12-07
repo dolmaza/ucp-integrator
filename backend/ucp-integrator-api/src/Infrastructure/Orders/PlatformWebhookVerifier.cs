@@ -11,7 +11,8 @@ using UcpIntegrator.BuildingBlocks.Results;
 
 namespace UcpIntegrator.Infrastructure.Orders;
 
-internal sealed class PlatformWebhookVerifier(IKeyVault vault, IOptions<PlatformWebhookOptions> options, IHostEnvironment environment)
+internal sealed class PlatformWebhookVerifier(
+    IKeyVault vault, IOptions<PlatformWebhookOptions> options, IHostEnvironment environment, TimeProvider clock)
     : IPlatformWebhookVerifier
 {
     public async Task<Result<IReadOnlyList<string>>> VerifyAsync(
@@ -29,7 +30,19 @@ internal sealed class PlatformWebhookVerifier(IKeyVault vault, IOptions<Platform
             return PlatformWebhookErrors.Disabled;
         }
 
-        if (!headers.TryGetValue(settings.SignatureHeader, out var header) || !SignatureMatches(header, body.Span, secret, settings))
+        string? timestamp = null;
+        if (settings.TimestampHeader is { Length: > 0 } timestampHeader)
+        {
+            // Signed with the body, so it cannot be moved forward on a captured webhook.
+            if (!headers.TryGetValue(timestampHeader, out timestamp)
+                || !long.TryParse(timestamp = timestamp.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var seconds)
+                || Math.Abs(clock.GetUtcNow().ToUnixTimeSeconds() - seconds) > (long)settings.MaxAge.TotalSeconds)
+            {
+                return PlatformWebhookErrors.Unauthorized;
+            }
+        }
+
+        if (!headers.TryGetValue(settings.SignatureHeader, out var header) || !SignatureMatches(header, timestamp, body.Span, secret, settings))
         {
             return PlatformWebhookErrors.Unauthorized;
         }
@@ -64,7 +77,7 @@ internal sealed class PlatformWebhookVerifier(IKeyVault vault, IOptions<Platform
         return refs.Count > 0 ? refs : PlatformWebhookErrors.Unreadable;
     }
 
-    private static bool SignatureMatches(string header, ReadOnlySpan<byte> body, string secret, PlatformWebhookOptions settings)
+    private static bool SignatureMatches(string header, string? timestamp, ReadOnlySpan<byte> body, string secret, PlatformWebhookOptions settings)
     {
         var value = header.Trim();
         if (!value.StartsWith(settings.SignaturePrefix, StringComparison.OrdinalIgnoreCase))
@@ -85,7 +98,8 @@ internal sealed class PlatformWebhookVerifier(IKeyVault vault, IOptions<Platform
             return false;
         }
 
-        var expected = HMACSHA256.HashData(System.Text.Encoding.UTF8.GetBytes(secret), body);
+        byte[] signed = timestamp is null ? body.ToArray() : [.. System.Text.Encoding.ASCII.GetBytes(timestamp + "."), .. body];
+        var expected = HMACSHA256.HashData(System.Text.Encoding.UTF8.GetBytes(secret), signed);
         return CryptographicOperations.FixedTimeEquals(expected, given);
     }
 }

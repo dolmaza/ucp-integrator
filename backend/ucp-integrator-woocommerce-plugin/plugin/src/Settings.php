@@ -15,6 +15,9 @@ final class Settings {
 
 	public const OPTION_SECRET      = 'ucp_integrator_secret';
 	public const OPTION_WEBHOOK_URL = 'ucp_integrator_webhook_url';
+
+	/** Signs order webhooks only, so the integrator's request secret is never used in the other direction. */
+	public const OPTION_WEBHOOK_SECRET = 'ucp_integrator_webhook_secret';
 	private const PAGE              = 'ucp-integrator-connector';
 
 	/**
@@ -29,6 +32,27 @@ final class Settings {
 	}
 
 	/**
+	 * The secret order webhooks are signed with. A shop set up before webhooks had their own secret has none yet and
+	 * goes on using the shared one until its admin sets one here and in the integrator.
+	 */
+	public static function webhook_secret(): string {
+		$own = defined( 'UCP_INTEGRATOR_WEBHOOK_SECRET' )
+			? (string) constant( 'UCP_INTEGRATOR_WEBHOOK_SECRET' )
+			: (string) get_option( self::OPTION_WEBHOOK_SECRET, '' );
+
+		return '' !== $own ? $own : self::secret();
+	}
+
+	/**
+	 * Whether webhooks are signed with their own secret.
+	 */
+	public static function has_webhook_secret(): bool {
+		return defined( 'UCP_INTEGRATOR_WEBHOOK_SECRET' )
+			? '' !== (string) constant( 'UCP_INTEGRATOR_WEBHOOK_SECRET' )
+			: '' !== (string) get_option( self::OPTION_WEBHOOK_SECRET, '' );
+	}
+
+	/**
 	 * Where order webhooks go, or '' when they are off.
 	 */
 	public static function webhook_url(): string {
@@ -40,11 +64,16 @@ final class Settings {
 	}
 
 	/**
-	 * Creates a secret on first activation, so the shop is never open with an empty one.
+	 * Creates the secrets on first activation, so the shop is never open with an empty one. A shop that already has
+	 * its shared secret keeps signing webhooks with it: giving it a webhook secret here would break its webhooks until
+	 * the integrator was told the new one.
 	 */
 	public static function activate(): void {
 		if ( '' === (string) get_option( self::OPTION_SECRET, '' ) ) {
 			add_option( self::OPTION_SECRET, bin2hex( random_bytes( 32 ) ), '', false );
+			if ( '' === (string) get_option( self::OPTION_WEBHOOK_SECRET, '' ) ) {
+				add_option( self::OPTION_WEBHOOK_SECRET, bin2hex( random_bytes( 32 ) ), '', false );
+			}
 		}
 	}
 
@@ -79,7 +108,15 @@ final class Settings {
 			self::OPTION_SECRET,
 			array(
 				'type'              => 'string',
-				'sanitize_callback' => static fn( $value ) => self::sanitize_secret( (string) $value ),
+				'sanitize_callback' => static fn( $value ) => self::sanitize_secret( (string) $value, self::OPTION_SECRET ),
+			)
+		);
+		register_setting(
+			self::PAGE,
+			self::OPTION_WEBHOOK_SECRET,
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => static fn( $value ) => self::sanitize_secret( (string) $value, self::OPTION_WEBHOOK_SECRET ),
 			)
 		);
 		register_setting(
@@ -103,15 +140,20 @@ final class Settings {
 	/**
 	 * Keeps the current secret when the field is left empty; refuses short ones.
 	 */
-	private static function sanitize_secret( string $value ): string {
+	private static function sanitize_secret( string $value, string $option ): string {
 		$value = trim( $value );
 		if ( '' === $value ) {
-			return (string) get_option( self::OPTION_SECRET, '' );
+			return (string) get_option( $option, '' );
 		}
 
 		if ( strlen( $value ) < 32 ) {
-			add_settings_error( self::OPTION_SECRET, 'short', __( 'The secret must be at least 32 characters.', 'ucp-integrator-connector' ) );
-			return (string) get_option( self::OPTION_SECRET, '' );
+			add_settings_error( $option, 'short', __( 'The secret must be at least 32 characters.', 'ucp-integrator-connector' ) );
+			return (string) get_option( $option, '' );
+		}
+
+		if ( self::OPTION_WEBHOOK_SECRET === $option && hash_equals( self::secret(), $value ) ) {
+			add_settings_error( $option, 'same', __( 'The webhook secret must differ from the shared secret.', 'ucp-integrator-connector' ) );
+			return (string) get_option( $option, '' );
 		}
 
 		return $value;
@@ -146,11 +188,12 @@ final class Settings {
 
 		$pinned_secret  = defined( 'UCP_INTEGRATOR_SECRET' );
 		$pinned_webhook = defined( 'UCP_INTEGRATOR_WEBHOOK_URL' );
+		$pinned_signing = defined( 'UCP_INTEGRATOR_WEBHOOK_SECRET' );
 		$api_base       = rest_url( RestApi::NAMESPACE );
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'UCP Integrator', 'ucp-integrator-connector' ); ?></h1>
-			<p><?php esc_html_e( 'The integrator signs every request to this shop with the shared secret, and this shop signs the order webhooks it sends back with the same secret. Store the secret in the integrator\'s vault for the connector\'s HMAC authentication and as the platform webhook secret.', 'ucp-integrator-connector' ); ?></p>
+			<p><?php esc_html_e( 'The integrator signs every request to this shop with the shared secret; store it in the integrator\'s vault for the connector\'s HMAC authentication. This shop signs the order webhooks it sends back with the webhook secret; store that one in the integrator\'s vault as the platform webhook secret.', 'ucp-integrator-connector' ); ?></p>
 			<p><?php esc_html_e( 'Connector API:', 'ucp-integrator-connector' ); ?> <code><?php echo esc_html( $api_base ); ?></code></p>
 			<form method="post" action="options.php">
 				<?php settings_fields( self::PAGE ); ?>
@@ -166,6 +209,24 @@ final class Settings {
 									<?php esc_html_e( 'Current secret:', 'ucp-integrator-connector' ); ?>
 									<code><?php echo esc_html( self::secret() ); ?></code>
 								</p>
+							<?php endif; ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="ucp-webhook-secret"><?php esc_html_e( 'Webhook secret', 'ucp-integrator-connector' ); ?></label></th>
+						<td>
+							<?php if ( $pinned_signing ) : ?>
+								<p><?php esc_html_e( 'Set in wp-config.php (UCP_INTEGRATOR_WEBHOOK_SECRET).', 'ucp-integrator-connector' ); ?></p>
+							<?php else : ?>
+								<input id="ucp-webhook-secret" name="<?php echo esc_attr( self::OPTION_WEBHOOK_SECRET ); ?>" type="password" class="regular-text" autocomplete="new-password" placeholder="<?php esc_attr_e( 'Leave empty to keep the current secret', 'ucp-integrator-connector' ); ?>" />
+								<?php if ( self::has_webhook_secret() ) : ?>
+									<p class="description">
+										<?php esc_html_e( 'Current secret:', 'ucp-integrator-connector' ); ?>
+										<code><?php echo esc_html( self::webhook_secret() ); ?></code>
+									</p>
+								<?php else : ?>
+									<p class="description"><?php esc_html_e( 'Not set: order webhooks are still signed with the shared secret. Enter a different secret of at least 32 characters here, then store the same value in the integrator as the platform webhook secret.', 'ucp-integrator-connector' ); ?></p>
+								<?php endif; ?>
 							<?php endif; ?>
 						</td>
 					</tr>

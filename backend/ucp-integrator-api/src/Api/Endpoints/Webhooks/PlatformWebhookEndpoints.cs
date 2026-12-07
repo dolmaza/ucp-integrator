@@ -1,3 +1,4 @@
+using UcpIntegrator.Api.Authorization;
 using UcpIntegrator.Api.Extensions;
 using UcpIntegrator.Application.Abstractions.Messaging;
 using UcpIntegrator.Application.Orders.Commands.IngestPlatformWebhook;
@@ -32,9 +33,10 @@ internal sealed class PlatformWebhookEndpoints : IEndpointGroup
                 return ingested.IsSuccess ? Results.Accepted() : ResultHttpExtensions.ToProblem(ingested.Error);
             })
             .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.PlatformWebhook)
             .WithTags("Platform")
             .WithName("IngestPlatformOrderWebhook")
-            .WithSummary("The platform's order webhook: HMAC-signed; the orders it names are read back from the platform by the Worker.")
+            .WithSummary("The platform's order webhook: HMAC-signed with its timestamp; the orders it names are read back from the platform by the Worker.")
             .Produces(StatusCodes.Status202Accepted)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)

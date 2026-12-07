@@ -11,8 +11,9 @@ namespace UcpIntegrator\Connector;
  * Pure functions: no WordPress calls, so they are unit-tested on their own.
  *
  * Requests from the integrator are signed over "{timestamp}.{METHOD}.{path}.{query}.{body}" (the connector's HMAC
- * payload template) and carry the timestamp in its own header. Webhooks to the integrator are signed over the raw
- * body and sent as "sha256=<hex>".
+ * payload template) and carry the timestamp in its own header. Webhooks to the integrator are signed over
+ * "{timestamp}.{body}", sent as "sha256=<hex>" with the timestamp in its own header, so the integrator can refuse an
+ * old webhook sent again.
  */
 final class Signature {
 
@@ -54,9 +55,9 @@ final class Signature {
 	}
 
 	/**
-	 * The signature header value for a webhook body.
+	 * The signature header value for a webhook sent at $timestamp (Unix seconds).
 	 */
-	public static function webhook_header( string $body, string $secret ): string {
-		return 'sha256=' . self::sign( $body, $secret );
+	public static function webhook_header( string $body, string $secret, string $timestamp ): string {
+		return 'sha256=' . self::sign( $timestamp . '.' . $body, $secret );
 	}
 }

@@ -17,8 +17,9 @@ wp transient delete _wc_activation_redirect --quiet || true
 wp config set WP_ENVIRONMENT_TYPE local --quiet
 wp plugin activate ucp-integrator-connector
 wp plugin is-active ucp-integrator-connector || { echo "The companion plugin did not activate" >&2; exit 1; }
-# The secret the integrator's dev configuration holds too (connector HMAC key and platform webhook secret).
+# The secret the integrator's dev configuration holds too (connector HMAC key), and the one its order webhooks are signed with (platform webhook secret).
 wp option update ucp_integrator_secret "${UCP_SECRET:-ucp-woo-dev-secret-0123456789abcdef0123456789}" --quiet
+wp option update ucp_integrator_webhook_secret "${UCP_WEBHOOK_SECRET:-ucp-woo-dev-webhook-secret-0123456789abcdef}" --quiet
 wp option update ucp_integrator_webhook_url "${UCP_WEBHOOK_URL:-http://host.docker.internal:8080/platform/webhooks/orders}" --quiet
 wp option update woocommerce_currency GEL --quiet
 wp option update woocommerce_default_country GE --quiet

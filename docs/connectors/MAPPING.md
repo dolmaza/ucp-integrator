@@ -159,7 +159,8 @@ customers and order changes. To use it:
 2. Store the secret under Secrets as `woocommerce-connector-secret` (the connector's HMAC key) and as
    `platform-webhook-secret`, and point the plugin's webhook URL at `/platform/webhooks/orders`. The gateway reads
    the plugin's webhooks with `PlatformWebhooks__SignatureHeader=X-UCP-Signature` and
-   `PlatformWebhooks__SignaturePrefix=sha256=` (the order is at the default `$.order_id`).
+   `PlatformWebhooks__SignaturePrefix=sha256=` and `PlatformWebhooks__TimestampHeader=X-UCP-Timestamp` (the order is at
+   the default `$.order_id`). The vault's `platform-webhook-secret` is the plugin's webhook secret, not its shared secret.
 3. Start a draft from the template, set `baseUrl` to `https://<your shop>/wp-json`, run the full test and publish.
 
 The template offers the hosted-page and cash-on-delivery paths, which every shop can carry. Add `walletToken` or
