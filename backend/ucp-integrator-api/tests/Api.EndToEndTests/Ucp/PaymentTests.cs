@@ -278,6 +278,34 @@ public sealed class PaymentTests(UcpApiFactory factory)
     }
 
     [Fact]
+    public async Task Ap2_AnAddressChangedAfterApproval_IsAScopeMismatch_UntilTheBuyerApprovesIt()
+    {
+        // Security review H3: only id, currency, lines and totals were compared, so the old mandate completed this.
+        using var issuer = new MandateIssuer("platform_ap2_h3");
+        using var agent = Ap2Agent("ap2-address", issuer);
+        var id = await ReadyCheckoutAsync(agent);
+        var (_, approved) = await agent.GetJsonAsync($"{Checkouts}/{id}");
+        var mandate = issuer.HumanPresent(MandateIssuer.CheckoutJwt(approved, Jcs.Canonicalize));
+
+        var elsewhere = new { street_address = "7 Chavchavadze Ave", address_locality = "Tbilisi", address_country = "GE", first_name = "Someone", last_name = "Else" };
+        var (_, moved) = await agent.PutJsonAsync($"{Checkouts}/{id}", Lines(buyer: new { email = "nino@example.ge" }, fulfillment: new
+        {
+            methods = new[] { new { type = "shipping", destinations = new[] { elsewhere }, groups = new[] { new { selected_option_id = "courier-tbilisi" } } } },
+        }), Key());
+        moved["status"].Str().Should().Be("ready_for_complete", moved.ToJsonString());
+        moved.Total("total").Should().Be(approved.Total("total"), "the test is about the address alone");
+
+        var (_, refused) = await agent.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("cash_on_delivery", "cash_on_delivery", mandate: mandate), Key());
+        refused["status"].Str().Should().Be("ready_for_complete");
+        refused["messages"]!.AsArray().Should().Contain(m => m!["code"].Str() == "mandate_scope_mismatch" && m["content"].Str().Contains("delivered"));
+        refused.ContainsKey("order").Should().BeFalse();
+
+        var again = issuer.HumanPresent(MandateIssuer.CheckoutJwt(refused, Jcs.Canonicalize));
+        var (_, completed) = await agent.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("cash_on_delivery", "cash_on_delivery", mandate: again), Key());
+        completed["status"].Str().Should().Be("completed", completed.ToJsonString());
+    }
+
+    [Fact]
     public async Task Ap2_APriceThatDriftedAfterApproval_IsAScopeMismatch()
     {
         using var issuer = new MandateIssuer("platform_ap2_3");

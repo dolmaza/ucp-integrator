@@ -158,7 +158,7 @@ become Critical the moment saved-card payment is enabled.
 |---|---|---|---|
 | H1 | The OTP attempt limit can be bypassed with parallel wrong guesses: each reads the same revision and only one failure is saved | High | Fixed: row S3, ADR-0015 |
 | H2 | Identity linking trusts a phone number the platform never verified (`billing_phone` or `shipping_phone`) | High | Fixed: row S5, ADR-0008 amendment |
-| H3 | A mandate approves prices and items but not the destination, fulfillment option, buyer or discount codes | High | Open |
+| H3 | A mandate approves prices and items but not the destination, fulfillment option, buyer or discount codes | High | Fixed: the whole signed checkout is compared, minus session state and offers not chosen (ADR-0013 amendment) |
 | H4 | Unauthenticated callers could make the gateway fetch arbitrary URLs with no rate limit, and enrol agents without end | High | Fixed: row A7a, ADR-0012 |
 | H5 | The Integrator role could read every platform secret by pointing a connector draft at its own server | High | Fixed: row C3a, ADR-0007 |
 | M1 | Saved-card authorisation rests on the agent platform plus the SMS link: optional `exp`, Key Binding JWT checked only if present, unconstrained open mandates accepted | Medium (Critical with H1 and H2 if path d is on) | Open |
