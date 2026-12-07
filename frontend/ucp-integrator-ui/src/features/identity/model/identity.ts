@@ -68,7 +68,14 @@ export const isValidEmailSender = (email: string) =>
 
 /** Calling codes from "995, +49": 1 to 20 codes of one to four digits, or null when the text is not that. */
 export function parseCountryCodes(text: string): string[] | null {
-  const codes = [...new Set(text.split(/[\s,;]+/).map((c) => c.replace(/^\+/, '')).filter((c) => c !== ''))]
+  const codes = [
+    ...new Set(
+      text
+        .split(/[\s,;]+/)
+        .map((c) => c.replace(/^\+/, ''))
+        .filter((c) => c !== ''),
+    ),
+  ]
   return codes.length >= 1 && codes.length <= 20 && codes.every((c) => /^[1-9]\d{0,3}$/.test(c)) ? codes : null
 }
 
