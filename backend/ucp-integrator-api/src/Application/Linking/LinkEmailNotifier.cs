@@ -11,7 +11,22 @@ namespace UcpIntegrator.Application.Linking;
 public sealed partial class LinkEmailNotifier(
     IdentityLinkingReadiness readiness, IStoreSettingsRepository storeSettings, IEmailSender email, ILogger<LinkEmailNotifier> logger)
 {
+    /// <summary>Never throws: by now the link and its tokens are saved, and the platform must get them.</summary>
     public async Task LinkedAsync(string? to, string locale, string agentName, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await SendAsync(to, locale, agentName, cancellationToken);
+        }
+#pragma warning disable CA1031 // Best effort by design: whatever went wrong, the token exchange goes on.
+        catch (Exception exception)
+#pragma warning restore CA1031
+        {
+            LogFailed(logger, exception);
+        }
+    }
+
+    private async Task SendAsync(string? to, string locale, string agentName, CancellationToken cancellationToken)
     {
         var from = (await readiness.StatusAsync(cancellationToken)).Settings.EmailSender;
         if (string.IsNullOrWhiteSpace(to) || from is null)
@@ -27,6 +42,9 @@ public sealed partial class LinkEmailNotifier(
             LogNotSent(logger, sent.Error.Code);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The notice of a new identity link failed")]
+    private static partial void LogFailed(ILogger logger, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The notice of a new identity link could not be emailed: {Code}")]
     private static partial void LogNotSent(ILogger logger, string code);

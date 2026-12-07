@@ -18,5 +18,17 @@ internal sealed class AgentRepository(UcpIntegratorDbContext db) : IAgentReposit
         return db.Agents.CountAsync(a => !a.RegisteredByAdmin && a.ProfileUrl.StartsWith(prefix), cancellationToken);
     }
 
+    public async Task LockOriginAsync(string origin, CancellationToken cancellationToken)
+    {
+        // Held until the transaction ends: the unit of work commits it with its changes (UnitOfWork.SaveChangesAsync).
+        if (db.Database.CurrentTransaction is null)
+        {
+            await db.Database.BeginTransactionAsync(cancellationToken);
+        }
+
+        var key = "agent-origin:" + origin.TrimEnd('/');
+        await db.Database.ExecuteSqlInterpolatedAsync($"select pg_advisory_xact_lock(hashtextextended({key}, 0))", cancellationToken);
+    }
+
     public void Add(Agent agent) => db.Agents.Add(agent);
 }

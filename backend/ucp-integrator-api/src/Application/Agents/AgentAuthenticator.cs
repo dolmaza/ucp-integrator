@@ -71,9 +71,12 @@ public sealed partial class AgentAuthenticator(
         if (access is null)
         {
             // An agent is its exact profile URL, so one origin could enrol without end by varying it.
+            // Counting and enrolling are one step per origin, so a burst of first contacts cannot pass the cap together.
             var origin = profileUrl.GetLeftPart(UriPartial.Authority);
+            await agents.LockOriginAsync(origin, cancellationToken);
             if (await agents.CountDiscoveredAtOriginAsync(origin, cancellationToken) >= options.Value.MaxDiscoveredAgentsPerOrigin)
             {
+                await unitOfWork.SaveChangesAsync(AgentErrors.AlreadyRegistered, cancellationToken);
                 LogRefused(logger, profileUrl.Host, UcpErrorCodes.ProfileNotTrusted);
                 return AgentAdmission.Refuse(UcpErrors.ProfileNotTrusted(
                     "This store has already enrolled as many agents from this origin as it accepts on first contact; ask the store to register this agent."));
@@ -111,6 +114,7 @@ public sealed partial class AgentAuthenticator(
         var discovered = Agent.Discover(profileUrl, policy.NewAgentStatus, clock.GetUtcNow());
         if (discovered.IsFailure)
         {
+            await unitOfWork.SaveChangesAsync(AgentErrors.AlreadyRegistered, cancellationToken);
             return null;
         }
 

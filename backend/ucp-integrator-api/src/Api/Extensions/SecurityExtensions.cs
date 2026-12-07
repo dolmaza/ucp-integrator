@@ -73,6 +73,7 @@ public static class SecurityExtensions
 
                 // Agents read UCP errors, so the refusal is one. It is written unsigned: signing costs far more than
                 // refusing, and this is the answer a flood gets.
+                UcpPipeline.EchoRequestId(http);
                 var retryAfter = rejected.Lease.TryGetMetadata(MetadataName.RetryAfter, out var wait) ? wait : TimeSpan.FromMinutes(1);
                 http.Response.Headers.RetryAfter =
                     Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);

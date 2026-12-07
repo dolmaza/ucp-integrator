@@ -368,7 +368,17 @@ public sealed partial class HostedSignIn(
         var code = new string([.. (codeInput ?? string.Empty).Where(char.IsAsciiDigit)]);
         for (var attempt = 1; ; attempt++)
         {
-            var verified = request.VerifyEmailCode(EmailOtpHash(request.Id, code), status.Settings.MaxCodeAttempts, clock.GetUtcNow());
+            var now = clock.GetUtcNow();
+
+            // A new sign-in starts with its own attempts at the emailed code. Wrong ones count against the phone as
+            // wrong texted codes do, so starting over does not buy more guesses at an account's email code.
+            if (request.PhoneHash is { } guessedPhone
+                && await throttle.CountAsync(guessedPhone, PhoneEventKind.CodeFailed, now - ThrottleWindow, cancellationToken) >= status.Settings.MaxCodeAttempts)
+            {
+                return await RenderAsync(request, SignInProblem.PhoneWrongCodes, cancellationToken);
+            }
+
+            var verified = request.VerifyEmailCode(EmailOtpHash(request.Id, code), status.Settings.MaxCodeAttempts, now);
             if (verified.IsFailure && verified.Error != LinkingFlowErrors.CodeWrong && verified.Error != LinkingFlowErrors.TooManyAttempts)
             {
                 return await RenderAsync(request, SignInProblem.From(verified.Error), cancellationToken);
@@ -376,6 +386,11 @@ public sealed partial class HostedSignIn(
 
             if ((await unitOfWork.SaveChangesAsync(LinkingFlowErrors.NotOpen, cancellationToken)).IsSuccess)
             {
+                if (verified.IsFailure && request.PhoneHash is { } failedPhone)
+                {
+                    await throttle.RecordAsync(failedPhone, PhoneEventKind.CodeFailed, now, cancellationToken);
+                }
+
                 return await RenderAsync(request, verified.IsFailure ? SignInProblem.From(verified.Error) : null, cancellationToken);
             }
 

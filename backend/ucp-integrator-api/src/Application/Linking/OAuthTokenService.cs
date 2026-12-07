@@ -172,8 +172,9 @@ public sealed class OAuthTokenService(
 
         if (isNew)
         {
-            // The account's owner hears of every new link, at the address the store holds for them.
-            await notifier.LinkedAsync(profile.Email, link.Locale, client.Name, cancellationToken);
+            // The account's owner hears of every new link, at the address the store holds for them. The exchange is
+            // already saved: neither a failed notice nor a platform that hung up may keep the tokens from being answered.
+            await notifier.LinkedAsync(profile.Email, link.Locale, client.Name, CancellationToken.None);
         }
 
         return Respond(issued, link.Scopes, now);
@@ -220,15 +221,18 @@ public sealed class OAuthTokenService(
                 }
 
                 var issued = await tokens.IssueAsync(link.Id, client.Id, scopes, settings.AccessTokenLifetime, settings.RefreshTokenLifetime, cancellationToken);
+
+                // Kept sealed for the grace period, so a retry of this exchange gets this answer (UcpOptions.RefreshRetryGrace).
+                // Consuming the old token, issuing the new pair and remembering it are saved together or not at all:
+                // an exchange cut short leaves the old token good, never spent with nothing to show for it.
+                await tokens.RememberSuccessorAsync(
+                    redeemed.TokenId, protector.Seal(JsonSerializer.Serialize(new Successor(issued, [.. scopes]), Json), SuccessorPurpose),
+                    cancellationToken);
                 if ((await unitOfWork.SaveChangesAsync(IdentityLinkingErrors.LinkNotFound, cancellationToken)).IsFailure)
                 {
                     return OAuthError.InvalidGrant("The refresh token is invalid or expired.");
                 }
 
-                // Kept sealed for the grace period, so a retry of this exchange gets this answer (UcpOptions.RefreshRetryGrace).
-                await tokens.RememberSuccessorAsync(
-                    redeemed.TokenId, protector.Seal(JsonSerializer.Serialize(new Successor(issued, [.. scopes]), Json), SuccessorPurpose),
-                    cancellationToken);
                 return Respond(issued, scopes, now);
             default:
                 return OAuthError.InvalidGrant("The refresh token is invalid or expired.");

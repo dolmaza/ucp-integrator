@@ -1,20 +1,35 @@
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Extensions.Options;
 using UcpIntegrator.Application.Abstractions.Security;
 using UcpIntegrator.BuildingBlocks.Results;
 using UcpIntegrator.Domain.Connectors.Definitions;
+using UcpIntegrator.Infrastructure.Connectors.Declarative.Outbound;
 using UcpIntegrator.Infrastructure.Connectors.Declarative.Requests;
 using UcpIntegrator.Infrastructure.Connectors.Declarative.Templating;
 
 namespace UcpIntegrator.Infrastructure.Connectors.Declarative.Auth;
 
 /// <summary>Adds the platform credentials to a request, reading them from the vault at call time.</summary>
-internal sealed class RequestAuthenticator(IKeyVault vault, OAuth2TokenCache oauth, ScribanSandbox templates, TimeProvider clock)
+internal sealed class RequestAuthenticator(
+    IKeyVault vault, OAuth2TokenCache oauth, ScribanSandbox templates, IOptions<OutboundOptions> outbound, TimeProvider clock)
 {
     public const string MissingSecretCode = "Auth.SecretMissing";
     public const string UnknownSchemeCode = "Auth.UnknownScheme";
     public const string SecretNotBoundCode = "Auth.SecretNotBound";
+    public const string InsecureDestinationCode = "Auth.InsecureDestination";
+
+    private static Result Insecure(string? secretRef, Uri? destination) => Result.Failure(Error.Validation(
+        InsecureDestinationCode,
+        $"The secret '{secretRef}' is sent only over https, and {destination?.GetLeftPart(UriPartial.Authority) ?? "this URL"} is not."));
+
+    /// <summary>
+    /// A secret travels encrypted. Plain http is for the development stack only, where the shop sits on the compose
+    /// network (the switch that lets connectors reach it cannot be set outside Development).
+    /// </summary>
+    private bool Protects(Uri destination) =>
+        destination.Scheme == Uri.UriSchemeHttps || (outbound.Value.AllowPrivateNetworks && destination.Scheme == Uri.UriSchemeHttp);
 
     private static Result NotBound(string? secretRef, Uri? destination) => Result.Failure(Error.Validation(
         SecretNotBoundCode,
@@ -41,10 +56,20 @@ internal sealed class RequestAuthenticator(IKeyVault vault, OAuth2TokenCache oau
             return NotBound(auth.SecretRef, request.RequestUri);
         }
 
+        if (!Protects(destination))
+        {
+            return Insecure(auth.SecretRef, destination);
+        }
+
         if (auth.Scheme == AuthScheme.OAuth2ClientCredentials
             && (!Uri.TryCreate(auth.TokenUrl, UriKind.Absolute, out var tokenUrl) || !bound.MaySendTo(tokenUrl)))
         {
             return NotBound(auth.SecretRef, tokenUrl);
+        }
+
+        if (auth.Scheme == AuthScheme.OAuth2ClientCredentials && !Protects(new Uri(auth.TokenUrl!)))
+        {
+            return Insecure(auth.SecretRef, new Uri(auth.TokenUrl!));
         }
 
         var secret = bound.Value;

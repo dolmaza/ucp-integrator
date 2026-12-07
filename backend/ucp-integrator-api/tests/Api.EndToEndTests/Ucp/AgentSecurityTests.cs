@@ -100,10 +100,12 @@ public sealed class AgentSecurityTests(SecuredUcpApiFactory factory)
             (await client.PostJsonAsync("/ucp/v1/catalog/search", Search)).Response.StatusCode.Should().NotBe(HttpStatusCode.TooManyRequests);
         }
 
+        client.DefaultRequestHeaders.Add("Request-Id", "req-refused-1");
         var (rest, restBody) = await client.PostJsonAsync("/ucp/v1/catalog/search", Search);
         rest.StatusCode.Should().Be(HttpStatusCode.TooManyRequests);
         restBody["code"].Str().Should().Be("rate_limited");
         rest.Headers.RetryAfter.Should().NotBeNull();
+        rest.Headers.GetValues("Request-Id").Should().Equal("req-refused-1");
 
         // REST and MCP spend the one budget.
         using var mcp = await client.PostAsJsonAsync("/ucp/mcp", new { jsonrpc = "2.0", id = 1, method = "tools/list" });

@@ -223,6 +223,25 @@ describe('ConnectorPage', () => {
     )
   })
 
+  it('lets an admin clear the hosts of a stored credential', async () => {
+    const calls = gateway({
+      secrets: [{ name: 'mock-shop-api-key', updatedAt: '2026-12-06T10:00:00+00:00', allowedHosts: ['shop.example'] }],
+    })
+    await renderWithRouter(Page, { path: '/connector?tab=connection' })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Clear hosts' }))
+    expect(screen.getByText(/Clear the hosts of mock-shop-api-key/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Clear hosts' }))
+
+    await waitFor(() =>
+      expect(calls).toContainEqual({
+        method: 'PUT',
+        path: '/admin/secrets/mock-shop-api-key',
+        body: { allowedHosts: [] },
+      }),
+    )
+  })
+
   it('shows an integrator where a credential goes but not the field that changes it', async () => {
     gateway({
       roles: ['Integrator'],
@@ -233,6 +252,7 @@ describe('ConnectorPage', () => {
     expect(await screen.findByText('shop.example')).toBeInTheDocument()
     expect(screen.getByLabelText('Value')).toBeInTheDocument()
     expect(screen.queryByLabelText('Allowed hosts')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Clear hosts' })).not.toBeInTheDocument()
   })
 
   it('lets a viewer read everything but change nothing', async () => {
