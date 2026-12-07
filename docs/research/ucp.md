@@ -1,6 +1,6 @@
 # UCP in the gateway
 
-The gateway speaks the Universal Commerce Protocol, release **2026-08-25**, over REST. This note covers what is implemented as of Phase 4, where the contract lives, and the decisions that are not obvious from the spec.
+The gateway speaks the Universal Commerce Protocol, release **2026-08-25**, over REST and MCP. This note covers what is implemented as of Phase 11 (catalog, carts, checkout, payments and AP2, orders, identity linking, the MCP binding), where the contract lives, and the decisions that are not obvious from the spec.
 
 ## Contract
 
