@@ -11,6 +11,9 @@ namespace UcpIntegrator.Application.UnitTests.Ap2;
 public sealed class ReferenceInteropTests
 {
     private static readonly Uri Profile = new("https://agent.test/profile.json");
+
+    /// <summary>The vectors' closing hops are made out to <c>https://shop.example</c>.</summary>
+    private static readonly string[] Hosts = ["shop.example"];
     private static readonly JsonObject Vectors = JsonNode.Parse(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Ap2", "Reference", "ap2-reference-vectors.json")))!.AsObject();
 
@@ -24,7 +27,7 @@ public sealed class ReferenceInteropTests
         var autonomous = vector["autonomous"]!.GetValue<bool>();
         var reference = vector["reference_payloads"]!.AsArray();
 
-        var (verified, failure) = await Verifier().VerifyAsync(vector["token"]!.GetValue<string>(), Profile, CancellationToken.None);
+        var (verified, failure) = await Verifier().VerifyAsync(vector["token"]!.GetValue<string>(), Profile, Hosts, CancellationToken.None);
 
         failure.Should().BeNull(failure?.Message);
         verified!.IsAutonomous.Should().Be(autonomous);
@@ -48,10 +51,18 @@ public sealed class ReferenceInteropTests
         // The last disclosure of the open mandate dropped: the closing hop's sd_hash no longer matches.
         var segments = token.Split("~~");
         var redacted = segments[0][..segments[0].LastIndexOf('~')] + "~~" + segments[1];
-        (await Verifier().VerifyAsync(redacted, Profile, CancellationToken.None)).Failure!.Code.Should().Be(Ap2ErrorCodes.MandateInvalidSignature);
+        (await Verifier().VerifyAsync(redacted, Profile, Hosts, CancellationToken.None)).Failure!.Code.Should().Be(Ap2ErrorCodes.MandateInvalidSignature);
 
         using var other = new MandateKey("platform_2026");
-        (await Verifier(other.PublicJwk).VerifyAsync(token, Profile, CancellationToken.None)).Failure!.Code.Should().Be(Ap2ErrorCodes.MandateInvalidSignature);
+        (await Verifier(other.PublicJwk).VerifyAsync(token, Profile, Hosts, CancellationToken.None)).Failure!.Code.Should().Be(Ap2ErrorCodes.MandateInvalidSignature);
+    }
+
+    [Fact]
+    public async Task AReferenceMandateMadeOutToAnotherBusiness_IsRefused()
+    {
+        var token = Vectors["vectors"]!.AsArray().Single(v => v!["name"]!.GetValue<string>() == "autonomous_sd_hash")!["token"]!.GetValue<string>();
+
+        (await Verifier().VerifyAsync(token, Profile, ["other.example"], CancellationToken.None)).Failure!.Code.Should().Be(Ap2ErrorCodes.MandateScopeMismatch);
     }
 
     [Fact]
@@ -74,7 +85,7 @@ public sealed class ReferenceInteropTests
     private static async Task<VerifiedCheckoutMandate> VerifiedAsync(string name)
     {
         var token = Vectors["vectors"]!.AsArray().Single(v => v!["name"]!.GetValue<string>() == name)!["token"]!.GetValue<string>();
-        var (verified, failure) = await Verifier().VerifyAsync(token, Profile, CancellationToken.None);
+        var (verified, failure) = await Verifier().VerifyAsync(token, Profile, Hosts, CancellationToken.None);
         failure.Should().BeNull(failure?.Message);
         return verified!;
     }

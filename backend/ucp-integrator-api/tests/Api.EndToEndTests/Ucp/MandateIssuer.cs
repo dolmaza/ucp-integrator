@@ -32,7 +32,8 @@ public sealed class MandateIssuer : IDisposable
 
     public string HumanPresent(string checkoutJwt) => Root(Closed(checkoutJwt));
 
-    public string Autonomous(string checkoutJwt, JsonArray? constraints = null)
+    /// <param name="audience">Whom the closing hop is made out to; the gateway's public URL unless a test says otherwise.</param>
+    public string Autonomous(string checkoutJwt, JsonArray? constraints = null, string audience = "https://agents.shop.test")
     {
         var open = Root(new JsonObject
         {
@@ -48,7 +49,7 @@ public sealed class MandateIssuer : IDisposable
             ["_sd_alg"] = "sha-256",
             ["sd_hash"] = Hash(open),
             ["iat"] = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-            ["aud"] = "https://agents.shop.test",
+            ["aud"] = audience,
             ["nonce"] = Guid.NewGuid().ToString("N"),
         };
         var hop = Jws(_agent, new JsonObject { ["alg"] = "ES256", ["typ"] = "kb+sd-jwt" }, payload) + "~" + item + "~";
@@ -82,7 +83,7 @@ public sealed class MandateIssuer : IDisposable
     }
 
     private static string Disclosure(JsonNode value) =>
-        Base64Url.EncodeToString(Encoding.UTF8.GetBytes(new JsonArray(Guid.NewGuid().ToString("N"), value.DeepClone()).ToJsonString()));
+        Base64Url.EncodeToString(Encoding.UTF8.GetBytes(new JsonArray(Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16)), value.DeepClone()).ToJsonString()));
 
     private static string Hash(string value) => Base64Url.EncodeToString(SHA256.HashData(Encoding.ASCII.GetBytes(value)));
 
