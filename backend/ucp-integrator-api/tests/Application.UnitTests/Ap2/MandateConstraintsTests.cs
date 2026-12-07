@@ -31,6 +31,15 @@ public sealed class MandateConstraintsTests
         ["allowed"] = new JsonArray([.. allowed]),
     };
 
+    [Fact]
+    public void AnOpenMandateThatShowsNoConstraints_AllowsNothing()
+    {
+        // Left out, or made selectively disclosable and withheld: either way it is not a mandate without limits.
+        MandateConstraints.Evaluate([new JsonObject { ["vct"] = "mandate.checkout.open.1" }], Checkout(("101", 1)), Hosts)!
+            .Code.Should().Be(Ap2ErrorCodes.MandateScopeMismatch);
+        MandateConstraints.Evaluate([Open()], Checkout(("101", 1)), Hosts).Should().BeNull("an empty list is the user's choice of no limits");
+    }
+
     [Theory]
     [InlineData("https://www.shop.test/", null, true)]
     [InlineData(null, "agents.shop.test", true)]

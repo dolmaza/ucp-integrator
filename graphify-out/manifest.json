@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/UcpIntegrator.Application.UnitTests.csproj": {
-    "mtime": 1796458270.7860868,
-    "seen": 1796464096.4583995,
-    "ast_hash": "8266fc79d8820eb5b656076529aa7dd8",
+    "mtime": 1796570084.3866074,
+    "seen": 1796637958.340364,
+    "ast_hash": "6cd5501b191729f5c26565c9d610a53f",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/ArchitectureTests/LayerDependencyTests.cs": {
@@ -6708,9 +6708,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ap2/MandateConstraints.cs": {
-    "mtime": 1796487658.8038857,
-    "seen": 1796492326.8531115,
-    "ast_hash": "ab3254bf4a09dc7780abe9e54ca1e53b",
+    "mtime": 1796570193.119503,
+    "seen": 1796637957.8927062,
+    "ast_hash": "fef7312218635fdd870360dc279d9d37",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ap2/MerchantAuthorization.cs": {
@@ -6936,9 +6936,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Ap2/MandateConstraintsTests.cs": {
-    "mtime": 1796487658.9080503,
-    "seen": 1796492326.940389,
-    "ast_hash": "c29906f6dc189a38bd7ba9ecdba58fd2",
+    "mtime": 1796637631.3515599,
+    "seen": 1796637958.3194537,
+    "ast_hash": "043408e3a39f34911645e382947a0d32",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Ap2/MandateKey.cs": {
@@ -7020,9 +7020,9 @@
     "semantic_hash": ""
   },
   "docs/adr/0013-payments-and-ap2-binding.md": {
-    "mtime": 1796487658.9290679,
-    "seen": 1796492326.9984019,
-    "ast_hash": "da33e9ec354675eb40e3219b599976f5",
+    "mtime": 1796637782.6349533,
+    "seen": 1796637958.6924913,
+    "ast_hash": "565309d1b3772e482a79ec09cad42efc",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Webhooks/PlatformWebhookEndpoints.cs": {
@@ -9450,9 +9450,9 @@
     "semantic_hash": ""
   },
   "docs/security/threat-model.md": {
-    "mtime": 1796569689.3434653,
-    "seen": 1796569753.0096626,
-    "ast_hash": "a67e0775b212fbebaf2f11f63dac233a",
+    "mtime": 1796637782.6302445,
+    "seen": 1796637958.7055712,
+    "ast_hash": "59f5f20a0855c336e8344fec6b5b751b",
     "semantic_hash": ""
   },
   "perf/README.md": {
@@ -10575,6 +10575,30 @@
     "mtime": 1796569341.7992768,
     "seen": 1796569752.8059134,
     "ast_hash": "9ececad8b3acb75ab624a20bddb6827f",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/tests/Application.UnitTests/Ap2/ReferenceInteropTests.cs": {
+    "mtime": 1796570193.1218648,
+    "seen": 1796637958.3234892,
+    "ast_hash": "70eba66a226e59b6a8d3f71b4c5aaa93",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/tests/Application.UnitTests/Ap2/Reference/ap2-reference-vectors.json": {
+    "mtime": 1796570151.567236,
+    "seen": 1796637958.3234892,
+    "ast_hash": "f5f1417bc3c9ec5517a1b93562272668",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/tests/Application.UnitTests/Ap2/Reference/generate_vectors.py": {
+    "mtime": 1796570149.42612,
+    "seen": 1796637958.3234892,
+    "ast_hash": "84d38f9208c8041c446a5aeb7ff22a2b",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/tests/Application.UnitTests/Ap2/Reference/README.md": {
+    "mtime": 1796637631.353012,
+    "seen": 1796637958.677862,
+    "ast_hash": "78ca9ee22ecc2c48a90ebf79643cb322",
     "semantic_hash": ""
   }
 }
