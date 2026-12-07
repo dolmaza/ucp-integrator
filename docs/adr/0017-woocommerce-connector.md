@@ -75,3 +75,17 @@ both:
 - A cart holds at most 23 distinct lines per update, because a batch runs at most 25 requests.
 - The canonical cart ref is a bearer token for the cart, valid for 48 hours. Like any platform ref, it is kept in the
   session row and in recorded test runs. It grants access to that one anonymous cart only, and it expires on its own.
+
+## Amendment (7 December 2026): webhooks sign their timestamp and have their own secret (security review L3)
+
+The plugin's order webhooks were signed over the body alone, with the same secret the integrator signs its requests with, and the gateway's endpoint had no rate limit. A captured webhook could be sent again for ever (it only makes the gateway read the order back), and one secret leaking exposed both directions.
+
+- **Timestamp.** A webhook now carries `X-UCP-Timestamp` (Unix seconds, the time of the send, so a retry is fresh) and is signed over `{timestamp}.{body}`. The gateway (`PlatformWebhooks:TimestampHeader`, `MaxAge` of five minutes) refuses one that is missing, malformed or too far from its clock. The mock shop does the same with `X-Shop-Timestamp`, the gateway's default.
+- **Per-direction secrets.** The plugin has a webhook secret (`ucp_integrator_webhook_secret`, or `UCP_INTEGRATOR_WEBHOOK_SECRET` in `wp-config.php`), generated on a new install and refused if it equals the shared secret. The gateway already held the two under different vault names.
+- **Rate limit.** `POST /platform/webhooks/orders` is limited per client network (`PlatformWebhookPermitLimit`, 300 a minute).
+
+Compatibility, chosen on purpose:
+
+- A gateway with this change refuses webhooks from plugin 0.1.0, which sign no timestamp. Polling still picks the orders up, later. Update the plugin with the gateway.
+- A shop set up before this keeps signing webhooks with the shared secret until its admin sets a webhook secret in the plugin and stores it in the gateway. Generating one on update would have broken its webhooks silently.
+- `PlatformWebhooks:TimestampHeader` may be set empty for a platform that can only sign the body. Its webhooks can then be replayed.

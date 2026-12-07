@@ -9,9 +9,10 @@ services:
     environment:
       Connectors__Templates__WooCommerceBaseUrl: http://host.docker.internal:8095
       Ucp__PublicBaseUrl: http://localhost:8081
-      # The plugin signs its order webhooks with the shared secret (dev/setup.sh), as X-UCP-Signature: sha256=<hex>.
-      PlatformWebhooks__DevelopmentSecret: ucp-woo-dev-secret-0123456789abcdef0123456789
+      # The plugin signs its order webhooks with its webhook secret (dev/setup.sh), over "{timestamp}.{body}".
+      PlatformWebhooks__DevelopmentSecret: ucp-woo-dev-webhook-secret-0123456789abcdef
       PlatformWebhooks__SignatureHeader: X-UCP-Signature
+      PlatformWebhooks__TimestampHeader: X-UCP-Timestamp
     ports: !override ["8081:8080"]
   worker:
     environment:

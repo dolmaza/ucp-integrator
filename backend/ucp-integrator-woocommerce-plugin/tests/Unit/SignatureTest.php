@@ -56,7 +56,14 @@ final class SignatureTest extends TestCase {
 		$this->assertFalse( Signature::verify_request( $signature, '100', 'GET', '/p', '', '', '', 100 ) );
 	}
 
-	public function test_webhook_header_is_sha256_hex_of_the_body(): void {
-		$this->assertSame( 'sha256=' . hash_hmac( 'sha256', '{"order_id":"7"}', self::SECRET ), Signature::webhook_header( '{"order_id":"7"}', self::SECRET ) );
+	public function test_webhook_header_is_sha256_hex_of_the_timestamp_and_the_body(): void {
+		$this->assertSame(
+			'sha256=' . hash_hmac( 'sha256', '1796650000.{"order_id":"7"}', self::SECRET ),
+			Signature::webhook_header( '{"order_id":"7"}', self::SECRET, '1796650000' )
+		);
+		$this->assertNotSame(
+			Signature::webhook_header( '{"order_id":"7"}', self::SECRET, '1796650000' ),
+			Signature::webhook_header( '{"order_id":"7"}', self::SECRET, '1796650001' )
+		);
 	}
 }

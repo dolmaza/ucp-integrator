@@ -14,6 +14,17 @@ public sealed class PlatformWebhookOptions
 
     public string SignatureHeader { get; init; } = "X-Shop-Signature";
 
+    /// <summary>
+    /// The header carrying when the webhook was signed, in Unix seconds (security review L3). The signature is then
+    /// over <c>{timestamp}.{body}</c>, and a webhook older or newer than <see cref="MaxAge"/> is refused, so a
+    /// captured one cannot be replayed later. Empty turns this off, for a platform that can only sign the body: its
+    /// webhooks can then be replayed for as long as the secret stands.
+    /// </summary>
+    public string TimestampHeader { get; init; } = "X-Shop-Timestamp";
+
+    /// <summary>How far a webhook's timestamp may be from this server's clock.</summary>
+    public TimeSpan MaxAge { get; init; } = TimeSpan.FromMinutes(5);
+
     /// <summary>Text before the signature value, e.g. <c>sha256=</c>.</summary>
     public string SignaturePrefix { get; init; } = string.Empty;
 

@@ -15,4 +15,7 @@ public static class RateLimitPolicies
     /// the agent's profile was fetched, so it cannot bound what an unauthenticated caller makes the gateway fetch.
     /// </summary>
     public const string Ucp = "ucp";
+
+    /// <summary>The platform's order webhook: per client network. It is anonymous until its signature is checked.</summary>
+    public const string PlatformWebhook = "platform-webhook";
 }

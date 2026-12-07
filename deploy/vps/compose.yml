@@ -55,6 +55,8 @@ services:
       PlatformWebhooks__Enabled: ${PLATFORM_WEBHOOKS_ENABLED:-false}
       PlatformWebhooks__SignatureHeader: ${PLATFORM_WEBHOOKS_SIGNATURE_HEADER:-X-UCP-Signature}
       PlatformWebhooks__SignaturePrefix: ${PLATFORM_WEBHOOKS_SIGNATURE_PREFIX:-sha256=}
+      # Set it empty only for a platform that cannot sign a timestamp: its webhooks can then be replayed.
+      PlatformWebhooks__TimestampHeader: ${PLATFORM_WEBHOOKS_TIMESTAMP_HEADER-X-UCP-Timestamp}
     secrets:
       - { source: jwt_signing_key, target: Jwt__SigningKeyPem }
       - { source: vault_master_key, target: KeyVault__MasterKey }
