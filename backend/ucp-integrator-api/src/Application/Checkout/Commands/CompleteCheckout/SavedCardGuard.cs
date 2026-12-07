@@ -83,7 +83,8 @@ internal sealed class SavedCardGuard(ILinkedIdentityResolver identities, IChecko
     private async Task<bool> OverDailyLimitAsync(
         LinkedIdentity buyer, CheckoutSessionId session, long amountMinor, PaymentSettings settings, CancellationToken cancellationToken)
     {
-        var spent = await sessions.SumChargedAsync(buyer.Id, PaymentPath.SavedToken, clock.GetUtcNow().AddDays(-1), session, cancellationToken);
+        // Per store customer, whichever link or agent the charge came through (security review M3).
+        var spent = await sessions.SumChargedAsync(buyer.CustomerRef, PaymentPath.SavedToken, clock.GetUtcNow().AddDays(-1), session, cancellationToken);
         return spent + amountMinor > settings.SavedCardMaxPerDayMinor;
     }
 

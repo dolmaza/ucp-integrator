@@ -158,7 +158,7 @@ internal sealed partial class CompleteCheckoutCommandHandler(
 
         if (buyer is not null)
         {
-            session.ReserveCharge(handler.Path, buyer.Id, state.Cart.Total.AmountMinor, workflow.Now);
+            session.ReserveCharge(handler.Path, buyer.Id, buyer.CustomerRef, state.Cart.Total.AmountMinor, workflow.Now);
         }
 
         // Claim the session before touching the platform: a concurrent completion fails here, not after a second order.

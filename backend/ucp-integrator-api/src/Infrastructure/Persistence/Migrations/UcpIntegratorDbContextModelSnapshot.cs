@@ -389,6 +389,11 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("charged_amount_minor");
 
+                    b.Property<string>("ChargedCustomerRef")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("charged_customer_ref");
+
                     b.Property<DateTimeOffset?>("CompletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("completed_at");
@@ -512,9 +517,9 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_checkout_sessions_platform_order_ref")
                         .HasFilter("platform_order_ref IS NOT NULL");
 
-                    b.HasIndex("LinkedIdentityId", "CompletedAt")
-                        .HasDatabaseName("ix_checkout_sessions_linked_identity_id_completed_at")
-                        .HasFilter("linked_identity_id IS NOT NULL");
+                    b.HasIndex("ChargedCustomerRef", "CompletedAt")
+                        .HasDatabaseName("ix_checkout_sessions_charged_customer_ref_completed_at")
+                        .HasFilter("charged_customer_ref IS NOT NULL");
 
                     b.ToTable("checkout_sessions", (string)null);
                 });

@@ -91,6 +91,12 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
     /// <summary>The linked buyer identity the session was completed for, if any (identity linking, ADR-0008).</summary>
     public string? LinkedIdentityId { get; private set; }
 
+    /// <summary>
+    /// The store customer whose saved card this checkout charges. The daily limit is counted per customer, not per
+    /// link: a buyer who links again, or through a second agent, is still one buyer with one allowance.
+    /// </summary>
+    public string? ChargedCustomerRef { get; private set; }
+
     /// <summary>When the session first reached <c>ready_for_complete</c>; the checkout funnel's second step (ADR-0018).</summary>
     public DateTimeOffset? ReadyAt { get; private set; }
 
@@ -288,7 +294,7 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
     /// Holds what this completion is about to charge to a linked buyer's saved card, so the buyer's daily limit counts it
     /// while it is in flight: two completions for one buyer then see each other's charge, and neither passes the limit unseen.
     /// </summary>
-    public Result ReserveCharge(PaymentPath path, string linkedIdentityId, long amountMinor, DateTimeOffset now)
+    public Result ReserveCharge(PaymentPath path, string linkedIdentityId, string customerRef, long amountMinor, DateTimeOffset now)
     {
         if (Status != CheckoutStatus.CompleteInProgress)
         {
@@ -297,6 +303,7 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
 
         PaymentPath = path;
         LinkedIdentityId = linkedIdentityId;
+        ChargedCustomerRef = customerRef;
         ChargedAmountMinor = amountMinor;
         Touch(now);
         return Result.Success();
@@ -404,6 +411,7 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
         PaymentPath = null;
         PaymentHandlerId = null;
         LinkedIdentityId = null;
+        ChargedCustomerRef = null;
         ChargedAmountMinor = null;
     }
 
