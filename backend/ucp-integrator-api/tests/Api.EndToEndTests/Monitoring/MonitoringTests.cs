@@ -2,6 +2,9 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using UcpIntegrator.Api.EndToEndTests.Infrastructure;
 using UcpIntegrator.Api.EndToEndTests.Ucp;
 
@@ -88,6 +91,53 @@ public sealed class MonitoringTests(UcpApiFactory factory)
 
         (await anonymous.GetAsync(new Uri("/admin/audit", UriKind.Relative))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         (await anonymous.GetAsync(new Uri("/admin/monitoring/summary", UriKind.Relative))).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task WhatAnAdminDoes_IsLogged_WithoutItsSecrets_AndTheLogCannotBeChanged()
+    {
+        // Security review M7: nothing recorded who changed the policy, the payment settings or a secret.
+        using var admin = await factory.CreateAdminClientAsync();
+        var name = $"m7-{Guid.NewGuid():N}";
+        const string value = "s3cr3t-value-that-must-not-be-logged";
+        (await admin.PutAsJsonAsync($"/admin/secrets/{name}", new { value, allowedHosts = (string[])["shop.example"] })).EnsureSuccessStatusCode();
+
+        var raw = await admin.GetStringAsync("/admin/admin-actions?action=secret.set");
+        raw.Should().NotContain(value);
+        var entry = JsonNode.Parse(raw)!.AsArray().First(a => a!["target"].Str() == name)!;
+        entry["succeeded"]!.GetValue<bool>().Should().BeTrue();
+        entry["adminId"].Str().Should().NotBeNullOrEmpty();
+        entry["adminEmail"].Str().Should().Contain("@");
+        entry["details"].Str().Should().Contain("valueChanged").And.Contain("shop.example");
+
+        // A failed attempt is in the log too, and so is a sign-in that did not work.
+        using (var anonymous = factory.CreateSessionClient())
+        {
+            var email = $"nobody-{Guid.NewGuid():N}@test.local";
+            (await anonymous.LoginAsync(email, "Wrong-Passw0rd!")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            var logins = (await admin.GetFromJsonAsync<JsonArray>("/admin/admin-actions?action=admin.login"))!;
+            var failed = logins.First(a => a!["target"].Str() == email)!;
+            failed["succeeded"]!.GetValue<bool>().Should().BeFalse();
+            failed["errorCode"].Str().Should().NotBeNullOrEmpty();
+            failed["adminId"].Should().BeNull();
+        }
+
+        using (var viewer = factory.CreateSessionClient())
+        {
+            var session = await viewer.LoginOrFailAsync("viewer@local.dev");
+            viewer.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session.AccessToken);
+            (await viewer.GetAsync(new Uri("/admin/admin-actions", UriKind.Relative))).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        }
+
+        // Append-only: the database refuses to change or remove a row, whoever asks.
+        await using var connection = new NpgsqlConnection(factory.Services.GetRequiredService<IConfiguration>().GetConnectionString("Database"));
+        await connection.OpenAsync();
+        foreach (var statement in new[] { "update admin_actions set succeeded = false", "delete from admin_actions", "truncate admin_actions" })
+        {
+            await using var command = new NpgsqlCommand(statement, connection);
+            var refused = await command.Invoking(c => c.ExecuteNonQueryAsync()).Should().ThrowAsync<PostgresException>(statement);
+            refused.Which.MessageText.Should().Contain("append-only");
+        }
     }
 
     /// <summary>The audit log is written in the background: wait for the entry to land.</summary>

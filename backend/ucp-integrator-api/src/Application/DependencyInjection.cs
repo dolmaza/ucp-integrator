@@ -67,19 +67,23 @@ public static class DependencyInjection
         services.TryAddScoped<ISavedCardNotifier, SmsSavedCardNotifier>();
 
         return services
-            .AddHandlers(typeof(ICommandHandler<>), typeof(ValidatingCommandHandler<>))
-            .AddHandlers(typeof(ICommandHandler<,>), typeof(ValidatingCommandHandler<,>))
+            .AddScoped<AdminActionRecorder>()
+            .AddHandlers(typeof(ICommandHandler<>), typeof(ValidatingCommandHandler<>), typeof(AuditingCommandHandler<>))
+            .AddHandlers(typeof(ICommandHandler<,>), typeof(ValidatingCommandHandler<,>), typeof(AuditingCommandHandler<,>))
             .AddHandlers(typeof(IQueryHandler<,>), decorator: null)
             .AddHandlers(typeof(IDomainEventSubscriber<>), decorator: null)
             .AddHandlers(typeof(IMessageHandler<>), decorator: null);
     }
 
-    private static IServiceCollection AddHandlers(this IServiceCollection services, Type handlerInterface, Type? decorator)
+    /// <param name="decorator">Runs first: validation.</param>
+    /// <param name="inner">Runs next, around the handler itself: the admin action log, which so records only what passed validation.</param>
+    private static IServiceCollection AddHandlers(this IServiceCollection services, Type handlerInterface, Type? decorator, Type? inner = null)
     {
         var registrations =
             from type in typeof(DependencyInjection).Assembly.DefinedTypes
             where type is { IsAbstract: false, IsInterface: false, IsGenericTypeDefinition: false }
-                  && (decorator is null || !type.IsGenericType || type.GetGenericTypeDefinition() != decorator)
+                  && (decorator is null || !type.IsGenericType
+                      || (type.GetGenericTypeDefinition() != decorator && type.GetGenericTypeDefinition() != inner))
             from contract in type.ImplementedInterfaces
             where contract.IsGenericType && contract.GetGenericTypeDefinition() == handlerInterface
             select (Contract: contract, Implementation: type.AsType());
@@ -94,8 +98,17 @@ public static class DependencyInjection
 
             var decoratorType = decorator.MakeGenericType(contract.GenericTypeArguments);
             services.AddScoped(implementation);
-            services.AddScoped(contract, sp => ActivatorUtilities.CreateInstance(
-                sp, decoratorType, sp.GetRequiredService(implementation)));
+            var innerType = inner?.MakeGenericType(contract.GenericTypeArguments);
+            services.AddScoped(contract, sp =>
+            {
+                var handler = sp.GetRequiredService(implementation);
+                if (innerType is not null)
+                {
+                    handler = ActivatorUtilities.CreateInstance(sp, innerType, handler);
+                }
+
+                return ActivatorUtilities.CreateInstance(sp, decoratorType, handler);
+            });
         }
 
         return services;

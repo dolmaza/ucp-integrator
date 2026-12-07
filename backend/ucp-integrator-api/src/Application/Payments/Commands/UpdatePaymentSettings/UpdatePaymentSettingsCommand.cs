@@ -1,3 +1,4 @@
+using UcpIntegrator.Application.Abstractions.Monitoring;
 using UcpIntegrator.Domain.Connectors.Definitions;
 
 namespace UcpIntegrator.Application.Payments.Commands.UpdatePaymentSettings;
@@ -14,7 +15,13 @@ public sealed record UpdatePaymentSettingsCommand(
     WalletHandlerInput? Wallet,
     SavedCardPolicyInput SavedCard,
     bool AcceptLiability,
-    IReadOnlyList<PaymentPath>? MandatePaths = null);
+    IReadOnlyList<PaymentPath>? MandatePaths = null) : IAdminAction
+{
+    public AdminActionDescription Describe() => AdminActionDescription.Of(
+            "payments.update", null, ("hostedPage", HostedPageEnabled), ("cashOnDelivery", CashOnDeliveryEnabled), ("wallet", WalletEnabled),
+            ("walletHandler", Wallet?.Name), ("savedCard", SavedCard), ("acceptLiability", AcceptLiability),
+            ("mandatePaths", MandatePaths?.Select(p => p.ToString()).ToArray()));
+}
 
 public sealed record WalletHandlerInput(string Name, string Version, string SpecUrl, string SchemaUrl, string? ConfigJson);
 
