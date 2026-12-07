@@ -95,3 +95,15 @@ The audit log above covers agent calls. Nothing recorded what admins did: a chan
 - The address is what the gateway sees. Behind a proxy that does not forward the client address, it is the proxy's.
 - The log keeps admin ids and the addresses they came from, with no end date. That is personal data about staff.
 
+## Amendment (7 December 2026): access and erasure for one shopper (security review L8)
+
+Nothing short of the retention purge removed a shopper's data, and nothing gathered it, so an access or erasure request meant working in the database by hand.
+
+`POST /admin/shopper-data/export` and `/erase` (Admins, the same policy as revealing an audit entry) take a phone, a customer reference, or both, in the body so a phone never reaches an access log. The shopper's identity links are found first; through them every customer reference and phone they carry; through those the checkouts, orders, order webhooks, sign-ins and audit entries.
+
+- **Export** returns all of it with sealed payloads opened. It is recorded in the admin action log (phone masked), not as an audit reveal per entry.
+- **Erase** deletes links (and their tokens), sign-ins, phone events, order snapshots and webhook payloads, and removes the sealed payloads of audit entries. The audit entry itself stays, masked: it is the record that a payment call happened. Checkouts and orders stay without the link or customer reference.
+- A charge from the last day keeps its customer reference, because the daily saved-card limit (ADR-0006) counts by it; the answer says how many, and a second erasure a day later clears them.
+- A guest checkout cannot be found by shopper. Its only personal data is in its sealed snapshot, and the retention purge removes it.
+
+Runbook: `docs/runbooks/shopper-data-requests.md`.

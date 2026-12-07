@@ -23,6 +23,7 @@ internal static class MonitoringServiceCollectionExtensions
         services.AddScoped<IMonitoringReadService, MonitoringReadService>();
         services.AddScoped<IAuditReadService, AuditReadService>();
         services.AddScoped<IAuditRevealer, AuditRevealer>();
+        services.AddScoped<Application.Abstractions.Privacy.IShopperData, Privacy.ShopperData>();
         return services;
     }
 }

@@ -996,9 +996,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Behaviors/ValidatingCommandHandlerTests.cs": {
-    "mtime": 1796650976.9796805,
-    "seen": 1796651580.2765594,
-    "ast_hash": "a23625feafa49cb2703fd0ccb9b5ae3d",
+    "mtime": 1796654061.6514013,
+    "seen": 1796654512.6382632,
+    "ast_hash": "d49fcc5a089abc61a45e41161b2d69cd",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Identity/RefreshTokenStoreTests.cs": {
@@ -9042,9 +9042,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Monitoring/MonitoringServiceCollectionExtensions.cs": {
-    "mtime": 1796644404.7764482,
-    "seen": 1796645003.5139492,
-    "ast_hash": "acdadd7f5a2eec61b097985d62634791",
+    "mtime": 1796654061.649896,
+    "seen": 1796654512.5062082,
+    "ast_hash": "6b3bda94f6e8c9f2e3867c9aab6cd993",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Monitoring/PayloadMasker.cs": {
@@ -9084,9 +9084,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Monitoring/MonitoringTests.cs": {
-    "mtime": 1796651301.673304,
-    "seen": 1796651580.2601871,
-    "ast_hash": "7424f97ffd5dca1b3711a6086109850d",
+    "mtime": 1796654225.9127736,
+    "seen": 1796654512.6123497,
+    "ast_hash": "11bf2ed398091bc58805140950641265",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Monitoring/AuditSearchTests.cs": {
@@ -9294,9 +9294,9 @@
     "semantic_hash": ""
   },
   "docs/adr/0018-monitoring-and-audit-log.md": {
-    "mtime": 1796644908.5879946,
-    "seen": 1796645004.0246108,
-    "ast_hash": "251e6a3b9346611a768a354a168103a2",
+    "mtime": 1796654225.9170954,
+    "seen": 1796654513.0340483,
+    "ast_hash": "afe025407bf4109ec4bcc9a599fef521",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/.impeccable/surfaces/src-features-audit.md": {
@@ -9450,9 +9450,9 @@
     "semantic_hash": ""
   },
   "docs/security/threat-model.md": {
-    "mtime": 1796653593.4330473,
-    "seen": 1796653873.2999415,
-    "ast_hash": "5102b21259d5c75e660bc659630287c7",
+    "mtime": 1796654225.9149544,
+    "seen": 1796654513.040057,
+    "ast_hash": "ef959db21615208491107d8f2cb50399",
     "semantic_hash": ""
   },
   "perf/README.md": {
@@ -10785,6 +10785,42 @@
     "mtime": 1796653038.0509875,
     "seen": 1796653305.4865637,
     "ast_hash": "b1c70b82ae703d30346cd933222606d5",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/src/Api/Endpoints/Privacy/ShopperDataEndpoints.cs": {
+    "mtime": 1796654061.5447016,
+    "seen": 1796654511.827124,
+    "ast_hash": "5c8f2fb983df64baabbe0b94ef47c791",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/src/Application/Abstractions/Privacy/IShopperData.cs": {
+    "mtime": 1796654039.8104985,
+    "seen": 1796654511.9691124,
+    "ast_hash": "b82b17a32eccbc05391cdcfc6d56e6d3",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/src/Application/Privacy/ShopperDataCommands.cs": {
+    "mtime": 1796654039.8597572,
+    "seen": 1796654512.188719,
+    "ast_hash": "22c368aae5773975351a5089a2d4c48c",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/src/Infrastructure/Privacy/ShopperData.cs": {
+    "mtime": 1796654039.917426,
+    "seen": 1796654512.5584323,
+    "ast_hash": "e661f96c6c37ad10e5241d60466e766c",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Security/ShopperDataTests.cs": {
+    "mtime": 1796654162.3099754,
+    "seen": 1796654512.7027133,
+    "ast_hash": "e7d4b8d27febafafb59ca9a5eb765a08",
+    "semantic_hash": ""
+  },
+  "docs/runbooks/shopper-data-requests.md": {
+    "mtime": 1796654225.9149544,
+    "seen": 1796654513.040057,
+    "ast_hash": "32b1c247240958a1db47462bef727897",
     "semantic_hash": ""
   }
 }
