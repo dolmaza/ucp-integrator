@@ -54,6 +54,22 @@ groups:
           - refId: C
             datasourceUid: __expr__
             model: { type: threshold, expression: A, refId: C, conditions: [{ evaluator: { type: gt, params: [2] } }] }
+      - uid: ucp-rate-limit-bypassed
+        title: Agent rate limiting is off
+        condition: C
+        for: 2m
+        labels: { severity: warning }
+        annotations: { summary: Requests are being admitted without the per-agent rate limit because Redis is not answering. The per-IP limit still applies. Idempotent requests are refused while Redis is down. Restore Redis. }
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model:
+              expr: sum(increase(ucp_rate_limit_bypassed_total[5m])) or vector(0)
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model: { type: threshold, expression: A, refId: C, conditions: [{ evaluator: { type: gt, params: [0] } }] }
       - uid: ucp-unsigned-responses
         title: Responses are going out unsigned
         condition: C
