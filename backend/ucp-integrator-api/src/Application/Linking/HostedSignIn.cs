@@ -32,6 +32,9 @@ public sealed partial class HostedSignIn(
 {
     private static readonly TimeSpan ThrottleWindow = TimeSpan.FromHours(1);
 
+    /// <summary>How often one guess is judged again after losing a race to save.</summary>
+    private const int VerifyTries = 3;
+
     /// <summary>Validates <c>GET /oauth/authorize</c> (RFC 6749 §4.1.1, RFC 7636, UCP identity linking).</summary>
     /// <param name="issuer">Added as <c>iss</c> to error redirects (RFC 9207).</param>
     public async Task<AuthorizeOutcome> StartAsync(AuthorizeParameters p, string browserBindingHash, string issuer, CancellationToken cancellationToken)
@@ -202,39 +205,73 @@ public sealed partial class HostedSignIn(
             return await RenderAsync(request, SignInProblem.Unavailable, cancellationToken);
         }
 
-        var now = clock.GetUtcNow();
-        var verified = request.VerifyCode(OtpHash(request.Id, code), status.Settings.MaxCodeAttempts, now);
-        if (verified.IsFailure)
+        // A guess is answered only once its outcome is saved. Saving is checked against the sign-in's revision, so of
+        // several guesses sent at once exactly one is counted and answered at a time; one that lost the race is judged
+        // again against the sign-in as it now stands, and after a few lost races is told nothing about its code. Wrong
+        // codes sent in parallel therefore cannot get more answers than the attempt limit allows.
+        for (var attempt = 1; ; attempt++)
         {
-            if (verified.Error == LinkingFlowErrors.CodeWrong || verified.Error == LinkingFlowErrors.TooManyAttempts)
+            var now = clock.GetUtcNow();
+
+            // The attempt limit is per sign-in; this one is per phone, across every sign-in guessing at its codes.
+            if (request.PhoneHash is { } guessedPhone
+                && await throttle.CountAsync(guessedPhone, PhoneEventKind.CodeFailed, now - ThrottleWindow, cancellationToken) >= status.Settings.MaxCodeAttempts)
             {
-                await throttle.RecordAsync(request.PhoneHash!, PhoneEventKind.CodeFailed, now, cancellationToken);
-                await unitOfWork.SaveChangesAsync(LinkingFlowErrors.NotOpen, cancellationToken);
+                return await RenderAsync(request, SignInProblem.PhoneWrongCodes, cancellationToken);
             }
 
-            return await RenderAsync(request, SignInProblem.From(verified.Error), cancellationToken);
-        }
+            SignInProblem? answer;
+            var verified = request.VerifyCode(OtpHash(request.Id, code), status.Settings.MaxCodeAttempts, now);
+            if (verified.IsFailure)
+            {
+                if (verified.Error != LinkingFlowErrors.CodeWrong && verified.Error != LinkingFlowErrors.TooManyAttempts)
+                {
+                    return await RenderAsync(request, SignInProblem.From(verified.Error), cancellationToken);
+                }
 
-        var phone = protector.Open(request.SealedPhone!, LinkedProfiles.PhonePurpose);
-        var found = phone is null ? null : await customers.FindByPhoneAsync(new FindCustomerByPhoneInput(phone), cancellationToken);
-        if (found is null || found.IsFailure)
-        {
-            // Nothing is saved: the code stays good, so the shopper can try again once the store answers.
-            LogLookupFailed(logger, found?.Error.Code ?? "unsealable_phone");
-            return await RenderAsync(request, SignInProblem.Unavailable, cancellationToken);
-        }
+                answer = SignInProblem.From(verified.Error);
+            }
+            else
+            {
+                var phone = protector.Open(request.SealedPhone!, LinkedProfiles.PhonePurpose);
+                var found = phone is null ? null : await customers.FindByPhoneAsync(new FindCustomerByPhoneInput(phone), cancellationToken);
+                if (found is null || found.IsFailure)
+                {
+                    // Nothing is saved: the code stays good, so the shopper can try again once the store answers.
+                    LogLookupFailed(logger, found?.Error.Code ?? "unsealable_phone");
+                    await requests.ReloadAsync(request, cancellationToken);
+                    return await RenderAsync(request, SignInProblem.Unavailable, cancellationToken);
+                }
 
-        if (found.Value is not { } customer || string.IsNullOrWhiteSpace(customer.Ref))
-        {
-            request.PhoneHasNoAccount(now);
-        }
-        else
-        {
-            request.PhoneProven(customer.Ref, protector.Seal(LinkedProfile.From(customer, phone!)), now);
-        }
+                if (found.Value is not { } customer || string.IsNullOrWhiteSpace(customer.Ref))
+                {
+                    request.PhoneHasNoAccount(now);
+                }
+                else
+                {
+                    request.PhoneProven(customer.Ref, protector.Seal(LinkedProfile.From(customer, phone!)), now);
+                }
 
-        await unitOfWork.SaveChangesAsync(LinkingFlowErrors.NotOpen, cancellationToken);
-        return await RenderAsync(request, request.NoAccountForPhone ? SignInProblem.NoAccount : null, cancellationToken);
+                answer = request.NoAccountForPhone ? SignInProblem.NoAccount : null;
+            }
+
+            if ((await unitOfWork.SaveChangesAsync(LinkingFlowErrors.NotOpen, cancellationToken)).IsSuccess)
+            {
+                if (verified.IsFailure)
+                {
+                    await throttle.RecordAsync(request.PhoneHash!, PhoneEventKind.CodeFailed, now, cancellationToken);
+                }
+
+                return await RenderAsync(request, answer, cancellationToken);
+            }
+
+            // Another request changed this sign-in first: nothing of this guess was saved, so nothing of it is told.
+            await requests.ReloadAsync(request, cancellationToken);
+            if (attempt == VerifyTries)
+            {
+                return await RenderAsync(request, SignInProblem.TryAgain, cancellationToken);
+            }
+        }
     }
 
     public async Task<SignInView?> ChangePhoneAsync(AuthorizationRequestId id, string browserBindingHash, CancellationToken cancellationToken)

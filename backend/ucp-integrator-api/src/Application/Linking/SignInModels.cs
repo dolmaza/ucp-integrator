@@ -43,6 +43,12 @@ public readonly record struct SignInProblem(string Key)
     public static readonly SignInProblem CodeWrong = new("code_wrong");
     public static readonly SignInProblem CodeExpired = new("code_expired");
     public static readonly SignInProblem TooManyAttempts = new("too_many_attempts");
+
+    /// <summary>Too many wrong codes for this phone in the last hour, over all its sign-ins.</summary>
+    public static readonly SignInProblem PhoneWrongCodes = new("phone_wrong_codes");
+
+    /// <summary>The sign-in changed while this request was handled; nothing was done with it.</summary>
+    public static readonly SignInProblem TryAgain = new("try_again");
     public static readonly SignInProblem TooManyCodes = new("too_many_codes");
     public static readonly SignInProblem ResendTooSoon = new("resend_too_soon");
     public static readonly SignInProblem NoAccount = new("no_account");
