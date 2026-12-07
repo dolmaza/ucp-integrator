@@ -89,6 +89,7 @@ B5 server → GitHub/GHCR (deploys).
 | C1 | Credential stuffing / brute force | lockout after 5 failures for 15 minutes; per-IP rate limit on `/admin/auth/*`; bootstrap Admin must change its password |
 | C2 | Session theft | access token 15 min in memory only; refresh token HttpOnly, Secure, path `/admin/auth`, rotated with reuse detection |
 | C3 | Privilege escalation | secure-by-default fallback policy; role policies per area (security, payments, linking and reveal are Admin-only) |
+| C3a | An **Integrator reading secrets** by pointing a connector draft at their own server | each secret is bound to the hosts it may be sent to, and only an Admin sets them; the engine neither sends nor signs with a secret for any other host; the gateway's own secrets have no host | `SecretBindingTests`, `OperationExecutorTests`, ADR-0007 |
 | C4 | XSS in the console | React escaping; strict CSP from Caddy (`script-src 'self'`, `connect-src 'self'`, `frame-ancestors 'none'`); no third-party scripts or fonts |
 | C5 | Admin surface exposed to the internet | admin API answers only on the admin host; optional `ADMIN_ALLOWED_IPS` allow-list (everything but `/health`, which the agent host serves anyway) |
 | C6 | Insider reading personal data | masked everywhere by default; reveal is Admin-only and audited **before** the payload is decrypted (ADR-0018) |
