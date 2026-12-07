@@ -48,7 +48,9 @@ async function mockConnector(page: Page) {
       return route.fulfill({ status: 204 })
     }
     return route.fulfill({
-      json: state.secretStored ? [{ name: 'mock-shop-api-key', updatedAt: '2026-12-05T10:00:00+00:00' }] : [],
+      json: state.secretStored
+        ? [{ name: 'mock-shop-api-key', updatedAt: '2026-12-05T10:00:00+00:00', allowedHosts: [] }]
+        : [],
     })
   })
 }
