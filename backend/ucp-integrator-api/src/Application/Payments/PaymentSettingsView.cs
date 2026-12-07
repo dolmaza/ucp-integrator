@@ -18,7 +18,8 @@ internal sealed class PaymentSettingsView(IActiveConnector connector, StoreSetti
         {
             var handler = offered.FirstOrDefault(h => h.Path == path);
             return new PaymentPathDto(
-                path, Enabled(settings, path), manifest?.PaymentPaths.Contains(path) == true, handler is not null, handler?.Name, handler?.Id);
+                path, Enabled(settings, path), manifest?.PaymentPaths.Contains(path) == true, handler is not null, handler?.Name, handler?.Id,
+                settings.RequiresMandate(path));
         });
 
         Guid? acceptedBy = Guid.TryParse(settings.LiabilityAcceptedBy, out var id) ? id : null;

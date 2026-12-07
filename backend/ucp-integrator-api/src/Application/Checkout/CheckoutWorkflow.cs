@@ -209,6 +209,13 @@ internal sealed partial class CheckoutWorkflow(
             all.AddRange(readiness);
         }
 
+        if (ucp.Has(C.Ap2Mandate) && !state.Session.Ap2Negotiated)
+        {
+            // This answer carries the business's signature for the buyer to approve: remembered, so that completing
+            // without AP2 later does not skip the approval (security review M2).
+            state.Session.NoteAp2Negotiated();
+        }
+
         var saved = await unitOfWork.SaveChangesAsync(CheckoutErrors.ChangedConcurrently, cancellationToken);
         if (saved.IsFailure)
         {

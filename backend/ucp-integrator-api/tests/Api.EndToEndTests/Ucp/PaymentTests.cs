@@ -3,12 +3,14 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using UcpIntegrator.Application.Abstractions.Identity;
 using UcpIntegrator.Application.Abstractions.Messaging;
+using UcpIntegrator.Application.Abstractions.Ucp;
 using UcpIntegrator.Application.Ap2;
 using UcpIntegrator.Application.Orders.Commands.CancelStalePendingOrders;
 
@@ -263,6 +265,84 @@ public sealed class PaymentTests(UcpApiFactory factory)
     }
 
     [Fact]
+    public async Task Ap2_DroppedAtCompletion_StillNeedsTheMandate()
+    {
+        // Security review M2: AP2 was checked per request, so an agent that stopped negotiating it completed unapproved.
+        using var issuer = new MandateIssuer("platform_ap2_m2");
+        using var agent = Ap2Agent("ap2-dropped", issuer);
+        var id = await ReadyCheckoutAsync(agent);
+        var (_, ready) = await agent.GetJsonAsync($"{Checkouts}/{id}");
+        await ShouldBeSignedByTheBusinessAsync(ready);
+
+        // The agent's profile no longer lists AP2, and the gateway has read it again.
+        factory.Agents.ServeWithoutAp2("ap2-dropped", issuer.PlatformJwk);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var refreshed = await scope.ServiceProvider.GetRequiredService<IPlatformProfileFetcher>()
+                .RefreshAsync(new Uri(factory.Agents.UrlOf("ap2-dropped")), CancellationToken.None);
+            refreshed.IsSuccess.Should().BeTrue();
+        }
+
+        var (_, refused) = await agent.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("cash_on_delivery", "cash_on_delivery"), Key());
+        refused.ContainsKey("ap2").Should().BeFalse("this request did not negotiate AP2");
+        refused["status"].Str().Should().Be("ready_for_complete");
+        refused["messages"]!.AsArray().Should().Contain(m => m!["code"].Str() == "mandate_required");
+        refused.ContainsKey("order").Should().BeFalse();
+
+        // The mandate still completes it, and is still checked: one for another checkout is refused.
+        var mandate = issuer.HumanPresent(MandateIssuer.CheckoutJwt(ready, Jcs.Canonicalize));
+        var (_, completed) = await agent.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("cash_on_delivery", "cash_on_delivery", mandate: mandate), Key());
+        completed["status"].Str().Should().Be("completed", completed.ToJsonString());
+    }
+
+    [Fact]
+    public async Task AStoreRule_TakesAPaymentOnlyUnderAMandate_WhateverTheAgentNegotiates()
+    {
+        await EnablePaymentsAsync();
+        using var admin = await factory.CreateAdminClientAsync();
+        await RequireMandateAsync(admin, ["cashOnDelivery"]);
+        try
+        {
+            var settings = await admin.GetFromJsonAsync<JsonObject>("/admin/payments");
+            var paths = settings!["paths"]!.AsArray().ToDictionary(p => p!["path"].Str(), p => p!["requiresMandate"]!.GetValue<bool>());
+            paths.Should().Contain("cashOnDelivery", true).And.Contain("hostedPage", false).And.Contain("savedToken", true);
+
+            using var client = factory.CreateClient();
+            var profile = await client.GetFromJsonAsync<JsonObject>("/.well-known/ucp");
+            var handlers = profile!["ucp"]!["payment_handlers"]!.AsObject();
+            handlers["com.ucpintegration.payment.cash_on_delivery"]![0]!["config"]!["requires"]![0].Str().Should().Be("dev.ucp.common.payment.ap2_mandate");
+            handlers["com.ucpintegration.payment.hosted_page"]![0]!.AsObject().ContainsKey("config").Should().BeFalse();
+            profile.ShouldConform(UcpSchemas.Profile);
+
+            // An agent that never negotiates AP2.
+            using var plain = factory.CreateAgentClient();
+            var id = await ReadyCheckoutAsync(plain);
+            var (_, refused) = await plain.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("cash_on_delivery", "cash_on_delivery"), Key());
+            refused["status"].Str().Should().Be("ready_for_complete");
+            refused["messages"]!.AsArray().Should().Contain(m => m!["code"].Str() == "mandate_required");
+            refused.ContainsKey("order").Should().BeFalse();
+
+            // The path without the rule still completes without one.
+            var (_, hosted) = await plain.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("hosted_page", "offsite"), Key());
+            hosted["status"].Str().Should().Be("requires_escalation", hosted.ToJsonString());
+
+            // With AP2 and the buyer's mandate, the ruled path completes.
+            using var issuer = new MandateIssuer("platform_ap2_rule");
+            using var agent = Ap2Agent("ap2-rule", issuer);
+            var approvedId = await ReadyCheckoutAsync(agent);
+            var (_, ready) = await agent.GetJsonAsync($"{Checkouts}/{approvedId}");
+            var mandate = issuer.HumanPresent(MandateIssuer.CheckoutJwt(ready, Jcs.Canonicalize));
+            var (_, completed) = await agent.PostJsonAsync(
+                $"{Checkouts}/{approvedId}/complete", Pay("cash_on_delivery", "cash_on_delivery", mandate: mandate), Key());
+            completed["status"].Str().Should().Be("completed", completed.ToJsonString());
+        }
+        finally
+        {
+            await RequireMandateAsync(admin, []);
+        }
+    }
+
+    [Fact]
     public async Task Ap2_AMandateForTheCheckoutAsItIs_Completes()
     {
         using var issuer = new MandateIssuer("platform_ap2_2");
@@ -477,6 +557,15 @@ public sealed class PaymentTests(UcpApiFactory factory)
     }
 
     /// <summary>Switches on the wallet and saved cards (liability accepted, 100 GEL an order, 300 a day).</summary>
+    private static async Task RequireMandateAsync(HttpClient admin, string[] paths)
+    {
+        var current = await admin.GetFromJsonAsync<JsonObject>("/admin/payments");
+        var body = JsonSerializer.SerializeToNode(Settings(current!["revision"]!.GetValue<int>(), acceptLiability: false), JsonSerializerOptions.Web)!.AsObject();
+        body["mandatePaths"] = new JsonArray([.. paths.Select(p => (JsonNode)p)]);
+        using var response = await admin.PutAsJsonAsync("/admin/payments", body);
+        response.StatusCode.Should().Be(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+    }
+
     private async Task EnablePaymentsAsync()
     {
         using var admin = await factory.CreateAdminClientAsync();

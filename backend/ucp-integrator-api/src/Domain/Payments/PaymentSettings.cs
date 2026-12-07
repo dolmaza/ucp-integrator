@@ -45,6 +45,16 @@ public sealed class PaymentSettings : AggregateRoot<Guid>
     /// <summary>The product categories a saved card may pay for; empty allows every category.</summary>
     public string[] SavedCardCategories { get; private set; } = [];
 
+    /// <summary>
+    /// Paths the store takes only under an AP2 checkout mandate, on top of the saved card, which always needs one.
+    /// Off by default: AP2 is then needed only when the agent negotiates it.
+    /// </summary>
+    public bool HostedPageNeedsMandate { get; private set; }
+
+    public bool CashOnDeliveryNeedsMandate { get; private set; }
+
+    public bool WalletNeedsMandate { get; private set; }
+
     public DateTimeOffset? LiabilityAcceptedAt { get; private set; }
 
     public string? LiabilityAcceptedBy { get; private set; }
@@ -67,14 +77,25 @@ public sealed class PaymentSettings : AggregateRoot<Guid>
         _ => false,
     };
 
+    /// <summary>Whether an order paid this way completes only with a checkout mandate, even when the agent did not negotiate AP2.</summary>
+    public bool RequiresMandate(PaymentPath path) => path switch
+    {
+        PaymentPath.SavedToken => true,
+        PaymentPath.HostedPage => HostedPageNeedsMandate,
+        PaymentPath.CashOnDelivery => CashOnDeliveryNeedsMandate,
+        PaymentPath.WalletToken => WalletNeedsMandate,
+        _ => false,
+    };
+
     public Result EnsureRevision(int expectedRevision) =>
         expectedRevision == Revision ? Result.Success() : Result.Failure(PaymentSettingsErrors.StaleRevision);
 
     /// <param name="acceptLiability">The Admin saving this accepts the saved-card liability terms (needed once, to enable it).</param>
     /// <param name="actor">Who saves, recorded with the liability acceptance.</param>
+    /// <param name="mandatePaths">The paths taken only under a mandate; null keeps them as they are.</param>
     public Result Update(
         bool hostedPage, bool cashOnDelivery, bool wallet, WalletHandler? walletHandler, SavedCardPolicy savedCard, bool acceptLiability, string actor,
-        DateTimeOffset now)
+        DateTimeOffset now, IReadOnlyCollection<PaymentPath>? mandatePaths = null)
     {
         if (wallet && walletHandler is null)
         {
@@ -118,6 +139,13 @@ public sealed class PaymentSettings : AggregateRoot<Guid>
         SavedCardMaxPerOrderMinor = savedCard.MaxPerOrderMinor;
         SavedCardMaxPerDayMinor = savedCard.MaxPerDayMinor;
         SavedCardCategories = categories;
+        if (mandatePaths is not null)
+        {
+            HostedPageNeedsMandate = mandatePaths.Contains(PaymentPath.HostedPage);
+            CashOnDeliveryNeedsMandate = mandatePaths.Contains(PaymentPath.CashOnDelivery);
+            WalletNeedsMandate = mandatePaths.Contains(PaymentPath.WalletToken);
+        }
+
         UpdatedAt = now;
         Revision++;
         return Result.Success();

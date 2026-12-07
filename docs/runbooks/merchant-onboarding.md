@@ -97,6 +97,10 @@ free-from amount, delivery estimate and the areas served (or a pickup address).
 | **Wallet** | the buyer approves in a wallet; the platform charges a one-time token | the platform's gateway accepts external wallet tokens (describe the handler) |
 | **Saved card, without the buyer** | an agent charges a saved card under a mandate the buyer signed | only deliberately: see below |
 
+Under each path that is on, **Only with the buyer's signed approval** makes orders paid that way complete only with an
+AP2 mandate. Leave it off unless every agent the store serves uses AP2: an agent without it cannot pay that way. A
+saved card always needs the mandate.
+
 Saved cards stay off until an Admin sets **Saved-card guardrails** (most for one order, most for one buyer in a day,
 optional category list) and accepts the liability terms: the store is merchant of record and handles disputes. The
 buyer must have linked their store account (Identity) and gets an SMS after every charge.

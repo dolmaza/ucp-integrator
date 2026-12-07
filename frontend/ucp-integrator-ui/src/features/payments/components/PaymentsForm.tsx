@@ -24,6 +24,7 @@ import {
   type PathState,
   type PaymentsDraft,
   type WalletDraft,
+  mandateChoicePaths,
 } from '../model/payments'
 
 type PaymentsFormProps = { saved: PaymentSettings; canEdit: boolean; onReload: () => void }
@@ -53,6 +54,8 @@ export function PaymentsForm({ saved, canEdit, onReload }: PaymentsFormProps) {
     setDraft({ ...draft, ...change })
   }
   const toggle = (path: PaymentPath, on: boolean) => edit({ enabled: { ...draft.enabled, [path]: on } })
+  const requireMandate = (path: PaymentPath, on: boolean) =>
+    edit({ needsMandate: { ...draft.needsMandate, [path]: on } })
   const editWallet = (change: Partial<WalletDraft>) => edit({ wallet: { ...draft.wallet, ...change } })
 
   const submit = (event: FormEvent) => {
@@ -113,6 +116,20 @@ export function PaymentsForm({ saved, canEdit, onReload }: PaymentsFormProps) {
                       <span className="sr-only">{t(`payments.state.${state}Detail`)}</span>
                     </span>
                   </div>
+                  {draft.enabled[path] && mandateChoicePaths.includes(path) && (
+                    <label className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 px-5 pb-4 pl-12 has-enabled:cursor-pointer sm:px-6 sm:pl-13">
+                      <input
+                        type="checkbox"
+                        checked={draft.needsMandate[path]}
+                        onChange={(event) => requireMandate(path, event.target.checked)}
+                        className="mt-0.5 size-4 shrink-0"
+                      />
+                      <span className="text-sm">{t('payments.paths.mandate.label')}</span>
+                      <span className="col-start-2 max-w-[62ch] text-sm text-pretty text-ink-muted">
+                        {t('payments.paths.mandate.hint')}
+                      </span>
+                    </label>
+                  )}
                   {path === 'walletToken' && draft.enabled.walletToken && (
                     <WalletHandler
                       described={saved.wallet !== null}

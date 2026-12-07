@@ -85,9 +85,13 @@ internal sealed partial class CompleteCheckoutCommandHandler(
             return await AnswerAsync(ucp, state, [CompletionRefusals.PaymentPending()], cancellationToken);
         }
 
-        if (ucp.Has(C.Ap2Mandate) && string.IsNullOrWhiteSpace(command.Request.Ap2?.CheckoutMandate))
+        // AP2 belongs to the checkout, not to this request: once negotiated on it, dropping the capability here does
+        // not drop the buyer's approval.
+        var mandate = command.Request.Ap2?.CheckoutMandate;
+        if ((ucp.Has(C.Ap2Mandate) || session.Ap2Negotiated) && string.IsNullOrWhiteSpace(mandate))
         {
-            return await AnswerAsync(ucp, state, [CompletionRefusals.MandateRequired], cancellationToken);
+            return await AnswerAsync(
+                ucp, state, [ucp.Has(C.Ap2Mandate) ? CompletionRefusals.MandateRequired : CompletionRefusals.MandateStillRequired], cancellationToken);
         }
 
         // Re-validate: the cart as the platform holds it now must be ready, or the answer says what is missing.
@@ -107,18 +111,25 @@ internal sealed partial class CompleteCheckoutCommandHandler(
         }
 
         var settings = await payments.CurrentAsync(cancellationToken);
-        if (ucp.Has(C.Ap2Mandate))
+        if (!string.IsNullOrWhiteSpace(mandate))
         {
-            var mandate = await VerifyMandateAsync(ucp, state, command.Request.Ap2!.CheckoutMandate!, handler!, cancellationToken);
-            if (mandate is not null)
+            // A mandate that is sent is always checked, whether or not this request negotiated AP2.
+            var failure = await VerifyMandateAsync(ucp, state, mandate, handler!, cancellationToken);
+            if (failure is not null)
             {
-                return await AnswerAsync(ucp, state, [CompletionRefusals.Mandate(mandate)], cancellationToken);
+                return await AnswerAsync(ucp, state, [CompletionRefusals.Mandate(failure)], cancellationToken);
             }
         }
-        else if (handler!.Path == PaymentPath.SavedToken)
+        else if (settings.RequiresMandate(handler!.Path))
         {
+            // The store takes this payment only with the buyer's signed approval, whatever the agent negotiated.
             return await AnswerAsync(
-                ucp, state, [CompletionRefusals.Instrument("A saved card pays only under an AP2 mandate the buyer approved; negotiate AP2.")],
+                ucp, state,
+                [
+                    handler.Path == PaymentPath.SavedToken
+                        ? CompletionRefusals.Instrument("A saved card pays only under an AP2 mandate the buyer approved; negotiate AP2.")
+                        : CompletionRefusals.MandateRequiredByStore,
+                ],
                 cancellationToken);
         }
 

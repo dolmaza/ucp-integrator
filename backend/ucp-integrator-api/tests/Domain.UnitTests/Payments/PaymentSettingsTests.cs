@@ -21,6 +21,23 @@ public sealed class PaymentSettingsTests
     }
 
     [Fact]
+    public void AMandate_IsNeededForASavedCardAlways_AndForTheOtherPathsWhenTheStoreSaysSo()
+    {
+        var settings = PaymentSettings.Create(Now);
+        Enum.GetValues<PaymentPath>().Where(settings.RequiresMandate).Should().BeEquivalentTo([PaymentPath.SavedToken]);
+
+        settings.Update(true, true, false, null, Off, false, "admin", Now, [PaymentPath.CashOnDelivery, PaymentPath.WalletToken]).IsSuccess.Should().BeTrue();
+        Enum.GetValues<PaymentPath>().Where(settings.RequiresMandate).Should()
+            .BeEquivalentTo([PaymentPath.SavedToken, PaymentPath.CashOnDelivery, PaymentPath.WalletToken]);
+
+        // A save that does not mention the rule keeps it; an empty list lifts it.
+        settings.Update(true, true, false, null, Off, false, "admin", Now).IsSuccess.Should().BeTrue();
+        settings.RequiresMandate(PaymentPath.CashOnDelivery).Should().BeTrue();
+        settings.Update(true, true, false, null, Off, false, "admin", Now, []).IsSuccess.Should().BeTrue();
+        Enum.GetValues<PaymentPath>().Where(settings.RequiresMandate).Should().BeEquivalentTo([PaymentPath.SavedToken]);
+    }
+
+    [Fact]
     public void AWallet_NeedsItsHandlerDescribed()
     {
         var settings = PaymentSettings.Create(Now);

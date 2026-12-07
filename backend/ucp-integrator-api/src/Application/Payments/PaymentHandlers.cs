@@ -42,7 +42,7 @@ public static class PaymentHandlers
         List<OfferedHandler> offered = [];
         if (Offers(PaymentPath.HostedPage))
         {
-            offered.Add(Vendor(HostedPageName, HostedPageId, PaymentPath.HostedPage, OffsiteInstrument, "payment/hosted_page.json"));
+            offered.Add(NeedingMandate(Vendor(HostedPageName, HostedPageId, PaymentPath.HostedPage, OffsiteInstrument, "payment/hosted_page.json")));
         }
 
         if (Offers(PaymentPath.WalletToken) && settings.Wallet is { } wallet)
@@ -65,17 +65,28 @@ public static class PaymentHandlers
 
         if (Offers(PaymentPath.CashOnDelivery))
         {
-            offered.Add(Vendor(CashOnDeliveryName, CashOnDeliveryId, PaymentPath.CashOnDelivery, CashOnDeliveryInstrument, "payment/cash_on_delivery.json"));
+            offered.Add(NeedingMandate(
+                Vendor(CashOnDeliveryName, CashOnDeliveryId, PaymentPath.CashOnDelivery, CashOnDeliveryInstrument, "payment/cash_on_delivery.json")));
         }
 
         if (Offers(PaymentPath.SavedToken))
         {
-            var savedCard = Vendor(SavedCardName, SavedCardId, PaymentPath.SavedToken, CardInstrument, "payment/saved_card.json");
-            savedCard.Declaration["config"] = new JsonObject { ["requires"] = new JsonArray(UcpProtocol.Capabilities.Ap2Mandate) };
-            offered.Add(savedCard);
+            offered.Add(NeedingMandate(Vendor(SavedCardName, SavedCardId, PaymentPath.SavedToken, CardInstrument, "payment/saved_card.json")));
         }
 
         return offered;
+
+        // Says so in the handler's declaration, so an agent knows before it tries. A wallet's `config` belongs to the
+        // wallet's own schema and is left alone: there the refusal at completion says it.
+        OfferedHandler NeedingMandate(OfferedHandler handler)
+        {
+            if (settings.RequiresMandate(handler.Path))
+            {
+                handler.Declaration["config"] = new JsonObject { ["requires"] = new JsonArray(UcpProtocol.Capabilities.Ap2Mandate) };
+            }
+
+            return handler;
+        }
     }
 
     /// <summary>The wire form: handlers grouped by name (payment_handler.json, business and response schema).</summary>

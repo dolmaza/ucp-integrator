@@ -950,6 +950,10 @@
       "title": "Ways to pay",
       "intro": "Agents are offered each way that is switched on and that the connector can carry. Changes apply to the next checkout.",
       "legend": "Payment paths offered to agents",
+      "mandate": {
+        "label": "Only with the buyer's signed approval",
+        "hint": "An order paid this way completes only with an AP2 mandate. Agents that do not use AP2 cannot pay this way."
+      },
       "hostedPage": {
         "title": "Store's payment page",
         "detail": "The agent hands the buyer a link to the store's own checkout page and the buyer pays there. Works with any agent."

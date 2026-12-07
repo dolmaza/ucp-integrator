@@ -8,7 +8,9 @@ namespace UcpIntegrator.Application.Payments.Dtos;
 /// <param name="SupportedByConnector">The published connector can carry it.</param>
 /// <param name="Advertised">Agents see it now: switched on, carried, and (for a wallet or a saved card) fully set up.</param>
 /// <param name="HandlerName">The handler agents see it as, once advertised.</param>
-public sealed record PaymentPathDto(PaymentPath Path, bool Enabled, bool SupportedByConnector, bool Advertised, string? HandlerName, string? HandlerId);
+/// <param name="RequiresMandate">Orders paid this way complete only with an AP2 checkout mandate. Always true for a saved card.</param>
+public sealed record PaymentPathDto(
+    PaymentPath Path, bool Enabled, bool SupportedByConnector, bool Advertised, string? HandlerName, string? HandlerId, bool RequiresMandate);
 
 public sealed record WalletHandlerDto(string Name, string Version, string SpecUrl, string SchemaUrl, string ConfigJson)
 {

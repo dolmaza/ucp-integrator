@@ -111,6 +111,14 @@ public sealed class CheckoutSession : AggregateRoot<CheckoutSessionId>
 
     public const int MaxDestinationIdLength = 64;
 
+    /// <summary>
+    /// The agent negotiated AP2 on some request of this checkout, so it was given the business's signature to have
+    /// approved. From then on the checkout completes only with a mandate, whatever the completing request negotiates.
+    /// </summary>
+    public bool Ap2Negotiated { get; private set; }
+
+    public void NoteAp2Negotiated() => Ap2Negotiated = true;
+
     public bool IsTerminal => Status is CheckoutStatus.Completed or CheckoutStatus.Canceled;
 
     /// <summary>The order is placed; the session now follows its payment, not the cart.</summary>
