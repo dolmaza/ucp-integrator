@@ -139,7 +139,12 @@ describe('IdentityPage', () => {
     await user.type(within(sheet).getByLabelText('Email sender'), 'no-reply@shop.ge')
     await user.click(within(sheet).getByRole('button', { name: 'Save sign-in' }))
     await waitFor(() =>
-      expect(body).toMatchObject({ revision: 0, enabled: true, smsSender: 'TestShop', emailSender: 'no-reply@shop.ge' }),
+      expect(body).toMatchObject({
+        revision: 0,
+        enabled: true,
+        smsSender: 'TestShop',
+        emailSender: 'no-reply@shop.ge',
+      }),
     )
   })
 

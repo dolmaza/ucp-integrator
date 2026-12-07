@@ -55,7 +55,8 @@ export const isValidSender = (sender: string) =>
   /^[A-Za-z0-9]{1,11}$/.test(sender) ? /[A-Za-z]/.test(sender) || sender.length <= 15 : /^\d{1,15}$/.test(sender)
 
 /** One plain address, as the API checks it (IdentityLinkingSettings.IsValidEmail). */
-export const isValidEmailSender = (email: string) => email.length <= 254 && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;".]+$/.test(email)
+export const isValidEmailSender = (email: string) =>
+  email.length <= 254 && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;".]+$/.test(email)
 
 export function checkDraft(draft: SettingsDraft): Partial<Record<SettingsProblem, true>> {
   const problems: Partial<Record<SettingsProblem, true>> = {}
