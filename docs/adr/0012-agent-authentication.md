@@ -45,3 +45,24 @@ ADR-0007 chose RFC 9421 signatures, an agent registry with approval and per-agen
   - Revealing masked PII in the UI. There is no buyer PII view yet.
   - Sealing checkout buyer fields. They are needed in clear for the `/complete` pipeline, which is redesigned in Phase 5.
   - KMS adapters for the vault.
+
+## Amendment (7 December 2026): response signatures name their request, and an unsigned response raises an alert (security review M6)
+
+**Binding.** The UCP specification signs three things on a response: `@status`, `content-digest` and `content-type`. None of them says which request the response answers, so a signed response could be shown as the answer to a different request. The gateway now also covers the response's `Request-Id` header, which echoes the request's:
+
+```
+Signature-Input: sig1=("@status" "content-digest" "content-type" "request-id");created=...;keyid="..."
+```
+
+An agent that sends a fresh `Request-Id` on each request, and checks that the signed response carries it, has an answer bound to its request. An agent that sends none gets a signed id the gateway made up, which binds nothing for that agent.
+
+RFC 9421's request components (`;req`) were considered and not used. The specification's response verifier is given the response and the business profile only. It could not rebuild components taken from the request, and would reject every response. An extra covered header that is on the response keeps such a verifier working, as long as it accepts components beyond the three it requires. A verifier that insists on exactly three would not, and the specification does not say which is right.
+
+**Failing.** A response that cannot be signed is still sent. By the time the response is signed the operation has run: an order may be placed and a card charged. Answering with an error would hide that from the agent and invite a retry. What changed is that it is no longer quiet:
+
+- the log entry is an error, with the reason (`no_key`: no signing key is active; `error`: signing failed);
+- the counter `ucp.responses.unsigned` counts it, by reason;
+- the Grafana rule "Responses are going out unsigned" fires as soon as the count is above zero.
+
+An agent still cannot tell a signing outage from tampering unless it requires signatures. That is the agent's choice under the specification, which only recommends signing completion responses.
+

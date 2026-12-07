@@ -36,6 +36,12 @@ public static class GatewayMetrics
     private static readonly Counter<long> AuditDropped = Meter.CreateCounter<long>(
         "ucp.audit.dropped", "{entry}", "Audit entries dropped because the write queue was full.");
 
+    private static readonly Counter<long> UnsignedResponses = Meter.CreateCounter<long>(
+        "ucp.responses.unsigned", "{response}", "UCP responses sent without a signature, by reason: no_key or error.");
+
+    /// <summary>A response left unsigned: no signing key is active (<c>no_key</c>), or signing failed (<c>error</c>).</summary>
+    public static void RecordUnsignedResponse(string reason) => UnsignedResponses.Add(1, new KeyValuePair<string, object?>("ucp.reason", reason));
+
     public static void RecordRequest(string operation, string capability, string transport, string agent, string outcome, int status, TimeSpan duration)
     {
         var tags = new TagList

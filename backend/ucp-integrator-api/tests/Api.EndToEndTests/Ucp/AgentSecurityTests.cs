@@ -288,6 +288,9 @@ public sealed class AgentSecurityTests(SecuredUcpApiFactory factory)
         StructuredFields.TryParseDictionary(string.Join(", ", response.Headers.GetValues("Signature-Input")), out var inputs).Should().BeTrue();
         StructuredFields.TryParseDictionary(string.Join(", ", response.Headers.GetValues("Signature")), out var signatures).Should().BeTrue();
         var input = inputs["sig1"];
+
+        // Security review M6: the signature also covers the echoed Request-Id, which ties the response to its request.
+        ((IEnumerable<SfItem>)input.Value).Select(c => (string)c.Value).Should().Equal("@status", "content-digest", "content-type", "request-id");
         var view = new HttpMessageView
         {
             Status = (int)response.StatusCode,
@@ -295,6 +298,7 @@ public sealed class AgentSecurityTests(SecuredUcpApiFactory factory)
             {
                 [ContentDigest.HeaderName] = [digest],
                 ["Content-Type"] = [response.Content.Headers.ContentType!.ToString()],
+                ["Request-Id"] = [.. response.Headers.GetValues("Request-Id")],
             },
             Body = body,
         };
@@ -310,5 +314,16 @@ public sealed class AgentSecurityTests(SecuredUcpApiFactory factory)
         });
         key.VerifyData(Encoding.ASCII.GetBytes(signatureBase), (byte[])signatures["sig1"].Value, HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation)
             .Should().BeTrue();
+
+        // The same signed response shown as the answer to another request does not verify.
+        var elsewhere = new HttpMessageView
+        {
+            Status = view.Status,
+            Headers = new Dictionary<string, IReadOnlyList<string>>(view.Headers, StringComparer.OrdinalIgnoreCase) { ["Request-Id"] = ["another-request"] },
+            Body = body,
+        };
+        SignatureBase.TryBuild(elsewhere, input, out var otherBase, out _).Should().BeTrue();
+        key.VerifyData(Encoding.ASCII.GetBytes(otherBase), (byte[])signatures["sig1"].Value, HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation)
+            .Should().BeFalse();
     }
 }
