@@ -51,8 +51,9 @@ internal static class NetworkGuard
 
         if (address.AddressFamily == AddressFamily.InterNetworkV6)
         {
-            var first = address.GetAddressBytes()[0];
-            return !(address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6Multicast || (first & 0xFE) == 0xFC);
+            var bytes = address.GetAddressBytes();
+            return !(address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6Multicast || (bytes[0] & 0xFE) == 0xFC
+                || CarriesAnIPv4Address(bytes));
         }
 
         var b = address.GetAddressBytes();
@@ -68,4 +69,23 @@ internal static class NetworkGuard
             _ => true,
         };
     }
+
+    /// <summary>
+    /// IPv6 ranges whose addresses stand for an IPv4 address a translator or tunnel delivers to (security review L4):
+    /// on a network with NAT64 or 6to4 they reach private IPv4 hosts. All are refused, whatever address they carry;
+    /// a store is not served from one.
+    /// </summary>
+    private static bool CarriesAnIPv4Address(byte[] b) => b switch
+    {
+        // 64:ff9b::/96, the well-known NAT64 prefix (RFC 6052), and 64:ff9b:1::/48, the local-use one (RFC 8215).
+        [0x00, 0x64, 0xFF, 0x9B, 0, 0, 0, 0, 0, 0, 0, 0, ..] => true,
+        [0x00, 0x64, 0xFF, 0x9B, 0x00, 0x01, ..] => true,
+        // 2002::/16, 6to4 (RFC 3056).
+        [0x20, 0x02, ..] => true,
+        // 2001::/32, Teredo (RFC 4380).
+        [0x20, 0x01, 0x00, 0x00, ..] => true,
+        // ::/96 other than :: and ::1, the deprecated IPv4-compatible form (RFC 4291).
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ..] => true,
+        _ => false,
+    };
 }

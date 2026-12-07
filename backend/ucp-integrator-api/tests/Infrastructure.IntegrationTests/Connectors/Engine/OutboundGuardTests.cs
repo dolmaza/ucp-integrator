@@ -40,6 +40,16 @@ public sealed class OutboundGuardTests
     [InlineData("fe80::1", false)]
     [InlineData("::ffff:127.0.0.1", false)]
     [InlineData("::ffff:10.0.0.1", false)]
+    // Security review L4: prefixes that a translator or tunnel turns into an IPv4 address.
+    [InlineData("64:ff9b::a00:1", false)]
+    [InlineData("64:ff9b::808:808", false)]
+    [InlineData("64:ff9b:1::a00:1", false)]
+    [InlineData("2002:a00:1::1", false)]
+    [InlineData("2002:c0a8:101::", false)]
+    [InlineData("2001:0:4136:e378:8000:63bf:3fff:fdd2", false)]
+    [InlineData("::10.0.0.1", false)]
+    [InlineData("2001:4860:4860::8888", true)]
+    [InlineData("64:ff9c::1", true)]
     public void IsPublic_RejectsLoopbackPrivateAndLinkLocalAddresses(string address, bool isPublic) =>
         NetworkGuard.IsPublic(IPAddress.Parse(address)).Should().Be(isPublic);
 }
