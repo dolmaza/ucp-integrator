@@ -52,6 +52,48 @@ public sealed class AgentSecurityTests(SecuredUcpApiFactory factory)
     }
 
     [Fact]
+    public async Task AnOriginPastItsEnrolmentCap_IsNotEnrolledAgain()
+    {
+        // An agent is its exact profile URL: without a cap one origin fills the approval queue by varying it.
+        await using var capped = factory.WithWebHostBuilder(b => b.UseSetting("Ucp:MaxDiscoveredAgentsPerOrigin", "0"));
+        using var signer = new AgentSigner();
+        factory.Agents.ServeWithKeys("one-too-many", signer.Jwk);
+        using var client = capped.CreateDefaultClient(signer);
+        client.DefaultRequestHeaders.Add("UCP-Agent", $"profile=\"{factory.Agents.UrlOf("one-too-many")}\"");
+
+        var (response, body) = await client.PostJsonAsync("/ucp/v1/catalog/search", Search);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        body["code"].Str().Should().Be("profile_not_trusted");
+        body["content"].Str().Should().Contain("register this agent");
+        using var admin = await factory.CreateAdminClientAsync();
+        var agents = (await admin.GetFromJsonAsync<JsonArray>("/admin/agents"))!;
+        agents.Should().NotContain(a => a!["profileUrl"].Str() == factory.Agents.UrlOf("one-too-many"));
+    }
+
+    [Fact]
+    public async Task TooManyCallsFromOneAddress_AreRefusedBeforeAnyProfileIsFetched()
+    {
+        await using var limited = factory.WithWebHostBuilder(b => b.UseSetting("RateLimiting:Auth:UcpPermitLimit", "2"));
+        using var client = limited.CreateClient();
+        client.DefaultRequestHeaders.Add("UCP-Agent", $"profile=\"{factory.Agents.UrlOf("never-served")}\"");
+
+        for (var i = 0; i < 2; i++)
+        {
+            (await client.PostJsonAsync("/ucp/v1/catalog/search", Search)).Response.StatusCode.Should().NotBe(HttpStatusCode.TooManyRequests);
+        }
+
+        var (rest, restBody) = await client.PostJsonAsync("/ucp/v1/catalog/search", Search);
+        rest.StatusCode.Should().Be(HttpStatusCode.TooManyRequests);
+        restBody["code"].Str().Should().Be("rate_limited");
+        rest.Headers.RetryAfter.Should().NotBeNull();
+
+        // REST and MCP spend the one budget.
+        using var mcp = await client.PostAsJsonAsync("/ucp/mcp", new { jsonrpc = "2.0", id = 1, method = "tools/list" });
+        mcp.StatusCode.Should().Be(HttpStatusCode.TooManyRequests);
+    }
+
+    [Fact]
     public async Task ABodyChangedAfterSigning_FailsTheDigest()
     {
         using var signer = new AgentSigner { TamperBody = body => Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(body).Replace("wine", "beer", StringComparison.Ordinal)) };

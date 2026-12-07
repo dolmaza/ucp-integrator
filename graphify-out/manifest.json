@@ -396,9 +396,9 @@
     "semantic_hash": "3b0c7a2772631909491a911cdeb1e9ac"
   },
   "docker-compose.yml": {
-    "mtime": 1796555364.0412676,
-    "seen": 1796562516.4123409,
-    "ast_hash": "42188f944a365c10e57168448401b5b7",
+    "mtime": 1796562964.3467407,
+    "seen": 1796563123.0202608,
+    "ast_hash": "a288db5d296151669154e6c305d7a33b",
     "semantic_hash": ""
   },
   "docs/CONTRIBUTING.md": {
@@ -558,9 +558,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Authorization/AuthRateLimitOptions.cs": {
-    "mtime": 1796500137.600358,
-    "seen": 1796501266.5530255,
-    "ast_hash": "c764a524ba83f331619cf117149899b9",
+    "mtime": 1796562764.0822034,
+    "seen": 1796563122.7289767,
+    "ast_hash": "427fae01e430e4676dfa0018a5e7e369",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Authorization/AuthorizationPolicies.cs": {
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Authorization/RateLimitPolicies.cs": {
-    "mtime": 1796500137.6023684,
-    "seen": 1796501266.5530255,
-    "ast_hash": "18a36a1478ad95d49ac3e78751f36c36",
+    "mtime": 1796562764.081196,
+    "seen": 1796563122.7289767,
+    "ast_hash": "4214c80f15cae9854da1ec5cc0c9eea9",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Auth/AuthEndpoints.cs": {
@@ -612,9 +612,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Extensions/SecurityExtensions.cs": {
-    "mtime": 1796538266.620448,
-    "seen": 1796544347.02636,
-    "ast_hash": "dcb1eef646bcdb7a0e774c28ee1b14ee",
+    "mtime": 1796562823.1263723,
+    "seen": 1796563122.7354016,
+    "ast_hash": "74a948982b7fecc3898e721b759dab2e",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Middleware/SecurityHeadersMiddleware.cs": {
@@ -918,8 +918,8 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Persistence/Migrations/UcpIntegratorDbContextModelSnapshot.cs": {
-    "mtime": 1796538266.7491603,
-    "seen": 1796544347.1758645,
+    "mtime": 1796563696.5187843,
+    "seen": 1796563860.2403512,
     "ast_hash": "b4e49e74e8813a756c6db3d43f112f33",
     "semantic_hash": ""
   },
@@ -948,9 +948,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Infrastructure/ApiFactory.cs": {
-    "mtime": 1796466416.4719255,
-    "seen": 1796469883.4603095,
-    "ast_hash": "8231f345658116281ddef8ab15953019",
+    "mtime": 1796562891.7725375,
+    "seen": 1796563122.905856,
+    "ast_hash": "b3da53b60cd780d2c3c3b97ff0879bc6",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Infrastructure/ApiTestGroup.cs": {
@@ -1674,14 +1674,14 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Secrets/Contracts/SetSecretRequest.cs": {
-    "mtime": 1796458270.4754908,
-    "seen": 1796464096.4210892,
+    "mtime": 1796563696.5187843,
+    "seen": 1796563859.883615,
     "ast_hash": "89878b5be442200300d88b7c3c5d4c47",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Secrets/SecretEndpoints.cs": {
-    "mtime": 1796458270.4767556,
-    "seen": 1796464096.4210892,
+    "mtime": 1796563696.5187843,
+    "seen": 1796563859.883615,
     "ast_hash": "673a611a7c408f1d56dd7a80667aed20",
     "semantic_hash": ""
   },
@@ -2076,14 +2076,14 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Abstractions/Security/IKeyVault.cs": {
-    "mtime": 1796458270.5676916,
-    "seen": 1796464096.4311664,
+    "mtime": 1796563696.5187843,
+    "seen": 1796563859.984022,
     "ast_hash": "0fa289b7630de74ada62a52003bc5347",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Abstractions/Security/SecretMetadata.cs": {
-    "mtime": 1796458270.5708497,
-    "seen": 1796464096.4311664,
+    "mtime": 1796563696.5187843,
+    "seen": 1796563859.9851305,
     "ast_hash": "2b54731ddfc4b6003b030e527e891885",
     "semantic_hash": ""
   },
@@ -2382,20 +2382,20 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Secrets/Commands/SetSecret/SetSecretCommand.cs": {
-    "mtime": 1796458270.6449444,
-    "seen": 1796464096.4406242,
+    "mtime": 1796563696.5187843,
+    "seen": 1796563860.089821,
     "ast_hash": "18e7ff39ffacd2d47818c88c5765185f",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Secrets/Commands/SetSecret/SetSecretCommandHandler.cs": {
-    "mtime": 1796458270.6464186,
-    "seen": 1796464096.4406242,
+    "mtime": 1796563696.5187843,
+    "seen": 1796563860.089821,
     "ast_hash": "fa5815dfcee681897e73b017cd2d8614",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Secrets/Commands/SetSecret/SetSecretCommandValidator.cs": {
-    "mtime": 1796458270.6479435,
-    "seen": 1796464096.4406242,
+    "mtime": 1796563696.5187843,
+    "seen": 1796563860.089821,
     "ast_hash": "ce3b817094fc5ce5ac5ff4df05c6b043",
     "semantic_hash": ""
   },
@@ -2604,8 +2604,8 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Connectors/Declarative/Auth/RequestAuthenticator.cs": {
-    "mtime": 1796458270.6959147,
-    "seen": 1796464096.445687,
+    "mtime": 1796563696.5187843,
+    "seen": 1796563860.2087913,
     "ast_hash": "4472333cff5058425299ee4502f9182b",
     "semantic_hash": ""
   },
@@ -2784,8 +2784,8 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Persistence/Configurations/VaultSecretConfiguration.cs": {
-    "mtime": 1796458270.7411578,
-    "seen": 1796464096.4515133,
+    "mtime": 1796563696.5187843,
+    "seen": 1796563860.236351,
     "ast_hash": "28c1de94d34d9bf7329af982c05dd58c",
     "semantic_hash": ""
   },
@@ -2832,20 +2832,20 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Security/KeyVault/LocalKeyVault.cs": {
-    "mtime": 1796472379.6723483,
-    "seen": 1796476195.0007403,
+    "mtime": 1796563696.534084,
+    "seen": 1796563860.2413514,
     "ast_hash": "e53e595b6d11bfb0691c022cec048f9f",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Security/KeyVault/VaultSecret.cs": {
-    "mtime": 1796458270.760518,
-    "seen": 1796464096.45296,
+    "mtime": 1796563696.5357442,
+    "seen": 1796563860.2413514,
     "ast_hash": "3d19d125a333fb913f592d07dd0f4efb",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Connector/ConnectorLifecycleTests.cs": {
-    "mtime": 1796458270.7627766,
-    "seen": 1796464096.4541757,
+    "mtime": 1796563696.5357442,
+    "seen": 1796563860.2657404,
     "ast_hash": "c858f960fa409f3075361135d81490d1",
     "semantic_hash": ""
   },
@@ -2922,8 +2922,8 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/Engine/OperationExecutorTests.cs": {
-    "mtime": 1796529834.7623425,
-    "seen": 1796530244.8950582,
+    "mtime": 1796563696.5357442,
+    "seen": 1796563860.2875326,
     "ast_hash": "019d2c0d953641f08e43918b573b66a2",
     "semantic_hash": ""
   },
@@ -2958,8 +2958,8 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/InMemoryKeyVault.cs": {
-    "mtime": 1796458270.8100526,
-    "seen": 1796464096.4604096,
+    "mtime": 1796563696.5357442,
+    "seen": 1796563860.288533,
     "ast_hash": "4e2b53ccf18645b18e5da4a3fad6544f",
     "semantic_hash": ""
   },
@@ -4260,9 +4260,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Ucp/UcpEndpoints.cs": {
-    "mtime": 1796538266.6155393,
-    "seen": 1796544347.0248446,
-    "ast_hash": "51cc44a0418595918a40c8c94cbab938",
+    "mtime": 1796562823.0926564,
+    "seen": 1796563122.7289767,
+    "ast_hash": "16bd9d71fe8937fbcebc354ca9d0e843",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Ucp/WellKnownEndpoints.cs": {
@@ -5094,9 +5094,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/UcpOptions.cs": {
-    "mtime": 1796561942.5064547,
-    "seen": 1796562516.2811205,
-    "ast_hash": "a5c5d1c3513d5f3e2490f706580195b8",
+    "mtime": 1796563696.8006454,
+    "seen": 1796563860.153974,
+    "ast_hash": "b4a6618fe64643a162d6bb8df8e2dade",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/UcpOutcome.cs": {
@@ -5352,9 +5352,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Ucp/PlatformProfileFetcher.cs": {
-    "mtime": 1796472379.683165,
-    "seen": 1796476195.0017402,
-    "ast_hash": "befdfc60b3018e16f634ee63a07fcbf8",
+    "mtime": 1796563722.6513665,
+    "seen": 1796563860.2523613,
+    "ast_hash": "da93c2c9fcbc23d93e4139e6172a964e",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Ucp/ProfileFetchLimits.cs": {
@@ -5406,9 +5406,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/UcpApiFactory.cs": {
-    "mtime": 1796494006.0560875,
-    "seen": 1796497753.3342695,
-    "ast_hash": "a7a1added1f5e1fa8a3cca2d28e28da9",
+    "mtime": 1796563696.892411,
+    "seen": 1796563860.2717967,
+    "ast_hash": "4c454c4a94c3dda541e7c5e848d4ec3a",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/UcpApiTestGroup.cs": {
@@ -5508,9 +5508,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Ucp/PlatformProfileFetcherTests.cs": {
-    "mtime": 1796561970.9047408,
-    "seen": 1796562516.3595276,
-    "ast_hash": "b0f1122bdd03176374819e304ce80c3c",
+    "mtime": 1796563696.892411,
+    "seen": 1796563860.294534,
+    "ast_hash": "abadbe3cefb9b1232dbfe2b3bc733f22",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/e2e/store.spec.ts": {
@@ -5814,9 +5814,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Agents/AgentAuthenticator.cs": {
-    "mtime": 1796472379.5880425,
-    "seen": 1796476194.9413395,
-    "ast_hash": "2490455079d4c55eb042ef1186507d90",
+    "mtime": 1796562764.1883197,
+    "seen": 1796563122.773021,
+    "ast_hash": "37bac6f51c8b45dbc14d195a6588b36c",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Agents/AgentChanges.cs": {
@@ -6174,9 +6174,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Agents/IAgentRepository.cs": {
-    "mtime": 1796472379.6496625,
-    "seen": 1796476194.9765465,
-    "ast_hash": "ae1ad6dd3bd01638d6504ca7dd41e1be",
+    "mtime": 1796562764.1390812,
+    "seen": 1796563122.8574526,
+    "ast_hash": "68fac00b8b9d35acff33957fa6413813",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Domain/Security/ISecurityPolicyRepository.cs": {
@@ -6234,9 +6234,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Agents/AgentRepository.cs": {
-    "mtime": 1796472379.658946,
-    "seen": 1796476194.9867115,
-    "ast_hash": "360f2d00a8ccfe1ea3aeced9080738ef",
+    "mtime": 1796562764.1390812,
+    "seen": 1796563122.8708982,
+    "ast_hash": "fd7d6f221bf39ef41ac43431a2f91d49",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Agents/RedisAgentRateLimiter.cs": {
@@ -6282,8 +6282,8 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Security/KeyVault/VaultStore.cs": {
-    "mtime": 1796472379.6723483,
-    "seen": 1796476195.0007403,
+    "mtime": 1796563696.5357442,
+    "seen": 1796563860.2413514,
     "ast_hash": "7ee3835c6ab65211789375732dc22ff9",
     "semantic_hash": ""
   },
@@ -6360,9 +6360,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/AgentSecurityTests.cs": {
-    "mtime": 1796502214.393698,
-    "seen": 1796507079.9375646,
-    "ast_hash": "86edd93b4990ec5d245baf35454e7c7a",
+    "mtime": 1796562891.7725375,
+    "seen": 1796563122.909611,
+    "ast_hash": "ef131793fe19a1a40849d8cbbd97f0c7",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/AgentSigner.cs": {
@@ -6630,9 +6630,9 @@
     "semantic_hash": ""
   },
   "docs/adr/0012-agent-authentication.md": {
-    "mtime": 1796494006.110491,
-    "seen": 1796497753.4398365,
-    "ast_hash": "356090956bf867d705b4f895c6f68f9a",
+    "mtime": 1796563696.9557924,
+    "seen": 1796563860.4750822,
+    "ast_hash": "c42e569e1d0b5d9971c224fcb40c770c",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/.impeccable/surfaces/src-features-agents.md": {
@@ -8406,8 +8406,8 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Sms/BrevoSmsSenderTests.cs": {
-    "mtime": 1796500137.7242007,
-    "seen": 1796501266.7076032,
+    "mtime": 1796563696.5357442,
+    "seen": 1796563860.2935445,
     "ast_hash": "fa774282e3d8b5aa82ba98937a078a0f",
     "semantic_hash": ""
   },
@@ -8502,9 +8502,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Ucp/McpEndpoints.cs": {
-    "mtime": 1796502214.3799543,
-    "seen": 1796507079.7165465,
-    "ast_hash": "8ecc0a54e04bf15b9bdf06756450e3b2",
+    "mtime": 1796562764.1385682,
+    "seen": 1796563122.7289767,
+    "ast_hash": "137a678a1b43fe0a570c002b887b1854",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Mcp/JsonRpc.cs": {
@@ -9450,9 +9450,9 @@
     "semantic_hash": ""
   },
   "docs/security/threat-model.md": {
-    "mtime": 1796555364.3059971,
-    "seen": 1796562516.4162047,
-    "ast_hash": "a53182978c0d158b93e1724e0ffc448d",
+    "mtime": 1796563696.9727914,
+    "seen": 1796563860.483094,
+    "ast_hash": "2d6d1daf5733a27f3b52c2836e5cd2a5",
     "semantic_hash": ""
   },
   "perf/README.md": {
@@ -10437,6 +10437,18 @@
     "mtime": 1796560803.909718,
     "seen": 1796562516.4162047,
     "ast_hash": "d1608c11209011053b736638f157ad54",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/src/Api/Authorization/ClientNetwork.cs": {
+    "mtime": 1796562764.1149225,
+    "seen": 1796563122.7289767,
+    "ast_hash": "79cb1fc5f5dadb998e68041758cfc1f6",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/tests/Api.EndToEndTests/ClientNetworkTests.cs": {
+    "mtime": 1796562891.7725375,
+    "seen": 1796563122.905856,
+    "ast_hash": "b2dfeae39f55b8e5d6caca7f52ea5f11",
     "semantic_hash": ""
   }
 }
