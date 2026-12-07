@@ -23,6 +23,12 @@ public sealed class AuthRateLimitOptions
     /// </summary>
     public int UcpPermitLimit { get; init; } = 600;
 
+    /// <summary>
+    /// Payment return pages a minute from one network (security review L7). A shopper opens it once per payment; the
+    /// allowance covers several shoppers behind one address.
+    /// </summary>
+    public int PaymentReturnPermitLimit { get; init; } = 30;
+
     /// <summary>Platform order webhooks a minute from one network (security review L3). A shop sends one per status change.</summary>
     public int PlatformWebhookPermitLimit { get; init; } = 300;
 }

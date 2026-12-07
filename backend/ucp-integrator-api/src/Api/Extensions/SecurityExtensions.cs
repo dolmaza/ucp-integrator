@@ -57,6 +57,9 @@ public static class SecurityExtensions
             o.AddPolicy(RateLimitPolicies.Ucp, ctx => RateLimitPartition.GetFixedWindowLimiter(
                 ClientNetwork.Of(ctx.Connection.RemoteIpAddress),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.UcpPermitLimit, Window = TimeSpan.FromMinutes(1) }));
+            o.AddPolicy(RateLimitPolicies.PaymentReturn, ctx => RateLimitPartition.GetFixedWindowLimiter(
+                "return:" + ClientNetwork.Of(ctx.Connection.RemoteIpAddress),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.PaymentReturnPermitLimit, Window = TimeSpan.FromMinutes(1) }));
             o.AddPolicy(RateLimitPolicies.PlatformWebhook, ctx => RateLimitPartition.GetFixedWindowLimiter(
                 "webhook:" + ClientNetwork.Of(ctx.Connection.RemoteIpAddress),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.PlatformWebhookPermitLimit, Window = TimeSpan.FromMinutes(1) }));

@@ -182,7 +182,7 @@ become Critical the moment saved-card payment is enabled.
 | L4 | The SSRF guard misses NAT64 and 6to4 ranges | Low | Fixed: `64:ff9b::/96`, `64:ff9b:1::/48`, `2002::/16`, Teredo `2001::/32` and the IPv4-compatible `::/96` are refused by `NetworkGuard`, whatever IPv4 address they carry |
 | L5 | Redis holds replayable responses in clear for 48 hours, with no password | Low | Fixed: a stored idempotent response is sealed under the master key (`RedisIdempotencyStore`), and the VPS stack's Redis requires a password that `init.sh` / `deploy.sh` generate. The request hash and lease stay in clear; so does the catalog cache, which holds no buyer data |
 | L6 | Rate limiting fails open, and nobody notices | Low | Fixed: each request admitted without the per-agent limit is counted (`ucp.rate_limit.bypassed`), and the Grafana rule `ucp-rate-limit-bypassed` warns after two minutes of it. Failing open stays the choice (ADR-0012) |
-| L7 | The payment return page is unauthenticated and unthrottled | Low | Open |
+| L7 | The payment return page is unauthenticated and unthrottled | Low | Fixed: the route has a per-network limit (`PaymentReturnPermitLimit`, 30 a minute). It stays unauthenticated: the shopper's browser arrives from the payment page with nothing but the checkout id |
 | L8 | No data-subject export or erasure tooling | Low | Open |
 | L9 | No AP2 Checkout Receipt is returned (UCP defines no field for one) | Low | Open: no code change planned until UCP defines where it goes |
 

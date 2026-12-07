@@ -16,6 +16,12 @@ public static class RateLimitPolicies
     /// </summary>
     public const string Ucp = "ucp";
 
+    /// <summary>
+    /// The page a shopper lands on after paying: per client network. It is anonymous, and a call for a checkout still
+    /// awaiting payment makes the gateway read the order from the platform.
+    /// </summary>
+    public const string PaymentReturn = "payment-return";
+
     /// <summary>The platform's order webhook: per client network. It is anonymous until its signature is checked.</summary>
     public const string PlatformWebhook = "platform-webhook";
 }

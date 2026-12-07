@@ -72,6 +72,23 @@ public sealed class AgentSecurityTests(SecuredUcpApiFactory factory)
     }
 
     [Fact]
+    public async Task ThePaymentReturnPage_IsLimitedPerAddress()
+    {
+        // Security review L7: anyone with a checkout id could call it without limit, and each call for a checkout
+        // awaiting payment reads the order from the platform.
+        await using var limited = factory.WithWebHostBuilder(b => b.UseSetting("RateLimiting:Auth:PaymentReturnPermitLimit", "2"));
+        using var client = limited.CreateClient();
+        var page = $"{UcpIntegrator.Application.Ucp.GatewayRoutes.PaymentReturnPath}/chk_{Guid.NewGuid():N}";
+
+        for (var i = 0; i < 2; i++)
+        {
+            (await client.GetAsync(page)).StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        (await client.GetAsync(page)).StatusCode.Should().Be(HttpStatusCode.TooManyRequests);
+    }
+
+    [Fact]
     public async Task TooManyCallsFromOneAddress_AreRefusedBeforeAnyProfileIsFetched()
     {
         await using var limited = factory.WithWebHostBuilder(b => b.UseSetting("RateLimiting:Auth:UcpPermitLimit", "2"));

@@ -46,6 +46,7 @@ internal sealed class UcpEndpoints : IEndpointGroup
                     : Results.Content("<!doctype html><p>Thank you. You can return to your assistant.</p>", "text/html");
             })
             .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.PaymentReturn)
             .ExcludeFromDescription();
 
         ucp.MapPost("/catalog/search", (HttpContext http, UcpPipeline pipeline, IQueryHandler<SearchCatalogQuery, UcpOutcome<CatalogSearchResponse>> handler) =>
