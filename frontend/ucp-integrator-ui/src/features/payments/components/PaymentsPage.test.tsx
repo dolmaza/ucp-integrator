@@ -44,7 +44,13 @@ const defaults: PaymentSettings = {
 function gateway({ roles = ['Admin'], settings = defaults }: { roles?: string[]; settings?: PaymentSettings } = {}) {
   server.use(
     http.get(api('/admin/auth/me'), () =>
-      HttpResponse.json({ id: crypto.randomUUID(), email: 'admin@local.dev', roles, mustChangePassword: false, twoFactorEnabled: false }),
+      HttpResponse.json({
+        id: crypto.randomUUID(),
+        email: 'admin@local.dev',
+        roles,
+        mustChangePassword: false,
+        twoFactorEnabled: false,
+      }),
     ),
     http.get(api('/admin/payments'), () => HttpResponse.json(settings)),
   )
