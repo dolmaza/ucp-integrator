@@ -136,6 +136,11 @@ public sealed partial class HostedSignIn(
             return await RenderAsync(request, SignInProblem.PhoneInvalid, cancellationToken);
         }
 
+        if (!settings.AllowsCountry(phone))
+        {
+            return await RenderAsync(request, SignInProblem.PhoneCountry, cancellationToken);
+        }
+
         var now = clock.GetUtcNow();
         var phoneHash = protector.HashPhone(phone);
         var since = now - ThrottleWindow;
@@ -143,6 +148,13 @@ public sealed partial class HostedSignIn(
             || await throttle.CountAsync(phoneHash, PhoneEventKind.CodeFailed, since, cancellationToken) >= settings.MaxCodesPerPhonePerHour)
         {
             return await RenderAsync(request, SignInProblem.PhoneThrottled, cancellationToken);
+        }
+
+        // Every text costs money, and anyone can ask for one: the hour's total is capped whatever the phones are.
+        if (await throttle.CountAllAsync(PhoneEventKind.CodeSent, since, cancellationToken) >= settings.MaxSmsPerHour)
+        {
+            LogSmsBudgetSpent(logger, settings.MaxSmsPerHour);
+            return await RenderAsync(request, SignInProblem.SmsBudget, cancellationToken);
         }
 
         var allowed = request.CanSendCode(phoneHash, settings.ResendCooldown, now);
@@ -174,8 +186,16 @@ public sealed partial class HostedSignIn(
             return await WithdrawCodeAsync(request, SignInProblem.PhoneThrottled, cancellationToken);
         }
 
+        if (await throttle.CountAllAsync(PhoneEventKind.CodeSent, since, cancellationToken) > settings.MaxSmsPerHour)
+        {
+            LogSmsBudgetSpent(logger, settings.MaxSmsPerHour);
+            return await WithdrawCodeAsync(request, SignInProblem.SmsBudget, cancellationToken);
+        }
+
+        // The text names the agent: a shopper talked into reading out a code can see what it would be used for.
+        var client = await clients.GetAsync(request.ClientId, cancellationToken);
         var store = (await storeSettings.GetAsync(cancellationToken))?.Profile ?? StoreProfile.Default;
-        var text = SmsTexts.Otp(request.Locale, store.Name, otp, (int)Math.Ceiling(settings.CodeLifetime.TotalMinutes));
+        var text = SmsTexts.Otp(request.Locale, store.Name, client?.Name ?? string.Empty, otp, (int)Math.Ceiling(settings.CodeLifetime.TotalMinutes));
         var sent = await sms.SendAsync(new SmsMessage(phone, settings.SmsSender!, text, "otp"), cancellationToken);
         if (sent.IsFailure)
         {
@@ -482,6 +502,9 @@ public sealed partial class HostedSignIn(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Sign-in code could not be texted: {Code}")]
     private static partial void LogSmsFailed(ILogger logger, string code);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The hourly limit of {Limit} sign-in texts is reached; no codes are texted until it clears")]
+    private static partial void LogSmsBudgetSpent(ILogger logger, int limit);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Confirmation code could not be emailed: {Code}")]
     private static partial void LogEmailFailed(ILogger logger, string code);

@@ -16,6 +16,8 @@ internal sealed class IdentityLinkingSettingsView(IdentityLinkingReadiness readi
             settings.Enabled,
             settings.SmsSender,
             settings.EmailSender,
+            settings.MaxSmsPerHour,
+            settings.AllowedCountryCodes,
             new OtpPolicyDto(settings.CodeLength, settings.CodeLifetimeSeconds, settings.MaxCodeAttempts, settings.ResendCooldownSeconds, settings.MaxCodesPerPhonePerHour),
             new TokenPolicyDto(settings.AccessTokenLifetimeMinutes, settings.RefreshTokenLifetimeDays),
             settings.NotifySavedCardCharges,

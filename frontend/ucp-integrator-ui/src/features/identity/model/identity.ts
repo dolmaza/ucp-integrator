@@ -9,10 +9,13 @@ export const otpFields = [
   'maxCodesPerPhonePerHour',
 ] as const
 export const tokenFields = ['accessTokenLifetimeMinutes', 'refreshTokenLifetimeDays'] as const
+/** Limits on what sign-in texts may cost, over all phones. */
+export const limitFields = ['maxSmsPerHour'] as const
 
 export type OtpField = (typeof otpFields)[number]
 export type TokenField = (typeof tokenFields)[number]
-export type NumberField = OtpField | TokenField
+export type LimitField = (typeof limitFields)[number]
+export type NumberField = OtpField | TokenField | LimitField
 
 /** The bounds the API enforces (IdentityLinkingSettings.Update). */
 export const bounds: Record<NumberField, { min: number; max: number }> = {
@@ -23,21 +26,26 @@ export const bounds: Record<NumberField, { min: number; max: number }> = {
   maxCodesPerPhonePerHour: { min: 1, max: 20 },
   accessTokenLifetimeMinutes: { min: 5, max: 1440 },
   refreshTokenLifetimeDays: { min: 1, max: 365 },
+  maxSmsPerHour: { min: 10, max: 10000 },
 }
 
 export type SettingsDraft = {
   enabled: boolean
   smsSender: string
   emailSender: string
+  /** Country calling codes as typed: "995, 49". */
+  allowedCountryCodes: string
   notifySavedCardCharges: boolean
 } & Record<NumberField, string>
 
-export type SettingsProblem = NumberField | 'smsSender' | 'emailSender'
+export type SettingsProblem = NumberField | 'smsSender' | 'emailSender' | 'allowedCountryCodes'
 
 export const toDraft = (settings: IdentitySettings): SettingsDraft => ({
   enabled: settings.enabled,
   smsSender: settings.smsSender ?? '',
   emailSender: settings.emailSender ?? '',
+  allowedCountryCodes: settings.allowedCountryCodes.join(', '),
+  maxSmsPerHour: String(settings.maxSmsPerHour),
   notifySavedCardCharges: settings.notifySavedCardCharges,
   ...(Object.fromEntries(otpFields.map((f) => [f, String(settings.otp[f])])) as Record<OtpField, string>),
   ...(Object.fromEntries(tokenFields.map((f) => [f, String(settings.tokens[f])])) as Record<TokenField, string>),
@@ -58,9 +66,23 @@ export const isValidSender = (sender: string) =>
 export const isValidEmailSender = (email: string) =>
   email.length <= 254 && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;".]+$/.test(email)
 
+/** Calling codes from "995, +49": 1 to 20 codes of one to four digits, or null when the text is not that. */
+export function parseCountryCodes(text: string): string[] | null {
+  const codes = [
+    ...new Set(
+      text
+        .split(/[\s,;]+/)
+        .map((c) => c.replace(/^\+/, ''))
+        .filter((c) => c !== ''),
+    ),
+  ]
+  return codes.length >= 1 && codes.length <= 20 && codes.every((c) => /^[1-9]\d{0,3}$/.test(c)) ? codes : null
+}
+
 export function checkDraft(draft: SettingsDraft): Partial<Record<SettingsProblem, true>> {
   const problems: Partial<Record<SettingsProblem, true>> = {}
-  for (const field of [...otpFields, ...tokenFields]) {
+  if (parseCountryCodes(draft.allowedCountryCodes) === null) problems.allowedCountryCodes = true
+  for (const field of [...otpFields, ...tokenFields, ...limitFields]) {
     if (whole(draft[field], bounds[field]) === null) problems[field] = true
   }
   const sender = draft.smsSender.trim()
@@ -78,6 +100,8 @@ export const toInput = (draft: SettingsDraft, revision: number): IdentitySetting
   enabled: draft.enabled,
   smsSender: draft.smsSender.trim() || null,
   emailSender: draft.emailSender.trim() || null,
+  maxSmsPerHour: Number(draft.maxSmsPerHour.trim()),
+  allowedCountryCodes: parseCountryCodes(draft.allowedCountryCodes) ?? [],
   notifySavedCardCharges: draft.notifySavedCardCharges,
   otp: Object.fromEntries(otpFields.map((f) => [f, Number(draft[f].trim())])) as IdentitySettingsInput['otp'],
   tokens: Object.fromEntries(tokenFields.map((f) => [f, Number(draft[f].trim())])) as IdentitySettingsInput['tokens'],

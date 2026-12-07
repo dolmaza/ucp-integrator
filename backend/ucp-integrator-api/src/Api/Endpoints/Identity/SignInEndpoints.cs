@@ -56,12 +56,12 @@ internal sealed class SignInEndpoints : IEndpointGroup
 
         login.MapPost("/{id}/phone", (string id, HttpContext context, HostedSignIn signIn) =>
                 StepAsync(id, context, (requestId, binding, form) => signIn.SendCodeAsync(requestId, binding, One(form, "phone"), context.RequestAborted)))
-            .RequireRateLimiting(RateLimitPolicies.OAuth)
+            .RequireRateLimiting(RateLimitPolicies.CodeSend)
             .DisableAntiforgery();
 
         login.MapPost("/{id}/resend", (string id, HttpContext context, HostedSignIn signIn) =>
                 StepAsync(id, context, (requestId, binding, _) => signIn.SendCodeAsync(requestId, binding, phoneInput: null, context.RequestAborted)))
-            .RequireRateLimiting(RateLimitPolicies.OAuth)
+            .RequireRateLimiting(RateLimitPolicies.CodeSend)
             .DisableAntiforgery();
 
         login.MapPost("/{id}/code", (string id, HttpContext context, HostedSignIn signIn) =>
@@ -76,7 +76,7 @@ internal sealed class SignInEndpoints : IEndpointGroup
 
         login.MapPost("/{id}/email-resend", (string id, HttpContext context, HostedSignIn signIn) =>
                 StepAsync(id, context, (requestId, binding, _) => signIn.ResendEmailCodeAsync(requestId, binding, context.RequestAborted)))
-            .RequireRateLimiting(RateLimitPolicies.OAuth)
+            .RequireRateLimiting(RateLimitPolicies.CodeSend)
             .DisableAntiforgery();
 
         login.MapPost("/{id}/change-phone", (string id, HttpContext context, HostedSignIn signIn) =>

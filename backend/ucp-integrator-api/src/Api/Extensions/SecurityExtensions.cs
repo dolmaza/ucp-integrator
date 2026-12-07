@@ -51,6 +51,9 @@ public static class SecurityExtensions
             o.AddPolicy(RateLimitPolicies.OAuth, ctx => RateLimitPartition.GetFixedWindowLimiter(
                 ClientNetwork.Of(ctx.Connection.RemoteIpAddress),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.OAuthPermitLimit, Window = TimeSpan.FromMinutes(1) }));
+            o.AddPolicy(RateLimitPolicies.CodeSend, ctx => RateLimitPartition.GetFixedWindowLimiter(
+                ClientNetwork.Of(ctx.Connection.RemoteIpAddress),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.CodeSendPermitLimit, Window = TimeSpan.FromHours(1) }));
             o.AddPolicy(RateLimitPolicies.Ucp, ctx => RateLimitPartition.GetFixedWindowLimiter(
                 ClientNetwork.Of(ctx.Connection.RemoteIpAddress),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.UcpPermitLimit, Window = TimeSpan.FromMinutes(1) }));

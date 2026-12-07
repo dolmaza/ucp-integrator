@@ -19,6 +19,10 @@ public static class IdentityLinkingErrors
     public static readonly Error EmailSenderRequired = Error.Validation(
         "IdentityLinking.EmailSenderRequired", "Set the address confirmation emails are sent from before switching identity linking on.");
 
+    public static readonly Error SmsLimitsInvalid = Error.Validation(
+        "IdentityLinking.SmsLimitsInvalid",
+        "The hourly limit must be 10 to 10000 texts, and the countries 1 to 20 calling codes of one to four digits, for example 995.");
+
     public static readonly Error OtpPolicyInvalid = Error.Validation(
         "IdentityLinking.OtpPolicyInvalid",
         "Codes have 4 to 8 digits and live 60 to 900 seconds; allow 3 to 10 attempts, a resend cooldown of 30 to 600 seconds and 1 to 20 codes a phone an hour.");

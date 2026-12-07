@@ -10,6 +10,7 @@ const destinations = {
   dead_letters: { to: '/monitoring', search: {}, hash: 'dead-letters', label: 'deadLetters' },
   slow_responses: { to: '/monitoring', search: {}, hash: 'traffic', label: 'traffic' },
   unsigned_requests: { to: '/security', search: {}, hash: undefined, label: 'security' },
+  sms_budget: { to: '/identity', search: {}, hash: undefined, label: 'identity' },
 } as const
 
 /**

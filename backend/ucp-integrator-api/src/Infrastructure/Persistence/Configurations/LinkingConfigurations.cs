@@ -15,6 +15,8 @@ internal sealed class IdentityLinkingSettingsConfiguration : IEntityTypeConfigur
         builder.HasKey(s => s.Id);
         builder.Property(s => s.SmsSender).HasMaxLength(IdentityLinkingSettings.MaxNumericSenderLength);
         builder.Property(s => s.EmailSender).HasMaxLength(IdentityLinkingSettings.MaxEmailLength);
+        builder.Property(s => s.MaxSmsPerHour).HasDefaultValue(200);
+        builder.Property(s => s.AllowedCountryCodes).HasColumnType("text[]").HasDefaultValueSql("'{995}'");
         builder.Property(s => s.Revision).IsConcurrencyToken();
         builder.Ignore(s => s.CodeLifetime);
         builder.Ignore(s => s.ResendCooldown);

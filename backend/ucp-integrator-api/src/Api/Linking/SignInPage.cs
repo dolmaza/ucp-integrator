@@ -238,7 +238,8 @@ internal static class SignInPage
             : string.Empty;
 
     private static bool IsPhoneProblem(SignInView view) =>
-        view.Problem is { } p && (p == SignInProblem.PhoneInvalid || p == SignInProblem.NoAccount || p == SignInProblem.NoEmail || p == SignInProblem.SmsFailed);
+        view.Problem is { } p && (p == SignInProblem.PhoneInvalid || p == SignInProblem.NoAccount || p == SignInProblem.NoEmail || p == SignInProblem.SmsFailed
+            || p == SignInProblem.PhoneCountry);
 
     private static string Item(string text) => $"""<li>{CheckIcon}<span>{text}</span></li>""";
 

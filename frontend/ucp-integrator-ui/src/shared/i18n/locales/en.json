@@ -157,7 +157,8 @@
         "platform": "Open the platform table",
         "deadLetters": "Open dead letters",
         "traffic": "Open agent traffic",
-        "security": "Open the security policy"
+        "security": "Open the security policy",
+        "identity": "Open identity linking"
       },
       "codes": {
         "gateway_errors": {
@@ -180,6 +181,10 @@
         "unsigned_requests": {
           "title": "Unsigned requests are allowed",
           "detail": "The security policy lets agents in without a signature or an API key, so an agent is whoever its profile URL says it is. Require signed requests before going live."
+        },
+        "sms_budget": {
+          "title": "Sign-in texts are near their hourly limit",
+          "detail": "{{value}} sign-in codes were texted in the last hour; the limit is {{threshold}}. At the limit no shopper can sign in until the hour clears. If these are not your shoppers, someone is spending your SMS credit."
         }
       }
     }
@@ -1275,6 +1280,12 @@
       "emailSenderInvalid": "Enter one email address, for example no-reply@yourstore.ge.",
       "codes": "Sign-in codes",
       "tokens": "Tokens",
+      "limits": "What texts may cost",
+      "limitsIntro": "Anyone can ask for a sign-in code, and every text costs money. These limits hold whatever numbers are tried.",
+      "maxSmsPerHour": "Sign-in texts an hour, in all",
+      "allowedCountryCodes": "Countries codes are texted to",
+      "allowedCountryCodesHint": "Country calling codes, separated by commas: 995 for Georgia.",
+      "allowedCountryCodesInvalid": "Enter 1 to 20 calling codes of up to four digits, for example 995, 49.",
       "codeLength": "Code length",
       "codeLifetimeSeconds": "Code valid for",
       "maxCodeAttempts": "Wrong codes allowed",
@@ -1288,6 +1299,7 @@
         "maxCodeAttempts": "tries",
         "resendCooldownSeconds": "s",
         "maxCodesPerPhonePerHour": "codes",
+        "maxSmsPerHour": "texts",
         "accessTokenLifetimeMinutes": "min",
         "refreshTokenLifetimeDays": "days"
       },
@@ -1392,6 +1404,7 @@
       "IdentityLinking_SenderRequired": "Set an SMS sender before switching linking on.",
       "IdentityLinking_EmailSenderInvalid": "The email sender must be one email address, for example no-reply@yourstore.ge.",
       "IdentityLinking_EmailSenderRequired": "Set an email sender before switching linking on.",
+      "IdentityLinking_SmsLimitsInvalid": "The hourly limit must be 10 to 10000 texts, and the countries 1 to 20 calling codes such as 995.",
       "IdentityLinking_OtpPolicyInvalid": "A sign-in code setting is out of bounds.",
       "IdentityLinking_TokenPolicyInvalid": "A token lifetime is out of bounds.",
       "OAuthClient_NotFound": "That client no longer exists. Reload the page.",

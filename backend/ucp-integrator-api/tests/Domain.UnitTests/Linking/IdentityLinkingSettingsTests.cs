@@ -65,6 +65,42 @@ public sealed class IdentityLinkingSettingsTests
             .Error.Should().Be(IdentityLinkingErrors.OtpPolicyInvalid);
 
     [Fact]
+    public void Texts_GoToGeorgiaOnly_AndAtMostTwoHundredAnHour_UnlessSetOtherwise()
+    {
+        var settings = IdentityLinkingSettings.Defaults();
+
+        settings.MaxSmsPerHour.Should().Be(200);
+        settings.AllowsCountry("+995555123456").Should().BeTrue();
+        settings.AllowsCountry("+4915112345678").Should().BeFalse();
+        settings.AllowsCountry("+882342000000").Should().BeFalse("premium ranges abroad are what SMS pumping aims at");
+    }
+
+    [Fact]
+    public void TheCountries_AreSavedAsCallingCodes_WithOrWithoutThePlus()
+    {
+        var settings = IdentityLinkingSettings.Create(Now);
+
+        settings.Update(true, "TestShop", Sender, Otp, Tokens, true, Now, new SmsLimits(500, ["+995", " 49 ", "995"])).IsSuccess.Should().BeTrue();
+
+        settings.MaxSmsPerHour.Should().Be(500);
+        settings.AllowedCountryCodes.Should().Equal("995", "49");
+        settings.AllowsCountry("+4915112345678").Should().BeTrue();
+        settings.Update(true, "TestShop", Sender, Otp, Tokens, true, Now).IsSuccess.Should().BeTrue();
+        settings.AllowedCountryCodes.Should().Equal(["995", "49"], "limits left out stay as saved");
+    }
+
+    [Theory]
+    [InlineData(5, "995")]
+    [InlineData(20000, "995")]
+    [InlineData(200, "")]
+    [InlineData(200, "GE")]
+    [InlineData(200, "0995")]
+    [InlineData(200, "99512")]
+    public void SmsLimitsOutOfBounds_AreRefused(int perHour, string country) =>
+        IdentityLinkingSettings.Create(Now).Update(true, "TestShop", Sender, Otp, Tokens, true, Now, new SmsLimits(perHour, [country]))
+            .Error.Should().Be(IdentityLinkingErrors.SmsLimitsInvalid);
+
+    [Fact]
     public void Saving_MovesTheRevision()
     {
         var settings = IdentityLinkingSettings.Create(Now);
