@@ -34,7 +34,10 @@ describe('TwoStepPage', () => {
     const codes: string[] = []
     server.use(
       http.post(url('setup'), () =>
-        HttpResponse.json({ key: 'ABCDEFGHIJKLMNOP', uri: 'otpauth://totp/UCP%20Integrator:admin@local.dev?secret=ABCDEFGHIJKLMNOP' }),
+        HttpResponse.json({
+          key: 'ABCDEFGHIJKLMNOP',
+          uri: 'otpauth://totp/UCP%20Integrator:admin@local.dev?secret=ABCDEFGHIJKLMNOP',
+        }),
       ),
       http.post(url('enable'), async ({ request }) => {
         const { code } = (await request.json()) as { code: string }
@@ -42,7 +45,11 @@ describe('TwoStepPage', () => {
         return code === '123456'
           ? HttpResponse.json({
               recoveryCodes: ['aaaaa-bbbbb', 'ccccc-ddddd'],
-              session: { accessToken: 'new-token', accessTokenExpiresAt: '2026-12-07T12:15:00+00:00', profile: profile(true) },
+              session: {
+                accessToken: 'new-token',
+                accessTokenExpiresAt: '2026-12-07T12:15:00+00:00',
+                profile: profile(true),
+              },
             })
           : HttpResponse.json({ title: 'Wrong code', status: 400, code: 'Auth.InvalidSetupCode' }, { status: 400 })
       }),

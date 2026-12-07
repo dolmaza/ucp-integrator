@@ -51,7 +51,11 @@ export function UserMenu({ admin }: { admin: AdminProfile }) {
             </Link>
           </li>
           <li>
-            <Link to="/two-step" onClick={close} className="flex min-h-11 items-center gap-3 px-4 text-sm hover:bg-paper">
+            <Link
+              to="/two-step"
+              onClick={close}
+              className="flex min-h-11 items-center gap-3 px-4 text-sm hover:bg-paper"
+            >
               <ShieldCheck aria-hidden className="size-4" strokeWidth={1.75} />
               <span className="flex-1">{t('account.twoStep')}</span>
               {admin.twoFactorEnabled && <span className="text-xs text-ink-muted">{t('auth.twoStep.onStamp')}</span>}

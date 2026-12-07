@@ -47,5 +47,11 @@ export const api = (path: string) => new URL(path, env.VITE_API_URL).toString()
 
 export const signedInAs = (roles: string[]) =>
   http.get(api('/admin/auth/me'), () =>
-    HttpResponse.json({ id: crypto.randomUUID(), email: 'admin@local.dev', roles, mustChangePassword: false, twoFactorEnabled: false }),
+    HttpResponse.json({
+      id: crypto.randomUUID(),
+      email: 'admin@local.dev',
+      roles,
+      mustChangePassword: false,
+      twoFactorEnabled: false,
+    }),
   )
