@@ -17,6 +17,7 @@ const path = (name: PaymentPath, enabled: boolean, handlerName: string | null = 
   advertised: enabled && handlerName !== null,
   handlerName,
   handlerId: null,
+  requiresMandate: name === 'savedToken',
 })
 
 const defaults: PaymentSettings = {
@@ -100,6 +101,30 @@ describe('PaymentsPage', () => {
       wallet: { name: 'com.google.pay', configJson: '{}' },
     })
     expect(await within(await row('Wallet')).findByText('Offered')).toBeInTheDocument()
+  })
+
+  it('lets a store take a payment only with the buyer\'s signed approval', async () => {
+    let body: Record<string, unknown> | undefined
+    gateway()
+    server.use(
+      http.put(api('/admin/payments'), async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>
+        return HttpResponse.json({ ...defaults, revision: 1, updatedAt: '2026-12-07T10:00:00+00:00' })
+      }),
+    )
+    const user = userEvent.setup()
+    await renderWithRouter(PaymentsPage)
+
+    // Offered for each path that is on, except the saved card, which always needs one.
+    const cash = await row('Cash on delivery')
+    expect(within(await row('Wallet')).queryByRole('checkbox', { name: /signed approval/ })).not.toBeInTheDocument()
+    expect(within(await row('Saved card, without the buyer')).queryByRole('checkbox', { name: /signed approval/ })).not.toBeInTheDocument()
+
+    await user.click(within(cash).getByRole('checkbox', { name: /signed approval/ }))
+    await user.click(screen.getByRole('button', { name: 'Save payment settings' }))
+
+    await waitFor(() => expect(body).toBeDefined())
+    expect(body).toMatchObject({ mandatePaths: ['cashOnDelivery'] })
   })
 
   it('switches saved cards on only with limits and the liability accepted', async () => {

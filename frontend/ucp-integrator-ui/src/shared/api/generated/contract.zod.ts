@@ -329,7 +329,8 @@ export const getPaymentSettingsResponse = zod.object({
   "supportedByConnector": zod.boolean(),
   "advertised": zod.boolean(),
   "handlerName": zod.string().nullable(),
-  "handlerId": zod.string().nullable()
+  "handlerId": zod.string().nullable(),
+  "requiresMandate": zod.boolean()
 })),
   "wallet": zod.union([zod.literal(null).nullable(),zod.object({
   "name": zod.string(),
@@ -373,7 +374,8 @@ export const updatePaymentSettingsBody = zod.object({
   "maxPerDayMinor": zod.number(),
   "categories": zod.array(zod.string()).nullable()
 }),
-  "acceptLiability": zod.boolean()
+  "acceptLiability": zod.boolean(),
+  "mandatePaths": zod.array(zod.enum(['hostedPage', 'walletToken', 'cashOnDelivery', 'savedToken'])).nullish()
 })
 
 export const updatePaymentSettingsResponse = zod.object({
@@ -383,7 +385,8 @@ export const updatePaymentSettingsResponse = zod.object({
   "supportedByConnector": zod.boolean(),
   "advertised": zod.boolean(),
   "handlerName": zod.string().nullable(),
-  "handlerId": zod.string().nullable()
+  "handlerId": zod.string().nullable(),
+  "requiresMandate": zod.boolean()
 })),
   "wallet": zod.union([zod.literal(null).nullable(),zod.object({
   "name": zod.string(),

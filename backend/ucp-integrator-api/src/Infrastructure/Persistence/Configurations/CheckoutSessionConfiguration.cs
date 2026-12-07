@@ -14,6 +14,7 @@ internal sealed class CheckoutSessionConfiguration : IEntityTypeConfiguration<Ch
         builder.HasKey(s => s.Id);
         builder.Property(s => s.Id).HasConversion(id => id.Value, value => new CheckoutSessionId(value)).HasMaxLength(64);
         builder.Property(s => s.PlatformCartRef).HasMaxLength(512);
+        builder.Property(s => s.Ap2Negotiated).HasColumnName("ap2_negotiated");
         builder.Property(s => s.Currency).HasMaxLength(3);
         builder.Property(s => s.AgentProfileUrl).HasMaxLength(2048);
         builder.Property(s => s.CartId)

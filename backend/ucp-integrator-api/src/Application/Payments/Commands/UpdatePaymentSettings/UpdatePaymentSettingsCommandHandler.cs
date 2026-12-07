@@ -55,7 +55,8 @@ internal sealed class UpdatePaymentSettingsCommandHandler(
             new SavedCardPolicy(savedCard.Enabled, savedCard.MaxPerOrderMinor, savedCard.MaxPerDayMinor, savedCard.Categories ?? []),
             command.AcceptLiability,
             currentUser.Id?.ToString() ?? "unknown",
-            now);
+            now,
+            command.MandatePaths);
         if (updated.IsFailure)
         {
             return updated.Error;

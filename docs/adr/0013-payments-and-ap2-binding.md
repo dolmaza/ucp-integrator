@@ -11,7 +11,7 @@ ADR-0004 decided to re-validate the cart on `/complete`. ADR-0005 decided the pl
 ## Decision
 **AP2 binding (`dev.ucp.common.payment.ap2_mandate`, `vp_formats_supported: dc+sd-jwt`).**
 - **Signing the checkout.** When AP2 is negotiated, every checkout response carries `ap2.merchant_authorization`. It is a detached ES256 JWS (`header..signature`) over the RFC 8785 (JCS) bytes of the checkout without `ap2`. The key is the business signing key that `/.well-known/ucp` publishes (ADR-0012).
-- **Mandate required.** When AP2 is negotiated, `/complete` without `ap2.checkout_mandate` is refused with `mandate_required`. Without AP2, the mandate is not required.
+- **Mandate required.** When AP2 is negotiated, `/complete` without `ap2.checkout_mandate` is refused with `mandate_required`. Without AP2, the mandate is not required (amended 7 December 2026, below: AP2 is remembered on the checkout, and a store can require the mandate per payment path).
 - **Verifying the mandate** (`CheckoutMandateVerifier`).
   - The root SD-JWT must be signed by a key from the agent profile's `keys[]`. An unknown `kid` forces one profile refresh. `x5c` is refused.
   - A chain has at most two tokens: the open mandate, then a key-binding hop that closes it. Hop `typ` is `kb+sd-jwt` (the last hop) or `kb+sd-jwt+kb` (an intermediate one, carrying `cnf`).
@@ -98,4 +98,14 @@ The comparison between the checkout a mandate approves and the checkout as it is
 So the buyer, the selected destination and option, the discounts, the legal links and every field of a line are terms. A member added to the checkout later is compared without a code change: the list says what to ignore, not what to check. Values are compared in canonical form (RFC 8785), and totals in any order.
 
 Consequence: any change to the checkout after approval, including one that leaves the price alone, needs a new mandate. The refusal is `mandate_scope_mismatch`, says which part changed, and carries the checkout as it is now, signed, to approve.
+
+## Amendment (7 December 2026): AP2 belongs to the checkout; a store can require it (security review M2)
+
+Whether a mandate was needed was decided from the capabilities of the completing request alone. An agent that negotiated AP2 while building the checkout, and was given the business's signature for the buyer to approve, could complete without the approval by no longer listing AP2 in its profile.
+
+- **Remembered on the checkout.** The first response of a checkout that negotiates AP2 sets `ap2_negotiated` on the session. From then on `/complete` without `ap2.checkout_mandate` is refused with `mandate_required`, whatever the completing request negotiates. A mandate that is sent is always verified, negotiated or not.
+- **A store rule per payment path.** Payment settings carry, for the hosted page, cash on delivery and the wallet, "only with the buyer's signed approval". An order paid by such a path completes only with a mandate, also for an agent that never negotiates AP2; it is refused with `mandate_required` and can pay another way. The saved card always needed one. The rule is off by default, because it shuts out agents without AP2.
+- **Advertised.** A path under the rule says so in its handler declaration (`config.requires`), as the saved card does. The wallet's `config` belongs to the wallet's own schema and is left alone; there the refusal says it.
+
+Not covered: an agent that never negotiates AP2 on a path without the rule completes without a mandate, as before. That is the protocol's design (AP2 is an optional extension); the store rule is the control for a store that wants more.
 

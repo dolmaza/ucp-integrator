@@ -372,6 +372,10 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(2048)")
                         .HasColumnName("agent_profile_url");
 
+                    b.Property<bool>("Ap2Negotiated")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ap2_negotiated");
+
                     b.Property<DateTimeOffset?>("CanceledAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("canceled_at");
@@ -1107,9 +1111,17 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("cash_on_delivery_enabled");
 
+                    b.Property<bool>("CashOnDeliveryNeedsMandate")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cash_on_delivery_needs_mandate");
+
                     b.Property<bool>("HostedPageEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("hosted_page_enabled");
+
+                    b.Property<bool>("HostedPageNeedsMandate")
+                        .HasColumnType("boolean")
+                        .HasColumnName("hosted_page_needs_mandate");
 
                     b.Property<DateTimeOffset?>("LiabilityAcceptedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1153,6 +1165,10 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                     b.Property<bool>("WalletEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("wallet_enabled");
+
+                    b.Property<bool>("WalletNeedsMandate")
+                        .HasColumnType("boolean")
+                        .HasColumnName("wallet_needs_mandate");
 
                     b.HasKey("Id")
                         .HasName("pk_payment_settings");

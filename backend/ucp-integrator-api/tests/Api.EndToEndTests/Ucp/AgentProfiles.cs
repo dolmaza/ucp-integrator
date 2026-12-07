@@ -29,6 +29,11 @@ public sealed class AgentProfiles : IDisposable
         Serve(CatalogOnly, Version, "dev.ucp.shopping.catalog.search", "dev.ucp.shopping.catalog.lookup");
         Serve(NoExtensions, Version, "dev.ucp.shopping.checkout", "dev.ucp.shopping.cart");
         Serve(OldVersion, "2025-01-01", "dev.ucp.shopping.checkout");
+
+        // The stand-in server answers its first request slowly (it compiles its pipeline then), slower on a busy
+        // machine than the gateway waits for a profile. That request is made here, not by the first test.
+        using var warmUp = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        using var first = warmUp.GetAsync(new Uri(UrlOf(Full))).GetAwaiter().GetResult();
     }
 
     /// <summary>
@@ -40,6 +45,13 @@ public sealed class AgentProfiles : IDisposable
         Version,
         new JsonArray([.. keys.Select(k => (JsonNode)k.DeepClone())]),
         "dev.ucp.shopping.checkout", "dev.ucp.shopping.fulfillment", "dev.ucp.common.payment.ap2_mandate");
+
+    /// <summary>Serves, under the name of an AP2 profile, the same profile without the AP2 capability.</summary>
+    public void ServeWithoutAp2(string name, params JsonObject[] keys) => Serve(
+        name,
+        Version,
+        new JsonArray([.. keys.Select(k => (JsonNode)k.DeepClone())]),
+        "dev.ucp.shopping.checkout", "dev.ucp.shopping.fulfillment");
 
     public string UrlOf(string profile) => $"{_server.Url}/profiles/{profile}.json";
 

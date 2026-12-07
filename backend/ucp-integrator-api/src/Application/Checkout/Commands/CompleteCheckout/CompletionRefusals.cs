@@ -40,4 +40,16 @@ internal static class CompletionRefusals
     public static readonly UcpMessage MandateRequired = UcpMessage.Error(
         Ap2ErrorCodes.MandateRequired, "AP2 is negotiated: complete with `ap2.checkout_mandate`, the buyer's signed approval of this checkout.",
         UcpSeverity.Recoverable);
+
+    /// <summary>The checkout was opened under AP2 and this request did not negotiate it.</summary>
+    public static readonly UcpMessage MandateStillRequired = UcpMessage.Error(
+        Ap2ErrorCodes.MandateRequired,
+        "AP2 was negotiated for this checkout, so it completes only with `ap2.checkout_mandate`, the buyer's signed approval. Negotiate AP2 on this request too.",
+        UcpSeverity.Recoverable);
+
+    /// <summary>The store's own rule for this way of paying (payment settings), independent of what the agent negotiates.</summary>
+    public static readonly UcpMessage MandateRequiredByStore = UcpMessage.Error(
+        Ap2ErrorCodes.MandateRequired,
+        "This store takes this payment only under an AP2 mandate: negotiate AP2 and complete with `ap2.checkout_mandate`, or pay another way.",
+        UcpSeverity.Recoverable);
 }

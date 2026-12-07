@@ -7,8 +7,12 @@ export const paymentPaths: readonly PaymentPath[] = ['hostedPage', 'cashOnDelive
 
 export type WalletDraft = { name: string; version: string; specUrl: string; schemaUrl: string; configJson: string }
 
+/** The paths a store may choose to take only under an AP2 mandate; a saved card always needs one. */
+export const mandateChoicePaths: readonly PaymentPath[] = ['hostedPage', 'cashOnDelivery', 'walletToken']
+
 export type PaymentsDraft = {
   enabled: Record<PaymentPath, boolean>
+  needsMandate: Record<PaymentPath, boolean>
   wallet: WalletDraft
   maxPerOrder: string
   maxPerDay: string
@@ -42,6 +46,9 @@ export const toDraft = (settings: PaymentSettings): PaymentsDraft => ({
     PaymentPath,
     boolean
   >,
+  needsMandate: Object.fromEntries(
+    paymentPaths.map((path) => [path, statusOf(settings, path).requiresMandate]),
+  ) as Record<PaymentPath, boolean>,
   wallet: settings.wallet ? { ...settings.wallet } : { ...walletSuggestion },
   maxPerOrder: settings.savedCard.maxPerOrderMinor > 0 ? toMajor(settings.savedCard.maxPerOrderMinor) : '',
   maxPerDay: settings.savedCard.maxPerDayMinor > 0 ? toMajor(settings.savedCard.maxPerDayMinor) : '',
@@ -57,6 +64,7 @@ export const statusOf = (settings: PaymentSettings, path: PaymentPath): PaymentP
     advertised: false,
     handlerName: null,
     handlerId: null,
+    requiresMandate: path === 'savedToken',
   }
 
 export const categoriesOf = (text: string) => [
@@ -132,6 +140,7 @@ export const toInput = (draft: PaymentsDraft, revision: number): PaymentSettings
     categories: categoriesOf(draft.categories),
   },
   acceptLiability: draft.acceptLiability,
+  mandatePaths: mandateChoicePaths.filter((path) => draft.needsMandate[path]),
 })
 
 export type PathState = 'advertised' | 'off' | 'unsupported' | 'notOffered'
