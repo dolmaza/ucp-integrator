@@ -7,4 +7,6 @@ description = "Generated files"
 paths = [
   # graphify's knowledge graph and cache: content hashes of source files, which look like API keys.
   '''^graphify-out/''',
+  # Mandates made by the AP2 reference SDK with keys generated for the test: signed sample JWTs, not credentials.
+  '''^backend/ucp-integrator-api/tests/Application\.UnitTests/Ap2/Reference/''',
 ]
