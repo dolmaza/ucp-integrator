@@ -21,14 +21,11 @@ public static class MandateConstraints
     {
         foreach (var open in openMandates)
         {
-            if (open["constraints"] is null)
-            {
-                continue;
-            }
-
+            // Required, as in the AP2 reference models: a mandate that shows no `constraints` (left out, or made
+            // selectively disclosable and withheld by the agent) must not read as a mandate without limits.
             if (open["constraints"] is not JsonArray constraints)
             {
-                return Ap2Failure.ScopeMismatch("The open mandate's `constraints` is not an array.");
+                return Ap2Failure.ScopeMismatch("The open mandate must carry a `constraints` array.");
             }
 
             foreach (var constraint in constraints)

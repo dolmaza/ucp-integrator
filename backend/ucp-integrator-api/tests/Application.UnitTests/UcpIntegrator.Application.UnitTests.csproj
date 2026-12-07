@@ -23,6 +23,7 @@
   <ItemGroup>
     <None Include="..\Infrastructure.IntegrationTests\Connectors\Fixtures\mock-shop-exchanges.json" Link="Connectors\Fixtures\mock-shop-exchanges.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\src\Infrastructure\Connectors\Templates\mock-shop.json" Link="Connectors\Fixtures\mock-shop.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Ap2/Reference/ap2-reference-vectors.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

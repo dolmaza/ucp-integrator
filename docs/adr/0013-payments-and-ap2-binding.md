@@ -76,3 +76,12 @@ ADR-0004 decided to re-validate the cart on `/complete`. ADR-0005 decided the pl
   - Order webhooks and polling, so a hosted-page payment completes without a return or GET (Phase 6).
   - Real identity linking (Phase 7).
   - Payment-path monitoring (Phase 10).
+
+## Amendment (7 December 2026): checked against the AP2 reference SDK (security review M11)
+
+Until now the mandate verifier had only seen mandates made by this repository's own test signer, which was written from the same reading of the specification as the verifier. It is now also run against checkout mandates made by the Python SDK of the AP2 reference repository (commit recorded in the vectors file): human-present, autonomous with either hop binding, with constraints, with `iat`/`exp`, and with the open mandate's selectively disclosable entries withheld. All verify, and the verifier reads from each the same claims the SDK's own verifier reads. `tests/Application.UnitTests/Ap2/Reference/README.md` says how to regenerate the vectors when AP2 changes.
+
+One rule changed as a result. An open mandate must carry a `constraints` array, as the reference models require; before, a mandate that showed none was read as a mandate without limits. An empty array still means no limits. Entries the agent withholds allow nothing: an `allowed` list with no disclosed merchant refuses the business.
+
+Known differences from the SDK that stay: it accepts chains of any depth (the gateway: one open mandate at most), and it also reads `delegate_payload` entries written as bare digest strings, which the gateway does not.
+

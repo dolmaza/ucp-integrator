@@ -1,0 +1,252 @@
+{
+  "source": "https://github.com/google-agentic-commerce/AP2 code/sdk/python",
+  "sdk_commit": "e1ea56db72a6385bce3e5c1112b3a56ce60acb43",
+  "generated_at": 1796570151,
+  "aud": "https://shop.example",
+  "nonce": "chk_reference",
+  "platform_key": {
+    "crv": "P-256",
+    "kid": "platform_2026",
+    "kty": "EC",
+    "x": "Zh-QZu_2OMaNlLoqe1jmJoh_8NUJaAa6x7dZtKvsDg0",
+    "y": "vgvtWvTSksopp8Je4VS5mfK_7yHqUaCCe8038wtlZfo"
+  },
+  "agent_key": {
+    "crv": "P-256",
+    "kid": "agent_key",
+    "kty": "EC",
+    "x": "ozFRv4qfo2AYDTbaG_fwnC38Res_Ww-GhyKcjSI4VOQ",
+    "y": "rOF0gSJVI29ZhlDa5_-wGJOdJ2RoDNEB2z8frtXBlQQ"
+  },
+  "checkout_jwt": "eyJhbGciOiAiRVMyNTYiLCAia2lkIjogImJ1c2luZXNzXzIwMjYifQ.eyJpZCI6ICJjaGtfcmVmZXJlbmNlIiwgImN1cnJlbmN5IjogIlVTRCJ9.c2lnbmF0dXJl",
+  "vectors": [
+    {
+      "name": "human_present",
+      "note": "A closed checkout mandate signed by the platform key: one SD-JWT.",
+      "autonomous": false,
+      "token": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogImV4YW1wbGUrc2Qtand0IiwgImtpZCI6ICJwbGF0Zm9ybV8yMDI2In0.eyJkZWxlZ2F0ZV9wYXlsb2FkIjogW3siLi4uIjogImNpd0VoaUpnVGd6NzRCQk5uaDF3eTg3TjNWM1V0OFRMQ1JIaGl6a2o2S1EifV0sICJfc2RfYWxnIjogInNoYS0yNTYifQ.nCwz9xyhJNSEqbKLrGKXpI_j-5ro3AhOUqvdCm1ioQkEnpgfAVxZpC6dhWkaLiF8xdFpl2_ZrGRR3oqKrQ50iQ~WyJHenF1UHpfd2haSy1HRmt1WENZV3JRIiwgImNoZWNrb3V0X2p3dCIsICJleUpoYkdjaU9pQWlSVk15TlRZaUxDQWlhMmxrSWpvZ0ltSjFjMmx1WlhOelh6SXdNallpZlEuZXlKcFpDSTZJQ0pqYUd0ZmNtVm1aWEpsYm1ObElpd2dJbU4xY25KbGJtTjVJam9nSWxWVFJDSjkuYzJsbmJtRjBkWEpsIl0~WyJIUnBmcXFKSEx6cDFFTGF0dF9RZWFnIiwgeyJfc2QiOiBbIkM3R2ZCRHhEdFJicW5UUVZMWHhabTZ5MVItUFF2RmNTY0RoVlZoNk1FX0kiXSwgInZjdCI6ICJtYW5kYXRlLmNoZWNrb3V0LjEiLCAiY2hlY2tvdXRfaGFzaCI6ICJDSnQycnUtd3JhOE81TUhYWjNtTXJFTm1aM19USGoybzdPWEhqWnhRZldzIn1d~",
+      "reference_payloads": [
+        {
+          "vct": "mandate.checkout.1",
+          "checkout_jwt": "eyJhbGciOiAiRVMyNTYiLCAia2lkIjogImJ1c2luZXNzXzIwMjYifQ.eyJpZCI6ICJjaGtfcmVmZXJlbmNlIiwgImN1cnJlbmN5IjogIlVTRCJ9.c2lnbmF0dXJl",
+          "checkout_hash": "CJt2ru-wra8O5MHXZ3mMrENmZ3_THj2o7OXHjZxQfWs"
+        }
+      ]
+    },
+    {
+      "name": "autonomous_sd_hash",
+      "note": "An open mandate closed by the agent; the hop commits with sd_hash.",
+      "autonomous": true,
+      "token": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogImV4YW1wbGUrc2Qtand0IiwgImtpZCI6ICJwbGF0Zm9ybV8yMDI2In0.eyJkZWxlZ2F0ZV9wYXlsb2FkIjogW3siLi4uIjogImJIQ3FOUGVaUWg5NjdaUzR4bXZ4RkhpcWpWTHMzVktFV3VjemxxMmtvUmMifV0sICJfc2RfYWxnIjogInNoYS0yNTYifQ.GZpOgfPp1iy1WKAHwooPnpKjTdC0LPrz3n8GHYETx1HQUl_6ICvUi64d-mtol-5bjUcJFFoUhGACYitzEI2xww~WyI2SjIyNWNEOXhobWx1LWJhaVJ5cWx3IiwgeyJ2Y3QiOiAibWFuZGF0ZS5jaGVja291dC5vcGVuLjEiLCAiY29uc3RyYWludHMiOiBbXSwgImNuZiI6IHsiandrIjogeyJjcnYiOiAiUC0yNTYiLCAia2lkIjogImFnZW50X2tleSIsICJrdHkiOiAiRUMiLCAieCI6ICJvekZSdjRxZm8yQVlEVGJhR19md25DMzhSZXNfV3ctR2h5S2NqU0k0Vk9RIiwgInkiOiAick9GMGdTSlZJMjlaaGxEYTVfLXdHSk9kSjJSb0RORUIyejhmcnRYQmxRUSJ9fX1d~~eyJhbGciOiAiRVMyNTYiLCAidHlwIjogImtiK3NkLWp3dCIsICJraWQiOiAiYWdlbnRfa2V5In0.eyJkZWxlZ2F0ZV9wYXlsb2FkIjogW3siLi4uIjogInJMVHFsMnRaV2cxYWVnZ2pmZWwxS2FzNHo4ZWVLWTRTdFlBTjFmZVY3QlUifV0sICJpYXQiOiAxNzk2NTcwMTUxLCAiYXVkIjogImh0dHBzOi8vc2hvcC5leGFtcGxlIiwgIm5vbmNlIjogImNoa19yZWZlcmVuY2UiLCAic2RfaGFzaCI6ICJrRjdnckVOQWVLM0s1RWc5M25IWFZzLW9oTDBpRlhyLVVFV1owSXZXNFJvIiwgIl9zZF9hbGciOiAic2hhLTI1NiJ9.qeeQoUVj3Td5RiA5eGESaSzP8zk8X_D50bpj_EwMX67QBS9OnVTvKIV3YUQyongNPMX5okFYzCLkMZ3z_ItDqg~WyJpTmstSXFvNndBUkJWSkJEbENxeWZnIiwgeyJfc2QiOiBbInM3RDhBYzI2bUx6X1dvenZXdFlaa2Y5cHpnek1LbzlLaTRWSmtSSEhYV2siXSwgInZjdCI6ICJtYW5kYXRlLmNoZWNrb3V0LjEiLCAiY2hlY2tvdXRfaGFzaCI6ICJDSnQycnUtd3JhOE81TUhYWjNtTXJFTm1aM19USGoybzdPWEhqWnhRZldzIn1d~WyJFWVNXb01fbkdmR2lkZUZrWHlua2tnIiwgImNoZWNrb3V0X2p3dCIsICJleUpoYkdjaU9pQWlSVk15TlRZaUxDQWlhMmxrSWpvZ0ltSjFjMmx1WlhOelh6SXdNallpZlEuZXlKcFpDSTZJQ0pqYUd0ZmNtVm1aWEpsYm1ObElpd2dJbU4xY25KbGJtTjVJam9nSWxWVFJDSjkuYzJsbmJtRjBkWEpsIl0~",
+      "reference_payloads": [
+        {
+          "vct": "mandate.checkout.open.1",
+          "constraints": [],
+          "cnf": {
+            "jwk": {
+              "crv": "P-256",
+              "kid": "agent_key",
+              "kty": "EC",
+              "x": "ozFRv4qfo2AYDTbaG_fwnC38Res_Ww-GhyKcjSI4VOQ",
+              "y": "rOF0gSJVI29ZhlDa5_-wGJOdJ2RoDNEB2z8frtXBlQQ"
+            }
+          }
+        },
+        {
+          "vct": "mandate.checkout.1",
+          "checkout_hash": "CJt2ru-wra8O5MHXZ3mMrENmZ3_THj2o7OXHjZxQfWs",
+          "checkout_jwt": "eyJhbGciOiAiRVMyNTYiLCAia2lkIjogImJ1c2luZXNzXzIwMjYifQ.eyJpZCI6ICJjaGtfcmVmZXJlbmNlIiwgImN1cnJlbmN5IjogIlVTRCJ9.c2lnbmF0dXJl"
+        }
+      ]
+    },
+    {
+      "name": "autonomous_issuer_jwt_hash",
+      "note": "The hop commits with issuer_jwt_hash instead.",
+      "autonomous": true,
+      "token": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogImV4YW1wbGUrc2Qtand0IiwgImtpZCI6ICJwbGF0Zm9ybV8yMDI2In0.eyJkZWxlZ2F0ZV9wYXlsb2FkIjogW3siLi4uIjogIlVlUlJMVUV2TlhIeWRxMzVXVzRSb0FPdTRzNU45SndtS1BaR2lXNG1MQ00ifV0sICJfc2RfYWxnIjogInNoYS0yNTYifQ.IP7l77Oympv_0rq3FGPvs9I3ylz5iEfEGxkWTeytiOxQnSHkjVL8TKzBQG6y1nDSzGgqpCzblQEgIBF2iM_Pgg~WyJiTkRvX0tjb29LN1ZzaHRFcUtWdEl3IiwgeyJ2Y3QiOiAibWFuZGF0ZS5jaGVja291dC5vcGVuLjEiLCAiY29uc3RyYWludHMiOiBbXSwgImNuZiI6IHsiandrIjogeyJjcnYiOiAiUC0yNTYiLCAia2lkIjogImFnZW50X2tleSIsICJrdHkiOiAiRUMiLCAieCI6ICJvekZSdjRxZm8yQVlEVGJhR19md25DMzhSZXNfV3ctR2h5S2NqU0k0Vk9RIiwgInkiOiAick9GMGdTSlZJMjlaaGxEYTVfLXdHSk9kSjJSb0RORUIyejhmcnRYQmxRUSJ9fX1d~~eyJhbGciOiAiRVMyNTYiLCAidHlwIjogImtiK3NkLWp3dCIsICJraWQiOiAiYWdlbnRfa2V5In0.eyJkZWxlZ2F0ZV9wYXlsb2FkIjogW3siLi4uIjogIk9ucU1MMkprbGt2bFFHVHQzNVBia2JpX3BMWHNVTThMSnJNaEVodENPRUEifV0sICJpYXQiOiAxNzk2NTcwMTUxLCAiYXVkIjogImh0dHBzOi8vc2hvcC5leGFtcGxlIiwgIm5vbmNlIjogImNoa19yZWZlcmVuY2UiLCAiaXNzdWVyX2p3dF9oYXNoIjogIlF6bERHVXBQOFctTlN2c19YdmdnN0dhNV9Bb1k3emxFUDdTc2FtdVlsTG8iLCAiX3NkX2FsZyI6ICJzaGEtMjU2In0.ME6G1af-wMnhOSp0cTk1cAxgw5BM7xqLUGiJi-n8oRyEq5XrqVbxfWMuGLvVdFF3E-56IAVZ7dLqjRIe06TdJg~WyJmcEFqbmdRN0lHNFh0UVU3bEZVRXFBIiwgeyJfc2QiOiBbImlVNzZBZlB6cHZJSW12dWltLTRJRXdDV05sQmg2a09BTnpDelJQUWIwM00iXSwgInZjdCI6ICJtYW5kYXRlLmNoZWNrb3V0LjEiLCAiY2hlY2tvdXRfaGFzaCI6ICJDSnQycnUtd3JhOE81TUhYWjNtTXJFTm1aM19USGoybzdPWEhqWnhRZldzIn1d~WyJCQnpIOVBXdXJWaE9RclFmZGN1MnJnIiwgImNoZWNrb3V0X2p3dCIsICJleUpoYkdjaU9pQWlSVk15TlRZaUxDQWlhMmxrSWpvZ0ltSjFjMmx1WlhOelh6SXdNallpZlEuZXlKcFpDSTZJQ0pqYUd0ZmNtVm1aWEpsYm1ObElpd2dJbU4xY25KbGJtTjVJam9nSWxWVFJDSjkuYzJsbmJtRjBkWEpsIl0~",
+      "reference_payloads": [
+        {
+          "vct": "mandate.checkout.open.1",
+          "constraints": [],
+          "cnf": {
+            "jwk": {
+              "crv": "P-256",
+              "kid": "agent_key",
+              "kty": "EC",
+              "x": "ozFRv4qfo2AYDTbaG_fwnC38Res_Ww-GhyKcjSI4VOQ",
+              "y": "rOF0gSJVI29ZhlDa5_-wGJOdJ2RoDNEB2z8frtXBlQQ"
+            }
+          }
+        },
+        {
+          "vct": "mandate.checkout.1",
+          "checkout_hash": "CJt2ru-wra8O5MHXZ3mMrENmZ3_THj2o7OXHjZxQfWs",
+          "checkout_jwt": "eyJhbGciOiAiRVMyNTYiLCAia2lkIjogImJ1c2luZXNzXzIwMjYifQ.eyJpZCI6ICJjaGtfcmVmZXJlbmNlIiwgImN1cnJlbmN5IjogIlVTRCJ9.c2lnbmF0dXJl"
+        }
+      ]
+    },
+    {
+      "name": "autonomous_constraints",
+      "note": "Merchant and line-item constraints, whose arrays are selectively disclosable; all disclosed.",
+      "autonomous": true,
+      "token": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogImV4YW1wbGUrc2Qtand0IiwgImtpZCI6ICJwbGF0Zm9ybV8yMDI2In0.eyJkZWxlZ2F0ZV9wYXlsb2FkIjogW3siLi4uIjogIlNEc1lYTDNYdFR3UzRZeVR1bXBfX0NxNVRRTVdqam9YQTlUb2pfcDJXc0kifV0sICJfc2RfYWxnIjogInNoYS0yNTYifQ.PkRcahxef_G9XlKaHT8ustj_Hv7W1igBeiPDVAUVvCkJT4f2ni22BA2Vn4p_2gQcAMw9v_1jgIX3M-x_MQTLXg~WyJBZ0FmT3VlazRhdDRBRndvV0RaZmFnIiwgeyJpZCI6ICJtLTEiLCAibmFtZSI6ICJFeGFtcGxlIFNob3AifV0~WyJ2cHREc213amdhakpOazhmR1h1TGdBIiwgeyJpZCI6ICJtLTIiLCAibmFtZSI6ICJPdGhlciBTaG9wIn1d~WyJWbi0tWDIxWmMyZGJ6bEx2YVhSZ2NRIiwgeyJpZCI6ICJTS1UtQSIsICJ0aXRsZSI6ICJXaWRnZXQifV0~WyIweUxmZm5kZ09rYW9vUkI5VTFoS3NRIiwgeyJpZCI6ICJTS1UtQiIsICJ0aXRsZSI6ICJHYWRnZXQifV0~WyJEZ3R5Nm1kODRtWTRpTTFIdGd0WnpnIiwgeyJ2Y3QiOiAibWFuZGF0ZS5jaGVja291dC5vcGVuLjEiLCAiY29uc3RyYWludHMiOiBbeyJ0eXBlIjogImNoZWNrb3V0LmFsbG93ZWRfbWVyY2hhbnRzIiwgImFsbG93ZWQiOiBbeyIuLi4iOiAiLXJWQ0g1a3RCZVVQbUdMblpxYmFGX2RuMG1LOVVET1BQUDJDd1YwT0E3WSJ9LCB7Ii4uLiI6ICI5Rk5jTHpMNXM1a0JrSTgta2x5bm4xeTFCLTRSTm9UVC1XZkxGdzhTbG9BIn1dfSwgeyJ0eXBlIjogImNoZWNrb3V0LmxpbmVfaXRlbXMiLCAiaXRlbXMiOiBbeyJpZCI6ICJyZXEtMSIsICJhY2NlcHRhYmxlX2l0ZW1zIjogW3siLi4uIjogIlc2RXV0VldVTFVkS3N0dGhZdzVUTWZFUUkzd1A4WVktb2psOHBjMjJwQkEifSwgeyIuLi4iOiAiSVlxWDNubUlWOVQtSW4tSDU2V3BEMGY4a0pkOGM3T3FrT2E2OHltbUhYNCJ9XSwgInF1YW50aXR5IjogMn1dfV0sICJjbmYiOiB7Imp3ayI6IHsiY3J2IjogIlAtMjU2IiwgImtpZCI6ICJhZ2VudF9rZXkiLCAia3R5IjogIkVDIiwgIngiOiAib3pGUnY0cWZvMkFZRFRiYUdfZnduQzM4UmVzX1d3LUdoeUtjalNJNFZPUSIsICJ5IjogInJPRjBnU0pWSTI5WmhsRGE1Xy13R0pPZEoyUm9ETkVCMno4ZnJ0WEJsUVEifX19XQ~~eyJhbGciOiAiRVMyNTYiLCAidHlwIjogImtiK3NkLWp3dCIsICJraWQiOiAiYWdlbnRfa2V5In0.eyJkZWxlZ2F0ZV9wYXlsb2FkIjogW3siLi4uIjogImJSMy12ZUo0eF9PSE43M0x2Zk5iNjFiaGJJaVAzMEluLVFzX0FEY1NDNFkifV0sICJpYXQiOiAxNzk2NTcwMTUxLCAiYXVkIjogImh0dHBzOi8vc2hvcC5leGFtcGxlIiwgIm5vbmNlIjogImNoa19yZWZlcmVuY2UiLCAic2RfaGFzaCI6ICJMelpGcjQ4WFZTYzZRQV9NUGNjaWhtQVFXWkhMcUlSQ2lDSXN5LU9PSUtnIiwgIl9zZF9hbGciOiAic2hhLTI1NiJ9.KejY0tzWGZ0mnKYffpeRSASuZNV72Wd84YyY1No6ZTm-oNp_MPPNMNLn0t51xciIMVs4VxBk7mBPWrMJPx6dfA~WyJoMTRwekdfZ0tNelhfWlFHYjVHbGJnIiwgeyJfc2QiOiBbInVwcXdEc00wR0RoT2hNOXMwbEQ1NHNVdFZGcHNXMURWbW12eUJOS1VIU0UiXSwgInZjdCI6ICJtYW5kYXRlLmNoZWNrb3V0LjEiLCAiY2hlY2tvdXRfaGFzaCI6ICJDSnQycnUtd3JhOE81TUhYWjNtTXJFTm1aM19USGoybzdPWEhqWnhRZldzIn1d~WyJWTjh1YTBoNXZ6NUs2VnhVRXdvR2FBIiwgImNoZWNrb3V0X2p3dCIsICJleUpoYkdjaU9pQWlSVk15TlRZaUxDQWlhMmxrSWpvZ0ltSjFjMmx1WlhOelh6SXdNallpZlEuZXlKcFpDSTZJQ0pqYUd0ZmNtVm1aWEpsYm1ObElpd2dJbU4xY25KbGJtTjVJam9nSWxWVFJDSjkuYzJsbmJtRjBkWEpsIl0~",
+      "reference_payloads": [
+        {
+          "vct": "mandate.checkout.open.1",
+          "constraints": [
+            {
+              "type": "checkout.allowed_merchants",
+              "allowed": [
+                {
+                  "id": "m-1",
+                  "name": "Example Shop"
+                },
+                {
+                  "id": "m-2",
+                  "name": "Other Shop"
+                }
+              ]
+            },
+            {
+              "type": "checkout.line_items",
+              "items": [
+                {
+                  "id": "req-1",
+                  "acceptable_items": [
+                    {
+                      "id": "SKU-A",
+                      "title": "Widget"
+                    },
+                    {
+                      "id": "SKU-B",
+                      "title": "Gadget"
+                    }
+                  ],
+                  "quantity": 2
+                }
+              ]
+            }
+          ],
+          "cnf": {
+            "jwk": {
+              "crv": "P-256",
+              "kid": "agent_key",
+              "kty": "EC",
+              "x": "ozFRv4qfo2AYDTbaG_fwnC38Res_Ww-GhyKcjSI4VOQ",
+              "y": "rOF0gSJVI29ZhlDa5_-wGJOdJ2RoDNEB2z8frtXBlQQ"
+            }
+          }
+        },
+        {
+          "vct": "mandate.checkout.1",
+          "checkout_hash": "CJt2ru-wra8O5MHXZ3mMrENmZ3_THj2o7OXHjZxQfWs",
+          "checkout_jwt": "eyJhbGciOiAiRVMyNTYiLCAia2lkIjogImJ1c2luZXNzXzIwMjYifQ.eyJpZCI6ICJjaGtfcmVmZXJlbmNlIiwgImN1cnJlbmN5IjogIlVTRCJ9.c2lnbmF0dXJl"
+        }
+      ]
+    },
+    {
+      "name": "autonomous_timed",
+      "note": "Both mandates carry iat and exp.",
+      "autonomous": true,
+      "token": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogImV4YW1wbGUrc2Qtand0IiwgImtpZCI6ICJwbGF0Zm9ybV8yMDI2In0.eyJkZWxlZ2F0ZV9wYXlsb2FkIjogW3siLi4uIjogIlFaRVNLelhDT1ExNnZjRUZGakk1X2hLUk5oWDRpeDhtTGQ2S0JHT3l4U2MifV0sICJfc2RfYWxnIjogInNoYS0yNTYifQ.xCNhEPlRx8PKMoAILWup469o6Pso_C4ouWObAOfrZJq4J1n-Bik1UynoFVWYZCVzTzlK6y7iYmWlXfxagNRTNQ~WyJ3eXpGYmc5Tlo3cFJsSHJnWHJJeWZRIiwgeyJpZCI6ICJtLTEiLCAibmFtZSI6ICJFeGFtcGxlIFNob3AifV0~WyI5X0xzVk5odnhLOF81anhSZ2MyMUtRIiwgeyJpZCI6ICJtLTIiLCAibmFtZSI6ICJPdGhlciBTaG9wIn1d~WyJ3eWtHRkpoQU9KRnRQT3Y4dHpGYjZ3IiwgeyJpZCI6ICJTS1UtQSIsICJ0aXRsZSI6ICJXaWRnZXQifV0~WyJaTldfVzVobkpYUFhGZU5DWGk0WGt3IiwgeyJpZCI6ICJTS1UtQiIsICJ0aXRsZSI6ICJHYWRnZXQifV0~WyJ6Y09TNHBuTEh1dXp1ZHBNME81LUl3IiwgeyJ2Y3QiOiAibWFuZGF0ZS5jaGVja291dC5vcGVuLjEiLCAiY29uc3RyYWludHMiOiBbeyJ0eXBlIjogImNoZWNrb3V0LmFsbG93ZWRfbWVyY2hhbnRzIiwgImFsbG93ZWQiOiBbeyIuLi4iOiAiV19Kd1F0QmhMZ3k3RVhGZFZma0IxOHRpRFN4UTFRSW1aUlRLYkRneU96SSJ9LCB7Ii4uLiI6ICJTRXFKNUtydFhvc2t1UFJGVVFNa2Z2Ui1mVUNjQ0ZKNklUdU1nTlNvREs4In1dfSwgeyJ0eXBlIjogImNoZWNrb3V0LmxpbmVfaXRlbXMiLCAiaXRlbXMiOiBbeyJpZCI6ICJyZXEtMSIsICJhY2NlcHRhYmxlX2l0ZW1zIjogW3siLi4uIjogImkySWNxNVBOMkdZMThhOU5oa1hpUnFSUS1oY0F6a05fQWFCeXR6TnRwUGMifSwgeyIuLi4iOiAiZTN5cHpmbGQ1MGh3cUJnNWdDdWNHM25wc3FiZ00zWmwwZE5UWU9SVTFodyJ9XSwgInF1YW50aXR5IjogMn1dfV0sICJjbmYiOiB7Imp3ayI6IHsiY3J2IjogIlAtMjU2IiwgImtpZCI6ICJhZ2VudF9rZXkiLCAia3R5IjogIkVDIiwgIngiOiAib3pGUnY0cWZvMkFZRFRiYUdfZnduQzM4UmVzX1d3LUdoeUtjalNJNFZPUSIsICJ5IjogInJPRjBnU0pWSTI5WmhsRGE1Xy13R0pPZEoyUm9ETkVCMno4ZnJ0WEJsUVEifX0sICJpYXQiOiAxNzk2NTcwMTUxLCAiZXhwIjogMTc5NjY1NjU1MX1d~~eyJhbGciOiAiRVMyNTYiLCAidHlwIjogImtiK3NkLWp3dCIsICJraWQiOiAiYWdlbnRfa2V5In0.eyJkZWxlZ2F0ZV9wYXlsb2FkIjogW3siLi4uIjogIlZNRkxYcUdrME5tckZhaFlZY3RDdE1zMGV3ZXFiaXBGd2o1M1NSTDhPd00ifV0sICJpYXQiOiAxNzk2NTcwMTUxLCAiYXVkIjogImh0dHBzOi8vc2hvcC5leGFtcGxlIiwgIm5vbmNlIjogImNoa19yZWZlcmVuY2UiLCAic2RfaGFzaCI6ICJjZG5VQV9xcmRLTDZxcmhBVGF3d204QkU3ek9aeEx1QjEwNWVFWHN1SFljIiwgIl9zZF9hbGciOiAic2hhLTI1NiJ9.mWgjtyWL8UYHWo82XudEpZCdAICi0iYBqlxTcl1KA1yG9Fsmycd5D50fjLNIRB-JQnZN8gIxFw4ON7eC9vNZSw~WyJxVGc0bEFJTFZFcE9CM0ZJUVV5WjVBIiwgeyJfc2QiOiBbInIwdzJORUFaS0dlV1FfSHpRSFRJZm5VQUg5TjgzVnhTZnVzYWx4OXNiTTAiXSwgInZjdCI6ICJtYW5kYXRlLmNoZWNrb3V0LjEiLCAiY2hlY2tvdXRfaGFzaCI6ICJDSnQycnUtd3JhOE81TUhYWjNtTXJFTm1aM19USGoybzdPWEhqWnhRZldzIiwgImlhdCI6IDE3OTY1NzAxNTEsICJleHAiOiAxNzk2NTczNzUxfV0~WyJ4ak4tSzEwejduS2dvZ0tNUzJneHV3IiwgImNoZWNrb3V0X2p3dCIsICJleUpoYkdjaU9pQWlSVk15TlRZaUxDQWlhMmxrSWpvZ0ltSjFjMmx1WlhOelh6SXdNallpZlEuZXlKcFpDSTZJQ0pqYUd0ZmNtVm1aWEpsYm1ObElpd2dJbU4xY25KbGJtTjVJam9nSWxWVFJDSjkuYzJsbmJtRjBkWEpsIl0~",
+      "reference_payloads": [
+        {
+          "vct": "mandate.checkout.open.1",
+          "constraints": [
+            {
+              "type": "checkout.allowed_merchants",
+              "allowed": [
+                {
+                  "id": "m-1",
+                  "name": "Example Shop"
+                },
+                {
+                  "id": "m-2",
+                  "name": "Other Shop"
+                }
+              ]
+            },
+            {
+              "type": "checkout.line_items",
+              "items": [
+                {
+                  "id": "req-1",
+                  "acceptable_items": [
+                    {
+                      "id": "SKU-A",
+                      "title": "Widget"
+                    },
+                    {
+                      "id": "SKU-B",
+                      "title": "Gadget"
+                    }
+                  ],
+                  "quantity": 2
+                }
+              ]
+            }
+          ],
+          "cnf": {
+            "jwk": {
+              "crv": "P-256",
+              "kid": "agent_key",
+              "kty": "EC",
+              "x": "ozFRv4qfo2AYDTbaG_fwnC38Res_Ww-GhyKcjSI4VOQ",
+              "y": "rOF0gSJVI29ZhlDa5_-wGJOdJ2RoDNEB2z8frtXBlQQ"
+            }
+          },
+          "iat": 1796570151,
+          "exp": 1796656551
+        },
+        {
+          "vct": "mandate.checkout.1",
+          "checkout_hash": "CJt2ru-wra8O5MHXZ3mMrENmZ3_THj2o7OXHjZxQfWs",
+          "iat": 1796570151,
+          "exp": 1796573751,
+          "checkout_jwt": "eyJhbGciOiAiRVMyNTYiLCAia2lkIjogImJ1c2luZXNzXzIwMjYifQ.eyJpZCI6ICJjaGtfcmVmZXJlbmNlIiwgImN1cnJlbmN5IjogIlVTRCJ9.c2lnbmF0dXJl"
+        }
+      ]
+    },
+    {
+      "name": "autonomous_redacted",
+      "note": "The agent withholds the selectively disclosable entries of the open mandate (allowed merchants, acceptable items).",
+      "autonomous": true,
+      "token": "eyJhbGciOiAiRVMyNTYiLCAidHlwIjogImV4YW1wbGUrc2Qtand0IiwgImtpZCI6ICJwbGF0Zm9ybV8yMDI2In0.eyJkZWxlZ2F0ZV9wYXlsb2FkIjogW3siLi4uIjogIjRtMWVPU2hCb2ZXTkVGN2ZzcXRHeHdwUzRLNjlwRG05bUJDaF9sYkp3ZkUifV0sICJfc2RfYWxnIjogInNoYS0yNTYifQ.A90yt-jztcQIOHT50PCbrolB3HdiCmsT-ebCUOxdYMeRHfbhlTosEXEh70x_tsul1VWwIkt71JyWOP67Fws7BA~WyJkV1lHYkhoSGU3ZzFyMnpRMFUwVk5nIiwgeyJ2Y3QiOiAibWFuZGF0ZS5jaGVja291dC5vcGVuLjEiLCAiY29uc3RyYWludHMiOiBbeyJ0eXBlIjogImNoZWNrb3V0LmFsbG93ZWRfbWVyY2hhbnRzIiwgImFsbG93ZWQiOiBbeyIuLi4iOiAiRk0wRlkwdVE4RGRBcUlJU29vTWY0ZWdIMTdQQlhVcVNCSXlVWkNUNVROYyJ9LCB7Ii4uLiI6ICJCLXBQV3FqejNfMmJod21TWEF6OUJybkhpX3lMM0g5YWpqSlJMb2JpMWdVIn1dfSwgeyJ0eXBlIjogImNoZWNrb3V0LmxpbmVfaXRlbXMiLCAiaXRlbXMiOiBbeyJpZCI6ICJyZXEtMSIsICJhY2NlcHRhYmxlX2l0ZW1zIjogW3siLi4uIjogIldXRXllbzhBSnBvaEptbTYtei1HenNQLUF4cFh3REFDbzhtb0hicHBOX28ifSwgeyIuLi4iOiAiWTdQd2tUeXlkYnE3cXk5dnN3WUpqRFlxSWNuTFAza2VEMmYtdThMeVdPRSJ9XSwgInF1YW50aXR5IjogMn1dfV0sICJjbmYiOiB7Imp3ayI6IHsiY3J2IjogIlAtMjU2IiwgImtpZCI6ICJhZ2VudF9rZXkiLCAia3R5IjogIkVDIiwgIngiOiAib3pGUnY0cWZvMkFZRFRiYUdfZnduQzM4UmVzX1d3LUdoeUtjalNJNFZPUSIsICJ5IjogInJPRjBnU0pWSTI5WmhsRGE1Xy13R0pPZEoyUm9ETkVCMno4ZnJ0WEJsUVEifX19XQ~~eyJhbGciOiAiRVMyNTYiLCAidHlwIjogImtiK3NkLWp3dCIsICJraWQiOiAiYWdlbnRfa2V5In0.eyJkZWxlZ2F0ZV9wYXlsb2FkIjogW3siLi4uIjogInZ4Y2EwSDkySTllclRKTFAyZ0ZIRmM0cG5FMy1UUzJKaWRjTTlRY1FkUWMifV0sICJpYXQiOiAxNzk2NTcwMTUxLCAiYXVkIjogImh0dHBzOi8vc2hvcC5leGFtcGxlIiwgIm5vbmNlIjogImNoa19yZWZlcmVuY2UiLCAic2RfaGFzaCI6ICI5bkJNbGNyWk44bFhQWmR3M3oxcV9mWTl4OVJvbFppaE9mYkZSMEJLdzlRIiwgIl9zZF9hbGciOiAic2hhLTI1NiJ9.i10A8_vHlHNaojq1C3RZT_NJ8DDdRZ6bHxgK2N4NRBiXaqIdbtUVQt5s4pJD-VbT-CU1oUkITau8QoMjygXpsg~WyJMcWV4WXVhUmVZSjBoU1B0NVdEZi1nIiwgeyJfc2QiOiBbInE3eUdENVNwcUtlMjA2aS1CZ3NBZEpZay01U2lYMjVnd1hCZ29Vb0hMclUiXSwgInZjdCI6ICJtYW5kYXRlLmNoZWNrb3V0LjEiLCAiY2hlY2tvdXRfaGFzaCI6ICJDSnQycnUtd3JhOE81TUhYWjNtTXJFTm1aM19USGoybzdPWEhqWnhRZldzIn1d~WyI3T3hGWklwOFFhaDIxQmJyMHFFTTFRIiwgImNoZWNrb3V0X2p3dCIsICJleUpoYkdjaU9pQWlSVk15TlRZaUxDQWlhMmxrSWpvZ0ltSjFjMmx1WlhOelh6SXdNallpZlEuZXlKcFpDSTZJQ0pqYUd0ZmNtVm1aWEpsYm1ObElpd2dJbU4xY25KbGJtTjVJam9nSWxWVFJDSjkuYzJsbmJtRjBkWEpsIl0~",
+      "reference_payloads": [
+        {
+          "vct": "mandate.checkout.open.1",
+          "constraints": [
+            {
+              "type": "checkout.allowed_merchants",
+              "allowed": []
+            },
+            {
+              "type": "checkout.line_items",
+              "items": [
+                {
+                  "id": "req-1",
+                  "acceptable_items": [],
+                  "quantity": 2
+                }
+              ]
+            }
+          ],
+          "cnf": {
+            "jwk": {
+              "crv": "P-256",
+              "kid": "agent_key",
+              "kty": "EC",
+              "x": "ozFRv4qfo2AYDTbaG_fwnC38Res_Ww-GhyKcjSI4VOQ",
+              "y": "rOF0gSJVI29ZhlDa5_-wGJOdJ2RoDNEB2z8frtXBlQQ"
+            }
+          }
+        },
+        {
+          "vct": "mandate.checkout.1",
+          "checkout_hash": "CJt2ru-wra8O5MHXZ3mMrENmZ3_THj2o7OXHjZxQfWs",
+          "checkout_jwt": "eyJhbGciOiAiRVMyNTYiLCAia2lkIjogImJ1c2luZXNzXzIwMjYifQ.eyJpZCI6ICJjaGtfcmVmZXJlbmNlIiwgImN1cnJlbmN5IjogIlVTRCJ9.c2lnbmF0dXJl"
+        }
+      ]
+    }
+  ]
+}

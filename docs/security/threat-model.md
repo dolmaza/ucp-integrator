@@ -171,7 +171,7 @@ become Critical the moment saved-card payment is enabled.
 | M8 | One master key with no rotation path | Medium | Open (also a residual risk in section 6) |
 | M9 | Nothing stopped the development flags reaching production; unsigned mode had no standing warning | Medium | Fixed: both flags are refused on start outside Development; the overview warns while unsigned requests are allowed |
 | M10 | The audit trail can drop entries (bounded in-memory queue) | Medium | Open |
-| M11 | AP2 interop is untested against a real implementation | Medium | Open |
+| M11 | AP2 interop is untested against a real implementation | Medium | Fixed: mandates made by the AP2 reference SDK run through the verifier (`ReferenceInteropTests`, vectors in `tests/Application.UnitTests/Ap2/Reference`) |
 | M12 | Documentation behind the code: no threat model or deploy runbook, a missing ADR-0019, a session field in PLAN that was never built, a stale note in `research/ucp.md` | Medium | Fixed: this document, `docs/runbooks/deploy-vps.md` and ADR-0019 exist; PLAN §3.3 and `research/ucp.md` corrected |
 | M13 | Signatures without `created` were refused, though UCP makes it optional | Medium | Fixed: ADR-0012 |
 | M14 | The mandate verifier accepts delegation hops the Delegate SD-JWT draft forbids | Medium | Open |
