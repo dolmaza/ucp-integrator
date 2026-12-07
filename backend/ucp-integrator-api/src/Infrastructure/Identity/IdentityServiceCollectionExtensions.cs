@@ -39,6 +39,7 @@ internal static class IdentityServiceCollectionExtensions
                 o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             })
             .AddRoles<IdentityRole<Guid>>()
+            .AddTokenProvider<AuthenticatorTokenProvider<AdminUser>>(TokenOptions.DefaultAuthenticatorProvider)
             .AddEntityFrameworkStores<UcpIntegratorDbContext>();
 
         services.AddSingleton<JwtSigningKey>();

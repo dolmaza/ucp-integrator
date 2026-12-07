@@ -34,7 +34,8 @@
   "account": {
     "menu": "Account",
     "changePassword": "Change password",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "twoStep": "Two-step sign-in"
   },
   "auth": {
     "signIn": {
@@ -43,7 +44,10 @@
       "email": "Email",
       "password": "Password",
       "submit": "Sign in",
-      "submitting": "Signing in…"
+      "submitting": "Signing in…",
+      "code": "Code from your authenticator app",
+      "codeHint": "Six digits. If you do not have the app with you, enter one of your recovery codes.",
+      "codeNotice": "This account has two-step sign-in. Enter the code to finish signing in."
     },
     "password": {
       "show": "Show password",
@@ -78,7 +82,37 @@
       "currentRequired": "Enter your current password.",
       "tooShort": "Use at least 12 characters.",
       "mismatch": "The passwords don't match.",
-      "sameAsCurrent": "Choose a password different from the current one."
+      "sameAsCurrent": "Choose a password different from the current one.",
+      "invalidSecondFactor": "That code is not right. Enter the current code from your app, or a recovery code.",
+      "invalidSetupCode": "That code is not right. Enter the current code from your app.",
+      "codeRequired": "Enter the code."
+    },
+    "twoStep": {
+      "title": "Two-step sign-in",
+      "offIntro": "Signing in will take your password and a code from an authenticator app on your phone. A stolen password alone will not open the console.",
+      "start": "Set up",
+      "starting": "Preparing…",
+      "keyTitle": "1. Add this account to your authenticator app",
+      "keyHelp": "In the app, choose to enter a set-up key by hand and type this key. The account type is time-based.",
+      "key": "Set-up key",
+      "openApp": "Open in an authenticator app on this device",
+      "codeTitle": "2. Enter the code the app shows",
+      "code": "Code from the app",
+      "enable": "Turn on",
+      "enabling": "Turning on…",
+      "savedTitle": "Two-step sign-in is on",
+      "savedIntro": "Save these recovery codes somewhere safe, away from your phone. Each one signs you in once if you lose the app. They are shown only now.",
+      "recoveryCodes": "Recovery codes",
+      "otherSessions": "You were signed out on every other device.",
+      "done": "I have saved them",
+      "onStamp": "On",
+      "onIntro": "Signing in takes your password and a code from your authenticator app.",
+      "offTitle": "Turn it off",
+      "offHelp": "Enter your password to turn two-step sign-in off. Your key and recovery codes will stop working.",
+      "password": "Password",
+      "disable": "Turn off",
+      "disabling": "Turning off…",
+      "back": "Back to the console"
     }
   },
   "overview": {

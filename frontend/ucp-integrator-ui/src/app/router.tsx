@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router'
 import { AgentPage, AgentsPage } from '@/features/agents'
 import { AuditEntryPage, AuditPage, auditSearchSchema } from '@/features/audit'
-import { ChangePasswordPage, redirectSearchSchema, resolveSession, SignInPage } from '@/features/auth'
+import { ChangePasswordPage, redirectSearchSchema, resolveSession, SignInPage, TwoStepPage } from '@/features/auth'
 import { ConnectorPage, connectorSearchSchema } from '@/features/connector'
 import { DeliveryPage, MonitoringPage, monitoringSearchSchema } from '@/features/monitoring'
 import { OverviewPage } from '@/features/overview'
@@ -44,6 +44,17 @@ const changePasswordRoute = createRoute({
     }
   },
   component: ChangePasswordPage,
+})
+
+const twoStepRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/two-step',
+  beforeLoad: async ({ context, location }) => {
+    const admin = await resolveSession(context.queryClient)
+    if (!admin) throw redirect({ to: '/login', search: { redirect: location.href } })
+    if (admin.mustChangePassword) throw redirect({ to: '/change-password' })
+  },
+  component: TwoStepPage,
 })
 
 const shellRoute = createRoute({
@@ -157,6 +168,7 @@ export const router = createRouter({
   routeTree: rootRoute.addChildren([
     signInRoute,
     changePasswordRoute,
+    twoStepRoute,
     shellRoute.addChildren([
       overviewRoute,
       connectorRoute,

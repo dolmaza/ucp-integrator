@@ -22,6 +22,7 @@ internal sealed partial class AdminAccountSeeder(
         ("integrator@local.dev", AdminRoles.Integrator, false),
         ("viewer@local.dev", AdminRoles.Viewer, false),
         ("firstrun@local.dev", AdminRoles.Admin, true),
+        ("twostep@local.dev", AdminRoles.Admin, false),
     ];
 
     public async Task SeedAsync(CancellationToken cancellationToken)

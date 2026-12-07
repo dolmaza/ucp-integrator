@@ -1,5 +1,6 @@
 export { SignInPage } from './components/SignInPage'
 export { ChangePasswordPage } from './components/ChangePasswordPage'
+export { TwoStepPage } from './components/TwoStepPage'
 export { resolveSession } from './api/resolveSession'
 export { useCurrentAdmin } from './api/authQueries'
 export { useSignOutAndLeave } from './hooks/useSignOutAndLeave'

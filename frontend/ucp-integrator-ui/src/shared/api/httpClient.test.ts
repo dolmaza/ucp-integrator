@@ -16,6 +16,7 @@ const refreshed = {
     email: 'admin@local.dev',
     roles: ['Admin'],
     mustChangePassword: false,
+    twoFactorEnabled: false,
   },
 }
 

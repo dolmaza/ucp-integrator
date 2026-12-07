@@ -1,7 +1,15 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSessionStore } from '@/shared/session/sessionStore'
 import type { AdminProfile } from '../types/profile'
-import { changePassword, fetchCurrentAdmin, signIn, signOut } from './authApi'
+import {
+  beginTwoStepSetup,
+  changePassword,
+  disableTwoStep,
+  enableTwoStep,
+  fetchCurrentAdmin,
+  signIn,
+  signOut,
+} from './authApi'
 
 export const authKeys = {
   currentAdmin: ['auth', 'current-admin'] as const,
@@ -31,8 +39,34 @@ function useStartSession() {
 export function useSignIn() {
   const startSession = useStartSession()
   return useMutation({
-    mutationFn: ({ email, password }: { email: string; password: string }) => signIn(email, password),
+    mutationFn: ({ email, password, code }: { email: string; password: string; code?: string }) =>
+      signIn(email, password, code),
     onSuccess: startSession,
+  })
+}
+
+export function useBeginTwoStepSetup() {
+  return useMutation({ mutationFn: beginTwoStepSetup })
+}
+
+/** Turning it on ends every other session and returns a new one for this browser. */
+export function useEnableTwoStep() {
+  const startSession = useStartSession()
+  return useMutation({
+    mutationFn: (code: string) => enableTwoStep(code),
+    onSuccess: (enabled) => {
+      startSession(enabled.session)
+    },
+  })
+}
+
+export function useDisableTwoStep() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (password: string) => disableTwoStep(password),
+    onSuccess: (profile) => {
+      queryClient.setQueryData(authKeys.currentAdmin, profile)
+    },
   })
 }
 

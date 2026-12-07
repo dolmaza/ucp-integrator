@@ -30,3 +30,24 @@ and ADR-0007 already chose local accounts only (OIDC SSO is the deferred alterna
   business write endpoint.
 - Login is rate-limited per client IP and accounts lock for 15 min after 5 failures;
   unknown emails, wrong passwords and locked accounts return the same error.
+
+## Amendment (7 December 2026): two-step sign-in for admins (security review M7)
+
+An admin signed in with a password alone. One phished password could turn off signed requests or turn on saved cards.
+
+**What an admin can do now.** Under the account menu, "Two-step sign-in" sets up an authenticator app (TOTP, RFC 6238: six digits, 30 seconds). The console shows a set-up key and an `otpauth://` link, and turns two-step on once the admin enters a code from the app. Ten recovery codes are shown once; each signs in one time without the app.
+
+**Signing in.** The password is checked first. Only when it is right does the gateway ask for the code (`401 Auth.SecondFactorRequired`), so the second step tells a guesser nothing a correct password did not. A wrong code counts toward the same lockout as a wrong password (five failures, fifteen minutes). No session starts until both are right.
+
+**Turning it on ends every other session**, as a password change does: a session someone else already holds does not outlive it. **Turning it off needs the password again**, and forgets the key and the recovery codes.
+
+All three steps, and every sign-in, are in the admin action log.
+
+**Limits, stated plainly.**
+
+- **It is a choice, not a rule.** An admin who never sets it up still signs in with a password. Requiring it for the Admin role needs a forced set-up screen like the forced password change, and a way back in for an admin who loses both the phone and the codes. Neither is built.
+- **No way back in without the codes.** There is no reset from the console. Someone with database access must clear `two_factor_enabled` on the account.
+- **The key is stored as ASP.NET Identity stores it**: readable in `admin_user_tokens`. Whoever reads the database can make codes. They can already read everything else there.
+- **A code can be used twice within its window.** A code seen over the admin's shoulder works for up to about a minute and a half.
+- **No QR code.** The console shows the key to type and a link that opens an authenticator on the same device. A QR code needs a library the console does not have.
+

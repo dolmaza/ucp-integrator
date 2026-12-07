@@ -8,5 +8,6 @@ internal sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
     {
         RuleFor(c => c.Email).NotEmpty().EmailAddress().MaximumLength(256);
         RuleFor(c => c.Password).NotEmpty().MaximumLength(256);
+        RuleFor(c => c.Code).MaximumLength(32);
     }
 }

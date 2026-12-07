@@ -19,6 +19,7 @@ const session = (mustChangePassword: boolean) => ({
     email: 'admin@local.dev',
     roles: ['Admin'],
     mustChangePassword,
+    twoFactorEnabled: false,
   },
 })
 
@@ -70,6 +71,50 @@ describe('SignInPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('The email or password is incorrect.')
     expect(screen.getByLabelText('Password', { selector: 'input' })).toHaveValue('')
+  })
+
+  it('asks for the authenticator code when the account has two-step sign-in, then signs in with it', async () => {
+    const sent: unknown[] = []
+    server.use(
+      http.post(loginUrl, async ({ request }) => {
+        const body = (await request.json()) as { code?: string }
+        sent.push(body)
+        if (!body.code) {
+          return HttpResponse.json(
+            { title: 'Code needed', status: 401, code: 'Auth.SecondFactorRequired' },
+            { status: 401 },
+          )
+        }
+        return body.code === '123456'
+          ? HttpResponse.json(session(false))
+          : HttpResponse.json({ title: 'Wrong code', status: 401, code: 'Auth.InvalidSecondFactor' }, { status: 401 })
+      }),
+    )
+    await renderSignIn({ redirect: '/connector' })
+    expect(screen.queryByLabelText('Code from your authenticator app')).not.toBeInTheDocument()
+
+    await submit('admin@local.dev', 'Dev!Passw0rd')
+
+    // Asking for the code is the next step, not a failure: no alert, and the password stays.
+    const code = await screen.findByLabelText('Code from your authenticator app')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Password', { selector: 'input' })).toHaveValue('Dev!Passw0rd')
+
+    const user = userEvent.setup()
+    await user.type(code, '000000')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('That code is not right.')
+    expect(screen.getByLabelText('Password', { selector: 'input' })).toHaveValue('Dev!Passw0rd')
+
+    await user.type(screen.getByLabelText('Code from your authenticator app'), '123456')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByText('Landed on /connector')).toBeInTheDocument()
+    expect(sent).toEqual([
+      { email: 'admin@local.dev', password: 'Dev!Passw0rd' },
+      { email: 'admin@local.dev', password: 'Dev!Passw0rd', code: '000000' },
+      { email: 'admin@local.dev', password: 'Dev!Passw0rd', code: '123456' },
+    ])
   })
 
   it('tells the admin to wait when the gateway rate-limits sign-in', async () => {

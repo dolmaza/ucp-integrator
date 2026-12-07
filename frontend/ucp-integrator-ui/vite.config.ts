@@ -21,5 +21,8 @@ export default defineConfig({
     setupFiles: ['./src/shared/test/setupTests.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     restoreMocks: true,
+    // The long form tests type every field through user-event. Alone they take two to three seconds; with every
+    // file running at once they passed the default five and failed at random.
+    testTimeout: 20_000,
   },
 })

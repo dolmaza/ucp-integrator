@@ -85,7 +85,13 @@ function gateway({
 }: { roles?: string[]; settings?: IdentitySettings; clients?: OAuthClient[]; links?: IdentityLink[] } = {}) {
   server.use(
     http.get(api('/admin/auth/me'), () =>
-      HttpResponse.json({ id: crypto.randomUUID(), email: 'admin@local.dev', roles, mustChangePassword: false }),
+      HttpResponse.json({
+        id: crypto.randomUUID(),
+        email: 'admin@local.dev',
+        roles,
+        mustChangePassword: false,
+        twoFactorEnabled: false,
+      }),
     ),
     http.get(api('/admin/identity-linking'), () => HttpResponse.json(settings)),
     http.get(api('/admin/identity-linking/clients'), () => HttpResponse.json(clients)),

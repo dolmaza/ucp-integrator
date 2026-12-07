@@ -17,6 +17,7 @@ const profile = (mustChangePassword: boolean): AdminProfile => ({
   email: 'firstrun@local.dev',
   roles: ['Admin'],
   mustChangePassword,
+  twoFactorEnabled: false,
 })
 
 function renderPage(mustChangePassword: boolean) {

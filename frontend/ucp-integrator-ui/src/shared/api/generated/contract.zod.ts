@@ -1173,7 +1173,8 @@ export const rollBackToVersionParams = zod.object({
  */
 export const loginBody = zod.object({
   "email": zod.string(),
-  "password": zod.string()
+  "password": zod.string(),
+  "code": zod.string().nullish()
 })
 
 export const loginResponse = zod.object({
@@ -1183,7 +1184,8 @@ export const loginResponse = zod.object({
   "id": zod.uuid(),
   "email": zod.string(),
   "roles": zod.array(zod.string()),
-  "mustChangePassword": zod.boolean()
+  "mustChangePassword": zod.boolean(),
+  "twoFactorEnabled": zod.boolean()
 })
 })
 
@@ -1198,7 +1200,8 @@ export const refreshSessionResponse = zod.object({
   "id": zod.uuid(),
   "email": zod.string(),
   "roles": zod.array(zod.string()),
-  "mustChangePassword": zod.boolean()
+  "mustChangePassword": zod.boolean(),
+  "twoFactorEnabled": zod.boolean()
 })
 })
 
@@ -1218,7 +1221,8 @@ export const changePasswordResponse = zod.object({
   "id": zod.uuid(),
   "email": zod.string(),
   "roles": zod.array(zod.string()),
-  "mustChangePassword": zod.boolean()
+  "mustChangePassword": zod.boolean(),
+  "twoFactorEnabled": zod.boolean()
 })
 })
 
@@ -1230,7 +1234,56 @@ export const getCurrentAdminResponse = zod.object({
   "id": zod.uuid(),
   "email": zod.string(),
   "roles": zod.array(zod.string()),
-  "mustChangePassword": zod.boolean()
+  "mustChangePassword": zod.boolean(),
+  "twoFactorEnabled": zod.boolean()
+})
+
+
+/**
+ * @summary A new authenticator key for the signed-in admin, as text and as an otpauth link. Nothing changes at sign-in until it is turned on.
+ */
+export const beginTwoFactorSetupResponse = zod.object({
+  "key": zod.string(),
+  "uri": zod.string()
+})
+
+
+/**
+ * @summary Turn two-step sign-in on with the authenticator's current code. Returns the recovery codes, once, and a new session; every other session ends.
+ */
+export const enableTwoFactorBody = zod.object({
+  "code": zod.string()
+})
+
+export const enableTwoFactorResponse = zod.object({
+  "recoveryCodes": zod.array(zod.string()),
+  "session": zod.object({
+  "accessToken": zod.string(),
+  "accessTokenExpiresAt": zod.iso.datetime({"offset":true}),
+  "profile": zod.object({
+  "id": zod.uuid(),
+  "email": zod.string(),
+  "roles": zod.array(zod.string()),
+  "mustChangePassword": zod.boolean(),
+  "twoFactorEnabled": zod.boolean()
+})
+})
+})
+
+
+/**
+ * @summary Turn two-step sign-in off. Needs the password again.
+ */
+export const disableTwoFactorBody = zod.object({
+  "password": zod.string()
+})
+
+export const disableTwoFactorResponse = zod.object({
+  "id": zod.uuid(),
+  "email": zod.string(),
+  "roles": zod.array(zod.string()),
+  "mustChangePassword": zod.boolean(),
+  "twoFactorEnabled": zod.boolean()
 })
 
 
