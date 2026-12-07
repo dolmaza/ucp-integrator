@@ -51,3 +51,14 @@ All three steps, and every sign-in, are in the admin action log.
 - **A code can be used twice within its window.** A code seen over the admin's shoulder works for up to about a minute and a half.
 - **No QR code.** The console shows the key to type and a link that opens an authenticator on the same device. A QR code needs a library the console does not have.
 
+## Amendment (7 December 2026): the master key can be rotated (security review M8)
+
+The vault, the sealed columns and the keyed hashes all derived from one key, and nothing recorded which key had sealed a value, so the key could not be changed without losing everything it protected.
+
+- **Key ids.** A key's id is eight hex characters derived from the key itself (HKDF), so no deployment has to name its keys. A sealed column value is now `pii2:<key id>:…`, and a vault secret has a `key_id` column. Values from before (`pii1:…`, `key_id` null) name no key and are tried against every key held.
+- **Previous keys.** `KeyVault:PreviousMasterKeys` lists keys that open what they sealed and seal nothing. The current key seals everything new.
+- **Re-seal.** `POST /admin/master-key/reseal` (Admins, in the admin action log) rewrites every vault secret and every sealed column under the current key, in batches, changing a row only if it still holds what was read. `GET /admin/master-key` counts values by key id. The list of sealed columns is in `MasterKeyRotation.Columns`; a test fails when a column named as sealed is not on it.
+- **Hashes.** A keyed hash cannot be re-sealed. An identity link's phone hash is made again from the phone in its sealed profile. One-time-code hashes and the per-phone send history are not: sign-ins in progress start again and the send counts restart (threat model, section 6).
+- **Not done.** The key is still a file on the server; the KMS adapters remain deferred. The re-seal is called over the API, with no console page.
+
+Runbook: `docs/runbooks/rotate-master-key.md`.

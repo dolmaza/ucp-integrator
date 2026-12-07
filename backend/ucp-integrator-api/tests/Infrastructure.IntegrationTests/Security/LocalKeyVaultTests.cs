@@ -105,10 +105,11 @@ public sealed class LocalKeyVaultTests(PostgresDatabase database) : IAsyncLifeti
 
     private static LocalKeyVault CreateVault(UcpIntegratorDbContext db, string? masterKey = null) => new(CreateStore(db, masterKey));
 
-    private static VaultStore CreateStore(UcpIntegratorDbContext db, string? masterKey = null) => new(
+    private static VaultStore CreateStore(UcpIntegratorDbContext db, string? masterKey = null, params string[] previous) => new(
         db,
-        Options.Create(new KeyVaultOptions { MasterKey = masterKey ?? MasterKey }),
-        new HostingEnvironment { EnvironmentName = Environments.Production },
+        new MasterKeyRing(
+            Options.Create(new KeyVaultOptions { MasterKey = masterKey ?? MasterKey, PreviousMasterKeys = previous }),
+            new HostingEnvironment { EnvironmentName = Environments.Production }),
         TimeProvider.System,
         NullLogger<VaultStore>.Instance);
 

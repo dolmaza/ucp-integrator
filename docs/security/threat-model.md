@@ -129,7 +129,8 @@ B5 server → GitHub/GHCR (deploys).
 |---|---|---|
 | A signed **read** can be replayed by whoever captured it | UCP makes `created` optional and puts replay protection on the `Idempotency-Key`, which only state-changing requests carry (ADR-0012); a replayed read changes nothing and needs the TLS session to have been broken first | reads start returning more than the agent already saw |
 | An agent platform sending more than the per-IP limit (600 a minute) from one address is throttled whatever its per-agent limit | the limit has to sit ahead of the profile fetch, where the agent is not yet known (row A7a) | a partner needs more: raise `RateLimiting:Auth:UcpPermitLimit`ment |
-| The vault master key cannot be rotated in place | rotation needs re-encryption of every sealed value; no tool yet | before a second deployment shares an operator, or on suspected exposure |
+| The master key is one key in a file on the server; the KMS adapters are deferred | it can now be rotated (security review M8, `docs/runbooks/rotate-master-key.md`), which bounds an exposure; a KMS would also keep it off the disk | a store needs the key held outside the server |
+| Rotating the master key restarts the SMS send counts kept per phone (`phone_events`), and sign-ins in progress | those are keyed hashes of a phone, which cannot be made again without the phone; the windows are at most a day | rotation becomes routine rather than rare |
 | One server: no redundancy | single-tenant v1 scope (ADR-0010); nightly off-site backups and a tested restore bound the loss to a day | a store needs an availability SLO |
 | The admin console is reachable from the internet where the operator sets `ADMIN_ALLOWED_IPS=0.0.0.0/0 ::/0` | merchants without fixed IPs; the setting is required and has no default, so this is written out, never inherited; lockout, rate limits and short-lived tokens apply | use a VPN or fixed addresses; otherwise require the second factor |
 | No WAF / bot protection in front of Caddy | traffic is machine-to-machine by design; per-agent limits and signatures do the gating | volumetric attacks: put a CDN/WAF in front (then extend `ReverseProxy:KnownNetworks`) |
@@ -150,7 +151,7 @@ become Critical the moment saved-card payment is enabled.
 | enabling identity linking | H1, H2, M5, L2 |
 | advertising AP2 | H3, M2, M11, M14, and the trust model from M1 written down |
 | enabling saved cards (payment path d) | everything above, plus M1, M3, M10 |
-| the next hardening pass | M6, M7, M8, then the Low findings |
+| the next hardening pass | the Low findings |
 
 **Findings.**
 
@@ -168,7 +169,7 @@ become Critical the moment saved-card payment is enabled.
 | M5 | SMS sign-in is open to cost abuse (any country, no global budget) and code relay (the text does not name the agent) | Medium | Fixed: row S3, ADR-0015. No CAPTCHA was added; the reason is in the ADR |
 | M6 | Response signatures are not bound to the request and fail open | Medium | Fixed in part: the signature covers the echoed `Request-Id`; an unsigned response is counted and alerted on. It is still sent (ADR-0012 amendment) |
 | M7 | Admin console: no second factor, admin host open to all IPs by default, no audit trail of admin actions | Medium | In part. Fixed: admin actions are written to an append-only log (ADR-0018 amendment); the IP allow-list is a required setting with no default (ADR-0019); an admin can turn on two-step sign-in with an authenticator app (ADR-0007 amendment). Open: two-step sign-in is each admin's choice, not enforced |
-| M8 | One master key with no rotation path | Medium | Open (also a residual risk in section 6) |
+| M8 | One master key with no rotation path | Medium | Fixed: sealed values and vault secrets name their key, previous keys still open what they sealed, and an Admin re-seals everything under the current key (`POST /admin/master-key/reseal`); runbook `docs/runbooks/rotate-master-key.md`. The key is still a file on the server (section 6) |
 | M9 | Nothing stopped the development flags reaching production; unsigned mode had no standing warning | Medium | Fixed: both flags are refused on start outside Development; the overview warns while unsigned requests are allowed |
 | M10 | The audit trail can drop entries (bounded in-memory queue) | Medium | Fixed for Complete Checkout: its entry is saved with the session and written before the answer leaves (ADR-0018 amendment). Other operations are still queued, by design |
 | M11 | AP2 interop is untested against a real implementation | Medium | Fixed: mandates made by the AP2 reference SDK run through the verifier (`ReferenceInteropTests`, vectors in `tests/Application.UnitTests/Ap2/Reference`) |

@@ -19,35 +19,20 @@ internal sealed partial class VaultStore
     /// <summary>Names the gateway keeps for itself. <see cref="IKeyVault"/> can neither read, list nor write them.</summary>
     public const string ReservedPrefix = "system:";
 
-    /// <summary>Development only, so local secrets survive restarts. Never valid outside Development.</summary>
-    private const string DevelopmentMasterKey = "dWNwLWludGVncmF0b3ItZGV2LW9ubHktbWFzdGVyLWs=";
-
     private const int NonceBytes = 12;
     private const int TagBytes = 16;
 
     private readonly UcpIntegratorDbContext _db;
     private readonly TimeProvider _clock;
     private readonly ILogger<VaultStore> _logger;
-    private readonly byte[] _key;
+    private readonly MasterKeyRing _ring;
 
-    public VaultStore(
-        UcpIntegratorDbContext db, IOptions<KeyVaultOptions> options, IHostEnvironment environment, TimeProvider clock, ILogger<VaultStore> logger)
+    public VaultStore(UcpIntegratorDbContext db, MasterKeyRing ring, TimeProvider clock, ILogger<VaultStore> logger)
     {
         _db = db;
         _clock = clock;
         _logger = logger;
-        _key = MasterKey(options.Value, environment);
-    }
-
-    public static byte[] MasterKey(KeyVaultOptions options, IHostEnvironment environment) =>
-        Convert.FromBase64String(options.MasterKey ?? (environment.IsDevelopment()
-            ? DevelopmentMasterKey
-            : throw new InvalidOperationException($"{KeyVaultOptions.SectionName}:{nameof(KeyVaultOptions.MasterKey)} must be configured.")));
-
-    public static bool IsValidMasterKey(string? value)
-    {
-        Span<byte> buffer = stackalloc byte[64];
-        return Convert.TryFromBase64String(value ?? string.Empty, buffer, out var written) && written == 32;
+        _ring = ring;
     }
 
     public static bool IsReserved(string name) => name.StartsWith(ReservedPrefix, StringComparison.Ordinal);
@@ -63,42 +48,93 @@ internal sealed partial class VaultStore
             return null;
         }
 
-        try
+        if (Open(secret) is { } plaintext)
         {
-            var plaintext = new byte[secret.Ciphertext.Length];
-            using var aes = new AesGcm(_key, TagBytes);
-            aes.Decrypt(secret.Nonce, secret.Ciphertext, secret.Tag, plaintext, Encoding.UTF8.GetBytes(name));
             return (plaintext, secret.AllowedHosts);
         }
-        catch (AuthenticationTagMismatchException)
-        {
-            LogUnreadable(_logger, name);
-            return null;
-        }
+
+        LogUnreadable(_logger, name);
+        return null;
     }
 
-    public async Task SetAsync(string name, ReadOnlyMemory<byte> plaintext, CancellationToken cancellationToken)
+    /// <summary>
+    /// With the key the secret names; a secret from before key ids were written is tried against every key held.
+    /// </summary>
+    private byte[]? Open(VaultSecret secret)
+    {
+        IEnumerable<MasterKey> candidates = secret.KeyId is null ? _ring.All : _ring.Find(secret.KeyId) is { } named ? [named] : [];
+        foreach (var key in candidates)
+        {
+            try
+            {
+                var plaintext = new byte[secret.Ciphertext.Length];
+                using var aes = new AesGcm(key.Bytes, TagBytes);
+                aes.Decrypt(secret.Nonce, secret.Ciphertext, secret.Tag, plaintext, Encoding.UTF8.GetBytes(secret.Name));
+                return plaintext;
+            }
+            catch (AuthenticationTagMismatchException)
+            {
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Seals every secret that is not under the current key again under it (security review M8). A secret no held
+    /// key opens is left as it is and counted.
+    /// </summary>
+    public async Task<(int Resealed, int Unreadable)> ResealAsync(CancellationToken cancellationToken)
+    {
+        var current = _ring.Current.Id;
+        var stale = await _db.VaultSecrets.Where(s => s.KeyId != current).ToListAsync(cancellationToken);
+        var unreadable = 0;
+        foreach (var secret in stale)
+        {
+            if (Open(secret) is not { } plaintext)
+            {
+                unreadable++;
+                continue;
+            }
+
+            Seal(secret, plaintext);
+        }
+
+        await _db.SaveChangesAsync(cancellationToken);
+        return (stale.Count - unreadable, unreadable);
+    }
+
+    /// <summary>How many secrets each key seals; the empty id stands for secrets from before ids were written.</summary>
+    public async Task<IReadOnlyDictionary<string, int>> CountByKeyAsync(CancellationToken cancellationToken) =>
+        await _db.VaultSecrets.GroupBy(s => s.KeyId ?? string.Empty).ToDictionaryAsync(g => g.Key, g => g.Count(), cancellationToken);
+
+    private void Seal(VaultSecret secret, ReadOnlySpan<byte> plaintext)
     {
         var nonce = RandomNumberGenerator.GetBytes(NonceBytes);
         var ciphertext = new byte[plaintext.Length];
         var tag = new byte[TagBytes];
-        using (var aes = new AesGcm(_key, TagBytes))
+        using (var aes = new AesGcm(_ring.Current.Bytes, TagBytes))
         {
-            aes.Encrypt(nonce, plaintext.Span, ciphertext, tag, Encoding.UTF8.GetBytes(name));
+            aes.Encrypt(nonce, plaintext, ciphertext, tag, Encoding.UTF8.GetBytes(secret.Name));
         }
 
-        var existing = await _db.VaultSecrets.SingleOrDefaultAsync(s => s.Name == name, cancellationToken);
-        if (existing is null)
+        secret.Nonce = nonce;
+        secret.Ciphertext = ciphertext;
+        secret.Tag = tag;
+        secret.KeyId = _ring.Current.Id;
+    }
+
+    public async Task SetAsync(string name, ReadOnlyMemory<byte> plaintext, CancellationToken cancellationToken)
+    {
+        var secret = await _db.VaultSecrets.SingleOrDefaultAsync(s => s.Name == name, cancellationToken);
+        if (secret is null)
         {
-            _db.VaultSecrets.Add(new VaultSecret { Name = name, Nonce = nonce, Ciphertext = ciphertext, Tag = tag, UpdatedAt = _clock.GetUtcNow() });
+            secret = new VaultSecret { Name = name, Nonce = [], Ciphertext = [], Tag = [] };
+            _db.VaultSecrets.Add(secret);
         }
-        else
-        {
-            existing.Nonce = nonce;
-            existing.Ciphertext = ciphertext;
-            existing.Tag = tag;
-            existing.UpdatedAt = _clock.GetUtcNow();
-        }
+
+        Seal(secret, plaintext.Span);
+        secret.UpdatedAt = _clock.GetUtcNow();
 
         await _db.SaveChangesAsync(cancellationToken);
     }

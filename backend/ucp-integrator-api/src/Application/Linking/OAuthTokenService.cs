@@ -235,7 +235,7 @@ public sealed class OAuthTokenService(
         }
     }
 
-    private const string SuccessorPurpose = "identity-link/rotation";
+    public const string SuccessorPurpose = "identity-link/rotation";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 

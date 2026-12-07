@@ -2121,6 +2121,11 @@ namespace UcpIntegrator.Infrastructure.Persistence.Migrations
                         .HasColumnType("bytea")
                         .HasColumnName("ciphertext");
 
+                    b.Property<string>("KeyId")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("key_id");
+
                     b.Property<byte[]>("Nonce")
                         .IsRequired()
                         .HasColumnType("bytea")

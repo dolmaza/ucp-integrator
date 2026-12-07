@@ -11,6 +11,9 @@ internal sealed class VaultSecret
 
     public required byte[] Tag { get; set; }
 
+    /// <summary>The id of the master key that sealed it; null for a secret stored before ids were written.</summary>
+    public string? KeyId { get; set; }
+
     public DateTimeOffset UpdatedAt { get; set; }
 
     /// <summary>The hosts a connector may send the secret to; empty when no connector may use it.</summary>

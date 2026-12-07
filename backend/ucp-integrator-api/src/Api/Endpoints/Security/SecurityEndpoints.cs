@@ -2,8 +2,10 @@ using UcpIntegrator.Api.Authorization;
 using UcpIntegrator.Api.Endpoints.Security.Contracts;
 using UcpIntegrator.Api.Extensions;
 using UcpIntegrator.Application.Abstractions.Messaging;
+using UcpIntegrator.Application.Abstractions.Security;
 using UcpIntegrator.Application.Security.Commands.UpdateSecurityPolicy;
 using UcpIntegrator.Application.Security.Dtos;
+using UcpIntegrator.Application.Security.MasterKey;
 using UcpIntegrator.Application.Security.Queries.GetSecurityPolicy;
 using UcpIntegrator.Application.SigningKeys.Commands.RevokeSigningKey;
 using UcpIntegrator.Application.SigningKeys.Commands.RotateSigningKey;
@@ -56,5 +58,17 @@ internal sealed class SecurityEndpoints : IEndpointGroup
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
+
+        var masterKey = app.MapGroup("/admin/master-key").WithTags("Security").RequireAuthorization(AuthorizationPolicies.ManageSecurity);
+        masterKey.MapGet("/", async (IQueryHandler<GetMasterKeyStatusQuery, MasterKeyStatus> handler, CancellationToken ct) =>
+                (await handler.HandleAsync(new GetMasterKeyStatusQuery(), ct)).ToHttpResult(TypedResults.Ok))
+            .WithName("GetMasterKeyStatus")
+            .WithSummary("Which master key seals what, by key id, and how many values are still under a previous key. Admins only.")
+            .Produces<MasterKeyStatus>();
+        masterKey.MapPost("/reseal", async (ICommandHandler<ResealUnderCurrentKeyCommand, ResealReport> handler, CancellationToken ct) =>
+                (await handler.HandleAsync(new ResealUnderCurrentKeyCommand(), ct)).ToHttpResult(TypedResults.Ok))
+            .WithName("ResealUnderCurrentKey")
+            .WithSummary("Seal again under the current master key everything a previous key sealed (the rotation runbook's middle step). Safe to repeat. Admins only.")
+            .Produces<ResealReport>();
     }
 }
