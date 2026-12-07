@@ -41,7 +41,7 @@ export function TwoStepPage() {
         <FormSheet
           title={t('auth.twoStep.savedTitle')}
           intro={t('auth.twoStep.savedIntro')}
-          badge={<Stamp tone="allowed">{t('auth.twoStep.onStamp')}</Stamp>}
+          badge={<Stamp tone="cleared">{t('auth.twoStep.onStamp')}</Stamp>}
         >
           <div className="flex flex-col gap-5">
             <div>
@@ -95,7 +95,7 @@ export function TwoStepPage() {
         <FormSheet
           title={t('auth.twoStep.title')}
           intro={t('auth.twoStep.onIntro')}
-          badge={<Stamp tone="allowed">{t('auth.twoStep.onStamp')}</Stamp>}
+          badge={<Stamp tone="cleared">{t('auth.twoStep.onStamp')}</Stamp>}
         >
           <form noValidate onSubmit={submitPassword} className="flex flex-col gap-5">
             <input type="email" name="username" autoComplete="username" value={admin.email} readOnly hidden />
