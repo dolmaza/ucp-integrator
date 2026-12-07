@@ -94,6 +94,29 @@ public sealed class MonitoringTests(UcpApiFactory factory)
     }
 
     [Fact]
+    public async Task AShoppersDataRequest_IsForAdmins_NamesAShopper_AndIsLoggedWithoutThePhone()
+    {
+        // Security review L8: an access or erasure request had to be handled by hand in the database.
+        using var admin = await factory.CreateAdminClientAsync();
+
+        (await admin.PostAsJsonAsync("/admin/shopper-data/export", new { })).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await admin.PostAsJsonAsync("/admin/shopper-data/export", new { phone = "not a phone" })).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await admin.PostAsJsonAsync("/admin/shopper-data/export", new { phone = "+995555987654" })).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await admin.PostAsJsonAsync("/admin/shopper-data/erase", new { customerRef = $"nobody-{Guid.NewGuid():N}" })).StatusCode
+            .Should().Be(HttpStatusCode.NotFound);
+
+        var log = await admin.GetStringAsync("/admin/admin-actions?action=shopper_data.export");
+        log.Should().Contain("shopper_data.export").And.NotContain("555987654", "the log holds the phone masked");
+        (await admin.GetStringAsync("/admin/admin-actions?action=shopper_data.erase")).Should().Contain("nobody-");
+
+        using var viewer = factory.CreateSessionClient();
+        var session = await viewer.LoginOrFailAsync("viewer@local.dev");
+        viewer.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", session.AccessToken);
+        (await viewer.PostAsJsonAsync("/admin/shopper-data/export", new { phone = "+995555987654" })).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await viewer.PostAsJsonAsync("/admin/shopper-data/erase", new { phone = "+995555987654" })).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task AnAdmin_SeesWhichMasterKeySealsWhat_AndCanResealUnderTheCurrentOne()
     {
         // Security review M8: sealed values name their key, and there is a re-seal for a rotation.

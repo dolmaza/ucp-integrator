@@ -97,6 +97,7 @@ public sealed class ValidatingCommandHandlerTests
         .AddSingleton(Mock.Of<ICompletionAudit>())
         .AddSingleton(Mock.Of<IAdminActionLog>())
         .AddSingleton(Mock.Of<IMasterKeyRotation>())
+        .AddSingleton(Mock.Of<UcpIntegrator.Application.Abstractions.Privacy.IShopperData>())
         .AddSingleton(Mock.Of<ICartSessionRepository>())
         .AddSingleton(Mock.Of<IJwkSignatureVerifier>())
         .AddSingleton(Mock.Of<ISigningKeyProvider>())
