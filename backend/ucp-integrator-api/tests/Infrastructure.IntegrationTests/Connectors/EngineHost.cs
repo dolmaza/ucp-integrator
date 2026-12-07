@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting.Internal;
 using UcpIntegrator.Application.Abstractions.Connectors;
 using UcpIntegrator.Application.Abstractions.Security;
 using UcpIntegrator.Domain.Connectors.Definitions;
@@ -34,6 +36,8 @@ internal sealed class EngineHost : IDisposable
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton(TimeProvider.System);
+        // Development, where a test may open the engine to the private addresses its stand-in platforms listen on.
+        services.AddSingleton<IHostEnvironment>(new HostingEnvironment { EnvironmentName = Environments.Development });
         services.AddSingleton<IKeyVault>(Vault);
         services.AddConnectors(configuration);
         configure?.Invoke(services);

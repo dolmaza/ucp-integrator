@@ -32,7 +32,7 @@ public sealed class UcpOptions
 
     /// <summary>
     /// Accept <c>http</c> and private-network agent profile URLs. On only in development and conformance runs,
-    /// where the test agent serves its profile from localhost.
+    /// where the test agent serves its profile from localhost; the host refuses to start with it outside Development.
     /// </summary>
     public bool AllowInsecureProfileUrls { get; init; }
 

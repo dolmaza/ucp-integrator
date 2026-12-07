@@ -6,7 +6,8 @@ public sealed class OutboundOptions
 
     /// <summary>
     /// Lets connectors reach loopback and private networks. Off in production (SSRF guard, ADR-0007); on in
-    /// local development, where the mock shop sits on the compose network.
+    /// local development, where the mock shop sits on the compose network. The host refuses to start with it
+    /// outside Development.
     /// </summary>
     public bool AllowPrivateNetworks { get; init; }
 

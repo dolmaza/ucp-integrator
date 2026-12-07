@@ -119,6 +119,27 @@ describe('OverviewPage', () => {
     expect(letters).toHaveTextContent('Warning')
   })
 
+  it('warns for as long as the security policy lets unsigned requests in', async () => {
+    server.use(
+      http.get(healthUrl, () => HttpResponse.text('Healthy')),
+      noConnector,
+      http.get(alertsUrl, () =>
+        HttpResponse.json({
+          ...quiet,
+          alerts: [{ code: 'unsigned_requests', severity: 'warning', value: 0, threshold: 0 }],
+        }),
+      ),
+    )
+
+    await renderWithRouter(OverviewPage)
+
+    const sheet = screen.getByRole('region', { name: 'Needs attention' })
+    const [unsigned] = await within(sheet).findAllByRole('listitem')
+    expect(unsigned).toHaveTextContent('Unsigned requests are allowed')
+    expect(unsigned).toHaveTextContent('Warning')
+    expect(within(sheet).getByRole('link', { name: 'Open the security policy' })).toHaveAttribute('href', '/security')
+  })
+
   it('stamps the quarter hour clear when nothing needs attention', async () => {
     server.use(
       http.get(healthUrl, () => HttpResponse.text('Healthy')),
