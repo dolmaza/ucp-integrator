@@ -63,11 +63,19 @@ export const isValidSender = (sender: string) =>
   /^[A-Za-z0-9]{1,11}$/.test(sender) ? /[A-Za-z]/.test(sender) || sender.length <= 15 : /^\d{1,15}$/.test(sender)
 
 /** One plain address, as the API checks it (IdentityLinkingSettings.IsValidEmail). */
-export const isValidEmailSender = (email: string) => email.length <= 254 && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;".]+$/.test(email)
+export const isValidEmailSender = (email: string) =>
+  email.length <= 254 && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;".]+$/.test(email)
 
 /** Calling codes from "995, +49": 1 to 20 codes of one to four digits, or null when the text is not that. */
 export function parseCountryCodes(text: string): string[] | null {
-  const codes = [...new Set(text.split(/[\s,;]+/).map((c) => c.replace(/^\+/, '')).filter((c) => c !== ''))]
+  const codes = [
+    ...new Set(
+      text
+        .split(/[\s,;]+/)
+        .map((c) => c.replace(/^\+/, ''))
+        .filter((c) => c !== ''),
+    ),
+  ]
   return codes.length >= 1 && codes.length <= 20 && codes.every((c) => /^[1-9]\d{0,3}$/.test(c)) ? codes : null
 }
 

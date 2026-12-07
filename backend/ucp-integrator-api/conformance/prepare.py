@@ -19,13 +19,19 @@ import urllib.request
 API = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080").rstrip("/")
 ADMIN = {"email": "admin@local.dev", "password": "Dev!Passw0rd"}
 TEMPLATE = os.environ.get("CONNECTOR_TEMPLATE", "mock-shop")
-# Per template: the connector's name, the secrets its definition names, and payment paths to add to the template's
+# Per template: the connector's name, the secrets its definition names, the hosts they may be sent to, and payment paths to add to the template's
 # own (the WooCommerce template offers only the paths every shop has; the dev shop's test gateway takes wallet tokens).
 STORES = {
-    "mock-shop": {"name": "Mock shop", "secrets": {"mock-shop-api-key": "mock-shop-dev-key"}, "extra_paths": []},
+    "mock-shop": {
+        "name": "Mock shop",
+        "secrets": {"mock-shop-api-key": "mock-shop-dev-key"},
+        "hosts": ["mock-shop"],
+        "extra_paths": [],
+    },
     "woocommerce": {
         "name": "WooCommerce dev shop",
         "secrets": {"woocommerce-connector-secret": os.environ.get("UCP_WOO_SECRET", "ucp-woo-dev-secret-0123456789abcdef0123456789")},
+        "hosts": [os.environ.get("UCP_WOO_HOST", "host.docker.internal")],
         "extra_paths": ["walletToken"],
     },
 }
@@ -86,7 +92,10 @@ def main():
             sys.exit(f"Creating the connector failed: {status} {body}")
 
     for name, value in STORE["secrets"].items():
-        call("PUT", f"/admin/secrets/{name}", {"value": value}, token)
+        # A secret goes only to the hosts it is bound to; the store's own host is the one the connector calls.
+        status, body = call("PUT", f"/admin/secrets/{name}", {"value": value, "allowedHosts": STORE["hosts"]}, token)
+        if status not in (200, 201, 204):
+            sys.exit(f"Storing the secret {name} failed: {status} {body}")
     add_payment_paths(token, STORE["extra_paths"])
     status, run = call("POST", "/admin/connector/versions/1/test-runs", {}, token)
     if status != 200 or not run["run"]["passed"]:
