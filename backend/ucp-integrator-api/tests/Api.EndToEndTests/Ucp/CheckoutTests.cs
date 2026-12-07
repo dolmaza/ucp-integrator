@@ -129,6 +129,37 @@ public sealed class CheckoutTests(UcpApiFactory factory)
     }
 
     [Fact]
+    public async Task AStateChangingRequest_WithoutAnIdempotencyKey_IsRefused()
+    {
+        // The key is UCP's replay protection, and the contract requires it on create, update, complete and cancel.
+        using var agent = factory.CreateAgentClient();
+        var (_, checkout) = await agent.PostJsonAsync(Checkouts, Body());
+        var id = checkout["id"].Str();
+
+        var attempts = new[]
+        {
+            await agent.PostJsonAsync(Checkouts, Body(), UcpJsonClient.NoKey),
+            await agent.PutJsonAsync($"{Checkouts}/{id}", Body(quantity: 5), UcpJsonClient.NoKey),
+            await agent.PostJsonAsync($"{Checkouts}/{id}/complete", new { }, UcpJsonClient.NoKey),
+            await agent.PostJsonAsync($"{Checkouts}/{id}/cancel", null, UcpJsonClient.NoKey),
+            await agent.PostJsonAsync("/ucp/v1/carts", new { line_items = Array.Empty<object>() }, UcpJsonClient.NoKey),
+        };
+
+        foreach (var (response, body) in attempts)
+        {
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest, body.ToJsonString());
+            body["code"].Str().Should().Be("invalid_request");
+            body["content"].Str().Should().Contain("Idempotency-Key");
+        }
+
+        // Nothing ran: the checkout is as it was, and reads need no key.
+        var (read, unchanged) = await agent.GetJsonAsync($"{Checkouts}/{id}");
+        read.StatusCode.Should().Be(HttpStatusCode.OK);
+        unchanged["status"].Str().Should().NotBe("canceled");
+        unchanged["line_items"]![0]!["quantity"]!.GetValue<int>().Should().Be(2);
+    }
+
+    [Fact]
     public async Task Create_WithAMalformedBody_IsAnInvalidRequest()
     {
         using var agent = factory.CreateAgentClient();

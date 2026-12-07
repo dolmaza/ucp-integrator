@@ -13,7 +13,7 @@ UCP `2026-08-25` binds the shopping service to MCP as well as REST (`services/sh
 
 **The agent.** `meta["ucp-agent"].profile` (and `version`, if sent) becomes the `UCP-Agent` value. A `UCP-Agent` header may be sent too, for example to sign it; when both are present they must name the same profile. Without either, negotiation answers `invalid_profile_url`. The idempotency key comes from `meta["idempotency-key"]` or the header, which must agree. The bearer token of a linked buyer rides on the HTTP `Authorization` header, as on REST.
 
-**Idempotency.** The key is scoped to agent, buyer, `mcp`, tool name and resource id, and fingerprinted on the payload argument alone, so a retry with a fresh JSON-RPC `id` replays. The stored answer is the UCP payload; a replay wraps it under the retry's `id`. REST and MCP keys never collide.
+**Idempotency.** The key is scoped to agent, buyer, `mcp`, tool name and resource id, and fingerprinted on the payload argument alone, so a retry with a fresh JSON-RPC `id` replays. The stored answer is the UCP payload; a replay wraps it under the retry's `id`. REST and MCP keys never collide. The key is mandatory on every state-changing tool (create, update, complete, cancel), and each tool's input schema in `tools/list` says so. The OpenRPC binding requires it on complete and cancel only; the gateway asks for it on create and update as well, as REST does, because the key is UCP's replay protection (ADR-0012).
 
 **Results and errors.**
 - A resource or business outcome (including `capabilities_incompatible` and `messages`-only answers such as `not_found` on a cart) is a `result` with `structuredContent`, the same JSON as text in `content[0]`, and `isError: false`. HTTP 200, even where REST says 201.
