@@ -176,7 +176,7 @@ become Critical the moment saved-card payment is enabled.
 | M12 | Documentation behind the code: no threat model or deploy runbook, a missing ADR-0019, a session field in PLAN that was never built, a stale note in `research/ucp.md` | Medium | Fixed: this document, `docs/runbooks/deploy-vps.md` and ADR-0019 exist; PLAN §3.3 and `research/ucp.md` corrected |
 | M13 | Signatures without `created` were refused, though UCP makes it optional | Medium | Fixed: ADR-0012 |
 | M14 | The mandate verifier accepts delegation hops the Delegate SD-JWT draft forbids | Medium | Fixed: `aud` and `nonce` required, `aud` must name this business, `cnf` read from the delegate payload only, no Key Binding JWT after a delegated hop (ADR-0013 amendment) |
-| L1 | The Host header is not pinned in `appsettings.json` (the VPS stack filters `AllowedHosts`) | Low | Open |
+| L1 | The Host header is not pinned | Low | Fixed: request signatures are checked against the authority of `Ucp:PublicBaseUrl`, not the request's `Host`, so a request signed for another gateway does not verify here whatever `Host` carries it. `AllowedHosts` stays an operator setting (the VPS compose sets it), because the admin console is served by the same process under another host |
 | L2 | Refresh-token edge cases: a lost response looks like reuse; replay is checked before PKCE; old tokens are revoked outside the transaction | Low | Fixed: ADR-0015 amendment |
 | L3 | The platform webhook has no timestamp, and one secret signs both directions | Low | Open |
 | L4 | The SSRF guard misses the NAT64 and 6to4 ranges | Low | Open |

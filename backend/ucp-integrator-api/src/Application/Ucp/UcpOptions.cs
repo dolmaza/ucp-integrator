@@ -6,7 +6,7 @@ public sealed class UcpOptions
 
     /// <summary>
     /// The public origin agents reach this gateway at, e.g. <c>https://agents.shop.ge</c>; the profile advertises
-    /// <c>{PublicBaseUrl}/ucp/v1</c>. Required outside development, where the request's own origin is used.
+    /// <c>{PublicBaseUrl}/ucp/v1</c>. It is also the <c>@authority</c> request signatures are checked against (security review L1). Required outside development, where the request's own origin is used.
     /// </summary>
     public string? PublicBaseUrl { get; init; }
 

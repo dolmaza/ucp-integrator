@@ -114,6 +114,24 @@ public sealed class AgentSecurityTests(SecuredUcpApiFactory factory)
     }
 
     [Fact]
+    public async Task ARequestSignedForAnotherHost_DoesNotVerify_WhateverHostItIsSentWith()
+    {
+        // Security review L1: @authority came from the request's Host, so a request signed for another gateway
+        // verified here when sent with that Host. It is now the gateway's configured public address.
+        using var signer = new AgentSigner { Authority = "other-merchant.test" };
+        using var admin = await factory.CreateAdminClientAsync();
+        factory.Agents.ServeWithKeys("host-pinned", signer.Jwk);
+        await RegisterAsync(admin, "host-pinned");
+        using var client = factory.CreateDefaultClient(new Uri("https://other-merchant.test"), signer);
+        client.DefaultRequestHeaders.Add("UCP-Agent", $"profile=\"{factory.Agents.UrlOf("host-pinned")}\"");
+
+        var (refused, body) = await client.PostJsonAsync("/ucp/v1/catalog/search", Search);
+
+        refused.StatusCode.Should().Be(HttpStatusCode.Unauthorized, body.ToJsonString());
+        body["code"].Str().Should().Be("signature_invalid");
+    }
+
+    [Fact]
     public async Task ABodyChangedAfterSigning_FailsTheDigest()
     {
         using var signer = new AgentSigner { TamperBody = body => Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(body).Replace("wine", "beer", StringComparison.Ordinal)) };

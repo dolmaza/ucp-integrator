@@ -187,7 +187,7 @@ internal sealed partial class McpServer(UcpPipeline pipeline, IActiveConnector c
         }
 
         var call = new UcpCall(
-            HttpMessageViews.From(http.Request, body),
+            HttpMessageViews.From(http.Request, body, options.Value.PublicBaseUrl),
             agentHeader,
             http.Request.Headers.Authorization,
             key,
