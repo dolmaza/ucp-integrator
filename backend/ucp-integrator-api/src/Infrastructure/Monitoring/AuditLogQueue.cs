@@ -8,7 +8,7 @@ namespace UcpIntegrator.Infrastructure.Monitoring;
 /// The audit log's in-memory queue (ADR-0018). Recording never waits: a full queue drops the entry and counts it, so
 /// a slow or unavailable database cannot slow an agent's call.
 /// </summary>
-internal sealed class AuditLogQueue : IAuditLog
+internal sealed class AuditLogQueue
 {
     public const int Capacity = 10_000;
 

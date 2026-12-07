@@ -61,3 +61,17 @@ failure rate over 10% (at least 10 calls), dead-lettered webhooks, and a p95 lat
 - Audit volume is one row per agent call. At single-store volumes this is small; the retention purge bounds it.
 - Changing what counts as personal data means changing the masker's key list; a payload already stored keeps the mask it
   was written with.
+
+## Amendment (7 December 2026): Complete Checkout is not queued (security review M10)
+
+ADR-0006 promises that every saved-card charge is audited. The queue above could not keep that promise: a full queue drops the entry, and a crash loses what is queued. For every other operation that trade stands. For Complete Checkout it does not, so its entry is now written two ways, neither through the queue.
+
+1. **With the session.** A completion that claims its session adds its audit entry to the same unit of work. The save that marks the checkout "in progress" (and reserves a saved-card charge) inserts the entry; each later save in the request updates it to the checkout's status. A payment attempt cannot be stored without its entry. If the process stops before the call answers, the entry stays as it was last saved: an attempt left in progress reads as `failed` with `completion_interrupted`.
+2. **Before the answer leaves.** When the call ends, its full record (payloads, status code, duration, error code) is written at once over that entry, by id. A completion that was refused before claiming anything has no entry to write over, and its record is inserted the same way. This write waits up to five seconds and does not use the request's cancellation, so an agent that hangs up loses nothing.
+
+What this costs: one more database write on Complete Checkout, in line. What it does not cover:
+
+- If the second write fails, the entry from the session's transaction remains, without payloads. The failure is logged as an error and counted in `ucp.audit.dropped`.
+- A payment confirmed later by the platform (a webhook or polling after a hosted page) is not a Complete Checkout call and has no entry of its own. The order events record it.
+- The audit log is still deleted by retention, and can be changed by anyone with database access. Tamper evidence is finding M7.
+
