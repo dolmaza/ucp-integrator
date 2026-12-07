@@ -152,6 +152,9 @@ public sealed class CheckoutMandateVerifierTests : IDisposable
         var root = Mandates.Root(_platform, closed);
 
         (await _verifier.VerifyAsync(Mandates.WithKeyBinding(root, _agent), Profile, Hosts, CancellationToken.None)).Failure.Should().BeNull();
+
+        // Security review M1: bound to a holder's key, it is not accepted from someone who does not prove to hold it.
+        (await _verifier.VerifyAsync(root, Profile, Hosts, CancellationToken.None)).Failure!.Message.Should().Contain("Key Binding JWT");
         (await _verifier.VerifyAsync(Mandates.WithKeyBinding(root, _agent, nonce: null), Profile, Hosts, CancellationToken.None))
             .Failure!.Code.Should().Be(Ap2ErrorCodes.MandateInvalidSignature);
         (await _verifier.VerifyAsync(Mandates.WithKeyBinding(root, _agent, aud: "https://other.test"), Profile, Hosts, CancellationToken.None))

@@ -76,6 +76,7 @@ public sealed class CheckoutMandateVerifier(IPlatformProfileFetcher profiles, IJ
         }
 
         List<JsonObject> effective = [];
+        var unprovenHolder = false;
         var key = root.Key!;
         for (var i = 0; i < tokens.Count; i++)
         {
@@ -150,6 +151,10 @@ public sealed class CheckoutMandateVerifier(IPlatformProfileFetcher profiles, IJ
                     return Fail(keyBinding);
                 }
             }
+            else if (tokens.Count == 1 && confirmed is not null)
+            {
+                unprovenHolder = true;
+            }
 
             effective.Add(item);
         }
@@ -158,6 +163,14 @@ public sealed class CheckoutMandateVerifier(IPlatformProfileFetcher profiles, IJ
         if (CompactJws.Text(closed, "vct") != ClosedType)
         {
             return Fail(Ap2Failure.ScopeMismatch($"The mandate is not a closed checkout mandate (`vct` must be `{ClosedType}`)."));
+        }
+
+        if (unprovenHolder)
+        {
+            // The mandate is bound to a holder's key, so only that holder may present it. Without the proof, anyone
+            // who saw the mandate could (security review M1: the proof was checked only when it was sent).
+            return Fail(Ap2Failure.InvalidSignature(
+                "The mandate confirms a holder key (`cnf`) but carries no Key Binding JWT proving that its holder presents it."));
         }
 
         var opens = effective[..^1];

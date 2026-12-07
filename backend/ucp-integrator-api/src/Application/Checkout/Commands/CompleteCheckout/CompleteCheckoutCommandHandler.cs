@@ -298,9 +298,7 @@ internal sealed partial class CompleteCheckoutCommandHandler(
             return constraints;
         }
 
-        return handler.Path == PaymentPath.SavedToken && !verified.Mandate.IsAutonomous
-            ? Ap2Failure.ScopeMismatch("A saved card pays only under an open mandate the buyer approved in advance.")
-            : null;
+        return handler.Path == PaymentPath.SavedToken ? SavedCardMandate.Check(verified.Mandate, workflow.Now) : null;
     }
 
     private HashSet<string> MerchantHosts(string? storefrontUrl)

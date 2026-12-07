@@ -121,3 +121,29 @@ The verifier accepted delegated mandates that the Delegate SD-JWT draft AP2 v0.2
 
 Consequence for agents: a platform whose closing hop carries another `aud` (for example a merchant id that is not a host name) is refused until it names the storefront or the gateway. The refusal says so.
 
+## Amendment (7 December 2026): what a saved-card charge rests on (security review M1)
+
+### Trust model
+
+A saved card is charged with no buyer present. The gateway cannot ask the buyer, so the charge rests on exactly these, and a store that turns the path on accepts them:
+
+1. **The agent platform.** The root of every mandate is signed with a key from the platform's profile. The gateway has no credential of the buyer's own (mandates from a user credential, `x5c`, are not accepted), so that the buyer approved the open mandate is the platform's word. A dishonest or compromised platform can mint mandates.
+2. **The identity link.** That the buyer of this checkout is the store customer who owns the card rests on the link: a code sent to the phone on the store account plus, for a first link, a code emailed to the account (ADR-0015, H1, H2, M5).
+3. **The store's own limits.** Most for one order, most for one buyer in a day, optional category list. These hold whatever the mandate says.
+4. **Being told.** The buyer gets a text after every charge, and the store is merchant of record and handles disputes (liability terms accepted by an Admin).
+
+The mandate itself is what turns "the platform says so" into something specific enough to dispute. So for this path it must be specific.
+
+### Rules added
+
+For a saved card (`SavedCardMandate`), on top of every other check:
+
+- The open mandate and the closed mandate must each carry `exp`. The open mandate may reach at most 31 days ahead, the closed one at most 24 hours. Measured from now, not from `iat`.
+- The open mandate must carry both a `checkout.allowed_merchants` and a `checkout.line_items` constraint. Both are then evaluated as before: this business must be among the merchants, and the checkout's items must be the ones allowed. AP2 puts amount limits on the payment mandate, which a UCP business never sees; the store's own limits (point 3) stand in for them.
+
+For every path (`CheckoutMandateVerifier`):
+
+- A single-token mandate that confirms a holder key (`cnf`) must carry the Key Binding JWT that proves its holder presents it. Before, the proof was verified when sent and not missed when absent.
+
+These are stricter than AP2 requires. A mandate that fails them is still a valid AP2 mandate and pays the other ways; only the saved card refuses it, with `mandate_scope_mismatch` and what is missing. The lifetimes are constants, not settings.
+
