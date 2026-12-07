@@ -87,7 +87,8 @@ export function CredentialsSheet() {
               </p>
               {secret.allowedHosts.length > 0 ? (
                 <p className="text-xs text-ink-muted">
-                  {t('connector.credentials.sentTo')} <span className="font-mono break-all">{secret.allowedHosts.join(', ')}</span>
+                  {t('connector.credentials.sentTo')}{' '}
+                  <span className="font-mono break-all">{secret.allowedHosts.join(', ')}</span>
                 </p>
               ) : (
                 <p className="text-xs text-pending">{t('connector.credentials.unbound')}</p>
