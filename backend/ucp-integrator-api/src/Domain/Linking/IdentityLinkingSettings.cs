@@ -11,6 +11,7 @@ public sealed class IdentityLinkingSettings : AggregateRoot<Guid>
 {
     public const int MaxAlphanumericSenderLength = 11;
     public const int MaxNumericSenderLength = 15;
+    public const int MaxEmailLength = 254;
 
     private IdentityLinkingSettings(Guid id)
         : base(id)
@@ -27,6 +28,12 @@ public sealed class IdentityLinkingSettings : AggregateRoot<Guid>
 
     /// <summary>The SMS sender ID shoppers see: up to 11 letters and digits, or a number of up to 15 digits.</summary>
     public string? SmsSender { get; private set; }
+
+    /// <summary>
+    /// The address confirmation emails are sent from; it must be a sender verified with the email provider. A shopper
+    /// linking for the first time confirms a code emailed to their store account (ADR-0008).
+    /// </summary>
+    public string? EmailSender { get; private set; }
 
     public int CodeLength { get; private set; } = 6;
 
@@ -66,8 +73,20 @@ public sealed class IdentityLinkingSettings : AggregateRoot<Guid>
     public Result EnsureRevision(int expectedRevision) =>
         expectedRevision == Revision ? Result.Success() : Result.Failure(IdentityLinkingErrors.StaleSettings);
 
-    public Result Update(bool enabled, string? smsSender, OtpPolicy otp, TokenPolicy tokens, bool notifySavedCardCharges, DateTimeOffset now)
+    public Result Update(
+        bool enabled, string? smsSender, string? emailSender, OtpPolicy otp, TokenPolicy tokens, bool notifySavedCardCharges, DateTimeOffset now)
     {
+        var email = string.IsNullOrWhiteSpace(emailSender) ? null : emailSender.Trim();
+        if (email is not null && !IsValidEmail(email))
+        {
+            return Result.Failure(IdentityLinkingErrors.EmailSenderInvalid);
+        }
+
+        if (enabled && email is null)
+        {
+            return Result.Failure(IdentityLinkingErrors.EmailSenderRequired);
+        }
+
         var sender = string.IsNullOrWhiteSpace(smsSender) ? null : smsSender.Trim();
         if (sender is not null && !IsValidSender(sender))
         {
@@ -92,6 +111,7 @@ public sealed class IdentityLinkingSettings : AggregateRoot<Guid>
 
         Enabled = enabled;
         SmsSender = sender;
+        EmailSender = email;
         CodeLength = otp.CodeLength;
         CodeLifetimeSeconds = otp.CodeLifetimeSeconds;
         MaxCodeAttempts = otp.MaxCodeAttempts;
@@ -103,6 +123,15 @@ public sealed class IdentityLinkingSettings : AggregateRoot<Guid>
         UpdatedAt = now;
         Revision++;
         return Result.Success();
+    }
+
+    /// <summary>One plain address: something, an @, a dotted domain; no spaces, brackets or display name.</summary>
+    public static bool IsValidEmail(string email)
+    {
+        var at = email.IndexOf('@', StringComparison.Ordinal);
+        return email.Length <= MaxEmailLength && at > 0 && at == email.LastIndexOf('@') && at < email.Length - 3
+            && email.IndexOf('.', at) > at + 1 && !email.EndsWith('.')
+            && !email.Any(c => char.IsWhiteSpace(c) || char.IsControl(c) || c is '<' or '>' or ',' or ';' or '"');
     }
 
     /// <summary>Brevo's rule: up to 11 letters and digits, or up to 15 digits.</summary>

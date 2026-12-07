@@ -28,7 +28,7 @@ connector's `hmac` auth with payload template `{{ timestamp }}.{{ method }}.{{ p
 | `GET /orders/changes?since=&limit=` | orders placed through the integrator, changed after the cursor (`{seconds}:{order id}`, opaque to the integrator), oldest first |
 | `POST /orders/{id}/pay` `{type, token?, provider?, return_url?}` | `hostedPage` → pay-for-order URL · `cashOnDelivery` · `walletToken` (filter `ucp_integrator_pay_with_wallet_token`) |
 | `POST /orders/{id}/pay-with-token` `{token_id}` | charges a WooCommerce saved card through its gateway |
-| `GET /customers?phone=+995…` · `/customers/{id}/addresses` · `/customers/{id}/payment-tokens` | identity linking |
+| `GET /customers?phone=+995…` (billing phone only) · `/customers/{id}/addresses` · `/customers/{id}/payment-tokens` | identity linking |
 
 Errors are WordPress REST errors: `{"code": "...", "message": "...", "data": {"status": 4xx}}`. Payment answers
 `{"status": "paid|redirect|deferred|failed", "redirect_url", "transaction_id", "message", "order"}`.

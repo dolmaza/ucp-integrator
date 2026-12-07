@@ -77,6 +77,7 @@ B5 server → GitHub/GHCR (deploys).
 | S2 | Login CSRF / session fixation on hosted pages | the authorization request is bound to the browser (`IsBoundTo`), consent is explicit |
 | S3 | OTP brute force / SMS pumping | OTP hashed and compared in constant time; the sign-in fails after the maximum wrong codes, and a guess is answered only once it has been counted, so parallel guesses gain nothing (ADR-0015); wrong codes are capped per phone per hour across sign-ins; per-phone send throttle; per-IP rate limit on OAuth and sign-in endpoints (an IPv6 /64 is one client) |
 | S4 | Refresh-token theft | rotation with reuse detection: reusing a rotated token revokes the link (`IdentityLinkingTests`) |
+| S5 | **Linking to someone else's account** through a phone number the store never verified | the plugin matches the billing phone only; a first link also needs the code emailed to the store account's address; an account without an email cannot be linked; the owner is emailed about every new link (ADR-0008 amendment) |
 
 ### Platform side
 
@@ -156,7 +157,7 @@ become Critical the moment saved-card payment is enabled.
 | ID | Finding | Severity | Status |
 |---|---|---|---|
 | H1 | The OTP attempt limit can be bypassed with parallel wrong guesses: each reads the same revision and only one failure is saved | High | Fixed: row S3, ADR-0015 |
-| H2 | Identity linking trusts a phone number the platform never verified (`billing_phone` or `shipping_phone`) | High | Open |
+| H2 | Identity linking trusts a phone number the platform never verified (`billing_phone` or `shipping_phone`) | High | Fixed: row S5, ADR-0008 amendment |
 | H3 | A mandate approves prices and items but not the destination, fulfillment option, buyer or discount codes | High | Open |
 | H4 | Unauthenticated callers could make the gateway fetch arbitrary URLs with no rate limit, and enrol agents without end | High | Fixed: row A7a, ADR-0012 |
 | H5 | The Integrator role could read every platform secret by pointing a connector draft at its own server | High | Fixed: row C3a, ADR-0007 |

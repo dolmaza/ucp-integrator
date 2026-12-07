@@ -101,6 +101,11 @@ Saved cards stay off until an Admin sets **Saved-card guardrails** (most for one
 optional category list) and accepts the liability terms: the store is merchant of record and handles disputes. The
 buyer must have linked their store account (Identity) and gets an SMS after every charge.
 
+Identity linking (**Identity**) needs, before it can be switched on: the Brevo API key, an SMS sender, and an **email
+sender**, an address verified as a sender in Brevo. A shopper proves their phone with a texted code; the first time
+they link an agent they also confirm a code emailed to the address on their store account, and that address is told
+of every new link. A store account with no email address cannot be linked.
+
 ## 7. Let agents in
 
 **Security › Entry rules** (Admin), from the next request on:

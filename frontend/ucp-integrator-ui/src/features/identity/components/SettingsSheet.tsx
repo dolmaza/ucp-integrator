@@ -96,6 +96,27 @@ export function SettingsSheet({ saved, canEdit, onReload }: SettingsSheetProps) 
           onChange={(event) => edit({ smsSender: event.target.value })}
         />
 
+        <TextField
+          label={t('identity.settings.emailSender')}
+          hint={t('identity.settings.emailSenderHint')}
+          type="email"
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={254}
+          readOnly={!canEdit}
+          className="sm:max-w-sm"
+          value={draft.emailSender}
+          error={
+            problems.emailSender &&
+            t(
+              draft.emailSender.trim()
+                ? 'identity.settings.emailSenderInvalid'
+                : 'identity.settings.emailSenderRequired',
+            )
+          }
+          onChange={(event) => edit({ emailSender: event.target.value })}
+        />
+
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-1.5 text-sm font-semibold">{t('identity.settings.codes')}</legend>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{otpFields.map(number)}</div>

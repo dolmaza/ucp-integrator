@@ -18,6 +18,7 @@ public sealed class OAuthTokenService(
     IIdentityLinkRepository links,
     IOAuthTokenStore tokens,
     ILinkingProtector protector,
+    LinkEmailNotifier notifier,
     IUnitOfWork unitOfWork,
     TimeProvider clock)
 {
@@ -157,7 +158,18 @@ public sealed class OAuthTokenService(
 
         var issued = await tokens.IssueAsync(link.Id, client.Id, link.Scopes, settings.AccessTokenLifetime, settings.RefreshTokenLifetime, cancellationToken);
         var saved = await unitOfWork.SaveChangesAsync(LinkingFlowErrors.CodeReused, cancellationToken);
-        return saved.IsFailure ? OAuthError.InvalidGrant("The authorization code was already used.") : Respond(issued, link.Scopes, now);
+        if (saved.IsFailure)
+        {
+            return OAuthError.InvalidGrant("The authorization code was already used.");
+        }
+
+        if (isNew)
+        {
+            // The account's owner hears of every new link, at the address the store holds for them.
+            await notifier.LinkedAsync(profile.Email, link.Locale, client.Name, cancellationToken);
+        }
+
+        return Respond(issued, link.Scopes, now);
     }
 
     private async Task<TokenOutcome> RefreshAsync(OAuthClient client, TokenRequest request, IdentityLinkingSettings settings, CancellationToken cancellationToken)
