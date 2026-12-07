@@ -1,7 +1,7 @@
 # Graph Report - ucp-integrator  (2026-12-07)
 
 ## Corpus Check
-- 1711 files · ~976,159 words
+- 1711 files · ~976,404 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 81 file(s) not represented in the graph (top: (none) 54, .woff2 7, .css 4)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e50cc677`
+- Built from commit: `31a217fe`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1847,7 +1847,7 @@ Nodes (3): GLOSSARY.md Format, Rules, Structure
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Decision` connect `.ProcessAsync` to `HttpContext`, `ADR-0016: The MCP binding of the shopping service`, `Payments.php`, `merchant.py`, `.mcp`?**
-  _High betweenness centrality (0.206) - this node is a cross-community bridge._
+  _High betweenness centrality (0.207) - this node is a cross-community bridge._
 - **What connects `gateway`, `PermitLimit`, `Window` to the rest of the system?**
   _1276 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `PolicySheet.tsx` be split into smaller, more focused modules?**

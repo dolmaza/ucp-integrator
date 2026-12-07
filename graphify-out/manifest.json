@@ -9348,15 +9348,15 @@
     "semantic_hash": ""
   },
   "deploy/vps/deploy.sh": {
-    "mtime": 1796555364.0412676,
-    "seen": 1796562516.370446,
-    "ast_hash": "560f2c90dd894ee254235c1191245710",
+    "mtime": 1796645075.2100368,
+    "seen": 1796645188.2107081,
+    "ast_hash": "6482fb88e19865a4ef0f969826169ad3",
     "semantic_hash": ""
   },
   "deploy/vps/init.sh": {
-    "mtime": 1796555364.0412676,
-    "seen": 1796562516.370446,
-    "ast_hash": "cb0af5257164a71e30b41aea8e298015",
+    "mtime": 1796645075.2100368,
+    "seen": 1796645188.2107081,
+    "ast_hash": "2b58b858f7adfdffc4aaad3105e56ea5",
     "semantic_hash": ""
   },
   "deploy/vps/restore.sh": {
@@ -9414,15 +9414,15 @@
     "semantic_hash": ""
   },
   "deploy/vps/compose.yml": {
-    "mtime": 1796555364.0407352,
-    "seen": 1796562516.4123409,
-    "ast_hash": "8ff177779b3d6d8636fd78384051ef85",
+    "mtime": 1796645075.20904,
+    "seen": 1796645188.5278952,
+    "ast_hash": "eeaf25ff061216383ba8ebafa55050e9",
     "semantic_hash": ""
   },
   "docs/adr/0019-vps-deployment-and-releases.md": {
-    "mtime": 1796555364.0527365,
-    "seen": 1796562516.4162047,
-    "ast_hash": "9956f0006b5ec4266e82f2cc4848d38f",
+    "mtime": 1796645097.399039,
+    "seen": 1796645188.5444164,
+    "ast_hash": "2689eb4203459cf70e9bdb832d0e1433",
     "semantic_hash": ""
   },
   "docs/cicd/PIPELINE.md": {
@@ -9438,9 +9438,9 @@
     "semantic_hash": ""
   },
   "docs/runbooks/deploy-vps.md": {
-    "mtime": 1796555364.3018992,
-    "seen": 1796562516.4162047,
-    "ast_hash": "5657ad51cdbf5ff48ac0522b1bdb9ade",
+    "mtime": 1796645075.2381597,
+    "seen": 1796645188.5541358,
+    "ast_hash": "1a1db2a8c24b6f9d1f4ae5e68b20a9a0",
     "semantic_hash": ""
   },
   "docs/runbooks/merchant-onboarding.md": {
@@ -9450,9 +9450,9 @@
     "semantic_hash": ""
   },
   "docs/security/threat-model.md": {
-    "mtime": 1796644908.585996,
-    "seen": 1796645004.0372026,
-    "ast_hash": "8b2c4a3c484214bf99472ba33204b423",
+    "mtime": 1796645075.2899668,
+    "seen": 1796645188.5541358,
+    "ast_hash": "7efafed9d5bc7751e6b2b7e6463cf872",
     "semantic_hash": ""
   },
   "perf/README.md": {

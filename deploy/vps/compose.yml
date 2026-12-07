@@ -27,8 +27,9 @@ services:
       UCP_DOMAIN: ${UCP_DOMAIN}
       ADMIN_DOMAIN: ${ADMIN_DOMAIN:?set ADMIN_DOMAIN in .env}
       ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
-      # Space-separated CIDRs allowed to reach the admin host; everyone by default.
-      ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:-0.0.0.0/0 ::/0}
+      # Space-separated CIDRs allowed to reach the admin host. Required, with no default (security review M7):
+      # opening the console to everyone is a choice someone writes down, not what happens when a line is missing.
+      ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:?set ADMIN_ALLOWED_IPS in .env to the networks that may open the admin console (see .env.example)}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
