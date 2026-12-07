@@ -103,7 +103,10 @@ saved card always needs the mandate.
 
 Saved cards stay off until an Admin sets **Saved-card guardrails** (most for one order, most for one buyer in a day,
 optional category list) and accepts the liability terms: the store is merchant of record and handles disputes. The
-buyer must have linked their store account (Identity) and gets an SMS after every charge.
+buyer must have linked their store account (Identity) and gets an SMS after every charge. The agent must present an
+AP2 mandate the buyer approved in advance that names this store and the items, and that expires within 31 days; the
+gateway refuses a saved-card charge under anything looser. What the store relies on when it turns this on is set out
+in ADR-0013 (trust model).
 
 Identity linking (**Identity**) needs, before it can be switched on: the Brevo API key, an SMS sender, and an **email
 sender**, an address verified as a sender in Brevo. A shopper proves their phone with a texted code; the first time

@@ -456,7 +456,7 @@ public sealed class PaymentTests(UcpApiFactory factory)
             var (_, largeCheckout) = await agent.GetJsonAsync($"{Checkouts}/{large}");
             var (_, limited) = await agent.PostJsonAsync(
                 $"{Checkouts}/{large}/complete",
-                Pay("saved_card", "card", id: "pm_visa_4242", mandate: issuer.Autonomous(MandateIssuer.CheckoutJwt(largeCheckout, Jcs.Canonicalize))),
+                Pay("saved_card", "card", id: "pm_visa_4242", mandate: issuer.Autonomous(MandateIssuer.CheckoutJwt(largeCheckout, Jcs.Canonicalize), MandateIssuer.ConstraintsFor(largeCheckout))),
                 Key());
             limited["messages"]!.AsArray().Should().Contain(m => m!["code"].Str() == "payment_limit_exceeded", limited.ToJsonString());
             limited.ContainsKey("order").Should().BeFalse();
@@ -465,10 +465,16 @@ public sealed class PaymentTests(UcpApiFactory factory)
             var id = await ReadyCheckoutAsync(agent, buyer: new { email = "nino@example.ge", phone_number = "+995555123456" });
             var (_, checkout) = await agent.GetJsonAsync($"{Checkouts}/{id}");
             var jwt = MandateIssuer.CheckoutJwt(checkout, Jcs.Canonicalize);
-            var (_, stranger) = await agent.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("saved_card", "card", id: "pm_other", mandate: issuer.Autonomous(jwt)), Key());
+            var (_, stranger) = await agent.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("saved_card", "card", id: "pm_other", mandate: issuer.Autonomous(jwt, MandateIssuer.ConstraintsFor(checkout))), Key());
             stranger["messages"]!.AsArray().Should().Contain(m => m!["code"].Str() == "payment_instrument_invalid");
 
-            var (_, completed) = await agent.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("saved_card", "card", id: "pm_visa_4242", mandate: issuer.Autonomous(jwt)), Key());
+            // Security review M1: an open mandate that does not say where and what the agent may buy charges no card.
+            var (_, unlimited) = await agent.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("saved_card", "card", id: "pm_visa_4242", mandate: issuer.Autonomous(jwt)), Key());
+            unlimited["messages"]!.AsArray().Should().Contain(m => m!["code"].Str() == "mandate_scope_mismatch" && m["content"].Str().Contains("checkout.line_items"));
+            unlimited.ContainsKey("order").Should().BeFalse();
+
+            var (_, completed) = await agent.PostJsonAsync(
+                $"{Checkouts}/{id}/complete", Pay("saved_card", "card", id: "pm_visa_4242", mandate: issuer.Autonomous(jwt, MandateIssuer.ConstraintsFor(checkout))), Key());
 
             completed["status"].Str().Should().Be("completed", completed.ToJsonString());
             using var shop = factory.CreateMockShopClient();
@@ -498,7 +504,7 @@ public sealed class PaymentTests(UcpApiFactory factory)
             {
                 var id = await ReadyCheckoutAsync(agent, quantity: 13, buyer: buyer);
                 var (_, checkout) = await agent.GetJsonAsync($"{Checkouts}/{id}");
-                ready.Add((id, issuer.Autonomous(MandateIssuer.CheckoutJwt(checkout, Jcs.Canonicalize))));
+                ready.Add((id, issuer.Autonomous(MandateIssuer.CheckoutJwt(checkout, Jcs.Canonicalize), MandateIssuer.ConstraintsFor(checkout))));
             }
 
             var answers = await Task.WhenAll(ready.Select(r =>
@@ -526,7 +532,7 @@ public sealed class PaymentTests(UcpApiFactory factory)
 
         var (_, refused) = await agent.PostJsonAsync(
             $"{Checkouts}/{id}/complete",
-            Pay("saved_card", "card", id: "pm_visa_4242", mandate: issuer.Autonomous(MandateIssuer.CheckoutJwt(checkout, Jcs.Canonicalize))),
+            Pay("saved_card", "card", id: "pm_visa_4242", mandate: issuer.Autonomous(MandateIssuer.CheckoutJwt(checkout, Jcs.Canonicalize), MandateIssuer.ConstraintsFor(checkout))),
             Key());
 
         refused["messages"]!.AsArray().Should().Contain(m => m!["code"].Str() == "identity_required");

@@ -6684,9 +6684,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ap2/CheckoutMandateVerifier.cs": {
-    "mtime": 1796640752.5629284,
-    "seen": 1796641161.2865624,
-    "ast_hash": "0e3e403358208435e3bc33586eb29c41",
+    "mtime": 1796641453.8312669,
+    "seen": 1796641734.7244074,
+    "ast_hash": "6aa492f834ff4ef8b8525a0d6bf471ce",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ap2/CheckoutTerms.cs": {
@@ -6732,9 +6732,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Checkout/Commands/CompleteCheckout/CompleteCheckoutCommandHandler.cs": {
-    "mtime": 1796640752.6424558,
-    "seen": 1796641161.3364637,
-    "ast_hash": "7adbaf9a7a53eb9b6a606daebc3b1d4d",
+    "mtime": 1796641282.0975392,
+    "seen": 1796641734.757815,
+    "ast_hash": "4f9d4a79b0b964088c1e87885e61f89b",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Checkout/Commands/CompleteCheckout/CompletionRefusals.cs": {
@@ -6894,15 +6894,15 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/MandateIssuer.cs": {
-    "mtime": 1796640957.4834452,
-    "seen": 1796641161.9364216,
-    "ast_hash": "ad3749b80a3275286543f9261144647f",
+    "mtime": 1796641346.1171334,
+    "seen": 1796641735.1054637,
+    "ast_hash": "25cfe018718f3453f122f47dc665442e",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/PaymentTests.cs": {
-    "mtime": 1796640957.485655,
-    "seen": 1796641161.939305,
-    "ast_hash": "7d5cdc5e6610b646d59542da47a1320e",
+    "mtime": 1796641356.5321577,
+    "seen": 1796641735.1074624,
+    "ast_hash": "222a178dab7642ff8f751f4d0ddc106f",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/TestLinkedIdentities.cs": {
@@ -6912,9 +6912,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Ap2/CheckoutMandateVerifierTests.cs": {
-    "mtime": 1796640849.7730277,
-    "seen": 1796641161.946059,
-    "ast_hash": "02b9801e13331a5e65820921c9d8d0db",
+    "mtime": 1796641282.1026204,
+    "seen": 1796641735.1130416,
+    "ast_hash": "19df49f691771f7d366dfcd55a098a61",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Ap2/CheckoutTermsTests.cs": {
@@ -7020,9 +7020,9 @@
     "semantic_hash": ""
   },
   "docs/adr/0013-payments-and-ap2-binding.md": {
-    "mtime": 1796640957.4949121,
-    "seen": 1796641162.346138,
-    "ast_hash": "de2bf8dfd944b9b9cfd6c543c430f955",
+    "mtime": 1796641538.5789547,
+    "seen": 1796641735.456456,
+    "ast_hash": "8dee030cdb6908dd75a36ab808b20d03",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Webhooks/PlatformWebhookEndpoints.cs": {
@@ -9444,15 +9444,15 @@
     "semantic_hash": ""
   },
   "docs/runbooks/merchant-onboarding.md": {
-    "mtime": 1796640503.3919065,
-    "seen": 1796640660.4111557,
-    "ast_hash": "862ec0231dd5b4547c196dec507d0e3c",
+    "mtime": 1796641538.5465875,
+    "seen": 1796641735.4669619,
+    "ast_hash": "34e50b2d79d8746df3b7da071d130e43",
     "semantic_hash": ""
   },
   "docs/security/threat-model.md": {
-    "mtime": 1796640957.4892676,
-    "seen": 1796641162.3587272,
-    "ast_hash": "0ffdf875f94f60af8494ca770337d19b",
+    "mtime": 1796641538.5342395,
+    "seen": 1796641735.4669619,
+    "ast_hash": "3fb491b5eca1a3a8bf90cbdd9af06a31",
     "semantic_hash": ""
   },
   "perf/README.md": {
@@ -10623,6 +10623,18 @@
     "mtime": 1796640085.3652804,
     "seen": 1796640660.0578914,
     "ast_hash": "8a1ae846e9ba600653a7f9d15521d534",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/src/Application/Ap2/SavedCardMandate.cs": {
+    "mtime": 1796641281.974919,
+    "seen": 1796641734.7284071,
+    "ast_hash": "840ab10f0b813dcb3caf87228850289b",
+    "semantic_hash": ""
+  },
+  "backend/ucp-integrator-api/tests/Application.UnitTests/Ap2/SavedCardMandateTests.cs": {
+    "mtime": 1796641346.1161287,
+    "seen": 1796641735.1190448,
+    "ast_hash": "d071efba1617284b3a8cfdf3ce57d85e",
     "semantic_hash": ""
   }
 }

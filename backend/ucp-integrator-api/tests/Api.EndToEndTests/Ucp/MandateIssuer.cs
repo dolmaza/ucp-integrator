@@ -56,6 +56,29 @@ public sealed class MandateIssuer : IDisposable
         return open[..^1] + "~~" + hop;
     }
 
+    /// <summary>
+    /// What a buyer would have allowed in advance for <paramref name="checkout"/>: this business, and exactly its items.
+    /// A saved card pays only under an open mandate that says both.
+    /// </summary>
+    public static JsonArray ConstraintsFor(JsonObject checkout) =>
+    [
+        new JsonObject
+        {
+            ["type"] = "checkout.allowed_merchants",
+            ["allowed"] = new JsonArray(new JsonObject { ["id"] = "agents.shop.test", ["name"] = "Test shop" }),
+        },
+        new JsonObject
+        {
+            ["type"] = "checkout.line_items",
+            ["items"] = new JsonArray([.. checkout["line_items"]!.AsArray().Select((line, i) => (JsonNode)new JsonObject
+            {
+                ["id"] = $"req-{i}",
+                ["acceptable_items"] = new JsonArray(new JsonObject { ["id"] = line!["item"]!["id"]!.DeepClone(), ["title"] = "Item" }),
+                ["quantity"] = line["quantity"]!.DeepClone(),
+            })]),
+        },
+    ];
+
     public void Dispose()
     {
         _platform.Dispose();
