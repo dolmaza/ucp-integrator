@@ -9,4 +9,6 @@ paths = [
   '''^graphify-out/''',
   # Mandates made by the AP2 reference SDK with keys generated for the test: signed sample JWTs, not credentials.
   '''^backend/ucp-integrator-api/tests/Application\.UnitTests/Ap2/Reference/''',
+  # Mandates made by the AP2 reference SDK with keys generated for the test: signed sample JWTs, not credentials.
+  '''^backend/ucp-integrator-api/tests/Application\.UnitTests/Ap2/Reference/''',
 ]
