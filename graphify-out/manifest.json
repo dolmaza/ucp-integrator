@@ -4284,9 +4284,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Ucp/UcpPipeline.cs": {
-    "mtime": 1796643281.3255572,
-    "seen": 1796643768.3180494,
-    "ast_hash": "ff2bc841f00b34a8d5b69c3c865539a7",
+    "mtime": 1796651706.8845215,
+    "seen": 1796651990.7188337,
+    "ast_hash": "f42fec870296b4785ef5daf05ffb44d0",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Ucp/UcpProtocolErrors.cs": {
@@ -5094,9 +5094,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/UcpOptions.cs": {
-    "mtime": 1796569285.201353,
-    "seen": 1796569752.7307787,
-    "ast_hash": "3c26dd11a29b95f2e101ccb885be63cd",
+    "mtime": 1796651706.8872674,
+    "seen": 1796651991.006215,
+    "ast_hash": "25d237e4fc95ba417760ee52cb82c996",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ucp/UcpOutcome.cs": {
@@ -5706,9 +5706,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Ucp/HttpMessageViews.cs": {
-    "mtime": 1796472379.5707543,
-    "seen": 1796476194.9183338,
-    "ast_hash": "b5773cc4e535ce81cd154feedd9eacff",
+    "mtime": 1796651706.8822267,
+    "seen": 1796651990.7164376,
+    "ast_hash": "a623b8c39ff87130d39a022f325d2e06",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Ucp/UcpResponseLog.cs": {
@@ -6360,15 +6360,15 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/AgentSecurityTests.cs": {
-    "mtime": 1796643976.4989114,
-    "seen": 1796644200.7002888,
-    "ast_hash": "1ed697d886e44bcb9a3768a2ab64f167",
+    "mtime": 1796651801.484514,
+    "seen": 1796651991.1873317,
+    "ast_hash": "63def0ddae0ebdffc5e954171ddc5f77",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/AgentSigner.cs": {
-    "mtime": 1796564663.0485642,
-    "seen": 1796565028.5567853,
-    "ast_hash": "4322eff3db5e985197c8127589432545",
+    "mtime": 1796651801.484514,
+    "seen": 1796651991.1873317,
+    "ast_hash": "d3504adb9db5a9e2927fd5123fb3d815",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/SecuredUcpApiFactory.cs": {
@@ -6630,9 +6630,9 @@
     "semantic_hash": ""
   },
   "docs/adr/0012-agent-authentication.md": {
-    "mtime": 1796644088.4121237,
-    "seen": 1796644201.137854,
-    "ast_hash": "96406fe06351ef289653900fc05e2fd6",
+    "mtime": 1796651898.3658757,
+    "seen": 1796651991.534738,
+    "ast_hash": "86ddc49a5b9dad04a9ba685201cfc036",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/.impeccable/surfaces/src-features-agents.md": {
@@ -8514,9 +8514,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Mcp/McpServer.cs": {
-    "mtime": 1796538266.6220407,
-    "seen": 1796544347.0285752,
-    "ast_hash": "87f2e39fd74d1b94e1e6f5112b47b7d7",
+    "mtime": 1796651706.8856444,
+    "seen": 1796651990.709903,
+    "ast_hash": "76b318cf5ad639b270373aba5e6ad58d",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Mcp/UcpTools.cs": {
@@ -9450,9 +9450,9 @@
     "semantic_hash": ""
   },
   "docs/security/threat-model.md": {
-    "mtime": 1796651515.9717722,
-    "seen": 1796651580.4525056,
-    "ast_hash": "4a22761c693713138ad03b0a199b39af",
+    "mtime": 1796651898.3648756,
+    "seen": 1796651991.5445397,
+    "ast_hash": "bd6e49ba6f4693df1ff2504bdfc97cee",
     "semantic_hash": ""
   },
   "perf/README.md": {
