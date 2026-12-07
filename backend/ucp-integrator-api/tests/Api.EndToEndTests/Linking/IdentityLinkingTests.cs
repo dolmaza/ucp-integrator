@@ -141,8 +141,11 @@ public sealed partial class IdentityLinkingTests(LinkingApiFactory factory)
             ("grant_type", "authorization_code"), ("code", code), ("redirect_uri", Callback), ("code_verifier", verifier));
         var refresh = tokens["refresh_token"].Str();
 
-        var (_, next) = await TokenAsync(clientId, secret, ("grant_type", "refresh_token"), ("refresh_token", refresh));
-        var (reused, reuseBody) = await TokenAsync(clientId, secret, ("grant_type", "refresh_token"), ("refresh_token", refresh));
+        // With no grace for a retry, so that a second use is at once what it is after the grace period: a stolen token.
+        await using var strict = factory.WithWebHostBuilder(b => b.UseSetting("Ucp:RefreshRetryGrace", "00:00:00"));
+        using var platform = strict.CreateClient();
+        var (_, next) = await TokenAsync(platform, clientId, secret, ("grant_type", "refresh_token"), ("refresh_token", refresh));
+        var (reused, reuseBody) = await TokenAsync(platform, clientId, secret, ("grant_type", "refresh_token"), ("refresh_token", refresh));
         reused.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         reuseBody["error"].Str().Should().Be("invalid_grant");
 
@@ -155,6 +158,82 @@ public sealed partial class IdentityLinkingTests(LinkingApiFactory factory)
         var link = links.First(l => l!["clientId"].Str().Replace("-", string.Empty, StringComparison.Ordinal) == clientId)!;
         link["maskedPhone"].Str().Should().NotContain("123").And.EndWith("56");
         link["revokedAt"].Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task ARefreshSentAgainRightAway_IsARetry_AndGetsTheSameTokens()
+    {
+        // Security review L2: a platform that lost the answer retries; that must not end the shopper's link.
+        var (clientId, secret) = await EnabledClientAsync("retry");
+        var verifier = Base64Url(RandomNumberGenerator.GetBytes(32));
+        var code = QueryHelpers.ParseQuery(new Uri(await SignInAsync(clientId, verifier, state: null)).Query)["code"].ToString();
+        var (_, tokens) = await TokenAsync(clientId, secret,
+            ("grant_type", "authorization_code"), ("code", code), ("redirect_uri", Callback), ("code_verifier", verifier));
+        var refresh = tokens["refresh_token"].Str();
+
+        var (first, firstBody) = await TokenAsync(clientId, secret, ("grant_type", "refresh_token"), ("refresh_token", refresh));
+        var (retry, retryBody) = await TokenAsync(clientId, secret, ("grant_type", "refresh_token"), ("refresh_token", refresh));
+
+        first.StatusCode.Should().Be(HttpStatusCode.OK);
+        retry.StatusCode.Should().Be(HttpStatusCode.OK, retryBody.ToJsonString());
+        retryBody["access_token"].Str().Should().Be(firstBody["access_token"].Str());
+        retryBody["refresh_token"].Str().Should().Be(firstBody["refresh_token"].Str(), "a retry issues nothing new");
+        retryBody["scope"].Str().Should().Be(firstBody["scope"].Str());
+
+        // The link lives on, and the rotation goes on from the one new refresh token.
+        using var agent = factory.CreateAgentClient();
+        agent.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", retryBody["access_token"].Str());
+        (await agent.PostJsonAsync(Checkouts, CheckoutTests.Body())).Response.StatusCode.Should().Be(HttpStatusCode.Created);
+        (await TokenAsync(clientId, secret, ("grant_type", "refresh_token"), ("refresh_token", firstBody["refresh_token"].Str())))
+            .Response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task ASpentCode_EndsTheLinkOnlyWhenSentByWhoeverKnowsTheVerifier()
+    {
+        var (clientId, secret) = await EnabledClientAsync("code-replay");
+        var verifier = Base64Url(RandomNumberGenerator.GetBytes(32));
+        var code = QueryHelpers.ParseQuery(new Uri(await SignInAsync(clientId, verifier, state: null)).Query)["code"].ToString();
+        var (_, tokens) = await TokenAsync(clientId, secret,
+            ("grant_type", "authorization_code"), ("code", code), ("redirect_uri", Callback), ("code_verifier", verifier));
+        using var agent = factory.CreateAgentClient();
+        agent.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens["access_token"].Str());
+
+        // Someone who saw the spent code but not the verifier: refused, and the shopper's link is untouched.
+        var (guess, _) = await TokenAsync(clientId, secret,
+            ("grant_type", "authorization_code"), ("code", code), ("redirect_uri", Callback), ("code_verifier", Base64Url(RandomNumberGenerator.GetBytes(32))));
+        guess.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await agent.PostJsonAsync(Checkouts, CheckoutTests.Body())).Response.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        // The same code with its verifier a second time: the code leaked, so what it was exchanged for is withdrawn.
+        var (replay, replayBody) = await TokenAsync(clientId, secret,
+            ("grant_type", "authorization_code"), ("code", code), ("redirect_uri", Callback), ("code_verifier", verifier));
+        replay.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        replayBody["error_description"].Str().Should().Contain("already used");
+        (await agent.PostJsonAsync(Checkouts, CheckoutTests.Body())).Response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task LinkingAgain_ReplacesTheTokensOfTheEarlierLinking()
+    {
+        var (clientId, secret) = await EnabledClientAsync("relink");
+        var tokens = new List<JsonObject>();
+        for (var i = 0; i < 2; i++)
+        {
+            var verifier = Base64Url(RandomNumberGenerator.GetBytes(32));
+            var code = QueryHelpers.ParseQuery(new Uri(await SignInAsync(clientId, verifier, state: null, firstLink: i == 0)).Query)["code"].ToString();
+            var (issued, body) = await TokenAsync(clientId, secret,
+                ("grant_type", "authorization_code"), ("code", code), ("redirect_uri", Callback), ("code_verifier", verifier));
+            issued.StatusCode.Should().Be(HttpStatusCode.OK, body.ToJsonString());
+            tokens.Add(body);
+        }
+
+        using var old = factory.CreateAgentClient();
+        old.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens[0]["access_token"].Str());
+        (await old.PostJsonAsync(Checkouts, CheckoutTests.Body())).Response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        using var current = factory.CreateAgentClient();
+        current.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens[1]["access_token"].Str());
+        (await current.PostJsonAsync(Checkouts, CheckoutTests.Body())).Response.StatusCode.Should().Be(HttpStatusCode.Created);
     }
 
     [Fact]
@@ -480,7 +559,8 @@ public sealed partial class IdentityLinkingTests(LinkingApiFactory factory)
         return (page, OtpPattern().Match(factory.Texts.Sent.Last(t => t.To == phone).Text).Value);
     }
 
-    private async Task<string> SignInAsync(string clientId, string verifier, string? state)
+    /// <param name="firstLink">Whether the customer has no link with this agent yet, so the emailed code is asked for.</param>
+    private async Task<string> SignInAsync(string clientId, string verifier, string? state, bool firstLink = true)
     {
         using var browser = factory.CreateBrowser();
         var challenge = Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
@@ -504,14 +584,18 @@ public sealed partial class IdentityLinkingTests(LinkingApiFactory factory)
         using var verified = await browser.PostAsync(page + "/code", new FormUrlEncodedContent([new("code", otp)]));
         verified.StatusCode.Should().Be(HttpStatusCode.SeeOther, await verified.Content.ReadAsStringAsync());
 
-        // A first link with this agent: the code emailed to the store account's address comes before consent.
-        (await browser.GetStringAsync(page)).Should().Contain("Check your email").And.Contain("n•••@example.ge").And.NotContain("nino@example.ge");
-        var mail = factory.Emails.Last;
-        mail.To.Should().Be("nino@example.ge");
-        mail.From.Should().Be("no-reply@shop.test");
-        mail.Text.Should().Contain("Test assistant");
-        using var confirmed = await browser.PostAsync(page + "/email-code", new FormUrlEncodedContent([new("code", OtpPattern().Match(mail.Text).Value)]));
-        confirmed.StatusCode.Should().Be(HttpStatusCode.SeeOther, await confirmed.Content.ReadAsStringAsync());
+        if (firstLink)
+        {
+            // A first link with this agent: the code emailed to the store account's address comes before consent.
+            (await browser.GetStringAsync(page)).Should().Contain("Check your email").And.Contain("n•••@example.ge").And.NotContain("nino@example.ge");
+            var mail = factory.Emails.Last;
+            mail.To.Should().Be("nino@example.ge");
+            mail.From.Should().Be("no-reply@shop.test");
+            mail.Text.Should().Contain("Test assistant");
+            using var confirmed = await browser.PostAsync(page + "/email-code", new FormUrlEncodedContent([new("code", OtpPattern().Match(mail.Text).Value)]));
+            confirmed.StatusCode.Should().Be(HttpStatusCode.SeeOther, await confirmed.Content.ReadAsStringAsync());
+        }
+
         var consent = await browser.GetStringAsync(page);
         consent.Should().Contain("Allow").And.Contain("Test assistant");
 
@@ -530,7 +614,17 @@ public sealed partial class IdentityLinkingTests(LinkingApiFactory factory)
         }
 
         using var agent = factory.CreateAgentClient();
-        await agent.PostJsonAsync(Checkouts, CheckoutTests.Body());
+
+        // The agent is enrolled by its first call. On a busy machine the very first profile fetch of a fresh host can
+        // time out, so the call is repeated until one is answered.
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            if ((await agent.PostJsonAsync(Checkouts, CheckoutTests.Body())).Response.StatusCode == HttpStatusCode.Created)
+            {
+                break;
+            }
+        }
+
         var (_, credentials) = await admin.PostJsonAsync("/admin/identity-linking/clients", new
         {
             agentId = await AgentIdAsync(admin, AgentProfiles.Full), name = "Test assistant " + name, redirectUris = new[] { Callback }, confidential = true,
@@ -567,6 +661,12 @@ public sealed partial class IdentityLinkingTests(LinkingApiFactory factory)
     private async Task<(HttpResponseMessage Response, JsonObject Body)> TokenAsync(string clientId, string secret, params (string Key, string Value)[] fields)
     {
         using var client = factory.CreateClient();
+        return await TokenAsync(client, clientId, secret, fields);
+    }
+
+    private static async Task<(HttpResponseMessage Response, JsonObject Body)> TokenAsync(
+        HttpClient client, string clientId, string secret, params (string Key, string Value)[] fields)
+    {
         var response = await client.SendAsync(Form("/oauth/token", clientId, secret, fields));
         var text = await response.Content.ReadAsStringAsync();
         return (response, JsonNode.Parse(text)!.AsObject());
