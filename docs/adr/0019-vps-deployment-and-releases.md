@@ -18,8 +18,9 @@ description of what runs.
 - `UCP_DOMAIN`, for agents and shoppers: the UCP profile, REST and MCP, OAuth and sign-in pages, platform webhooks.
   `/admin*` answers 404 there.
 - `ADMIN_DOMAIN`, for staff: the admin UI, with `/admin/*` and `/health` passed to the api, so the console is
-  same-origin (no CORS; the UI image is built with an empty `VITE_API_URL` and calls its own origin). An optional
-  `ADMIN_ALLOWED_IPS` allow-list and a strict CSP apply only here.
+  same-origin (no CORS; the UI image is built with an empty `VITE_API_URL` and calls its own origin). The
+  `ADMIN_ALLOWED_IPS` allow-list (required since security review M7: the stack does not start without it, and
+  opening the console to everyone has to be written out) and a strict CSP apply only here.
 
 **Networks.** `edge` (fixed subnet, Caddy at a fixed address) carries Caddy, api, worker and ui; `internal`
 (`internal: true`) carries Postgres, Redis and RabbitMQ with no route out and no host ports.

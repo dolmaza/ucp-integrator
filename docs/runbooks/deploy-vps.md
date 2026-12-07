@@ -7,7 +7,7 @@ One store, one server, Docker Compose, Caddy for TLS (ADR-0010, ADR-0019). The f
 ```
             agents.example.ge                          admin.example.ge
   agents ──► (UCP profile, REST, MCP, OAuth,    staff ──► (admin UI; /admin/* and /health
-              sign-in pages, platform webhooks)            to the api; optional IP allow-list)
+              sign-in pages, platform webhooks)            to the api; required IP allow-list)
                          │                                        │
                          └──────────────► Caddy :443 ◄────────────┘
                                             │ edge network 172.30.0.0/24
@@ -45,8 +45,15 @@ sudo mkdir -p /opt/ucp-integrator && sudo chown deploy: /opt/ucp-integrator && c
 curl -fsSL https://github.com/dolmaza/ucp-integrator/releases/download/v1.0.0/ucp-integrator-vps-1.0.0.tar.gz \
   | tar -xz --strip-components=1
 ./init.sh you@example.ge        # secrets/ (JWT key, vault master key, first Admin) and .env with service passwords
-nano .env                       # UCP_VERSION, UCP_DOMAIN, ADMIN_DOMAIN, ACME_EMAIL (and ADMIN_ALLOWED_IPS if wanted)
+nano .env                       # UCP_VERSION, UCP_DOMAIN, ADMIN_DOMAIN, ACME_EMAIL, ADMIN_ALLOWED_IPS
 ```
+
+`ADMIN_ALLOWED_IPS` is required: the networks that may open the admin console, as space-separated CIDRs (the office,
+a VPN). The stack does not start without it. If the people who run the console have no fixed address, put it behind a
+VPN, or write `ADMIN_ALLOWED_IPS=0.0.0.0/0 ::/0` to open it to everyone and turn on two-step sign-in for every admin.
+
+**Upgrading an install from before this was required:** `deploy.sh` stops, before changing anything, until `.env` has
+the line. To keep the old behaviour, add `ADMIN_ALLOWED_IPS=0.0.0.0/0 ::/0`.
 
 If the GHCR packages are private, log the server in once with a token that has only `read:packages`:
 `echo <token> | docker login ghcr.io -u <github user> --password-stdin`.

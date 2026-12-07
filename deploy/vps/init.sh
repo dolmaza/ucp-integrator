@@ -35,7 +35,7 @@ if [[ ! -f .env ]]; then
   sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|" .env
   sed -i "s|^RABBITMQ_PASSWORD=.*|RABBITMQ_PASSWORD=$(openssl rand -hex 24)|" .env
   chmod 600 .env
-  echo "created  .env (fill in UCP_VERSION, UCP_DOMAIN, ADMIN_DOMAIN, ACME_EMAIL)"
+  echo "created  .env (fill in UCP_VERSION, UCP_DOMAIN, ADMIN_DOMAIN, ACME_EMAIL, ADMIN_ALLOWED_IPS)"
 else
   echo "keep     .env"
 fi

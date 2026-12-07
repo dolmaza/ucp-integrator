@@ -96,7 +96,7 @@ B5 server → GitHub/GHCR (deploys).
 | C3 | Privilege escalation | secure-by-default fallback policy; role policies per area (security, payments, linking and reveal are Admin-only) |
 | C3a | An **Integrator reading secrets** by pointing a connector draft at their own server | each secret is bound to the hosts it may be sent to, and only an Admin sets them; the engine neither sends nor signs with a secret for any other host; the gateway's own secrets have no host | `SecretBindingTests`, `OperationExecutorTests`, ADR-0007 |
 | C4 | XSS in the console | React escaping; strict CSP from Caddy (`script-src 'self'`, `connect-src 'self'`, `frame-ancestors 'none'`); no third-party scripts or fonts |
-| C5 | Admin surface exposed to the internet | admin API answers only on the admin host; optional `ADMIN_ALLOWED_IPS` allow-list (everything but `/health`, which the agent host serves anyway) |
+| C5 | Admin surface exposed to the internet | admin API answers only on the admin host; required `ADMIN_ALLOWED_IPS` allow-list (everything but `/health`, which the agent host serves anyway) |
 | C6 | Insider reading personal data | masked everywhere by default; reveal is Admin-only and audited **before** the payload is decrypted (ADR-0018) |
 
 ### Data at rest and operations
@@ -131,7 +131,7 @@ B5 server → GitHub/GHCR (deploys).
 | An agent platform sending more than the per-IP limit (600 a minute) from one address is throttled whatever its per-agent limit | the limit has to sit ahead of the profile fetch, where the agent is not yet known (row A7a) | a partner needs more: raise `RateLimiting:Auth:UcpPermitLimit`ment |
 | The vault master key cannot be rotated in place | rotation needs re-encryption of every sealed value; no tool yet | before a second deployment shares an operator, or on suspected exposure |
 | One server: no redundancy | single-tenant v1 scope (ADR-0010); nightly off-site backups and a tested restore bound the loss to a day | a store needs an availability SLO |
-| The admin console is reachable from the internet unless `ADMIN_ALLOWED_IPS` is set | merchants without fixed IPs; lockout, rate limits and short-lived tokens apply | always set the allow-list where the merchant has stable addresses |
+| The admin console is reachable from the internet where the operator sets `ADMIN_ALLOWED_IPS=0.0.0.0/0 ::/0` | merchants without fixed IPs; the setting is required and has no default, so this is written out, never inherited; lockout, rate limits and short-lived tokens apply | use a VPN or fixed addresses; otherwise require the second factor |
 | No WAF / bot protection in front of Caddy | traffic is machine-to-machine by design; per-agent limits and signatures do the gating | volumetric attacks: put a CDN/WAF in front (then extend `ReverseProxy:KnownNetworks`) |
 | `Unsigned requests` can be allowed by policy | needed for early partners and the conformance suite; on by default (signatures required) and only an Admin can change it; the overview shows a standing warning while it is off | AP2 agents all sign |
 
@@ -167,7 +167,7 @@ become Critical the moment saved-card payment is enabled.
 | M4 | `Idempotency-Key`, UCP's replay protection, was optional | Medium | Fixed: row A3, ADR-0012 |
 | M5 | SMS sign-in is open to cost abuse (any country, no global budget) and code relay (the text does not name the agent) | Medium | Fixed: row S3, ADR-0015. No CAPTCHA was added; the reason is in the ADR |
 | M6 | Response signatures are not bound to the request and fail open | Medium | Fixed in part: the signature covers the echoed `Request-Id`; an unsigned response is counted and alerted on. It is still sent (ADR-0012 amendment) |
-| M7 | Admin console: no second factor, admin host open to all IPs by default, no audit trail of admin actions | Medium | In part. Fixed: admin actions are written to an append-only log (ADR-0018 amendment). Open: the second factor and the required IP allow-list |
+| M7 | Admin console: no second factor, admin host open to all IPs by default, no audit trail of admin actions | Medium | In part. Fixed: admin actions are written to an append-only log (ADR-0018 amendment); the IP allow-list is a required setting with no default (ADR-0019). Open: the second factor |
 | M8 | One master key with no rotation path | Medium | Open (also a residual risk in section 6) |
 | M9 | Nothing stopped the development flags reaching production; unsigned mode had no standing warning | Medium | Fixed: both flags are refused on start outside Development; the overview warns while unsigned requests are allowed |
 | M10 | The audit trail can drop entries (bounded in-memory queue) | Medium | Fixed for Complete Checkout: its entry is saved with the session and written before the answer leaves (ADR-0018 amendment). Other operations are still queued, by design |
