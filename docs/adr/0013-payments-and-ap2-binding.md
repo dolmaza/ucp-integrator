@@ -147,3 +147,16 @@ For every path (`CheckoutMandateVerifier`):
 
 These are stricter than AP2 requires. A mandate that fails them is still a valid AP2 mandate and pays the other ways; only the saved card refuses it, with `mandate_scope_mismatch` and what is missing. The lifetimes are constants, not settings.
 
+## Amendment (7 December 2026): no AP2 Checkout Receipt is returned (security review L9)
+
+AP2 v0.2 says the merchant returns a signed Checkout Receipt once it accepts or rejects a checkout mandate: a JWT with `status`, `iss`, `iat` and `reference` (the hash of the closed mandate), with `order_id` on success and `error` on failure. The gateway returns the completed checkout on success and a `mandate_*` error code on failure, and builds no receipt.
+
+**Decision: the gateway does not return a receipt, for now.**
+
+- The UCP 2026-08-25 AP2 extension is the binding the gateway implements, and it defines error codes only. It has no field for a receipt, in the complete response or anywhere else. A receipt put in a field of our own would be read by no agent that follows UCP, and could collide with whatever UCP defines later.
+- What the receipt is for is mostly covered already. The complete response is signed with the business key and names its request (ADR-0012), so the agent holds a signed record of the outcome and of the order. The checkout it signed carried the merchant authorization over the same terms. What is missing is the receipt's own shape: one JWT whose `reference` ties the outcome to the mandate's hash.
+- The cost of not having it: an AP2 agent that insists on a receipt, as the specification allows it to, cannot complete a mandate-backed checkout here. None of the agents the gateway has been run against does.
+
+**Revisit when** UCP defines where a receipt goes, or an agent platform a store needs asks for one. The likely shape then is a JWT signed with the business key in the `ap2` object of the complete response, and of the error for a rejected mandate.
+
+The gap has not been raised with UCP. That is the store owner's call to make.
