@@ -94,6 +94,7 @@ public sealed class ValidatingCommandHandlerTests
         .AddSingleton(Mock.Of<IStoreSettingsRepository>())
         .AddSingleton(Mock.Of<IShippingRuleSetRepository>())
         .AddSingleton(Mock.Of<ICheckoutSessionRepository>())
+        .AddSingleton(Mock.Of<ICompletionAudit>())
         .AddSingleton(Mock.Of<ICartSessionRepository>())
         .AddSingleton(Mock.Of<IJwkSignatureVerifier>())
         .AddSingleton(Mock.Of<ISigningKeyProvider>())

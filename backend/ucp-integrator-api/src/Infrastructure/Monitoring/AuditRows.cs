@@ -1,6 +1,6 @@
 namespace UcpIntegrator.Infrastructure.Monitoring;
 
-/// <summary>One row of <c>audit_entries</c> (ADR-0018). Written by <see cref="AuditLogWriter"/>; EF only owns the schema.</summary>
+/// <summary>One row of <c>audit_entries</c> (ADR-0018). Written by <see cref="AuditLogWriter"/>; EF owns the schema, and writes the one entry saved with a session (<see cref="CompletionAudit"/>).</summary>
 internal sealed class AuditEntryRow
 {
     public Guid Id { get; init; }
@@ -19,15 +19,15 @@ internal sealed class AuditEntryRow
 
     public bool BuyerLinked { get; init; }
 
-    public int StatusCode { get; init; }
+    public int StatusCode { get; set; }
 
-    public string Outcome { get; init; } = string.Empty;
+    public string Outcome { get; set; } = string.Empty;
 
-    public string? ErrorCode { get; init; }
+    public string? ErrorCode { get; set; }
 
     public string? ResourceId { get; init; }
 
-    public string? ResourceStatus { get; init; }
+    public string? ResourceStatus { get; set; }
 
     public int DurationMs { get; init; }
 

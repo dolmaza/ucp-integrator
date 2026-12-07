@@ -3,6 +3,7 @@ using UcpIntegrator.Application.Abstractions.Commerce;
 using UcpIntegrator.Application.Abstractions.Commerce.Inputs;
 using UcpIntegrator.Application.Abstractions.Commerce.Models;
 using UcpIntegrator.Application.Abstractions.Identity;
+using UcpIntegrator.Application.Abstractions.Monitoring;
 using UcpIntegrator.Application.Abstractions.Messaging;
 using UcpIntegrator.Application.Ap2;
 using UcpIntegrator.Application.Payments;
@@ -34,6 +35,7 @@ internal sealed partial class CompleteCheckoutCommandHandler(
     MerchantAuthorization merchantAuthorization,
     SavedCardGuard savedCards,
     ISavedCardNotifier notifier,
+    ICompletionAudit completions,
     ILogger<CompleteCheckoutCommandHandler> logger)
     : ICommandHandler<CompleteCheckoutCommand, UcpOutcome<CheckoutResponse>>
 {
@@ -160,6 +162,10 @@ internal sealed partial class CompleteCheckoutCommandHandler(
         {
             session.ReserveCharge(handler.Path, buyer.Id, buyer.CustomerRef, state.Cart.Total.AmountMinor, workflow.Now);
         }
+
+        // The attempt's audit entry is saved with the claim, and with every save after it: a payment attempt is never
+        // stored without one, whatever happens to the process next (security review M10).
+        completions.Track(session.Id.Value, session.AgentProfileUrl, buyer is not null, () => CheckoutStatusNames.ToWire(session.Status));
 
         // Claim the session before touching the platform: a concurrent completion fails here, not after a second order.
         var claimed = await workflow.SaveAsync(cancellationToken);

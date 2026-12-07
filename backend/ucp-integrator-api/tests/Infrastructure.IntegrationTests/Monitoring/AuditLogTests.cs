@@ -1,5 +1,6 @@
 using System.Text;
 using Dapper;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using UcpIntegrator.Application.Abstractions.Monitoring;
 using UcpIntegrator.Application.Monitoring;
@@ -83,6 +84,49 @@ public sealed class AuditLogTests(PostgresDatabase database) : IAsyncLifetime
         row.RequestSealed.Should().BeNull();
         row.RequestMasked!.Length.Should().BeLessThanOrEqualTo(AuditLogWriter.MaxPayloadBytes + 1);
         row.ResponseSealed.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task ACompletionsEntry_IsSavedWithTheUnitOfWork_FollowsTheCheckout_AndTheFullRecordIsWrittenOverIt()
+    {
+        // Security review M10. The saves below stand for the handler's: the claim, then the outcome.
+        await using var db = database.CreateDb();
+        var audit = new CompletionAudit(db);
+        var status = "complete_in_progress";
+        audit.Describe("req-pay", "rest", "complete_checkout", "dev.ucp.shopping.checkout", Now);
+        audit.EntryId.Should().BeNull("nothing is claimed yet");
+
+        audit.Track("chk_9", "https://agent.example/profile", buyerLinked: true, () => status);
+        await db.SaveChangesAsync();
+
+        // Had the process stopped here, this is what the log would show: an attempt that never answered.
+        (await EntriesAsync()).Should().ContainSingle().Which.Should().BeEquivalentTo(
+            new { Id = audit.EntryId!.Value, Outcome = AuditOutcomes.Failed, ErrorCode = CompletionAudit.Interrupted, ResourceStatus = "complete_in_progress", RequestMasked = (string?)null });
+
+        status = "completed";
+        await db.SaveChangesAsync();
+        (await EntriesAsync()).Should().ContainSingle().Which.Should().BeEquivalentTo(
+            new { Outcome = AuditOutcomes.Success, ErrorCode = (string?)null, ResourceStatus = "completed", StatusCode = 200 });
+
+        var writer = new AuditLogWriter(new AuditLogQueue(), database.DataSource, _pii, NullLogger<AuditLogWriter>.Instance);
+        var record = new AuditRecord(Now, "req-pay", "rest", "complete_checkout", "dev.ucp.shopping.checkout", "https://agent.example/profile", true, 200,
+            AuditOutcomes.Success, null, "chk_9", "completed", 420, """{"payment":{}}"""u8.ToArray(), """{"id":"chk_9","status":"completed"}"""u8.ToArray());
+        await writer.UpsertAsync(record, audit.EntryId, default);
+
+        var written = (await EntriesAsync()).Should().ContainSingle("the full record replaces the entry, it does not add one").Subject;
+        written.DurationMs.Should().Be(420);
+        written.RequestMasked.Should().NotBeNull();
+        written.ResponseSealed.Should().NotBeNull();
+
+        // With no entry to write over (a completion refused before it claimed anything), the record is simply written.
+        await writer.UpsertAsync(record with { RequestId = "req-refused", Outcome = AuditOutcomes.Refused }, null, default);
+        (await EntriesAsync()).Should().HaveCount(2);
+    }
+
+    private async Task<List<AuditEntryRow>> EntriesAsync()
+    {
+        await using var db = database.CreateDb();
+        return await db.Set<AuditEntryRow>().AsNoTracking().OrderBy(e => e.RequestId).ToListAsync();
     }
 
     private static AuditSearch Search(string? text = null, int limit = 50) => new(null, null, null, null, null, null, text, null, limit);

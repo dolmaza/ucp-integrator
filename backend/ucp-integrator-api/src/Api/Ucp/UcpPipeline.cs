@@ -1,3 +1,4 @@
+using UcpIntegrator.Application.Abstractions.Monitoring;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -25,6 +26,7 @@ internal sealed class UcpPipeline(
     OAuthIssuer issuer,
     IIdempotencyStore idempotency,
     UcpCallObserver observer,
+    ICompletionAudit completions,
     IOptions<UcpOptions> options)
 {
     private const int MaxBodyBytes = 1024 * 1024;
@@ -93,6 +95,7 @@ internal sealed class UcpPipeline(
     {
         // Measured and audited here, so REST and MCP are covered by one hook (ADR-0018); a throw is recorded as a 500.
         var observation = observer.Begin(call, route);
+        completions.Describe(call.RequestId, call.Transport, route.Operation, route.Capability, observation.StartedAt);
         UcpHttpResponse? response = null;
         try
         {
@@ -101,7 +104,7 @@ internal sealed class UcpPipeline(
         }
         finally
         {
-            observer.Complete(observation, response);
+            await observer.CompleteAsync(observation, response, completions.EntryId);
         }
     }
 

@@ -32,11 +32,23 @@ internal sealed partial class UcpCallObserver(IAuditLog auditLog, TimeProvider c
 
     public UcpObservation Begin(UcpCall call, UcpRoute route) => new(call, route, clock.GetUtcNow(), Stopwatch.GetTimestamp());
 
-    public void Complete(UcpObservation observation, UcpHttpResponse? response)
+    /// <param name="entryId">The entry the session's transaction already saved for this call, if it claimed one.</param>
+    public async ValueTask CompleteAsync(UcpObservation observation, UcpHttpResponse? response, Guid? entryId)
     {
         try
         {
-            Record(observation, response);
+            var record = Record(observation, response);
+
+            // Complete Checkout is where money moves: its entry is written before the answer leaves, not queued,
+            // so a full queue cannot drop it (security review M10).
+            if (observation.Route.Operation == UcpRoutes.CompleteCheckout.Operation)
+            {
+                await auditLog.RecordNowAsync(record, entryId, CancellationToken.None);
+            }
+            else
+            {
+                auditLog.Record(record);
+            }
         }
         catch (Exception exception)
         {
@@ -44,7 +56,7 @@ internal sealed partial class UcpCallObserver(IAuditLog auditLog, TimeProvider c
         }
     }
 
-    private void Record(UcpObservation observation, UcpHttpResponse? response)
+    private static AuditRecord Record(UcpObservation observation, UcpHttpResponse? response)
     {
         var duration = Stopwatch.GetElapsedTime(observation.Started);
         var status = response?.StatusCode ?? StatusCodes.Status500InternalServerError;
@@ -62,7 +74,7 @@ internal sealed partial class UcpCallObserver(IAuditLog auditLog, TimeProvider c
         GatewayMetrics.RecordRequest(route.Operation, route.Capability, call.Transport, AgentTag(observation.AgentProfileUrl), outcome, status, duration);
         RecordCheckoutMilestones(route.Operation, status, outcome, answer);
 
-        auditLog.Record(new AuditRecord(
+        return new AuditRecord(
             observation.StartedAt,
             call.RequestId,
             call.Transport,
@@ -77,7 +89,7 @@ internal sealed partial class UcpCallObserver(IAuditLog auditLog, TimeProvider c
             answer.ResourceStatus,
             (int)Math.Min(int.MaxValue, duration.TotalMilliseconds),
             call.Payload,
-            response?.Body ?? ReadOnlyMemory<byte>.Empty));
+            response?.Body ?? ReadOnlyMemory<byte>.Empty);
     }
 
     private static void RecordCheckoutMilestones(string operation, int status, string outcome, Answer answer)

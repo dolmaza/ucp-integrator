@@ -1,3 +1,4 @@
+using Dapper;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Npgsql;
@@ -116,13 +117,45 @@ internal sealed partial class AuditLogWriter(AuditLogQueue queue, NpgsqlDataSour
         await import.CompleteAsync(cancellationToken);
     }
 
-    internal AuditEntryRow ToRow(AuditRecord record)
+    /// <summary>
+    /// Writes one entry now. With <paramref name="entryId"/>, over the entry the session's transaction saved under
+    /// that id (or as a new one, had that save not happened).
+    /// </summary>
+    internal async Task UpsertAsync(AuditRecord record, Guid? entryId, CancellationToken cancellationToken)
+    {
+        var row = ToRow(record, entryId);
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await connection.ExecuteAsync(new CommandDefinition(
+            """
+            insert into audit_entries (id, occurred_at, request_id, transport, operation, capability, agent_profile_url, buyer_linked,
+                status_code, outcome, error_code, resource_id, resource_status, duration_ms, request_masked, response_masked,
+                request_sealed, response_sealed, truncated)
+            values (@Id, @OccurredAt, @RequestId, @Transport, @Operation, @Capability, @AgentProfileUrl, @BuyerLinked,
+                @StatusCode, @Outcome, @ErrorCode, @ResourceId, @ResourceStatus, @DurationMs, @RequestMasked, @ResponseMasked,
+                @RequestSealed, @ResponseSealed, @Truncated)
+            on conflict (id) do update set
+                agent_profile_url = excluded.agent_profile_url, buyer_linked = excluded.buyer_linked,
+                status_code = excluded.status_code, outcome = excluded.outcome, error_code = excluded.error_code,
+                resource_id = excluded.resource_id, resource_status = excluded.resource_status, duration_ms = excluded.duration_ms,
+                request_masked = excluded.request_masked, response_masked = excluded.response_masked,
+                request_sealed = excluded.request_sealed, response_sealed = excluded.response_sealed, truncated = excluded.truncated
+            """,
+            new
+            {
+                row.Id, OccurredAt = row.OccurredAt.ToUniversalTime(), row.RequestId, row.Transport, row.Operation, row.Capability,
+                row.AgentProfileUrl, row.BuyerLinked, row.StatusCode, row.Outcome, row.ErrorCode, row.ResourceId, row.ResourceStatus,
+                row.DurationMs, row.RequestMasked, row.ResponseMasked, row.RequestSealed, row.ResponseSealed, row.Truncated,
+            },
+            cancellationToken: cancellationToken));
+    }
+
+    internal AuditEntryRow ToRow(AuditRecord record, Guid? id = null)
     {
         var (requestMasked, requestSealed, requestCut) = Keep(record.Request.Span, RequestPurpose);
         var (responseMasked, responseSealed, responseCut) = Keep(record.Response.Span, ResponsePurpose);
         return new AuditEntryRow
         {
-            Id = Guid.CreateVersion7(record.OccurredAt),
+            Id = id ?? Guid.CreateVersion7(record.OccurredAt),
             OccurredAt = record.OccurredAt,
             RequestId = Cap(record.RequestId, 200) ?? string.Empty,
             Transport = record.Transport,

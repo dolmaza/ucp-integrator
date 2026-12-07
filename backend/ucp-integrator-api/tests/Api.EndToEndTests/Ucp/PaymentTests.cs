@@ -522,6 +522,32 @@ public sealed class PaymentTests(UcpApiFactory factory)
     }
 
     [Fact]
+    public async Task ACompletion_IsInTheAuditLog_BeforeItsAnswerLeaves()
+    {
+        // Security review M10: the entry went through an in-memory queue, which a full queue or a crash could lose.
+        using var agent = factory.CreateAgentClient();
+        var requestId = $"req-{Guid.NewGuid():N}";
+        agent.DefaultRequestHeaders.Add("Request-Id", requestId);
+        var id = await ReadyCheckoutAsync(agent);
+
+        var (_, completed) = await agent.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("cash_on_delivery", "cash_on_delivery"), Key());
+        completed["status"].Str().Should().Be("completed", completed.ToJsonString());
+
+        // Read at once, with no wait: the entry is not on its way, it is there. And there is one, not two: the entry
+        // saved with the session and the call's full record are the same row.
+        using var admin = await factory.CreateAdminClientAsync();
+        var page = (await admin.GetFromJsonAsync<JsonObject>($"/admin/audit?q={requestId}"))!;
+        var entry = page["items"]!.AsArray().Where(i => i!["operation"].Str() == "complete_checkout").Should().ContainSingle().Subject!;
+        entry["outcome"].Str().Should().Be("success");
+        entry["statusCode"]!.GetValue<int>().Should().Be(200);
+        entry["resourceId"].Str().Should().Be(id);
+        entry["resourceStatus"].Str().Should().Be("completed");
+
+        var full = (await admin.GetFromJsonAsync<JsonObject>($"/admin/audit/{entry["id"].Str()}"))!;
+        full["responseMasked"].Str().Should().Contain("completed");
+    }
+
+    [Fact]
     public async Task SavedCard_TheDailyLimit_IsTheCustomers_WhicheverLinkTheChargeComesThrough()
     {
         // Security review M3: the limit was counted per link, so linking again gave the buyer's card a fresh allowance.

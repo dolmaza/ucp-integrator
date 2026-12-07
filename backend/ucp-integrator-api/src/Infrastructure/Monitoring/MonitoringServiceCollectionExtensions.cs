@@ -12,8 +12,10 @@ internal static class MonitoringServiceCollectionExtensions
     public static IServiceCollection AddMonitoring(this IServiceCollection services)
     {
         services.AddSingleton<AuditLogQueue>();
-        services.AddSingleton<IAuditLog>(sp => sp.GetRequiredService<AuditLogQueue>());
-        services.AddHostedService<AuditLogWriter>();
+        services.AddSingleton<AuditLogWriter>();
+        services.AddHostedService(sp => sp.GetRequiredService<AuditLogWriter>());
+        services.AddSingleton<IAuditLog, AuditLog>();
+        services.AddScoped<ICompletionAudit, CompletionAudit>();
         services.AddSingleton<UpstreamCallRecorder>();
         services.AddSingleton<IUpstreamCallRecorder>(sp => sp.GetRequiredService<UpstreamCallRecorder>());
         services.AddHostedService<UpstreamStatsFlusher>();
