@@ -94,6 +94,34 @@ public sealed class MonitoringTests(UcpApiFactory factory)
     }
 
     [Fact]
+    public async Task AnAdmin_SeesWhichMasterKeySealsWhat_AndCanResealUnderTheCurrentOne()
+    {
+        // Security review M8: sealed values name their key, and there is a re-seal for a rotation.
+        using var admin = await factory.CreateAdminClientAsync();
+        var name = $"m8-{Guid.NewGuid():N}";
+        (await admin.PutAsJsonAsync($"/admin/secrets/{name}", new { value = "v", allowedHosts = (string[])["shop.example"] })).EnsureSuccessStatusCode();
+
+        var status = (await admin.GetFromJsonAsync<JsonObject>("/admin/master-key"))!;
+        var current = status["currentKeyId"].Str();
+        current.Should().MatchRegex("^[0-9a-f]{8}$");
+        var vault = status["stores"]!.AsArray().Single(s => s!["store"].Str() == "vault_secrets")!;
+        vault["byKey"]![current]!.GetValue<long>().Should().BeGreaterThan(0);
+        status["stores"]!.AsArray().Select(s => s!["store"].Str()).Should().Contain("identity_links.sealed_profile").And.Contain("audit_entries.request_sealed");
+        status["stale"]!.GetValue<long>().Should().Be(0, "one key has sealed everything here");
+
+        var report = await (await admin.PostAsync("/admin/master-key/reseal", null)).Content.ReadFromJsonAsync<JsonObject>();
+        report!["resealed"]!.GetValue<long>().Should().Be(0);
+        report["unreadable"]!.GetValue<long>().Should().Be(0);
+        (await admin.GetStringAsync("/admin/admin-actions?action=master_key.reseal")).Should().Contain("master_key.reseal");
+
+        using var viewer = factory.CreateSessionClient();
+        var session = await viewer.LoginOrFailAsync("viewer@local.dev");
+        viewer.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", session.AccessToken);
+        (await viewer.GetAsync("/admin/master-key")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await viewer.PostAsync("/admin/master-key/reseal", null)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task WhatAnAdminDoes_IsLogged_WithoutItsSecrets_AndTheLogCannotBeChanged()
     {
         // Security review M7: nothing recorded who changed the policy, the payment settings or a secret.

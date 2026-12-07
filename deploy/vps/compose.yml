@@ -58,6 +58,7 @@ services:
     secrets:
       - { source: jwt_signing_key, target: Jwt__SigningKeyPem }
       - { source: vault_master_key, target: KeyVault__MasterKey }
+      - { source: vault_master_key_previous, target: KeyVault__PreviousMasterKeys__0 }
       - { source: bootstrap_admin_email, target: Bootstrap__Admin__Email }
       - { source: bootstrap_admin_password, target: Bootstrap__Admin__Password }
     networks: { edge: {}, internal: {} }
@@ -75,6 +76,7 @@ services:
       # The worker shares the api's infrastructure, whose start-up checks want the JWT key too.
       - { source: jwt_signing_key, target: Jwt__SigningKeyPem }
       - { source: vault_master_key, target: KeyVault__MasterKey }
+      - { source: vault_master_key_previous, target: KeyVault__PreviousMasterKeys__0 }
     # edge for the way out: order webhooks to agents, platform polling, SMS.
     networks: { edge: {}, internal: {} }
     depends_on:
@@ -126,6 +128,8 @@ networks:
 secrets:
   jwt_signing_key: { file: ./secrets/jwt-signing-key.pem }
   vault_master_key: { file: ./secrets/vault-master-key }
+  # Empty except while the master key is being rotated (docs/runbooks/rotate-master-key.md).
+  vault_master_key_previous: { file: ./secrets/vault-master-key-previous }
   bootstrap_admin_email: { file: ./secrets/bootstrap-admin-email }
   bootstrap_admin_password: { file: ./secrets/bootstrap-admin-password }
 

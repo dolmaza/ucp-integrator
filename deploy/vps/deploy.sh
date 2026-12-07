@@ -21,6 +21,11 @@ if [[ -z "$(sed -n 's/^ADMIN_ALLOWED_IPS=[[:space:]]*//p' .env)" ]]; then
   exit 2
 fi
 
+# An install from before master key rotation has no file for the previous key; it is empty outside a rotation.
+if [[ ! -e secrets/vault-master-key-previous ]]; then
+  install -m 0444 /dev/null secrets/vault-master-key-previous 2>/dev/null || sudo install -m 0444 /dev/null secrets/vault-master-key-previous
+fi
+
 previous="$(sed -n 's/^UCP_VERSION=//p' .env)"
 sed -i "s|^UCP_VERSION=.*|UCP_VERSION=$version|" .env
 echo "Deploying $version (was ${previous:-none})"

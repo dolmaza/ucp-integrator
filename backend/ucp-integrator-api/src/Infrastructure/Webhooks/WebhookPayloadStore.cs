@@ -8,7 +8,7 @@ namespace UcpIntegrator.Infrastructure.Webhooks;
 
 internal sealed class WebhookPayloadStore(UcpIntegratorDbContext db, PiiProtector protector) : IWebhookPayloadStore
 {
-    private const string Purpose = "webhook_payloads.content";
+    public const string Purpose = "webhook_payloads.content";
 
     public void Add(WebhookDeliveryId id, string body) =>
         db.WebhookPayloads.Add(new StoredWebhookPayload { DeliveryId = id, Content = protector.Seal(body, Purpose) });

@@ -23,6 +23,8 @@ first_password() { printf '%s-Aa1!' "$(openssl rand -base64 18 | tr -d '/+=\r\n'
 
 write_once jwt-signing-key.pem jwt_key
 write_once vault-master-key master_key
+# Holds the old master key only while one is being rotated out (docs/runbooks/rotate-master-key.md).
+[[ -e secrets/vault-master-key-previous ]] || { : > secrets/vault-master-key-previous; echo "created  secrets/vault-master-key-previous (empty)"; }
 write_once bootstrap-admin-email printf %s "$admin_email"
 write_once bootstrap-admin-password first_password
 

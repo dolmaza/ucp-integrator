@@ -9,7 +9,7 @@ namespace UcpIntegrator.Infrastructure.Shopping;
 
 internal sealed class OrderSnapshotStore(UcpIntegratorDbContext db, PiiProtector protector, TimeProvider clock) : IOrderSnapshotStore
 {
-    private const string Purpose = "checkout_order_snapshots.content";
+    public const string Purpose = "checkout_order_snapshots.content";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     public void Add(CheckoutSessionId id, OrderSnapshot snapshot) =>

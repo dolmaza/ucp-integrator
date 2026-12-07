@@ -165,7 +165,7 @@ collector somewhere and point `OTEL_ENDPOINT` at it; the dashboards and alert ru
 | Platform credentials, SMS API key | console: Security → Secrets | write-only; takes effect immediately |
 | Admin JWT key | replace `secrets/jwt-signing-key.pem` (see `init.sh`), `docker compose up -d --force-recreate api worker` | every admin is signed out |
 | Postgres / RabbitMQ password | change it in the service (`ALTER USER ucp PASSWORD …` / `rabbitmqctl change_password ucp …`), then in `.env`, then `docker compose up -d` | brief restart |
-| Vault master key | **not rotatable in place**: everything encrypted with it would need re-encryption, which no tool does yet | keep it secret and backed up |
+| Vault master key | [rotate-master-key.md](rotate-master-key.md): new key in, old key listed as previous, re-seal, old key out | two short restarts; sign-ins in progress start again |
 
 ## 9. Troubleshooting
 
