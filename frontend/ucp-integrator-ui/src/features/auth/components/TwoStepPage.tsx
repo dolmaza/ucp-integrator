@@ -11,7 +11,8 @@ import { useBeginTwoStepSetup, useCurrentAdmin, useDisableTwoStep, useEnableTwoS
 import { AuthLayout } from './AuthLayout'
 import { FormSheet } from './FormSheet'
 
-const backLink = 'inline-flex min-h-11 items-center text-sm font-semibold underline decoration-rule hover:decoration-ink'
+const backLink =
+  'inline-flex min-h-11 items-center text-sm font-semibold underline decoration-rule hover:decoration-ink'
 
 /** The key in groups of four, as authenticator apps show it and as it is easiest to type. */
 const grouped = (key: string) => key.replace(/(.{4})/g, '$1 ').trim()
