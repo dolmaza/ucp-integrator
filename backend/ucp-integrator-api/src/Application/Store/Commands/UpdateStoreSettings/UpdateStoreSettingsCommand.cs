@@ -1,3 +1,4 @@
+using UcpIntegrator.Application.Abstractions.Monitoring;
 using UcpIntegrator.Application.Store.Dtos;
 
 namespace UcpIntegrator.Application.Store.Commands.UpdateStoreSettings;
@@ -10,4 +11,8 @@ public sealed record UpdateStoreSettingsCommand(
     string? StorefrontUrl,
     string? TermsUrl,
     string? PrivacyUrl,
-    BuyerFieldsDto BuyerFields);
+    BuyerFieldsDto BuyerFields) : IAdminAction
+{
+    public AdminActionDescription Describe() => AdminActionDescription.Of(
+            "store.update", null, ("name", Name), ("currency", Currency), ("storefrontUrl", StorefrontUrl), ("termsUrl", TermsUrl), ("privacyUrl", PrivacyUrl));
+}

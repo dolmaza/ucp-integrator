@@ -1,6 +1,8 @@
 using UcpIntegrator.Api.Authorization;
 using UcpIntegrator.Api.Extensions;
 using UcpIntegrator.Application.Abstractions.Messaging;
+using UcpIntegrator.Application.Abstractions.Monitoring;
+using UcpIntegrator.Application.AdminActions.Queries.ListAdminActions;
 using UcpIntegrator.Application.Monitoring.Commands.RevealAuditEntry;
 using UcpIntegrator.Application.Monitoring.Dtos;
 using UcpIntegrator.Application.Monitoring.Queries.GetAuditEntry;
@@ -53,5 +55,15 @@ internal sealed class MonitoringEndpoints : IEndpointGroup
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
+
+        app.MapGet("/admin/admin-actions", async (
+                    Guid? before, string? action, int? limit, IQueryHandler<ListAdminActionsQuery, IReadOnlyList<AdminActionDto>> handler,
+                    CancellationToken ct) =>
+                (await handler.HandleAsync(new ListAdminActionsQuery(before, action, limit ?? 50), ct)).ToHttpResult(TypedResults.Ok))
+            .WithTags("Audit")
+            .RequireAuthorization(AuthorizationPolicies.ManageSecurity)
+            .WithName("ListAdminActions")
+            .WithSummary("What admins did, newest first: who, from which address, what, and whether it worked. Admins only. before is the last id of the previous page.")
+            .Produces<IReadOnlyList<AdminActionDto>>();
     }
 }

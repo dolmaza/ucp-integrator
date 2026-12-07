@@ -33,6 +33,22 @@ internal sealed class AuditEntryConfiguration : IEntityTypeConfiguration<AuditEn
     }
 }
 
+internal sealed class AdminActionConfiguration : IEntityTypeConfiguration<AdminActionRow>
+{
+    public void Configure(EntityTypeBuilder<AdminActionRow> builder)
+    {
+        builder.ToTable("admin_actions");
+        builder.HasKey(a => a.Id);
+        builder.Property(a => a.ClientAddress).HasMaxLength(64);
+        builder.Property(a => a.Action).HasMaxLength(64);
+        builder.Property(a => a.Target).HasMaxLength(512);
+        builder.Property(a => a.Details).HasColumnType("jsonb");
+        builder.Property(a => a.ErrorCode).HasMaxLength(128);
+        builder.HasIndex(a => new { a.Action, a.Id });
+        builder.HasIndex(a => a.AdminId);
+    }
+}
+
 internal sealed class AuditRevealConfiguration : IEntityTypeConfiguration<AuditRevealRow>
 {
     public void Configure(EntityTypeBuilder<AuditRevealRow> builder)

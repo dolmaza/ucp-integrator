@@ -75,3 +75,23 @@ What this costs: one more database write on Complete Checkout, in line. What it 
 - A payment confirmed later by the platform (a webhook or polling after a hosted page) is not a Complete Checkout call and has no entry of its own. The order events record it.
 - The audit log is still deleted by retention, and can be changed by anyone with database access. Tamper evidence is finding M7.
 
+## Amendment (7 December 2026): the admin action log (security review M7)
+
+The audit log above covers agent calls. Nothing recorded what admins did: a changed security policy, an approved agent, a rotated key, new payment or linking settings, a written secret. One stolen password could turn off signed requests and leave no trace of who did it.
+
+**What is recorded.** Every command that changes how the gateway is run implements `IAdminAction` and describes itself: a stable action name (`security_policy.update`, `secret.set`, `agent.status`), its target, and the settings worth reading later. A decorator in the command pipeline writes one row per attempt once the handler has answered: when, which admin, from which address, the action, and whether it worked (with the error code when it did not). Sign-ins are recorded too, failed ones included, with the email that was tried. Session refreshes are not: they are not a decision anyone made.
+
+**What is never recorded.** Secrets. A command builds its own description, so a password, a secret's value, an API key or a token is in the log only if someone writes it there. `secret.set` records that the value changed, not the value. The test SMS records no phone number.
+
+**Append-only.** `admin_actions` has triggers that refuse UPDATE, DELETE and TRUNCATE for every role, the application's included. Retention does not delete from it. The row is written on its own connection, outside the action's transaction, so an action that failed and rolled back is still there as a failure.
+
+**Reading it.** `GET /admin/admin-actions`, Admin role only, newest first, filtered by action. There is no page for it in the console yet.
+
+**Limits.**
+
+- The row is written after the action. If that write fails, the action stands and the failure is logged as an error. It was not made the other way round (no log, no action) because a change that succeeded would then report an error.
+- Whoever owns the database can drop the triggers. That shows in PostgreSQL's own log, not in this table. Shipping the table elsewhere is the stronger answer and is not done.
+- Only what passes validation is recorded. A request refused for a malformed body is not an attempt at the action.
+- The address is what the gateway sees. Behind a proxy that does not forward the client address, it is the proxy's.
+- The log keeps admin ids and the addresses they came from, with no end date. That is personal data about staff.
+
