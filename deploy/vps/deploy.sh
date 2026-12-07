@@ -21,6 +21,14 @@ if [[ -z "$(sed -n 's/^ADMIN_ALLOWED_IPS=[[:space:]]*//p' .env)" ]]; then
   exit 2
 fi
 
+# An install from before Redis had a password gets one here. Redis keeps nothing on disk, so there is nothing to migrate.
+if [[ -z "$(sed -n 's/^REDIS_PASSWORD=[[:space:]]*//p' .env)" ]]; then
+  sed -i '/^REDIS_PASSWORD=/d' .env
+  printf 'REDIS_PASSWORD=%s
+' "$(openssl rand -hex 24)" >> .env
+  echo "Generated REDIS_PASSWORD in .env"
+fi
+
 # An install from before master key rotation has no file for the previous key; it is empty outside a rotation.
 if [[ ! -e secrets/vault-master-key-previous ]]; then
   install -m 0444 /dev/null secrets/vault-master-key-previous 2>/dev/null || sudo install -m 0444 /dev/null secrets/vault-master-key-previous

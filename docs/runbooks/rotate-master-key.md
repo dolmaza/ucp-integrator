@@ -47,6 +47,10 @@ are kept, how many each key id seals.
 
 ## 3. Remove the old key
 
+Wait 48 hours first if you can. Responses kept for `Idempotency-Key` retries are sealed too and live in Redis for that
+long; they are not re-sealed. Once the old key is gone, an agent retrying a request from before the rotation with the
+same key is answered 503 until the entry expires, instead of getting its stored answer. Nothing is run twice.
+
 ```bash
 : | sudo tee secrets/vault-master-key-previous > /dev/null
 docker compose up -d --force-recreate api worker

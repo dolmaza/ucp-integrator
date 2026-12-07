@@ -164,6 +164,7 @@ collector somewhere and point `OTEL_ENDPOINT` at it; the dashboards and alert ru
 | Signing keys (profile, `merchant_authorization`, webhooks) | console: Security → Signing keys → Rotate | old key stays published until it retires; nothing to do on the server |
 | Platform credentials, SMS API key | console: Security → Secrets | write-only; takes effect immediately |
 | Admin JWT key | replace `secrets/jwt-signing-key.pem` (see `init.sh`), `docker compose up -d --force-recreate api worker` | every admin is signed out |
+| Redis password | change `REDIS_PASSWORD` in `.env`, then `docker compose up -d` | brief restart; the catalog cache, rate-limit counts and stored idempotent responses start empty |
 | Postgres / RabbitMQ password | change it in the service (`ALTER USER ucp PASSWORD …` / `rabbitmqctl change_password ucp …`), then in `.env`, then `docker compose up -d` | brief restart |
 | Vault master key | [rotate-master-key.md](rotate-master-key.md): new key in, old key listed as previous, re-seal, old key out | two short restarts; sign-ins in progress start again |
 

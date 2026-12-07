@@ -180,7 +180,7 @@ become Critical the moment saved-card payment is enabled.
 | L2 | Refresh-token edge cases: a lost response looks like reuse; replay is checked before PKCE; old tokens are revoked outside the transaction | Low | Fixed: ADR-0015 amendment |
 | L3 | The platform webhook has no timestamp, no rate limit, and the WooCommerce secret signs both directions | Low | Fixed: the signature covers `{timestamp}.{body}` and a webhook more than five minutes off is refused; the endpoint has a per-network limit; the plugin (0.2.0) signs webhooks with its own secret. A shop set up earlier keeps the shared secret for webhooks until its admin sets a webhook secret; a platform that cannot sign a timestamp can have the check turned off (`PlatformWebhooks:TimestampHeader` empty) |
 | L4 | The SSRF guard misses NAT64 and 6to4 ranges | Low | Fixed: `64:ff9b::/96`, `64:ff9b:1::/48`, `2002::/16`, Teredo `2001::/32` and the IPv4-compatible `::/96` are refused by `NetworkGuard`, whatever IPv4 address they carry |
-| L5 | Redis holds replayable responses in clear for 48 hours, with no password | Low | Open |
+| L5 | Redis holds replayable responses in clear for 48 hours, with no password | Low | Fixed: a stored idempotent response is sealed under the master key (`RedisIdempotencyStore`), and the VPS stack's Redis requires a password that `init.sh` / `deploy.sh` generate. The request hash and lease stay in clear; so does the catalog cache, which holds no buyer data |
 | L6 | Rate limiting fails open when Redis is down, with no alert | Low | Open |
 | L7 | The payment return page is unauthenticated and unthrottled | Low | Open |
 | L8 | No data-subject export or erasure tooling | Low | Open |

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 using UcpIntegrator.Application.Abstractions.Idempotency;
 using UcpIntegrator.Infrastructure.Caching;
+using UcpIntegrator.Infrastructure.Security.Pii;
 
 namespace UcpIntegrator.Infrastructure.Idempotency;
 
@@ -15,8 +16,14 @@ namespace UcpIntegrator.Infrastructure.Idempotency;
 /// <see cref="IdempotencyClaimOutcome.StoreUnavailable"/>.
 /// </summary>
 internal sealed partial class RedisIdempotencyStore(
-    IConnectionMultiplexer redis, IOptions<RedisOptions> options, ILogger<RedisIdempotencyStore> logger) : IIdempotencyStore
+    IConnectionMultiplexer redis, PiiProtector pii, IOptions<RedisOptions> options, ILogger<RedisIdempotencyStore> logger) : IIdempotencyStore
 {
+    /// <summary>
+    /// A stored response carries what the agent was answered, buyer details included. It is sealed (security review
+    /// L5), so reading Redis does not give them up; the request hash and the lease stay in clear for the scripts.
+    /// </summary>
+    public const string ResponsePurpose = "idempotency/response";
+
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     // Compare-and-set on the pending entry's owner; a stored response has none, so only a live lease matches.
@@ -34,7 +41,7 @@ internal sealed partial class RedisIdempotencyStore(
             var db = redis.GetDatabase();
             var redisKey = Key(key);
             var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
-            var pending = JsonSerializer.SerializeToUtf8Bytes(new Entry(requestHash, null, token), Json);
+            var pending = JsonSerializer.SerializeToUtf8Bytes(new Entry(requestHash, null, token, null), Json);
             for (var attempt = 0; attempt < 2; attempt++)
             {
                 if (await db.StringSetAsync(redisKey, pending, lease, When.NotExists).WaitAsync(cancellationToken))
@@ -49,9 +56,26 @@ internal sealed partial class RedisIdempotencyStore(
                 }
 
                 var entry = JsonSerializer.Deserialize<Entry>((byte[])stored!, Json)!;
-                return entry.RequestHash != requestHash ? IdempotencyClaim.Mismatch
-                    : entry.Response is null ? IdempotencyClaim.InFlight
-                    : new IdempotencyClaim(IdempotencyClaimOutcome.Replay, entry.Response);
+                if (entry.RequestHash != requestHash)
+                {
+                    return IdempotencyClaim.Mismatch;
+                }
+
+                if (entry.Sealed is null)
+                {
+                    // Response: an entry stored in clear before responses were sealed; it expires with its retention.
+                    return entry.Response is null ? IdempotencyClaim.InFlight : new IdempotencyClaim(IdempotencyClaimOutcome.Replay, entry.Response);
+                }
+
+                if (pii.Open(entry.Sealed, ResponsePurpose) is not { } json)
+                {
+                    // Sealed under a master key this process no longer holds. The request did run, so it is neither
+                    // run again nor answered with a guess.
+                    LogUnreadable(logger);
+                    return IdempotencyClaim.Unavailable;
+                }
+
+                return new IdempotencyClaim(IdempotencyClaimOutcome.Replay, JsonSerializer.Deserialize<StoredResponse>(json, Json)!);
             }
 
             return IdempotencyClaim.InFlight;
@@ -84,7 +108,8 @@ internal sealed partial class RedisIdempotencyStore(
     {
         try
         {
-            RedisValue value = JsonSerializer.SerializeToUtf8Bytes(new Entry(requestHash, response, null), Json);
+            var sealedResponse = pii.Seal(JsonSerializer.Serialize(response, Json), ResponsePurpose);
+            RedisValue value = JsonSerializer.SerializeToUtf8Bytes(new Entry(requestHash, null, null, sealedResponse), Json);
             var stored = await redis.GetDatabase()
                 .ScriptEvaluateAsync(Complete, new { key = Key(key), token, value, ms = (long)retention.TotalMilliseconds })
                 .WaitAsync(cancellationToken);
@@ -120,5 +145,9 @@ internal sealed partial class RedisIdempotencyStore(
     [LoggerMessage(Level = LogLevel.Warning, Message = "A request finished after losing its idempotency lease; its response was not stored")]
     private static partial void LogLeaseLost(ILogger logger);
 
-    private sealed record Entry(string RequestHash, StoredResponse? Response, string? Owner);
+    [LoggerMessage(Level = LogLevel.Error,
+        Message = "A stored idempotent response cannot be opened with the master keys held; the retry is refused until it expires")]
+    private static partial void LogUnreadable(ILogger logger);
+
+    private sealed record Entry(string RequestHash, StoredResponse? Response, string? Owner, string? Sealed);
 }

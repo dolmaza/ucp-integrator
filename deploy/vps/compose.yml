@@ -12,7 +12,7 @@ x-app: &app
 
 x-dotnet-env: &dotnet-env
   ASPNETCORE_ENVIRONMENT: Production
-  Redis__ConnectionString: redis:6379
+  Redis__ConnectionString: redis:6379,password=${REDIS_PASSWORD:?set REDIS_PASSWORD in .env (deploy.sh generates one)}
   RabbitMq__ConnectionString: amqp://ucp:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}@rabbitmq:5672
   Ucp__PublicBaseUrl: https://${UCP_DOMAIN:?set UCP_DOMAIN in .env}
   # Empty: no exporter. Point it at an OTLP collector to ship traces, metrics and logs.
@@ -106,7 +106,10 @@ services:
   redis:
     <<: *app
     image: redis:8.4-alpine
-    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    # A password although only the internal network reaches it: whatever gets onto that network should not read
+    # the stored responses or the rate-limit buckets for free.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--requirepass", "${REDIS_PASSWORD}"]
+    environment: { REDISCLI_AUTH: "${REDIS_PASSWORD}" }
     networks: { internal: {} }
     healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 10 }
 
