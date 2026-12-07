@@ -29,5 +29,11 @@ export const details = (agent: AgentSummary, apiKeys: AgentDetails['apiKeys'] = 
 
 export const signedInAs = (roles: string[]) =>
   http.get(api('/admin/auth/me'), () =>
-    HttpResponse.json({ id: crypto.randomUUID(), email: 'admin@local.dev', roles, mustChangePassword: false, twoFactorEnabled: false }),
+    HttpResponse.json({
+      id: crypto.randomUUID(),
+      email: 'admin@local.dev',
+      roles,
+      mustChangePassword: false,
+      twoFactorEnabled: false,
+    }),
   )

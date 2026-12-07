@@ -44,7 +44,13 @@ const defaults: PaymentSettings = {
 function gateway({ roles = ['Admin'], settings = defaults }: { roles?: string[]; settings?: PaymentSettings } = {}) {
   server.use(
     http.get(api('/admin/auth/me'), () =>
-      HttpResponse.json({ id: crypto.randomUUID(), email: 'admin@local.dev', roles, mustChangePassword: false, twoFactorEnabled: false }),
+      HttpResponse.json({
+        id: crypto.randomUUID(),
+        email: 'admin@local.dev',
+        roles,
+        mustChangePassword: false,
+        twoFactorEnabled: false,
+      }),
     ),
     http.get(api('/admin/payments'), () => HttpResponse.json(settings)),
   )
@@ -103,7 +109,7 @@ describe('PaymentsPage', () => {
     expect(await within(await row('Wallet')).findByText('Offered')).toBeInTheDocument()
   })
 
-  it('lets a store take a payment only with the buyer\'s signed approval', async () => {
+  it("lets a store take a payment only with the buyer's signed approval", async () => {
     let body: Record<string, unknown> | undefined
     gateway()
     server.use(
@@ -118,7 +124,9 @@ describe('PaymentsPage', () => {
     // Offered for each path that is on, except the saved card, which always needs one.
     const cash = await row('Cash on delivery')
     expect(within(await row('Wallet')).queryByRole('checkbox', { name: /signed approval/ })).not.toBeInTheDocument()
-    expect(within(await row('Saved card, without the buyer')).queryByRole('checkbox', { name: /signed approval/ })).not.toBeInTheDocument()
+    expect(
+      within(await row('Saved card, without the buyer')).queryByRole('checkbox', { name: /signed approval/ }),
+    ).not.toBeInTheDocument()
 
     await user.click(within(cash).getByRole('checkbox', { name: /signed approval/ }))
     await user.click(screen.getByRole('button', { name: 'Save payment settings' }))

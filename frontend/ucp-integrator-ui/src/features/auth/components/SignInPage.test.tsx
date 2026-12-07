@@ -80,7 +80,10 @@ describe('SignInPage', () => {
         const body = (await request.json()) as { code?: string }
         sent.push(body)
         if (!body.code) {
-          return HttpResponse.json({ title: 'Code needed', status: 401, code: 'Auth.SecondFactorRequired' }, { status: 401 })
+          return HttpResponse.json(
+            { title: 'Code needed', status: 401, code: 'Auth.SecondFactorRequired' },
+            { status: 401 },
+          )
         }
         return body.code === '123456'
           ? HttpResponse.json(session(false))
