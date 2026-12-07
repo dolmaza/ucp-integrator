@@ -15,7 +15,8 @@ const refreshed = {
     id: '0b7c1f9e-3c1a-4d2e-9f00-2a1b3c4d5e6f',
     email: 'admin@local.dev',
     roles: ['Admin'],
-    mustChangePassword: false, twoFactorEnabled: false,
+    mustChangePassword: false,
+    twoFactorEnabled: false,
   },
 }
 
