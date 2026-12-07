@@ -6690,9 +6690,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ap2/CheckoutTerms.cs": {
-    "mtime": 1796487658.797972,
-    "seen": 1796492326.8531115,
-    "ast_hash": "75da2860d5d0b91ad5fa8897c0253553",
+    "mtime": 1796638093.2283866,
+    "seen": 1796638697.3041544,
+    "ast_hash": "575798f28d8a4c3eb6c751cb6111a030",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Ap2/CompactJws.cs": {
@@ -6900,9 +6900,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/PaymentTests.cs": {
-    "mtime": 1796494006.055091,
-    "seen": 1796497753.333729,
-    "ast_hash": "887f41d27800764e787c3daa87610b39",
+    "mtime": 1796638309.6056905,
+    "seen": 1796638697.8014145,
+    "ast_hash": "000dfe288eff9148d5c23ed0b1f8bdc7",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/Ucp/TestLinkedIdentities.cs": {
@@ -6918,9 +6918,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Ap2/CheckoutTermsTests.cs": {
-    "mtime": 1796487658.9023345,
-    "seen": 1796492326.940389,
-    "ast_hash": "9a6662a23d86fdabdcdbf0646e252593",
+    "mtime": 1796638093.500214,
+    "seen": 1796638697.8079526,
+    "ast_hash": "6e7c4710c6b0b756901b7f72d1f145f6",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Application.UnitTests/Ap2/FixedClock.cs": {
@@ -7020,9 +7020,9 @@
     "semantic_hash": ""
   },
   "docs/adr/0013-payments-and-ap2-binding.md": {
-    "mtime": 1796637782.6349533,
-    "seen": 1796637958.6924913,
-    "ast_hash": "565309d1b3772e482a79ec09cad42efc",
+    "mtime": 1796638514.9815888,
+    "seen": 1796638698.0806882,
+    "ast_hash": "216ba07cfa0af3dc4141bdfd5d3318cb",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Api/Endpoints/Webhooks/PlatformWebhookEndpoints.cs": {
@@ -9450,9 +9450,9 @@
     "semantic_hash": ""
   },
   "docs/security/threat-model.md": {
-    "mtime": 1796637782.6302445,
-    "seen": 1796637958.7055712,
-    "ast_hash": "59f5f20a0855c336e8344fec6b5b751b",
+    "mtime": 1796638514.9548373,
+    "seen": 1796638698.1000192,
+    "ast_hash": "d9df5e7aa716a7c8b9705766f30af9cc",
     "semantic_hash": ""
   },
   "perf/README.md": {
