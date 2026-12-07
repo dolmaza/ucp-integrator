@@ -39,6 +39,15 @@ public static class GatewayMetrics
     private static readonly Counter<long> UnsignedResponses = Meter.CreateCounter<long>(
         "ucp.responses.unsigned", "{response}", "UCP responses sent without a signature, by reason: no_key or error.");
 
+    private static readonly Counter<long> RateLimitBypassed = Meter.CreateCounter<long>(
+        "ucp.rate_limit.bypassed", "{request}", "Requests admitted without the per-agent rate limit because its store was unreachable.");
+
+    /// <summary>
+    /// The per-agent limiter failed open (ADR-0012): the request was admitted unlimited because Redis did not answer.
+    /// Counted so an outage that removes throttling raises an alert (security review L6).
+    /// </summary>
+    public static void RecordRateLimitBypassed() => RateLimitBypassed.Add(1);
+
     /// <summary>A response left unsigned: no signing key is active (<c>no_key</c>), or signing failed (<c>error</c>).</summary>
     public static void RecordUnsignedResponse(string reason) => UnsignedResponses.Add(1, new KeyValuePair<string, object?>("ucp.reason", reason));
 

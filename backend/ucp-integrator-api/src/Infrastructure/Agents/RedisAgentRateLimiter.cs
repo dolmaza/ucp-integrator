@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
 using UcpIntegrator.Application.Abstractions.Agents;
+using UcpIntegrator.Application.Monitoring;
 using UcpIntegrator.Domain.Agents;
 
 namespace UcpIntegrator.Infrastructure.Agents;
@@ -47,6 +48,7 @@ internal sealed partial class RedisAgentRateLimiter(IConnectionMultiplexer redis
         catch (Exception exception) when (exception is RedisException or TimeoutException)
         {
             LogUnavailable(logger, exception.Message);
+            GatewayMetrics.RecordRateLimitBypassed();
             return RateLimitDecision.Admit;
         }
     }

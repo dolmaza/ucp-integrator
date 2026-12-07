@@ -155,6 +155,34 @@ public sealed class RedisStoreTests : IAsyncLifetime
     private sealed record CachedThing(string Id, long Amount);
 
     [Fact]
+    public async Task RateLimiter_WhenRedisIsDown_AdmitsAndCountsIt()
+    {
+        // Security review L6: failing open is the documented choice; it must not go unnoticed.
+        long bypassed = 0;
+        using var listener = new System.Diagnostics.Metrics.MeterListener();
+        listener.InstrumentPublished = (instrument, l) =>
+        {
+            if (instrument.Meter.Name == UcpIntegrator.Application.Monitoring.GatewayMetrics.MeterName && instrument.Name == "ucp.rate_limit.bypassed")
+            {
+                l.EnableMeasurementEvents(instrument);
+            }
+        };
+        listener.SetMeasurementEventCallback<long>((_, value, _, _) => Interlocked.Add(ref bypassed, value));
+        listener.Start();
+        var unreachable = await ConnectionMultiplexer.ConnectAsync(new ConfigurationOptions
+        {
+            EndPoints = { "127.0.0.1:1" }, AbortOnConnectFail = false, ConnectTimeout = 200, AsyncTimeout = 200, SyncTimeout = 200,
+        });
+        var limiter = new Agents.RedisAgentRateLimiter(unreachable, NullLogger<Agents.RedisAgentRateLimiter>.Instance);
+
+        (await limiter.AcquireAsync(UcpIntegrator.Domain.Agents.AgentId.New(), 1, default)).Allowed.Should().BeTrue();
+        (await limiter.AcquireAsync(UcpIntegrator.Domain.Agents.AgentId.New(), 1, default)).Allowed.Should().BeTrue();
+
+        Interlocked.Read(ref bypassed).Should().BeGreaterThanOrEqualTo(2);
+        await unreachable.DisposeAsync();
+    }
+
+    [Fact]
     public async Task RateLimiter_AdmitsTheBudget_ThenSaysWhenToRetry()
     {
         var limiter = new Agents.RedisAgentRateLimiter(_connection, NullLogger<Agents.RedisAgentRateLimiter>.Instance);

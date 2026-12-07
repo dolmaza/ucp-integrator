@@ -73,3 +73,9 @@ An agent still cannot tell a signing outage from tampering unless it requires si
 When `Ucp:PublicBaseUrl` is set (it is required outside Development), `@authority` and `@scheme` now come from it. An agent signs for the address it calls, which is that one, so nothing changes for a real agent; a signature made for any other host fails with `signature_invalid`. In Development with no public address, the request's own host is still used.
 
 `AllowedHosts` is not derived from `Ucp:PublicBaseUrl`, as the review suggested: the same process serves the admin console and the health check under other hosts, and a derived list would cut them off. It remains an operator setting, set in the VPS compose file.
+
+## Amendment (7 December 2026): a rate limiter that fails open raises an alert (security review L6)
+
+The per-agent limiter admits every request while Redis is unreachable. That stays: refusing all traffic for a cache outage is worse, and the per-IP limit, which is in process, still applies. But only a warning in the log said so.
+
+Each request admitted this way is now counted (`ucp.rate_limit.bypassed`), and the Grafana rule `ucp-rate-limit-bypassed` warns when it has gone on for two minutes. The review asked for an alert on the log line; a counter was used because the provisioned alert rules read Prometheus, not Loki.

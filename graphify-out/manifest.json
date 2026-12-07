@@ -5496,9 +5496,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Caching/RedisStoreTests.cs": {
-    "mtime": 1796652976.0357893,
-    "seen": 1796653305.2844226,
-    "ast_hash": "798faa5a68437bc584bb1cec72a5ecdb",
+    "mtime": 1796653376.3306806,
+    "seen": 1796653548.8730872,
+    "ast_hash": "b434f1f565607e4478361f08a7806e06",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Shopping/SessionPersistenceTests.cs": {
@@ -6240,9 +6240,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Agents/RedisAgentRateLimiter.cs": {
-    "mtime": 1796472379.659944,
-    "seen": 1796476194.9867115,
-    "ast_hash": "525531490df887e41b6dd7cd1b6ded3b",
+    "mtime": 1796653376.3290176,
+    "seen": 1796653548.6953983,
+    "ast_hash": "b3941750152f935ab5e11edeaa6e76be",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Persistence/Configurations/AgentApiKeyConfiguration.cs": {
@@ -6630,9 +6630,9 @@
     "semantic_hash": ""
   },
   "docs/adr/0012-agent-authentication.md": {
-    "mtime": 1796651898.3658757,
-    "seen": 1796651991.534738,
-    "ast_hash": "86ddc49a5b9dad04a9ba685201cfc036",
+    "mtime": 1796653376.3346262,
+    "seen": 1796653549.1766274,
+    "ast_hash": "fa3e1d85e89aef6cb7061cb4dcd568df",
     "semantic_hash": ""
   },
   "frontend/ucp-integrator-ui/.impeccable/surfaces/src-features-agents.md": {
@@ -8946,9 +8946,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Monitoring/GatewayMetrics.cs": {
-    "mtime": 1796643935.5722215,
-    "seen": 1796644200.455622,
-    "ast_hash": "2c605db9baf577a9fb447d7e4ea3fccf",
+    "mtime": 1796653376.310388,
+    "seen": 1796653548.4775658,
+    "ast_hash": "764412d4f074bf48c1139bd0fede99ac",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Application/Monitoring/MonitoringErrors.cs": {
@@ -9282,9 +9282,9 @@
     "semantic_hash": ""
   },
   "deploy/grafana/provisioning/alerting/ucp-rules.yaml": {
-    "mtime": 1796643935.742095,
-    "seen": 1796644201.129191,
-    "ast_hash": "d65c762cf0e3abfc32a6219a90c7fed9",
+    "mtime": 1796653376.3317924,
+    "seen": 1796653549.1722522,
+    "ast_hash": "6904d3c59840ac014ff51f1b2a2100a1",
     "semantic_hash": ""
   },
   "deploy/grafana/provisioning/dashboards/dashboards.yaml": {
@@ -9450,9 +9450,9 @@
     "semantic_hash": ""
   },
   "docs/security/threat-model.md": {
-    "mtime": 1796653038.0523336,
-    "seen": 1796653305.4865637,
-    "ast_hash": "eee141e3fed611b69dc4d1ee827afa49",
+    "mtime": 1796653376.333528,
+    "seen": 1796653549.1865933,
+    "ast_hash": "7d8644cb325f5a1b92d8ca685fce0674",
     "semantic_hash": ""
   },
   "perf/README.md": {
