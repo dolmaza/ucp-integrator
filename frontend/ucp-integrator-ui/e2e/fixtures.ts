@@ -5,6 +5,7 @@ export const admin = {
   email: 'admin@local.dev',
   roles: ['Admin'],
   mustChangePassword: false,
+  twoFactorEnabled: false,
 }
 
 const session = (profile: typeof admin) => ({
