@@ -209,13 +209,6 @@ internal sealed partial class CheckoutWorkflow(
             all.AddRange(readiness);
         }
 
-        if (ucp.Has(C.Ap2Mandate) && !state.Session.Ap2Negotiated)
-        {
-            // This answer carries the business's signature for the buyer to approve: remembered, so that completing
-            // without AP2 later does not skip the approval (security review M2).
-            state.Session.NoteAp2Negotiated();
-        }
-
         var saved = await unitOfWork.SaveChangesAsync(CheckoutErrors.ChangedConcurrently, cancellationToken);
         if (saved.IsFailure)
         {
@@ -229,7 +222,26 @@ internal sealed partial class CheckoutWorkflow(
         }
 
         var response = CheckoutAssembler.Build(ucp, state, store, all);
-        return ucp.Has(C.Ap2Mandate) ? await AuthorizeAsync(response, cancellationToken) : response;
+        if (!ucp.Has(C.Ap2Mandate))
+        {
+            return response;
+        }
+
+        var authorized = await AuthorizeAsync(response, cancellationToken);
+        if (authorized.Ap2 is not null && !state.Session.Ap2Negotiated)
+        {
+            // This answer carries the business's signature for the buyer to approve: remembered, so that completing
+            // without AP2 later does not skip the approval (security review M2). An answer that went out unsigned,
+            // for want of a signing key, gave the buyer nothing to approve and binds nobody.
+            state.Session.NoteAp2Negotiated();
+            var noted = await unitOfWork.SaveChangesAsync(CheckoutErrors.ChangedConcurrently, cancellationToken);
+            if (noted.IsFailure)
+            {
+                return noted.Error;
+            }
+        }
+
+        return authorized;
     }
 
     /// <summary>The checkout as the agent receives it, without <c>ap2</c>: what merchant authorization signs.</summary>

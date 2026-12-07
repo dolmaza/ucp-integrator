@@ -1,5 +1,6 @@
 using Dapper;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using UcpIntegrator.Application.Abstractions.Linking;
 using UcpIntegrator.Application.Linking;
@@ -10,8 +11,8 @@ namespace UcpIntegrator.Infrastructure.Linking;
 
 /// <summary>
 /// Issues tokens into the request's unit of work (so they commit with the link they belong to) and revokes a link's
-/// tokens in it too. Checking and consuming are single statements of their own, so two redemptions of one refresh
-/// token can never both succeed.
+/// tokens in it too. A refresh token is consumed by a single statement in that unit of work as well, so two
+/// redemptions of one refresh token can never both succeed, and a redemption that is not saved consumed nothing.
 /// </summary>
 internal sealed class OAuthTokenStore(UcpIntegratorDbContext db, NpgsqlDataSource dataSource, TimeProvider clock) : IOAuthTokenStore
 {
@@ -50,7 +51,10 @@ internal sealed class OAuthTokenStore(UcpIntegratorDbContext db, NpgsqlDataSourc
 
         var hash = LinkingCrypto.Sha256Hex(rawToken);
         var now = clock.GetUtcNow();
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+
+        // In the unit of work's transaction: the token is consumed only if what it is exchanged for is saved too
+        // (UnitOfWork.SaveChangesAsync commits both). A second redemption waits on the row for that outcome.
+        var (connection, transaction) = await InTransactionAsync(cancellationToken);
         var consumed = await connection.QuerySingleOrDefaultAsync<TokenRow>(new CommandDefinition(
             """
             update oauth_tokens set consumed_at = @now
@@ -59,6 +63,7 @@ internal sealed class OAuthTokenStore(UcpIntegratorDbContext db, NpgsqlDataSourc
             returning id, link_id, scopes
             """,
             new { hash, client = clientId.Value, now },
+            transaction,
             cancellationToken: cancellationToken));
         if (consumed is not null)
         {
@@ -66,6 +71,7 @@ internal sealed class OAuthTokenStore(UcpIntegratorDbContext db, NpgsqlDataSourc
             await connection.ExecuteAsync(new CommandDefinition(
                 "update oauth_tokens set sealed_successor = null where link_id = @link and sealed_successor is not null and consumed_at <= @cutoff",
                 new { link = consumed.LinkId, cutoff = now - retryGrace },
+                transaction,
                 cancellationToken: cancellationToken));
             return new RefreshRedemption.Redeemed(new IdentityLinkId(consumed.LinkId), consumed.Scopes, consumed.Id);
         }
@@ -76,6 +82,7 @@ internal sealed class OAuthTokenStore(UcpIntegratorDbContext db, NpgsqlDataSourc
             where token_hash = @hash and kind = 'refresh' and client_id = @client and consumed_at is not null
             """,
             new { hash, client = clientId.Value },
+            transaction,
             cancellationToken: cancellationToken));
         if (used is null)
         {
@@ -97,11 +104,20 @@ internal sealed class OAuthTokenStore(UcpIntegratorDbContext db, NpgsqlDataSourc
 
     public async Task RememberSuccessorAsync(Guid tokenId, string sealedSuccessor, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var (connection, transaction) = await InTransactionAsync(cancellationToken);
         await connection.ExecuteAsync(new CommandDefinition(
             "update oauth_tokens set sealed_successor = @sealedSuccessor where id = @tokenId and consumed_at is not null",
             new { tokenId, sealedSuccessor },
+            transaction,
             cancellationToken: cancellationToken));
+    }
+
+    /// <summary>The unit of work's connection and transaction, opening the transaction when there is none yet.</summary>
+    private async Task<(System.Data.Common.DbConnection Connection, System.Data.Common.DbTransaction Transaction)> InTransactionAsync(
+        CancellationToken cancellationToken)
+    {
+        var transaction = db.Database.CurrentTransaction ?? await db.Database.BeginTransactionAsync(cancellationToken);
+        return (db.Database.GetDbConnection(), transaction.GetDbTransaction());
     }
 
     public async Task<AccessGrant?> ValidateAccessAsync(string rawToken, CancellationToken cancellationToken)

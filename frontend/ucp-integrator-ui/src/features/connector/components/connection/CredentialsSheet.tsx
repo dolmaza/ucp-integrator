@@ -94,6 +94,20 @@ export function CredentialsSheet() {
                 <p className="text-xs text-pending">{t('connector.credentials.unbound')}</p>
               )}
             </div>
+            {canBind && secret.allowedHosts.length > 0 && (
+              <ConfirmButton
+                label={t('connector.credentials.unbind')}
+                question={t('connector.credentials.unbindQuestion', { name: secret.name })}
+                confirmLabel={t('connector.credentials.unbindConfirm')}
+                onConfirm={() =>
+                  // An empty list is the instruction to bind the secret to no host; leaving the list out keeps it.
+                  store.mutate(
+                    { name: secret.name, allowedHosts: [] },
+                    { onSuccess: () => setNotice(t('connector.credentials.unbindDone', { name: secret.name })) },
+                  )
+                }
+              />
+            )}
             {canEdit && (
               <ConfirmButton
                 tone="danger"

@@ -144,6 +144,20 @@ public sealed class OperationExecutorTests : IDisposable
     }
 
     [Fact]
+    public async Task Execute_OutsideDevelopment_ASecretIsNotSentOverPlainHttp()
+    {
+        // The binding names a host, not a scheme: a draft switched from https to http would send the secret in the clear.
+        using var engine = new EngineHost(allowPrivateNetworks: false);
+        engine.Vault.Set("shop-key", Secret, new Uri(_platform.Url!).Authority);
+        var definition = Ping() with { Auth = new() { Scheme = AuthScheme.ApiKey, SecretRef = "shop-key", HeaderName = "X-Api-Key" } };
+
+        var execution = await engine.ExecuteAsync(definition, OperationKeys.OrderGet);
+
+        execution.Failure!.Code.Should().Be(RequestAuthenticator.InsecureDestinationCode);
+        _platform.LogEntries.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Execute_OAuth2_DoesNotSendTheClientSecretToATokenUrlOnAnUnboundHost()
     {
         using var elsewhere = WireMockServer.Start();

@@ -585,7 +585,11 @@
       "hosts": "Allowed hosts",
       "hostsHint": "The hosts a connector may send this credential to, separated by commas: shop.example or shop.example:8443. Leave empty to keep the current hosts.",
       "hostsInvalid": "List host names only, optionally with a port: no https://, path or wildcard.",
-      "bound": "{{name}} may now be sent to the listed hosts."
+      "bound": "{{name}} may now be sent to the listed hosts.",
+      "unbind": "Clear hosts",
+      "unbindQuestion": "Clear the hosts of {{name}}? No connector can use it until hosts are listed again.",
+      "unbindConfirm": "Clear hosts",
+      "unbindDone": "{{name}} is no longer bound to any host."
     },
     "errors": {
       "load": "The connector couldn't be loaded. Check that the gateway is running, then reload.",
