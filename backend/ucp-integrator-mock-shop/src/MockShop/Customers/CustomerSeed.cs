@@ -24,7 +24,7 @@ internal static class CustomerSeed
             Email = "ana@example.ge",
             Phone = "+995555000444",
             Addresses = [],
-            Cards = [],
+            Cards = [new("pm_mc_5454", "mastercard", "5454", 6, 2030)],
         },
 
         // An account with no email address: identity linking cannot confirm it, so it cannot be linked.

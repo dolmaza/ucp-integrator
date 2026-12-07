@@ -163,7 +163,7 @@ become Critical the moment saved-card payment is enabled.
 | H5 | The Integrator role could read every platform secret by pointing a connector draft at its own server | High | Fixed: row C3a, ADR-0007 |
 | M1 | Saved-card authorisation rests on the agent platform plus the SMS link: optional `exp`, Key Binding JWT checked only if present, unconstrained open mandates accepted | Medium (Critical with H1 and H2 if path d is on) | Fixed: a saved card needs mandates that expire soon and name merchants and items; a key-bound mandate needs its proof; the trust model is written down (ADR-0013 amendment) |
 | M2 | AP2 is enforced per request, not per checkout: an agent can drop the capability at `/complete` | Medium | Fixed: AP2 is remembered on the checkout, and a store can require a mandate per payment path (ADR-0013 amendment) |
-| M3 | The saved-card daily limit is per link, not per shopper | Medium | Open |
+| M3 | The saved-card daily limit is per link, not per shopper | Medium | Fixed: counted per store customer, across links and agents (ADR-0006 amendment) |
 | M4 | `Idempotency-Key`, UCP's replay protection, was optional | Medium | Fixed: row A3, ADR-0012 |
 | M5 | SMS sign-in is open to cost abuse (any country, no global budget) and code relay (the text does not name the agent) | Medium | Fixed: row S3, ADR-0015. No CAPTCHA was added; the reason is in the ADR |
 | M6 | Response signatures are not bound to the request and fail open | Medium | Open |

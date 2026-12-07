@@ -157,7 +157,7 @@ public sealed class CheckoutCompletionTests
     public void AReservedCharge_StaysWithAPaymentAwaitingConfirmation_AndCountsOnceConfirmed()
     {
         var session = Placed();
-        session.ReserveCharge(PaymentPath.SavedToken, "link_1", 3450, Now).IsSuccess.Should().BeTrue();
+        session.ReserveCharge(PaymentPath.SavedToken, "link_1", "501", 3450, Now).IsSuccess.Should().BeTrue();
 
         session.AwaitPayment(PaymentPath.SavedToken, "saved_card", "https://shop.test/3ds/101", Now);
         session.LinkedIdentityId.Should().Be("link_1");
@@ -165,7 +165,8 @@ public sealed class CheckoutCompletionTests
 
         session.ConfirmPayment(3450, Now);
         session.Status.Should().Be(CheckoutStatus.Completed);
-        session.LinkedIdentityId.Should().Be("link_1", "the confirmed charge counts toward the buyer's daily limit");
+        session.LinkedIdentityId.Should().Be("link_1");
+        session.ChargedCustomerRef.Should().Be("501", "the confirmed charge counts toward the customer's daily limit");
     }
 
     [Fact]
@@ -173,22 +174,23 @@ public sealed class CheckoutCompletionTests
     {
         var abandoned = Ready();
         abandoned.BeginCompletion(Now);
-        abandoned.ReserveCharge(PaymentPath.SavedToken, "link_1", 3450, Now);
+        abandoned.ReserveCharge(PaymentPath.SavedToken, "link_1", "501", 3450, Now);
         abandoned.AbandonCompletion(Now);
 
         var declined = Placed();
-        declined.ReserveCharge(PaymentPath.SavedToken, "link_1", 3450, Now);
+        declined.ReserveCharge(PaymentPath.SavedToken, "link_1", "501", 3450, Now);
         declined.PaymentFailed(Now);
 
         foreach (var session in new[] { abandoned, declined })
         {
             session.Status.Should().Be(CheckoutStatus.ReadyForComplete);
             session.LinkedIdentityId.Should().BeNull();
+            session.ChargedCustomerRef.Should().BeNull();
             session.ChargedAmountMinor.Should().BeNull();
         }
     }
 
     [Fact]
     public void ReserveCharge_NeedsACompletionInProgress() =>
-        Ready().ReserveCharge(PaymentPath.SavedToken, "link_1", 3450, Now).Error.Should().Be(CheckoutErrors.NotCompleting);
+        Ready().ReserveCharge(PaymentPath.SavedToken, "link_1", "501", 3450, Now).Error.Should().Be(CheckoutErrors.NotCompleting);
 }

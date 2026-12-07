@@ -16,7 +16,7 @@ public interface ICheckoutSessionRepository
     /// platform's confirmation). <paramref name="excluding"/> is the session asking, whose own charge the caller adds.
     /// </summary>
     Task<long> SumChargedAsync(
-        string linkedIdentityId, PaymentPath path, DateTimeOffset since, CheckoutSessionId? excluding, CancellationToken cancellationToken);
+        string customerRef, PaymentPath path, DateTimeOffset since, CheckoutSessionId? excluding, CancellationToken cancellationToken);
 
     /// <summary>The session that placed the platform order, if this gateway placed it.</summary>
     Task<CheckoutSession?> FindByPlatformOrderRefAsync(string platformOrderRef, CancellationToken cancellationToken);

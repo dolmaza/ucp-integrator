@@ -522,6 +522,45 @@ public sealed class PaymentTests(UcpApiFactory factory)
     }
 
     [Fact]
+    public async Task SavedCard_TheDailyLimit_IsTheCustomers_WhicheverLinkTheChargeComesThrough()
+    {
+        // Security review M3: the limit was counted per link, so linking again gave the buyer's card a fresh allowance.
+        await EnablePaymentsAsync();
+        using var issuer = new MandateIssuer("platform_ap2_m3");
+        using var agent = Ap2Agent("ap2-saved-card-relink", issuer);
+        factory.LinkedIdentities.ProfileUrl = factory.Agents.UrlOf("ap2-saved-card-relink");
+        try
+        {
+            // 13 × 6.50 + 5.00 = 89.50 GEL an order; the day allows 300, so three fit and a fourth does not.
+            var buyer = new { email = "ana@example.ge", phone_number = "+995555000444" };
+            async Task<JsonObject> OrderAsync()
+            {
+                var id = await ReadyCheckoutAsync(agent, quantity: 13, buyer: buyer);
+                var (_, checkout) = await agent.GetJsonAsync($"{Checkouts}/{id}");
+                var mandate = issuer.Autonomous(MandateIssuer.CheckoutJwt(checkout, Jcs.Canonicalize), MandateIssuer.ConstraintsFor(checkout));
+                return (await agent.PostJsonAsync($"{Checkouts}/{id}/complete", Pay("saved_card", "card", id: "pm_mc_5454", mandate: mandate), Key())).Body;
+            }
+
+            factory.LinkedIdentities.Identity = new LinkedIdentity("link_ana_first", "502");
+            for (var i = 0; i < 3; i++)
+            {
+                var paid = await OrderAsync();
+                paid["status"].Str().Should().Be("completed", paid.ToJsonString());
+            }
+
+            // The same customer under a new link: still the same allowance.
+            factory.LinkedIdentities.Identity = new LinkedIdentity("link_ana_second", "502");
+            var refused = await OrderAsync();
+            refused["messages"]!.AsArray().Should().Contain(m => m!["code"].Str() == "payment_limit_exceeded", refused.ToJsonString());
+            refused.ContainsKey("order").Should().BeFalse();
+        }
+        finally
+        {
+            factory.LinkedIdentities.Identity = null;
+        }
+    }
+
+    [Fact]
     public async Task SavedCard_WithoutALinkedBuyer_NeedsTheBuyer()
     {
         await EnablePaymentsAsync();

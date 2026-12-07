@@ -33,6 +33,7 @@ internal sealed class CheckoutSessionConfiguration : IEntityTypeConfiguration<Ch
         builder.Property(s => s.PaymentHandlerId).HasMaxLength(128);
         builder.Property(s => s.PaymentUrl).HasMaxLength(2048);
         builder.Property(s => s.LinkedIdentityId).HasMaxLength(128);
+        builder.Property(s => s.ChargedCustomerRef).HasMaxLength(256);
         builder.Property(s => s.Revision).IsConcurrencyToken();
         builder.Property(s => s.CreatedAt);
         builder.Ignore(s => s.IsTerminal);
@@ -47,6 +48,6 @@ internal sealed class CheckoutSessionConfiguration : IEntityTypeConfiguration<Ch
         // The checkout funnel counts sessions by when they started (ADR-0018).
         builder.HasIndex(s => s.CreatedAt);
         builder.HasIndex(s => s.PlatformOrderRef).HasFilter("platform_order_ref IS NOT NULL");
-        builder.HasIndex(s => new { s.LinkedIdentityId, s.CompletedAt }).HasFilter("linked_identity_id IS NOT NULL");
+        builder.HasIndex(s => new { s.ChargedCustomerRef, s.CompletedAt }).HasFilter("charged_customer_ref IS NOT NULL");
     }
 }
