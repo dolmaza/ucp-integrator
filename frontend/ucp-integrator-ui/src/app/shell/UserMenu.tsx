@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronDown, KeyRound, LogOut } from 'lucide-react'
+import { ChevronDown, KeyRound, LogOut, ShieldCheck } from 'lucide-react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSignOutAndLeave, type AdminProfile } from '@/features/auth'
@@ -48,6 +48,13 @@ export function UserMenu({ admin }: { admin: AdminProfile }) {
             >
               <KeyRound aria-hidden className="size-4" strokeWidth={1.75} />
               {t('account.changePassword')}
+            </Link>
+          </li>
+          <li>
+            <Link to="/two-step" onClick={close} className="flex min-h-11 items-center gap-3 px-4 text-sm hover:bg-paper">
+              <ShieldCheck aria-hidden className="size-4" strokeWidth={1.75} />
+              <span className="flex-1">{t('account.twoStep')}</span>
+              {admin.twoFactorEnabled && <span className="text-xs text-ink-muted">{t('auth.twoStep.onStamp')}</span>}
             </Link>
           </li>
           <li>

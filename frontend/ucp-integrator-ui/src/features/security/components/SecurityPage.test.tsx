@@ -47,7 +47,7 @@ function gateway({
 }: { roles?: string[]; policy?: SecurityPolicy; keys?: SigningKey[] } = {}) {
   server.use(
     http.get(api('/admin/auth/me'), () =>
-      HttpResponse.json({ id: crypto.randomUUID(), email: 'admin@local.dev', roles, mustChangePassword: false }),
+      HttpResponse.json({ id: crypto.randomUUID(), email: 'admin@local.dev', roles, mustChangePassword: false, twoFactorEnabled: false }),
     ),
     http.get(api('/admin/security-policy'), () => HttpResponse.json(policy)),
     http.get(api('/admin/signing-keys'), () => HttpResponse.json(keys)),

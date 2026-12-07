@@ -61,7 +61,7 @@ public sealed class ValidatingCommandHandlerTests
     [Fact]
     public async Task ValidCommand_ReachesTheHandler()
     {
-        _identity.Setup(i => i.AuthenticateAsync("a@local.dev", "secret", It.IsAny<CancellationToken>()))
+        _identity.Setup(i => i.AuthenticateAsync("a@local.dev", "secret", null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Failure<AdminAccount>(Error.Unauthorized("x", "y")));
         using var provider = BuildProvider();
         await using var scope = provider.CreateAsyncScope();

@@ -6,6 +6,8 @@ export const minimumPasswordLength = 12
 export const signInSchema = z.object({
   email: z.string().trim().min(1, 'emailRequired').pipe(z.email('emailInvalid')),
   password: z.string().min(1, 'passwordRequired'),
+  /** Asked for only when the account has two-step sign-in; spaces are how people copy codes. */
+  code: z.string().trim().max(32).optional(),
 })
 
 export type SignInValues = z.infer<typeof signInSchema>

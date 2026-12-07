@@ -10,7 +10,7 @@ internal sealed class LoginCommandHandler(IIdentityService identity, SessionIssu
 {
     public async Task<Result<AuthSessionDto>> HandleAsync(LoginCommand command, CancellationToken cancellationToken)
     {
-        var authenticated = await identity.AuthenticateAsync(command.Email, command.Password, cancellationToken);
+        var authenticated = await identity.AuthenticateAsync(command.Email, command.Password, command.Code, cancellationToken);
         if (authenticated.IsFailure)
         {
             return authenticated.Error;

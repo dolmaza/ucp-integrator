@@ -10,7 +10,7 @@ import { FormSheet } from './FormSheet'
 
 export function SignInPage({ search }: { search: RedirectSearch }) {
   const { t } = useTranslation()
-  const { form, onSubmit, isSubmitting, errorKey } = useSignInForm(search.redirect)
+  const { form, onSubmit, needsCode, isSubmitting, errorKey } = useSignInForm(search.redirect)
   const { errors } = form.formState
   const notice = errorKey ?? (search.reason === 'expired' ? 'sessionExpired' : null)
 
@@ -34,6 +34,20 @@ export function SignInPage({ search }: { search: RedirectSearch }) {
             error={errors.password?.message && t(`auth.errors.${errors.password.message}`)}
             {...form.register('password')}
           />
+          {needsCode && (
+            <>
+              {!errorKey && <p className="text-sm text-pretty text-ink">{t('auth.signIn.codeNotice')}</p>}
+              <TextField
+                label={t('auth.signIn.code')}
+                hint={t('auth.signIn.codeHint')}
+                autoComplete="one-time-code"
+                inputMode="text"
+                spellCheck={false}
+                error={errors.code?.message && t(`auth.errors.${errors.code.message}`)}
+                {...form.register('code')}
+              />
+            </>
+          )}
           <Button type="submit" disabled={isSubmitting} className="mt-1 w-full">
             {isSubmitting ? t('auth.signIn.submitting') : t('auth.signIn.submit')}
           </Button>

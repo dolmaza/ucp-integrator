@@ -63,6 +63,7 @@ In Development the API seeds these accounts on start-up (password `Dev!Passw0rd`
 | `admin@local.dev` | Admin | |
 | `integrator@local.dev` | Integrator | |
 | `viewer@local.dev` | Viewer | |
+| `twostep@local.dev` | Admin | Used by the two-step sign-in tests, which turn it on and off again |
 | `firstrun@local.dev` | Admin | must change its password at first sign-in |
 
 Swagger loop: `POST /admin/auth/login` → copy `accessToken` → **Authorize** → call any secured endpoint. The refresh token never appears in a response body; it is an HttpOnly cookie scoped to `/admin/auth`.

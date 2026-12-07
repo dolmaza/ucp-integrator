@@ -39,5 +39,5 @@ export function entry(summary: AuditEntrySummary, overrides: Partial<AuditEntry>
 
 export const signedInAs = (roles: string[]) =>
   http.get(api('/admin/auth/me'), () =>
-    HttpResponse.json({ id: crypto.randomUUID(), email: 'admin@local.dev', roles, mustChangePassword: false }),
+    HttpResponse.json({ id: crypto.randomUUID(), email: 'admin@local.dev', roles, mustChangePassword: false, twoFactorEnabled: false }),
   )
