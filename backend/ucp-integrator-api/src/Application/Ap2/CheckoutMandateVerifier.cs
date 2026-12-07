@@ -22,8 +22,12 @@ public sealed record VerifiedCheckoutMandate(JsonObject Closed, IReadOnlyList<Js
 /// must be a closed checkout mandate whose <c>checkout_hash</c> is the hash of its <c>checkout_jwt</c>.
 /// </summary>
 /// <remarks>
-/// UCP defines no nonce exchange for the mandate, so <c>aud</c> and <c>nonce</c> are not checked. Replay is bounded
-/// instead by the checkout JWT: it names one checkout session, which can be completed only once.
+/// A delegated hop is a Key Binding JWT too (draft-gco-oauth-delegate-sd-jwt §5.1.4), so it must carry <c>aud</c> and
+/// <c>nonce</c> (RFC 9901 §4.3), and the closing one must name this business in <c>aud</c>. UCP defines no nonce
+/// exchange, so the value of <c>nonce</c> is the agent's own; replay is bounded by the checkout JWT, which names one
+/// checkout session that completes only once. A hop's claims, <c>cnf</c> included, are read from its delegate
+/// payload only (§6 step 3.1), and no Key Binding JWT may follow a delegated hop: the AP2 reference SDK neither
+/// writes nor accepts that form.
 /// </remarks>
 public sealed class CheckoutMandateVerifier(IPlatformProfileFetcher profiles, IJwkSignatureVerifier signatures, TimeProvider clock)
 {
@@ -39,8 +43,9 @@ public sealed class CheckoutMandateVerifier(IPlatformProfileFetcher profiles, IJ
     private static readonly string[] TerminalTypes = ["kb+sd-jwt", "kb-sd-jwt"];
     private static readonly string[] IntermediateTypes = ["kb+sd-jwt+kb", "kb-sd-jwt+kb"];
 
+    /// <param name="audiences">The hosts this business answers to (storefront, gateway): what a mandate's <c>aud</c> may name.</param>
     public async Task<(VerifiedCheckoutMandate? Mandate, Ap2Failure? Failure)> VerifyAsync(
-        string mandate, Uri agentProfileUrl, CancellationToken cancellationToken)
+        string mandate, Uri agentProfileUrl, IReadOnlyCollection<string> audiences, CancellationToken cancellationToken)
     {
         if (mandate.Length > MaxMandateLength)
         {
@@ -94,7 +99,7 @@ public sealed class CheckoutMandateVerifier(IPlatformProfileFetcher profiles, IJ
             var payload = verified.Payload!;
             if (i > 0)
             {
-                var binding = CheckBinding(payload, tokens[i - 1]);
+                var binding = CheckBinding(payload, tokens[i - 1]) ?? CheckPresentation(payload, terminal ? audiences : null);
                 if (binding is not null)
                 {
                     return Fail(binding);
@@ -114,7 +119,8 @@ public sealed class CheckoutMandateVerifier(IPlatformProfileFetcher profiles, IJ
                 return Fail(time);
             }
 
-            var confirmed = Confirmation(item) ?? Confirmation(payload);
+            // Only what the delegate payload says counts: a `cnf` beside it is not the mandate's.
+            var confirmed = Confirmation(item);
             if (!terminal)
             {
                 if (confirmed is null)
@@ -129,17 +135,20 @@ public sealed class CheckoutMandateVerifier(IPlatformProfileFetcher profiles, IJ
                 return Fail(Ap2Failure.InvalidSignature("A closed mandate must not delegate further (`cnf`)."));
             }
 
-            if (terminal && token.KeyBinding is { } kb)
+            if (token.KeyBinding is { } kb)
             {
-                var keyBinding = VerifyKeyBinding(kb, token, confirmed);
+                // A delegated hop is the key binding of the token before it. Only a mandate that is one SD-JWT can
+                // carry a Key Binding JWT of its own (RFC 9901 §4.3).
+                if (tokens.Count > 1)
+                {
+                    return Fail(Ap2Failure.InvalidSignature("A Key Binding JWT may follow only a mandate that is a single SD-JWT, not a delegation chain."));
+                }
+
+                var keyBinding = VerifyKeyBinding(kb, token, confirmed, audiences);
                 if (keyBinding is not null)
                 {
                     return Fail(keyBinding);
                 }
-            }
-            else if (token.KeyBinding is not null)
-            {
-                return Fail(Ap2Failure.InvalidSignature("Only the last token of a mandate chain may carry a Key Binding JWT."));
             }
 
             effective.Add(item);
@@ -255,8 +264,39 @@ public sealed class CheckoutMandateVerifier(IPlatformProfileFetcher profiles, IJ
             : Ap2Failure.InvalidSignature("A delegated mandate is not bound to the mandate it closes.");
     }
 
+    /// <summary>
+    /// What a Key Binding JWT must say besides its hash (RFC 9901 §4.3): <c>aud</c> and <c>nonce</c>.
+    /// </summary>
+    /// <param name="audiences">When given, <c>aud</c> must name one of these hosts; null for a hop that is not the last.</param>
+    private static Ap2Failure? CheckPresentation(JsonObject payload, IReadOnlyCollection<string>? audiences)
+    {
+        if (CompactJws.Text(payload, "nonce") is not { Length: > 0 })
+        {
+            return Ap2Failure.InvalidSignature("A delegated mandate must carry a `nonce`.");
+        }
+
+        List<string> named = payload["aud"] switch
+        {
+            JsonArray many when many.Count > 0 && many.All(a => a is JsonValue v && v.TryGetValue<string>(out _)) => [.. many.Select(a => a!.GetValue<string>())],
+            JsonValue one when one.TryGetValue<string>(out var text) && text.Length > 0 => [text],
+            _ => [],
+        };
+        if (named.Count == 0)
+        {
+            return Ap2Failure.InvalidSignature("A delegated mandate must carry an `aud`.");
+        }
+
+        return audiences is null || named.Any(a => audiences.Contains(HostOf(a), StringComparer.OrdinalIgnoreCase))
+            ? null
+            : Ap2Failure.ScopeMismatch("The mandate was made out to another party (`aud`). It must name this business: its storefront or this gateway.");
+    }
+
+    /// <summary>The host an audience names: of a URL, or the value itself when it is a bare host.</summary>
+    private static string HostOf(string audience) =>
+        Uri.TryCreate(audience, UriKind.Absolute, out var url) && url.Scheme is "https" or "http" ? url.Host : audience.TrimEnd('/');
+
     /// <summary>A trailing Key Binding JWT (RFC 9901 §4.3): signed by the confirmed key, bound by <c>sd_hash</c>.</summary>
-    private Ap2Failure? VerifyKeyBinding(CompactJws kb, SdJwt token, JsonObject? confirmed)
+    private Ap2Failure? VerifyKeyBinding(CompactJws kb, SdJwt token, JsonObject? confirmed, IReadOnlyCollection<string> audiences)
     {
         if (confirmed is null)
         {
@@ -275,7 +315,7 @@ public sealed class CheckoutMandateVerifier(IPlatformProfileFetcher profiles, IJ
             return Ap2Failure.InvalidSignature("The mandate's Key Binding JWT is not bound to it.");
         }
 
-        return CheckTime(payload);
+        return CheckPresentation(payload, audiences) ?? CheckTime(payload);
     }
 
     private Ap2Failure? CheckTime(JsonObject claims)

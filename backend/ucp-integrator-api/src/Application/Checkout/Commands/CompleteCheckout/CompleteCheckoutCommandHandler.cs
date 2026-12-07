@@ -272,7 +272,9 @@ internal sealed partial class CompleteCheckoutCommandHandler(
     private async Task<Ap2Failure?> VerifyMandateAsync(
         UcpSession ucp, CheckoutState state, string mandate, OfferedHandler handler, CancellationToken cancellationToken)
     {
-        var verified = await mandates.VerifyAsync(mandate, new Uri(ucp.AgentProfileUrl), cancellationToken);
+        var settings = await store.CurrentAsync(cancellationToken);
+        var hosts = MerchantHosts(settings.Profile.StorefrontUrl);
+        var verified = await mandates.VerifyAsync(mandate, new Uri(ucp.AgentProfileUrl), hosts, cancellationToken);
         if (verified.Failure is not null)
         {
             return verified.Failure;
@@ -284,14 +286,13 @@ internal sealed partial class CompleteCheckoutCommandHandler(
             return approved.Failure;
         }
 
-        var settings = await store.CurrentAsync(cancellationToken);
         var current = CheckoutWorkflow.ToJson(CheckoutAssembler.Build(ucp, state, settings, []));
         if (CheckoutTerms.Difference(approved.Checkout!, current) is { } difference)
         {
             return Ap2Failure.ScopeMismatch(difference + " Ask the buyer to approve the checkout as it is now.");
         }
 
-        var constraints = MandateConstraints.Evaluate(verified.Mandate.OpenMandates, approved.Checkout!, MerchantHosts(settings.Profile.StorefrontUrl));
+        var constraints = MandateConstraints.Evaluate(verified.Mandate.OpenMandates, approved.Checkout!, hosts);
         if (constraints is not null)
         {
             return constraints;

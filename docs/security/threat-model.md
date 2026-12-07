@@ -174,7 +174,7 @@ become Critical the moment saved-card payment is enabled.
 | M11 | AP2 interop is untested against a real implementation | Medium | Fixed: mandates made by the AP2 reference SDK run through the verifier (`ReferenceInteropTests`, vectors in `tests/Application.UnitTests/Ap2/Reference`) |
 | M12 | Documentation behind the code: no threat model or deploy runbook, a missing ADR-0019, a session field in PLAN that was never built, a stale note in `research/ucp.md` | Medium | Fixed: this document, `docs/runbooks/deploy-vps.md` and ADR-0019 exist; PLAN §3.3 and `research/ucp.md` corrected |
 | M13 | Signatures without `created` were refused, though UCP makes it optional | Medium | Fixed: ADR-0012 |
-| M14 | The mandate verifier accepts delegation hops the Delegate SD-JWT draft forbids | Medium | Open |
+| M14 | The mandate verifier accepts delegation hops the Delegate SD-JWT draft forbids | Medium | Fixed: `aud` and `nonce` required, `aud` must name this business, `cnf` read from the delegate payload only, no Key Binding JWT after a delegated hop (ADR-0013 amendment) |
 | L1 | The Host header is not pinned in `appsettings.json` (the VPS stack filters `AllowedHosts`) | Low | Open |
 | L2 | Refresh-token edge cases: a lost response looks like reuse; replay is checked before PKCE; old tokens are revoked outside the transaction | Low | Fixed: ADR-0015 amendment |
 | L3 | The platform webhook has no timestamp, and one secret signs both directions | Low | Open |

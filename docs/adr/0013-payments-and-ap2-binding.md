@@ -109,3 +109,15 @@ Whether a mandate was needed was decided from the capabilities of the completing
 
 Not covered: an agent that never negotiates AP2 on a path without the rule completes without a mandate, as before. That is the protocol's design (AP2 is an optional extension); the store rule is the control for a store that wants more.
 
+## Amendment (7 December 2026): delegated hops as the draft defines them (security review M14)
+
+The verifier accepted delegated mandates that the Delegate SD-JWT draft AP2 v0.2 cites does not allow, so the gateway and a payment service that follows the draft could disagree on whether a purchase was authorized.
+
+- **`aud` and `nonce` are required** on every delegated hop (a KB-SD-JWT is a Key Binding JWT: draft §5.1.4, RFC 9901 §4.3), and on the Key Binding JWT of a single-token mandate.
+- **`aud` must name this business** on the closing hop: the host of the storefront URL or of the gateway's public URL, as a URL or a bare host. Neither AP2 nor UCP says what `aud` is, so this is our decision: the reading that keeps a mandate made out to one merchant from being used at another. A mandate made out to anything else is refused with `mandate_scope_mismatch`.
+- **`nonce` must be present; its value is not checked.** UCP has no challenge to compare it with. Replay stays bounded by the checkout JWT, which names one checkout session that completes once.
+- **A hop's `cnf` is read from its delegate payload only** (draft §6 step 3.1). A `cnf` beside `delegate_payload` is ignored.
+- **No Key Binding JWT after a delegated hop.** The draft allows it only after a `kb-sd-jwt+kb` final hop; the AP2 reference SDK neither writes nor accepts that form, and neither does the gateway. A mandate that is a single SD-JWT may still carry one.
+
+Consequence for agents: a platform whose closing hop carries another `aud` (for example a merchant id that is not a host name) is refused until it names the storefront or the gateway. The refusal says so.
+

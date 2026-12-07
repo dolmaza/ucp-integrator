@@ -19,7 +19,7 @@ internal static class Mandates
     public static string Hash(string value) => Base64Url.EncodeToString(SHA256.HashData(Encoding.ASCII.GetBytes(value)));
 
     public static string Disclosure(params JsonNode?[] parts) =>
-        Base64Url.EncodeToString(Encoding.UTF8.GetBytes(new JsonArray([JsonValue.Create(Guid.NewGuid().ToString("N")), .. parts]).ToJsonString()));
+        Base64Url.EncodeToString(Encoding.UTF8.GetBytes(new JsonArray([JsonValue.Create(Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16))), .. parts]).ToJsonString()));
 
     /// <summary>A closed checkout mandate; <c>checkout_jwt</c> is itself selectively disclosed, as the AP2 schema marks it.</summary>
     public static (JsonObject Content, List<string> Disclosures) Closed(string checkoutJwt, string? checkoutHash = null, long exp = Far)
@@ -46,20 +46,54 @@ internal static class Mandates
         }, []);
 
     /// <summary>The root SD-JWT, signed by the platform's profile key: <c>jwt~disclosures~</c>.</summary>
-    public static string Root(MandateKey platform, (JsonObject Content, List<string> Disclosures) mandate) =>
-        Token(platform, new JsonObject { ["alg"] = "ES256", ["typ"] = "dc+sd-jwt", ["kid"] = platform.KeyId }, mandate, []);
+    /// <param name="cnfBesideThePayload">A <c>cnf</c> put next to <c>delegate_payload</c> rather than in the mandate, where it does not count.</param>
+    public static string Root(MandateKey platform, (JsonObject Content, List<string> Disclosures) mandate, JsonObject? cnfBesideThePayload = null) =>
+        Token(
+            platform, new JsonObject { ["alg"] = "ES256", ["typ"] = "dc+sd-jwt", ["kid"] = platform.KeyId }, mandate,
+            cnfBesideThePayload is null ? [] : new JsonObject { ["cnf"] = new JsonObject { ["jwk"] = cnfBesideThePayload.DeepClone() } });
 
     /// <summary>A KB-SD-JWT hop over <paramref name="previous"/>, signed by the key the previous hop confirmed.</summary>
     public static string Hop(
-        MandateKey holder, string previous, (JsonObject Content, List<string> Disclosures) mandate, bool terminal = true, bool issuerJwtHash = false)
+        MandateKey holder, string previous, (JsonObject Content, List<string> Disclosures) mandate, bool terminal = true, bool issuerJwtHash = false,
+        string? aud = "https://shop.test", string? nonce = "n-1", JsonObject? cnfBesideThePayload = null)
     {
         var binding = issuerJwtHash
             ? new JsonObject { ["issuer_jwt_hash"] = Hash(previous[..previous.IndexOf('~', StringComparison.Ordinal)]) }
             : new JsonObject { ["sd_hash"] = Hash(previous) };
         binding["iat"] = Issued;
-        binding["aud"] = "https://shop.test";
-        binding["nonce"] = "n-1";
+        if (aud is not null)
+        {
+            binding["aud"] = aud;
+        }
+
+        if (nonce is not null)
+        {
+            binding["nonce"] = nonce;
+        }
+
+        if (cnfBesideThePayload is not null)
+        {
+            binding["cnf"] = new JsonObject { ["jwk"] = cnfBesideThePayload.DeepClone() };
+        }
+
         return Token(holder, new JsonObject { ["alg"] = "ES256", ["typ"] = terminal ? "kb+sd-jwt" : "kb+sd-jwt+kb" }, mandate, binding);
+    }
+
+    /// <summary>A Key Binding JWT (RFC 9901 §4.3) over <paramref name="token"/>, appended to it.</summary>
+    public static string WithKeyBinding(string token, MandateKey holder, string? aud = "https://shop.test", string? nonce = "n-1")
+    {
+        var payload = new JsonObject { ["iat"] = Issued, ["sd_hash"] = Hash(token) };
+        if (aud is not null)
+        {
+            payload["aud"] = aud;
+        }
+
+        if (nonce is not null)
+        {
+            payload["nonce"] = nonce;
+        }
+
+        return token + holder.Jws(new JsonObject { ["alg"] = "ES256", ["typ"] = "kb+jwt" }, payload);
     }
 
     /// <summary>Joins tokens as the AP2 SDK does: each but the last loses its trailing <c>~</c>.</summary>

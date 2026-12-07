@@ -386,6 +386,26 @@ public sealed class PaymentTests(UcpApiFactory factory)
     }
 
     [Fact]
+    public async Task Ap2_AMandateMadeOutToAnotherBusiness_IsAScopeMismatch()
+    {
+        // Security review M14: `aud` was not looked at.
+        using var issuer = new MandateIssuer("platform_ap2_m14");
+        using var agent = Ap2Agent("ap2-audience", issuer);
+        var id = await ReadyCheckoutAsync(agent);
+        var (_, ready) = await agent.GetJsonAsync($"{Checkouts}/{id}");
+        var jwt = MandateIssuer.CheckoutJwt(ready, Jcs.Canonicalize);
+
+        var (_, refused) = await agent.PostJsonAsync(
+            $"{Checkouts}/{id}/complete", Pay("cash_on_delivery", "cash_on_delivery", mandate: issuer.Autonomous(jwt, audience: "https://other-shop.test")), Key());
+        refused["messages"]!.AsArray().Should().Contain(m => m!["code"].Str() == "mandate_scope_mismatch" && m["content"].Str().Contains("aud"));
+        refused.ContainsKey("order").Should().BeFalse();
+
+        var (_, completed) = await agent.PostJsonAsync(
+            $"{Checkouts}/{id}/complete", Pay("cash_on_delivery", "cash_on_delivery", mandate: issuer.Autonomous(jwt)), Key());
+        completed["status"].Str().Should().Be("completed", completed.ToJsonString());
+    }
+
+    [Fact]
     public async Task Ap2_APriceThatDriftedAfterApproval_IsAScopeMismatch()
     {
         using var issuer = new MandateIssuer("platform_ap2_3");

@@ -38,4 +38,5 @@ The dependency versions are the ones the SDK pins in its `pyproject.toml`. On Wi
 - The SDK accepts chains of any depth. The gateway accepts a closed mandate and at most one open mandate above it.
 - The SDK's verifier also reads `delegate_payload` entries written as bare digest strings (its "CMWallet format").
   The gateway reads only the standard SD-JWT array form (`{"...": digest}`), which is what the SDK itself writes.
-- `aud` and `nonce` on the closing hop, and the SDK's refusal of a trailing Key Binding JWT, are finding M14.
+- The SDK checks `aud` and `nonce` only against values its caller expects. The gateway requires both on every
+  delegated hop and requires the closing hop's `aud` to name this business (ADR-0013).
