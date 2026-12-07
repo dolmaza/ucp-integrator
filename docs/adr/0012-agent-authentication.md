@@ -66,3 +66,10 @@ RFC 9421's request components (`;req`) were considered and not used. The specifi
 
 An agent still cannot tell a signing outage from tampering unless it requires signatures. That is the agent's choice under the specification, which only recommends signing completion responses.
 
+## Amendment (7 December 2026): `@authority` is the gateway's public address (security review L1)
+
+`@authority` was read from the request's `Host` header, and `AllowedHosts` is `*` by default. Behind Caddy on the VPS only the configured hosts get through, but elsewhere a request an agent signed for another merchant's gateway verified here if it was replayed with that merchant's host.
+
+When `Ucp:PublicBaseUrl` is set (it is required outside Development), `@authority` and `@scheme` now come from it. An agent signs for the address it calls, which is that one, so nothing changes for a real agent; a signature made for any other host fails with `signature_invalid`. In Development with no public address, the request's own host is still used.
+
+`AllowedHosts` is not derived from `Ucp:PublicBaseUrl`, as the review suggested: the same process serves the admin console and the health check under other hosts, and a derived list would cut them off. It remains an operator setting, set in the VPS compose file.

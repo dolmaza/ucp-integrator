@@ -17,6 +17,12 @@ public sealed class AgentSigner : DelegatingHandler
 
     private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
 
+    /// <summary>
+    /// The host the agent signs for: the gateway's public address (<c>Ucp:PublicBaseUrl</c> in the test host), which
+    /// is what an agent calls, whatever address the test client reaches the server at.
+    /// </summary>
+    public string Authority { get; init; } = "agents.shop.test";
+
     public AgentSigner()
     {
         var point = _key.ExportParameters(false).Q;
@@ -59,8 +65,8 @@ public sealed class AgentSigner : DelegatingHandler
         var view = new HttpMessageView
         {
             Method = request.Method.Method,
-            Scheme = uri.Scheme,
-            Authority = uri.IsDefaultPort ? uri.Host.ToLowerInvariant() : $"{uri.Host.ToLowerInvariant()}:{uri.Port}",
+            Scheme = "https",
+            Authority = Authority,
             Path = uri.AbsolutePath,
             Query = uri.Query.Length > 1 ? uri.Query[1..] : null,
             Headers = headers,

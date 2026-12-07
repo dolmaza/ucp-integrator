@@ -70,7 +70,7 @@ internal sealed class UcpPipeline(
         }
 
         var call = new UcpCall(
-            HttpMessageViews.From(context.Request, body),
+            HttpMessageViews.From(context.Request, body, options.Value.PublicBaseUrl),
             context.Request.Headers[UcpHeaders.Agent],
             context.Request.Headers.Authorization,
             route.Idempotent ? context.Request.Headers[UcpHeaders.IdempotencyKey].ToString() : string.Empty,

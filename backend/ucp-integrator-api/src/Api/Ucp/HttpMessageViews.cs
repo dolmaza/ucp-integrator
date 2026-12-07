@@ -6,8 +6,14 @@ namespace UcpIntegrator.Api.Ucp;
 /// <summary>The request as RFC 9421 sees it: the target exactly as received, the headers, the raw body.</summary>
 internal static class HttpMessageViews
 {
-    public static HttpMessageView From(HttpRequest request, ReadOnlyMemory<byte> body)
+    /// <param name="publicBaseUrl">
+    /// The gateway's configured public origin. When set, <c>@authority</c> and <c>@scheme</c> are its own and not the
+    /// request's <c>Host</c> (security review L1): a request signed for another host does not verify here, whatever
+    /// <c>Host</c> it is sent with.
+    /// </param>
+    public static HttpMessageView From(HttpRequest request, ReadOnlyMemory<byte> body, string? publicBaseUrl)
     {
+        var pinned = Uri.TryCreate(publicBaseUrl, UriKind.Absolute, out var origin) ? origin : null;
         var (path, query) = Target(request);
         var headers = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
         foreach (var (name, values) in request.Headers)
@@ -18,8 +24,10 @@ internal static class HttpMessageViews
         return new HttpMessageView
         {
             Method = request.Method,
-            Scheme = request.Scheme,
-            Authority = Authority(request),
+            Scheme = pinned?.Scheme ?? request.Scheme,
+            Authority = pinned is null
+                ? Authority(request)
+                : pinned.IsDefaultPort ? pinned.Host.ToLowerInvariant() : $"{pinned.Host.ToLowerInvariant()}:{pinned.Port}",
             Path = path,
             Query = query,
             Headers = headers,
