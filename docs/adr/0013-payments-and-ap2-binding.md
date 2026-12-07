@@ -22,7 +22,7 @@ ADR-0004 decided to re-validate the cart on `/complete`. ADR-0005 decided the pl
   - `checkout_hash` must equal the hash of `checkout_jwt`.
 - **What the mandate must match.**
   - `checkout_jwt` is the attached form of a `merchant_authorization`. It must verify under a key this business still publishes.
-  - Its terms must equal the checkout as it is now: id, currency, lines (id, item, quantity, totals) and totals. Status and messages are ignored. A price that moved after approval fails as `mandate_scope_mismatch`, and the answer carries the new terms, signed afresh.
+  - Its terms must equal the checkout as it is now: everything the business signed except session state and offers the buyer did not choose (amended 7 December 2026, below; at first only id, currency, lines and totals). A price that moved after approval fails as `mandate_scope_mismatch`, and the answer carries the new terms, signed afresh.
 - **Open-mandate constraints.**
   - `checkout.allowed_merchants`: a UCP checkout names no merchant, so the gateway matches an allowed merchant's `website` host, or an `id` that is a host name, against the storefront and gateway hosts.
   - `checkout.line_items` is checked as a maximum flow, so items shared between requirements are matched, not assigned greedily.
@@ -84,4 +84,18 @@ Until now the mandate verifier had only seen mandates made by this repository's 
 One rule changed as a result. An open mandate must carry a `constraints` array, as the reference models require; before, a mandate that showed none was read as a mandate without limits. An empty array still means no limits. Entries the agent withholds allow nothing: an `allowed` list with no disclosed merchant refuses the business.
 
 Known differences from the SDK that stay: it accepts chains of any depth (the gateway: one open mandate at most), and it also reads `delegate_payload` entries written as bare digest strings, which the gateway does not.
+
+## Amendment (7 December 2026): the whole signed checkout is the terms (security review H3)
+
+The comparison between the checkout a mandate approves and the checkout as it is now covered the id, currency, lines (id, item, quantity, totals) and totals. A mandate approved for one address therefore completed a checkout that had since been pointed at another address, another delivery option, another buyer or other discount codes, as long as the totals stayed the same.
+
+`CheckoutTerms` now compares every member of the signed checkout except a fixed list that is not terms:
+
+- `ucp`, `status`, `messages`, `expires_at`, `continue_url`, `order`: how the response was negotiated and where the session stands;
+- `ap2`: the signature itself;
+- in `fulfillment`, the destinations and options the buyer did not select, and `available_methods`: offers, which also differ between requests (a linked buyer's saved addresses are listed only on requests that carry the link).
+
+So the buyer, the selected destination and option, the discounts, the legal links and every field of a line are terms. A member added to the checkout later is compared without a code change: the list says what to ignore, not what to check. Values are compared in canonical form (RFC 8785), and totals in any order.
+
+Consequence: any change to the checkout after approval, including one that leaves the price alone, needs a new mandate. The refusal is `mandate_scope_mismatch`, says which part changed, and carries the checkout as it is now, signed, to approve.
 
