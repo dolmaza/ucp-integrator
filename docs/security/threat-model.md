@@ -179,7 +179,7 @@ become Critical the moment saved-card payment is enabled.
 | L1 | The Host header is not pinned | Low | Fixed: request signatures are checked against the authority of `Ucp:PublicBaseUrl`, not the request's `Host`, so a request signed for another gateway does not verify here whatever `Host` carries it. `AllowedHosts` stays an operator setting (the VPS compose sets it), because the admin console is served by the same process under another host |
 | L2 | Refresh-token edge cases: a lost response looks like reuse; replay is checked before PKCE; old tokens are revoked outside the transaction | Low | Fixed: ADR-0015 amendment |
 | L3 | The platform webhook has no timestamp, no rate limit, and the WooCommerce secret signs both directions | Low | Fixed: the signature covers `{timestamp}.{body}` and a webhook more than five minutes off is refused; the endpoint has a per-network limit; the plugin (0.2.0) signs webhooks with its own secret. A shop set up earlier keeps the shared secret for webhooks until its admin sets a webhook secret; a platform that cannot sign a timestamp can have the check turned off (`PlatformWebhooks:TimestampHeader` empty) |
-| L4 | The SSRF guard misses the NAT64 and 6to4 ranges | Low | Open |
+| L4 | The SSRF guard misses NAT64 and 6to4 ranges | Low | Fixed: `64:ff9b::/96`, `64:ff9b:1::/48`, `2002::/16`, Teredo `2001::/32` and the IPv4-compatible `::/96` are refused by `NetworkGuard`, whatever IPv4 address they carry |
 | L5 | Redis holds replayable responses in clear for 48 hours, with no password | Low | Open |
 | L6 | Rate limiting fails open when Redis is down, with no alert | Low | Open |
 | L7 | The payment return page is unauthenticated and unthrottled | Low | Open |

@@ -2658,9 +2658,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Connectors/Declarative/Outbound/NetworkGuard.cs": {
-    "mtime": 1796458270.703766,
-    "seen": 1796464096.445687,
-    "ast_hash": "de9855b961704a2b5b0447376382a78b",
+    "mtime": 1796652695.8202147,
+    "seen": 1796652841.299922,
+    "ast_hash": "480c2b4727ac2d5a90d99def0d816798",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/Connectors/Declarative/Outbound/OutboundOptions.cs": {
@@ -2928,9 +2928,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/Engine/OutboundGuardTests.cs": {
-    "mtime": 1796458270.8042727,
-    "seen": 1796464096.4604096,
-    "ast_hash": "d77ada1d75c58ad02d276ace0f7090d0",
+    "mtime": 1796652695.8214662,
+    "seen": 1796652841.4231577,
+    "ast_hash": "da9f9c867d979fa8abeceff3042b6701",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Infrastructure.IntegrationTests/Connectors/Engine/RequestBuilderTests.cs": {
@@ -9450,9 +9450,9 @@
     "semantic_hash": ""
   },
   "docs/security/threat-model.md": {
-    "mtime": 1796652311.6087136,
-    "seen": 1796652653.3470876,
-    "ast_hash": "2ac92f0c031d6b31d987e1f5e0b03ad7",
+    "mtime": 1796652695.8224862,
+    "seen": 1796652841.7279134,
+    "ast_hash": "54b91c24040fefafed45f3b9492f1947",
     "semantic_hash": ""
   },
   "perf/README.md": {
