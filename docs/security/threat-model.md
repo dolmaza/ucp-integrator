@@ -151,7 +151,7 @@ become Critical the moment saved-card payment is enabled.
 | enabling identity linking | H1, H2, M5, L2 |
 | advertising AP2 | H3, M2, M11, M14, and the trust model from M1 written down |
 | enabling saved cards (payment path d) | everything above, plus M1, M3, M10 |
-| the next hardening pass | the Low findings |
+| the next hardening pass | none outstanding: M6 to M8 and L1 to L8 have fixes, L9 is accepted (ADR-0013) |
 
 **Findings.**
 
@@ -184,6 +184,6 @@ become Critical the moment saved-card payment is enabled.
 | L6 | Rate limiting fails open, and nobody notices | Low | Fixed: each request admitted without the per-agent limit is counted (`ucp.rate_limit.bypassed`), and the Grafana rule `ucp-rate-limit-bypassed` warns after two minutes of it. Failing open stays the choice (ADR-0012) |
 | L7 | The payment return page is unauthenticated and unthrottled | Low | Fixed: the route has a per-network limit (`PaymentReturnPermitLimit`, 30 a minute). It stays unauthenticated: the shopper's browser arrives from the payment page with nothing but the checkout id |
 | L8 | No data-subject tooling | Low | Fixed: an Admin exports or erases everything held for one phone or customer reference (`POST /admin/shopper-data/export`, `/erase`; runbook `docs/runbooks/shopper-data-requests.md`). Checkouts made without a linked identity cannot be found by shopper and leave with the retention purge; what the store's own platform holds is outside the gateway |
-| L9 | No AP2 Checkout Receipt is returned (UCP defines no field for one) | Low | Open: no code change planned until UCP defines where it goes |
+| L9 | No AP2 Checkout Receipt is returned (UCP defines no field for one) | Low | Accepted: decision and the reason recorded in ADR-0013 (amendment of 7 December 2026); revisit when UCP defines where a receipt goes or an agent platform asks for one |
 
 Update a row's status in the pull request that fixes it.
