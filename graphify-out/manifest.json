@@ -144,8 +144,8 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/UcpIntegrator.Infrastructure.csproj": {
-    "mtime": 1796915647.5348644,
-    "seen": 1796915872.9370172,
+    "mtime": 1796936897.3826892,
+    "seen": 1796937662.3869202,
     "ast_hash": "e882dc281e69a9f4cfe7e3b0e62234f8",
     "semantic_hash": ""
   },
@@ -366,14 +366,14 @@
     "semantic_hash": "e40ffdca893cfe97614b06f68204212d"
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1796935559.3887358,
-    "seen": 1796935620.957978,
-    "ast_hash": "e1c99ef83ad7d38f6571f9a3421d232d",
+    "mtime": 1796937584.0439794,
+    "seen": 1796937662.471745,
+    "ast_hash": "28139bfb7765cfea141847b653df5dcb",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796915111.5936737,
-    "seen": 1796915168.5694528,
+    "mtime": 1796936897.3771713,
+    "seen": 1796937662.471745,
     "ast_hash": "f07c4aff19f889d40fcf5f89cdb7f54b",
     "semantic_hash": ""
   },
@@ -9354,9 +9354,9 @@
     "semantic_hash": ""
   },
   "deploy/vps/init.sh": {
-    "mtime": 1796660572.0853999,
-    "seen": 1796915168.5274463,
-    "ast_hash": "ce08c4bdc392b6bb0563d96e398972e0",
+    "mtime": 1796937236.5111644,
+    "seen": 1796937662.4369724,
+    "ast_hash": "008a32ee1ed729a379cf268491cb7204",
     "semantic_hash": ""
   },
   "deploy/vps/restore.sh": {
@@ -9552,8 +9552,8 @@
     "semantic_hash": ""
   },
   "README.en.md": {
-    "mtime": 1796915111.3889234,
-    "seen": 1796915168.5694528,
+    "mtime": 1796936897.3751712,
+    "seen": 1796937662.471745,
     "ast_hash": "f2738932c9efc13c93498a55f48109e2",
     "semantic_hash": ""
   },
@@ -9576,8 +9576,8 @@
     "semantic_hash": ""
   },
   "docs/developer-guide.md": {
-    "mtime": 1796915174.02444,
-    "seen": 1796915873.033419,
+    "mtime": 1796936897.384938,
+    "seen": 1796937662.4868755,
     "ast_hash": "eabe764fe79c3619aa5d588d8308e43a",
     "semantic_hash": ""
   },
@@ -10062,27 +10062,75 @@
     "semantic_hash": ""
   },
   "tools/infra/lib.sh": {
-    "mtime": 1796935475.3334594,
-    "seen": 1796935620.9562159,
-    "ast_hash": "33a2a616c10e07bda5b14e34cd5801ab",
+    "mtime": 1796937389.8301673,
+    "seen": 1796937662.471745,
+    "ast_hash": "37edc897946648bbf6cd322ab311ee12",
     "semantic_hash": ""
   },
   "tools/infra/tofu.sh": {
-    "mtime": 1796935475.604889,
-    "seen": 1796935620.9562159,
-    "ast_hash": "9e346a9728a3287d8762411608abf504",
+    "mtime": 1796937232.5780232,
+    "seen": 1796937662.471745,
+    "ast_hash": "5dfab88143ba02701eb4219aaf8f2ebe",
     "semantic_hash": ""
   },
   "docs/plans/on-demand-infrastructure.md": {
-    "mtime": 1796935562.609517,
-    "seen": 1796935620.9736736,
-    "ast_hash": "df5691e58f874567ed582f572527e7e1",
+    "mtime": 1796937585.8780675,
+    "seen": 1796937662.4868755,
+    "ast_hash": "9644856b79f9b85f1bfbe0b054eaaa19",
     "semantic_hash": ""
   },
   "infra/README.md": {
-    "mtime": 1796935559.9609044,
-    "seen": 1796935620.9736736,
-    "ast_hash": "9609c8141d2cd7dcd76d8439cc0e60fb",
+    "mtime": 1796937584.7047005,
+    "seen": 1796937662.4868755,
+    "ast_hash": "9c9a017eee5295ad27a60a8004fe40b1",
+    "semantic_hash": ""
+  },
+  "deploy/vps/park.sh": {
+    "mtime": 1796937315.6912782,
+    "seen": 1796937662.4369724,
+    "ast_hash": "d2d8c439e1ad94267348b1151e15dede",
+    "semantic_hash": ""
+  },
+  "deploy/vps/unpark.sh": {
+    "mtime": 1796937317.2712853,
+    "seen": 1796937662.4369724,
+    "ast_hash": "6cd358702fc62e55d8d316019a9773e2",
+    "semantic_hash": ""
+  },
+  "tools/infra/allow-my-ip.sh": {
+    "mtime": 1796937391.237362,
+    "seen": 1796937662.471745,
+    "ast_hash": "429041e2e3007edb9c84c53ad7538407",
+    "semantic_hash": ""
+  },
+  "tools/infra/down.sh": {
+    "mtime": 1796937421.2053878,
+    "seen": 1796937662.471745,
+    "ast_hash": "b9f9956110616b571ea24f3537a9a441",
+    "semantic_hash": ""
+  },
+  "tools/infra/new-merchant.sh": {
+    "mtime": 1796937235.4555416,
+    "seen": 1796937662.471745,
+    "ast_hash": "5d82fcd8596fb584c4efd7bbc82a0755",
+    "semantic_hash": ""
+  },
+  "tools/infra/status.sh": {
+    "mtime": 1796937390.9516046,
+    "seen": 1796937662.471745,
+    "ast_hash": "3ce293b7b9e32bdef44f89fc34185ab3",
+    "semantic_hash": ""
+  },
+  "tools/infra/up.sh": {
+    "mtime": 1796937456.900095,
+    "seen": 1796937662.471745,
+    "ast_hash": "bf46492e22622f980571b171f8cf741e",
+    "semantic_hash": ""
+  },
+  "infra/tofu/live/cloud-init.yaml": {
+    "mtime": 1796937044.8653452,
+    "seen": 1796937662.4868755,
+    "ast_hash": "95eb7b8a3b7c3bbd8baf44ee780b8a34",
     "semantic_hash": ""
   }
 }

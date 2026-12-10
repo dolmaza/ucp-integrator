@@ -8,11 +8,15 @@ demand. The design and its phases are in
 |---|---|
 | `infra/tofu/foundation/` | Kept forever: one R2 backups bucket per merchant, the DigitalOcean project, the deploy key |
 | `infra/merchants/<name>.tfvars` | One file per merchant; the file's name is the merchant's name |
+| `infra/tofu/live/` | One merchant while it is on, destroyed on a down: VPC, firewall, Droplet, DNS records. One state per merchant |
+| `tools/infra/new-merchant.sh` | Adds a merchant: its tfvars file, and its secrets and settings on this machine |
+| `tools/infra/up.sh`, `down.sh` | Bring a merchant up with its parked data; park it and destroy what is billed |
+| `tools/infra/status.sh` | Every merchant: on or off, cost, what is parked |
+| `tools/infra/allow-my-ip.sh` | Reopens SSH to a live merchant after your address changed |
 | `tools/infra/tofu.sh` | Runs OpenTofu on a stack with the secrets loaded and the state on R2 |
 | `tools/infra/lib.sh` | Shared helpers, sourced by the scripts |
 | `tools/infra/tofu.env.example` | Template for `~/.ucp-integrator/tofu.env` |
-
-The per-merchant `live` stack and `up.sh`, `down.sh` and `status.sh` arrive in phase 3.
+| `deploy/vps/park.sh`, `unpark.sh` | Run on the Droplet by `down.sh` and `up.sh`: dump the database to R2; restore it |
 
 ## One-time setup
 
@@ -48,3 +52,35 @@ Then create the backups token (step in `tofu.env.example`) and put its keys in `
 
 The state is encrypted with the passphrase before it leaves the machine. Lose the passphrase and
 the state cannot be read; the resources would have to be imported again.
+
+## Merchants
+
+A merchant needs the domain's zone on Cloudflare (`CLOUDFLARE_ZONE_ID`), the backups token
+(`BACKUP_R2_*`) and at least one release of the repository: `up.sh` installs a released version.
+
+```bash
+tools/infra/new-merchant.sh demo you@example.com --mock-shop   # once; then commit the tfvars file
+tools/infra/tofu.sh foundation apply                           # the merchant's backups bucket
+tools/infra/up.sh demo                                         # about 10 minutes
+tools/infra/down.sh demo --dry-run                             # rehearse a down; stops nothing
+tools/infra/down.sh demo                                       # park and destroy; $0 on DigitalOcean
+tools/infra/status.sh
+```
+
+Its hostnames are `agents.<merchant>.<zone>` and `admin.<merchant>.<zone>`.
+
+What survives a down, and where:
+
+| What | Where |
+|---|---|
+| The database | `ucp-integrator-backups-<merchant>/final/` on R2 (the last three), and a copy in `~/ucp-integrator-park/<merchant>/` |
+| `secrets/` and `.env` | `~/.ucp-integrator/merchants/<merchant>/` only, with your copy in the password manager. The vault master key is never on R2 |
+| Caddy's certificates | `~/.ucp-integrator/merchants/<merchant>/caddy-data.tgz`. They hold private keys, so they stay with the secrets |
+| RabbitMQ, Redis | Nothing: `down.sh` lets the Worker empty the outbox and its queue before the dump |
+
+`down.sh` refuses to destroy anything unless this machine holds the vault master key and JWT key the
+server runs with, the dump is on R2 and readable, and the certificates are copied. `up.sh` refuses a
+dump that was taken with another vault master key.
+
+Not wired yet: releases still deploy through the single `DEPLOY_HOST` of the `production`
+environment. Per-merchant GitHub Environments are phase 5.
