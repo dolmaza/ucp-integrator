@@ -18,7 +18,7 @@ section 2. Builds on ADR-0010 (one deployment per store) and ADR-0019 (VPS bundl
 | D2 | DigitalOcean. The current hand-built server holds nothing to keep: no data cutover, it is deleted at the end | Reuses New Room's stack and scripts |
 | D3 | Hostnames `agents.<merchant>.<zone>` and `admin.<merchant>.<zone>` in one zone we own; the zone is a variable | OpenTofu can repoint DNS on every up. The domain is not bought yet: prerequisite for phase 3 |
 | D4 | Zone on Cloudflare, DNS only (not proxied). Caddy keeps ACME | No change to the api's proxy trust, `ADMIN_ALLOWED_IPS` or RFC 9421 signatures |
-| D5 | `caddy_data` is parked on down and restored on up | Let's Encrypt allows 5 identical certificates a week |
+| D5 | `caddy_data` is parked on down and restored on up. It holds private keys, so it is kept with the secrets on the operator's machine, not on R2 | Let's Encrypt allows 5 identical certificates a week |
 | D6 | RabbitMQ is not parked. `down.sh` stops the api, waits for an empty outbox and work queue, and stops if the `.parked` queue is not empty (override flag) | ADR-0014: every message is in Postgres first |
 | D7 | Secrets are generated and kept on the operator's machine in `~/.ucp-integrator/<merchant>/`, master copies in a password manager. Read through one helper so a vault can replace the folder later | ADR-0019: the master key is never beside the dumps |
 | D8 | `up` and `down` run locally, not in CI | CI would need the vault keys |
@@ -48,7 +48,7 @@ deploy/vps/compose.mock-shop.yml  overlay for demo merchants
 ```
 
 State keys: `foundation/terraform.tfstate` and `merchants/<name>/terraform.tfstate` in `ucp-integrator-tfstate`.
-R2 backups: one bucket per merchant, `ucp-integrator-backups-<merchant>/{nightly,final,caddy}/`, so a Droplet's
+R2 backups: one bucket per merchant, `ucp-integrator-backups-<merchant>/{nightly,final}/`, so a Droplet's
 token can later be limited to its own merchant's dumps. The foundation stack makes a bucket for every file in
 `infra/merchants/`.
 
@@ -58,8 +58,9 @@ token can later be limited to its own merchant's dumps. The foundation stack mak
 1. Set the environment's `LIVE=false` so no deploy starts.
 2. Stop caddy and the api. Wait until `outbox_messages` has no unpublished rows and the work queue is empty; check
    the `.parked` queue.
-3. `park.sh`: `pg_dump -Fc` to `final/`, archive of `caddy_data` to `caddy/`. Copy the dump to the operator's machine.
-4. Gate: the dump exists in R2, its size matches, `pg_restore --list` reads it. Fail here and the stack is restarted.
+3. `park.sh`: `pg_dump -Fc` to `final/`. Copy the dump and an archive of `caddy_data` to the operator's machine.
+4. Gate: this machine's vault and JWT keys are the server's, the dump is in R2 with a matching sha256, and
+   `pg_restore --list` reads it. Fail here and the stack is restarted.
 5. Confirm by typing `<merchant>`, then `tofu destroy` on that merchant's `live` state.
 
 **up.sh <merchant> [--version X] [--dump name]**
@@ -69,7 +70,7 @@ token can later be limited to its own merchant's dumps. The foundation stack mak
 4. `unpark.sh`: restore `caddy_data`; start Postgres alone; restore the newest final dump if one exists.
 5. `deploy.sh <version>`: pull, start, health through Caddy on both hosts (the api migrates forward).
 6. Install the nightly backup cron with the R2 remote.
-7. Write host, host key and `LIVE=true` to the GitHub Environment; print the admin URL.
+7. Write host, host key and `LIVE=true` to the GitHub Environment (phase 5); print the admin URL.
 
 Every step checks first, so a failed `up.sh` is fixed and run again.
 
@@ -90,6 +91,9 @@ One pull request each. Each ends with a check.
    `new-merchant.sh` locally; `init.sh` stays for self-hosters.
    - Done when a `demo` merchant comes up from nothing, an Admin signs in, a stored secret still opens after a down
      and an up, and the certificate serial is unchanged across the cycle.
+   - Status: written. Both stacks validate offline; `park.sh` and `unpark.sh` passed a full local run against the
+     development stack (dump, refusal to overwrite data, checksum refusal, restore, api healthy on the restored
+     database). Nothing has run against DigitalOcean or Cloudflare yet.
 4. **Mock shop for demo merchants.** Fourth image in `ci.yml` and `release.yml` (scan, SBOM); `compose.mock-shop.yml`
    and a Caddy site `shop.<merchant>.<zone>` that serves only the hosted payment page paths; the mock shop's API is
    reachable on the edge network only.
@@ -124,6 +128,8 @@ not measured, so the default stays `s-2vcpu-4gb` and the 2 GB size is tried on t
 - The DigitalOcean account already holds the operator's SSH key (New Room's stack owns it), so this foundation manages
   only the deploy key and the Droplets take the operator's key by fingerprint.
 - No DigitalOcean project named `ucp-integrator` exists yet.
+- The repository has no release yet. `up.sh` installs a released version, so the first up needs one release cut.
+- Whether the GHCR images are public is not known; `up.sh` signs a Droplet in when `GHCR_READ_TOKEN` is set.
 - The mock shop image is already built and scanned in `ci.yml`; phase 4 only adds it to `release.yml`.
 
 ## 6. Risks and open points

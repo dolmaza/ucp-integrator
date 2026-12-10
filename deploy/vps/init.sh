@@ -2,8 +2,11 @@
 # First-time setup on the server: generates the secrets and service passwords. Safe to re-run: it never
 # overwrites a secret that exists (a new vault master key would make every stored credential unreadable).
 #   ./init.sh admin@example.ge
+# tools/infra/new-merchant.sh runs it on the operator's machine instead, for a server that is built
+# later: UCP_INIT_DIR is where the files go, and UCP_INIT_LOCAL=1 leaves their ownership to up.sh.
 set -euo pipefail
-cd "$(dirname "$0")"
+bundle="$(cd "$(dirname "$0")" && pwd)"
+cd "${UCP_INIT_DIR:-$bundle}"
 
 admin_email="${1:?usage: init.sh <bootstrap admin e-mail>}"
 app_uid=1654   # $APP_UID of the .NET runtime images
@@ -29,11 +32,13 @@ write_once bootstrap-admin-email printf %s "$admin_email"
 write_once bootstrap-admin-password first_password
 
 # The containers run as the app user, and secrets are bind-mounted with the host's ownership.
-chown "$app_uid:$app_uid" secrets/* 2>/dev/null || sudo chown "$app_uid:$app_uid" secrets/*
+if [[ -z "${UCP_INIT_LOCAL:-}" ]]; then
+  chown "$app_uid:$app_uid" secrets/* 2>/dev/null || sudo chown "$app_uid:$app_uid" secrets/*
+fi
 chmod 0400 secrets/*
 
 if [[ ! -f .env ]]; then
-  cp .env.example .env
+  cp "$bundle/.env.example" .env
   sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|" .env
   sed -i "s|^RABBITMQ_PASSWORD=.*|RABBITMQ_PASSWORD=$(openssl rand -hex 24)|" .env
   sed -i "s|^REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 24)|" .env

@@ -251,4 +251,6 @@ jobs:
             tofu -chdir="$stack" validate
           done
       - name: Shellcheck
-        run: shellcheck -x tools/infra/*.sh
+        run: |
+          shellcheck -x tools/infra/*.sh
+          shellcheck -S warning deploy/vps/*.sh
