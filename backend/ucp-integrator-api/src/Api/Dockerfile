@@ -2,7 +2,10 @@
 # stage in Debug and mounts the compiled output into it.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 # The runtime image ships neither curl nor wget; the HEALTHCHECK needs one.
+# `upgrade` takes OS fixes published after the base image was built (the release scan fails on fixed
+# HIGH/CRITICAL CVEs).
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 USER $APP_UID
