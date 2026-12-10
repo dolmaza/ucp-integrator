@@ -88,5 +88,15 @@ What survives a down, and where:
 server runs with, the dump is on R2 and readable, and the certificates are copied. `up.sh` refuses a
 dump that was taken with another vault master key.
 
-Not wired yet: releases still deploy through the single `DEPLOY_HOST` of the `production`
-environment. Per-merchant GitHub Environments are phase 5.
+### Releases
+
+A release deploys to every merchant that is on and skips the rest; a merchant that was off gets the
+current release at its next up. `new-merchant.sh` creates the merchant's GitHub environment
+(`merchant-<name>`, you as required reviewer). `up.sh` writes the Droplet's address and host key
+to it and adds the merchant to the repository variable `LIVE_MERCHANTS`; `down.sh` takes it off
+that list before it stops anything, and refuses to start while a release, rollback or deploy is
+running.
+
+Two repository secrets are set by hand, once ([PIPELINE.md](../docs/cicd/PIPELINE.md#secrets-and-variables)):
+`DEPLOY_SSH_KEY` (the deploy key's private half) and `DO_FIREWALL_TOKEN` (a DigitalOcean token that
+may only read and update firewalls; the deploy job opens SSH to its runner and closes it again).

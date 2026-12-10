@@ -24,7 +24,7 @@ case "${3:-}" in
 esac
 valid_merchant_name "$name" || fail "'$name' is not a merchant name: 2 to 20 lowercase letters, digits and hyphens, starting with a letter"
 [[ "$email" == *@*.* ]] || fail "'$email' is not an e-mail address"
-need openssl curl
+need openssl curl gh
 
 step "infra/merchants/$name.tfvars"
 vars="infra/merchants/$name.tfvars"
@@ -75,6 +75,22 @@ MOCK_SHOP_API_KEY=$(openssl rand -hex 24)
 MOCK_SHOP_WEBHOOK_SECRET=$(openssl rand -hex 24)
 EOF
   echo "added    the mock shop's settings"
+fi
+
+step "GitHub environment $(github_env)"
+# Where releases find this merchant's server (up.sh fills it in). You are its required reviewer:
+# a deploy to the merchant waits for your approval.
+if github_env_exists; then
+  echo "keep     $(github_env)"
+else
+  reviewer="$(gh api user --jq .id | tr -d '\r')"
+  if gh api -X PUT "repos/{owner}/{repo}/environments/$(github_env)" --input - > /dev/null 2>&1 \
+    <<< "{\"reviewers\":[{\"type\":\"User\",\"id\":$reviewer}]}"; then
+    echo "created  $(github_env), deploys approved by you"
+  elif gh api -X PUT "repos/{owner}/{repo}/environments/$(github_env)" > /dev/null; then
+    echo "created  $(github_env) WITHOUT required reviewers (the repository's plan does not offer them):"
+    echo "         a release deploys to this merchant with no approval"
+  fi
 fi
 
 step "next"

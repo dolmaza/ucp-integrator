@@ -1,6 +1,14 @@
-# Deploys a released version to the VPS (deploy/vps, docs/runbooks/deploy-vps.md): copies that version's compose
-# file and scripts to the server and runs deploy.sh there, which pulls the images, recreates the stack and waits
-# for health through Caddy. Called by release.yml and rollback.yml; can be run by hand for any released version.
+# Deploys a released version to one merchant's Droplet (infra/README.md, docs/runbooks/deploy-vps.md): copies that
+# version's compose files and scripts to the server and runs deploy.sh there, which pulls the images, recreates the
+# stack and waits for health through Caddy. Called by release.yml and rollback.yml; can be run by hand for any
+# released version.
+#
+# A merchant is deployed to only while it is on: tools/infra/up.sh adds it to the repository variable
+# LIVE_MERCHANTS and writes its address and host key to its environment (merchant-<name>); down.sh takes it off
+# the list. For a merchant that is off the job is skipped, before anyone is asked to approve.
+#
+# SSH to a Droplet is open to the operator's address only. The runner's address is let through the merchant's
+# firewall for this job, and the rule is removed even when the job fails.
 name: deploy
 
 on:
@@ -10,10 +18,18 @@ on:
         description: Released version without the "v" (e.g. 1.2.0)
         type: string
         required: true
+      merchant:
+        description: The merchant to deploy to (a file name in infra/merchants/)
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       version:
         description: Released version without the "v" (e.g. 1.2.0)
+        type: string
+        required: true
+      merchant:
+        description: The merchant to deploy to (a file name in infra/merchants/)
         type: string
         required: true
 
@@ -22,21 +38,29 @@ permissions:
   packages: read
 
 jobs:
-  production:
+  merchant:
+    # LIVE_MERCHANTS is a JSON list of names, e.g. ["demo","acme"].
+    if: contains(fromJSON(vars.LIVE_MERCHANTS || '[]'), inputs.merchant)
     runs-on: ubuntu-latest
     environment:
-      name: production
+      name: merchant-${{ inputs.merchant }}
       url: https://${{ vars.ADMIN_DOMAIN }}
-    # Never two deploys at once; a queued one waits rather than cancelling a deploy halfway.
+    # Never two deploys to one merchant at once; a queued one waits rather than cancelling a deploy halfway.
     concurrency:
-      group: deploy-production
+      group: deploy-${{ inputs.merchant }}
       cancel-in-progress: false
     env:
       VERSION: ${{ inputs.version }}
-      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/ucp-integrator' }}
+      MERCHANT: ${{ inputs.merchant }}
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_USER: deploy
+      DEPLOY_PATH: /opt/ucp-integrator
     steps:
+      - name: Inputs
+        run: |
+          [[ "$MERCHANT" =~ ^[a-z][a-z0-9-]{0,18}[a-z0-9]$ ]] || { echo "::error::not a merchant name: $MERCHANT"; exit 1; }
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::not a version: $VERSION"; exit 1; }
+          [[ -n "$DEPLOY_HOST" ]] || { echo "::error::the environment merchant-$MERCHANT has no DEPLOY_HOST: tools/infra/up.sh writes it"; exit 1; }
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: v${{ inputs.version }}
@@ -48,21 +72,41 @@ jobs:
       - name: Images exist for this version
         run: |
           owner="${GITHUB_REPOSITORY_OWNER,,}"
-          for name in api worker ui; do
+          names=(api worker ui)
+          # A demo merchant also runs the mock shop (deploy/vps/compose.mock-shop.yml).
+          if grep -Eq '^mock_shop[[:space:]]*=[[:space:]]*true' "infra/merchants/$MERCHANT.tfvars" 2>/dev/null; then names+=(mock-shop); fi
+          for name in "${names[@]}"; do
             docker manifest inspect "ghcr.io/$owner/ucp-integrator-$name:$VERSION" >/dev/null \
               || { echo "::error::ghcr.io/$owner/ucp-integrator-$name:$VERSION not found"; exit 1; }
           done
+      - uses: digitalocean/action-doctl@v2
+        with:
+          # Needs only to read and update firewalls (a custom-scoped token: firewall read and update).
+          token: ${{ secrets.DO_FIREWALL_TOKEN }}
+      - name: Let this runner through the firewall
+        id: firewall
+        run: |
+          ip="$(curl -fsS https://api.ipify.org)"
+          id="$(doctl compute firewall list -o json | jq -r --arg name "ucp-$MERCHANT" '.[] | select(.name == $name) | .id')"
+          [[ -n "$id" ]] || { echo "::error::no firewall named ucp-$MERCHANT: is the merchant up?"; exit 1; }
+          doctl compute firewall add-rules "$id" --inbound-rules "protocol:tcp,ports:22,address:$ip/32"
+          echo "ip=$ip" >> "$GITHUB_OUTPUT"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
       - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1
         with:
           ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
       - name: Trust the server's host key
         env:
-          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          # Written by tools/infra/up.sh for the Droplet of this up; a host key is public.
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
         run: |
           mkdir -p ~/.ssh
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # A new firewall rule takes a few seconds to apply.
+          for _ in $(seq 1 12); do ssh -o ConnectTimeout=10 "$DEPLOY_USER@$DEPLOY_HOST" true && exit 0; sleep 5; done
+          exit 1
       # .env and secrets/ live only on the server and are never copied.
-      - name: Copy this version's compose file and scripts
+      - name: Copy this version's compose files and scripts
         run: |
           scp deploy/vps/compose*.yml deploy/vps/Caddyfile* deploy/vps/.env.example deploy/vps/*.sh \
             "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
@@ -71,6 +115,12 @@ jobs:
         run: |
           # shellcheck disable=SC2029
           ssh "$DEPLOY_USER@$DEPLOY_HOST" "chmod +x '$DEPLOY_PATH'/*.sh && '$DEPLOY_PATH/deploy.sh' '$VERSION'"
+      - name: Close the firewall again
+        if: always() && steps.firewall.outputs.id != ''
+        env:
+          FIREWALL_ID: ${{ steps.firewall.outputs.id }}
+          RUNNER_IP: ${{ steps.firewall.outputs.ip }}
+        run: doctl compute firewall remove-rules "$FIREWALL_ID" --inbound-rules "protocol:tcp,ports:22,address:$RUNNER_IP/32"
       - name: Summary
         if: always()
         env:
@@ -78,9 +128,9 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           if [[ "$OUTCOME" == success ]]; then
-            message="Deployed v$VERSION to production."
+            message="Deployed v$VERSION to $MERCHANT."
           else
-            message="Deploy of v$VERSION to production failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Roll back with the rollback workflow and the previous version."
+            message="Deploy of v$VERSION to $MERCHANT failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Roll back with the rollback workflow and the previous version."
           fi
           echo "$message" >> "$GITHUB_STEP_SUMMARY"
           if [[ -n "$SLACK_WEBHOOK_URL" ]]; then

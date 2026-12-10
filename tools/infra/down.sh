@@ -30,7 +30,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-need tofu jq curl docker ssh doctl tar sha256sum
+need tofu jq curl docker ssh doctl gh tar sha256sum
 load_tofu_env
 use_merchant "$name"
 trap close_ssh EXIT
@@ -39,6 +39,7 @@ step "preflight"
 host="$(tofu_output live droplet_ip)"
 [ -n "$host" ] || fail "$merchant is off already: no live Droplet"
 echo "$merchant: $host"
+$dry_run || no_running_deploys
 open_ssh "$host"
 # What is destroyed with the server must exist here: the dump is unreadable without the vault key,
 # and a new JWT key would sign every admin out.
@@ -56,6 +57,7 @@ stamp="$(date -u +%Y%m%dT%H%M%SZ)"
 restart() {
   step "starting $merchant again"
   as_deploy "$host" "cd $remote_dir && docker compose up -d --wait" || true
+  set_live add || true
   echo "Nothing was destroyed."
 }
 
@@ -63,6 +65,8 @@ park_args=("$backup_bucket" "$prefix" "$stamp")
 if ! $dry_run; then
   confirm_word down "This stops $merchant on $host: agents and the console get no answer."
   park_args+=(--stop)
+  # No release starts a deploy to a server that is going away.
+  set_live remove
   # From here on a failure leaves the stack stopped; start it rather than leave it so.
   # shellcheck disable=SC2154 # status is set inside the trap
   trap 'status=$?; [ $status = 0 ] || restart; close_ssh' EXIT

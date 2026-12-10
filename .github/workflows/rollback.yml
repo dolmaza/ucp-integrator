@@ -1,4 +1,4 @@
-# Puts an earlier release back in production, through the same deploy path as a release.
+# Puts an earlier release back on one merchant, through the same deploy path as a release.
 # The api migrates the database forward on start and migrations are not reversed: rolling back across a release
 # that changed the schema needs a database restore as well (docs/runbooks/deploy-vps.md, "Roll back").
 name: rollback
@@ -8,6 +8,10 @@ on:
     inputs:
       version:
         description: Released version to put back, without the "v" (e.g. 1.1.0)
+        type: string
+        required: true
+      merchant:
+        description: The merchant to roll back (a file name in infra/merchants/); it must be on
         type: string
         required: true
       schema_checked:
@@ -50,4 +54,5 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       version: ${{ inputs.version }}
+      merchant: ${{ inputs.merchant }}
     secrets: inherit

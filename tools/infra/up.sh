@@ -55,6 +55,8 @@ fi
 [ "$(tofu_output foundation backup_buckets | jq -r --arg m "$merchant" '.[$m] // empty')" = "$backup_bucket" ] \
   || fail "no backups bucket for $merchant yet: tools/infra/tofu.sh foundation apply"
 
+github_env_exists || fail "no GitHub environment $(github_env): run tools/infra/new-merchant.sh $merchant <admin e-mail> again"
+
 git fetch -q --tags origin
 if [ -z "$version" ]; then
   version="$(gh release view --json tagName -q .tagName 2> /dev/null || true)"
@@ -170,6 +172,14 @@ as_deploy "$host" "$remote_dir/deploy.sh $version"
 step "nightly backups"
 as_deploy "$host" "(crontab -l 2> /dev/null | grep -v backup.sh || true; echo '15 2 * * * BACKUP_REMOTE=r2:$backup_bucket/nightly $remote_dir/backup.sh >> /var/backups/ucp-integrator/backup.log 2>&1') | crontab -"
 echo "02:15 UTC to $backup_bucket/nightly/, kept 14 days"
+
+step "GitHub: where releases deploy to"
+gh variable set DEPLOY_HOST --env "$(github_env)" --body "$host" > /dev/null
+gh variable set ADMIN_DOMAIN --env "$(github_env)" --body "$admin_domain" > /dev/null
+# This Droplet's host key, as this machine accepted it at first boot.
+ssh-keygen -F "$host" | grep -v '^#' | gh variable set DEPLOY_KNOWN_HOSTS --env "$(github_env)" > /dev/null
+set_live add
+echo "$(github_env) points at $host; releases deploy to: $(live_merchants)"
 
 step "$merchant is up"
 echo "Agents:   https://$ucp_domain/.well-known/ucp"

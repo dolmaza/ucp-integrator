@@ -200,6 +200,33 @@ merchant_setting() {
   printf '%s\n' "${value:-$2}"
 }
 
+# --- GitHub ---------------------------------------------------------------------------------------
+# Each merchant has an environment, merchant-<name>, holding where releases deploy to; the
+# repository variable LIVE_MERCHANTS is the JSON list of the merchants that are on, which
+# release.yml deploys to (.github/workflows/deploy.yml).
+github_env() { printf 'merchant-%s\n' "$merchant"; }
+github_env_exists() { gh api "repos/{owner}/{repo}/environments/$(github_env)" > /dev/null 2>&1; }
+live_merchants() { gh variable get LIVE_MERCHANTS 2> /dev/null || echo '[]'; }
+set_live() { # add | remove
+  local next
+  case "$1" in
+    add) next="$(live_merchants | jq -c --arg m "$merchant" '. + [$m] | unique')" ;;
+    remove) next="$(live_merchants | jq -c --arg m "$merchant" '. - [$m]')" ;;
+    *) fail "set_live add|remove" ;;
+  esac
+  gh variable set LIVE_MERCHANTS --body "$next" > /dev/null
+}
+# A release, rollback or deploy that is running would meet a server that is going away.
+no_running_deploys() {
+  local workflow status
+  for workflow in release.yml rollback.yml deploy.yml; do
+    for status in in_progress queued waiting; do
+      [ "$(gh run list --workflow "$workflow" --status "$status" --json databaseId -q length)" = 0 ] \
+        || fail "a $workflow run is $status: wait for it (or cancel it), then run this again"
+    done
+  done
+}
+
 confirm_word() {
   local word="$1" prompt="$2" answer
   read -r -p "$prompt Type $word to go on: " answer

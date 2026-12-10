@@ -1,17 +1,18 @@
 # CI/CD pipeline
 
 Rule zero: **a deployment happens only because a version was cut.** Pull requests and pushes to `main` run CI;
-nothing else ever reaches production (ADR-0019).
+nothing else ever reaches a merchant (ADR-0019). A merchant that is off is skipped and gets the version at its
+next `up.sh`.
 
 ```
  pull request / push to main          Actions → release (on main, by hand)               production
  ───────────────────────────          ─────────────────────────────────────              ──────────
  ci.yml                               release.yml                                         deploy.yml
-  backend · mock-shop · frontend       version   next semver from commits, notes,          (environment: production,
+  backend · mock-shop · frontend       version   next semver from commits, notes,          (environment: merchant-<name>,
   conformance · woocommerce(-plugin)             requires green ci on the commit            required reviewers)
   security (gitleaks, NuGet, npm)      images    build → Trivy → SBOM → push (×3)          copy compose + scripts
   images (build + Trivy)               publish   tag vX.Y.Z, GitHub Release + assets  ───►  deploy.sh X.Y.Z over SSH
-                                       deploy    calls deploy.yml if DEPLOY_ENABLED         health through Caddy
+                                       deploy    deploy.yml per live merchant               health through Caddy
                                                                                            notify
                                       rollback.yml (version) ── migration check ──────────► deploy.yml
 ```
@@ -22,8 +23,8 @@ nothing else ever reaches production (ADR-0019).
 |---|---|---|
 | `ci.yml` | pull request, push to `main` | every gate in [CONTRIBUTING](../CONTRIBUTING.md#gates-ci-runs-all-of-them-on-every-pr), the UCP conformance suite against the mock shop and WooCommerce, a secret scan, dependency audits, and an image build with a Trivy scan |
 | `release.yml` | **Run workflow** on `main`, bump `auto` / `patch` / `minor` / `major` | computes the version, builds the api, worker, ui and mock-shop images once (the mock shop runs only beside a demo merchant), fails on fixable HIGH/CRITICAL vulnerabilities, writes an SPDX SBOM per image, pushes to GHCR, creates the tag and GitHub Release, then deploys |
-| `deploy.yml` | called by release/rollback, or run by hand with a version | checks the images exist, copies that tag's `deploy/vps` files to the server, runs `deploy.sh`, posts the result |
-| `rollback.yml` | **Run workflow** with an earlier version | refuses without the schema confirmation, lists migrations added since that version, then runs `deploy.yml` |
+| `deploy.yml` | called by release (once per merchant that is on) and rollback, or run by hand with a version and a merchant | skips a merchant that is off; checks the images exist, lets the runner through the merchant's firewall for the job, copies that tag's `deploy/vps` files to the server, runs `deploy.sh`, posts the result |
+| `rollback.yml` | **Run workflow** with an earlier version and a merchant | refuses without the schema confirmation, lists migrations added since that version, then runs `deploy.yml` |
 
 ## Versioning
 
@@ -58,7 +59,7 @@ The admin UI image is built with an empty `VITE_API_URL`, so it calls its own or
 | Dependencies | `ci.yml` → `security` | a vulnerable NuGet package (any severity), a HIGH/CRITICAL npm advisory in the UI's runtime dependencies |
 | Images | `ci.yml` → `images`, `release.yml` → `images` | a HIGH or CRITICAL vulnerability that has a fix (Trivy, `ignore-unfixed`) |
 | Release on a green commit | `release.yml` → `version` | `ci.yml` has not succeeded on the commit being released |
-| Production approval | `deploy.yml` | a required reviewer of the `production` environment has not approved |
+| Merchant approval | `deploy.yml` | a required reviewer of the merchant's environment has not approved |
 
 The UI's development tooling is audited by hand rather than gated: it runs only on developer machines and in CI,
 never in an image (`npm audit` without `--omit=dev`).
@@ -72,18 +73,18 @@ across a migration needs a restore (runbook, "Roll back").
 
 ## Secrets and variables
 
-Set with `gh` (values never in the repository). Environment-scoped ones belong to the `production` environment.
+Values are never in the repository. Each merchant has an environment, `merchant-<name>`; the scripts in
+`tools/infra/` keep its variables, so only the three secrets are set by hand, once.
 
 | Name | Kind | Scope | Purpose | How to provision |
 |---|---|---|---|---|
-| `DEPLOY_ENABLED` | variable | repository | `true` lets `release.yml` deploy after publishing | `gh variable set DEPLOY_ENABLED --body true` once the rest exists |
-| `ADMIN_DOMAIN` | variable | production | shown as the environment URL | `gh variable set ADMIN_DOMAIN --env production --body admin.example.ge` |
-| `DEPLOY_PATH` | variable | production | where the stack lives on the server (default `/opt/ucp-integrator`) | `gh variable set DEPLOY_PATH --env production --body /opt/ucp-integrator` |
-| `DEPLOY_HOST` | secret | production | server name or address | `gh secret set DEPLOY_HOST --env production` |
-| `DEPLOY_USER` | secret | production | the deploy user (in the `docker` group) | `gh secret set DEPLOY_USER --env production` |
-| `DEPLOY_SSH_KEY` | secret | production | private key of a key pair used only for deploys; public half in the deploy user's `authorized_keys` | `ssh-keygen -t ed25519 -f deploy_key -N ''` then `gh secret set DEPLOY_SSH_KEY --env production < deploy_key` |
-| `DEPLOY_KNOWN_HOSTS` | secret | production | the server's host key, so the runner never trusts on first use | `ssh-keyscan -t ed25519 <host> \| gh secret set DEPLOY_KNOWN_HOSTS --env production` |
-| `SLACK_WEBHOOK_URL` | secret | production, optional | deploy results to a channel | `gh secret set SLACK_WEBHOOK_URL --env production` |
+| `LIVE_MERCHANTS` | variable | repository | JSON list of the merchants that are on; `release.yml` deploys to these | kept by `tools/infra/up.sh` and `down.sh` |
+| `DEPLOY_HOST` | variable | merchant-`<name>` | the merchant's Droplet address | written by `up.sh` at every up |
+| `DEPLOY_KNOWN_HOSTS` | variable | merchant-`<name>` | that Droplet's host key (public), so the runner never trusts on first use | written by `up.sh` at every up |
+| `ADMIN_DOMAIN` | variable | merchant-`<name>` | shown as the environment URL | written by `up.sh` |
+| `DEPLOY_SSH_KEY` | secret | repository | private half of the deploy key (`~/.ssh/ucp-integrator-deploy`, [infra/README.md](../../infra/README.md)); every Droplet carries the public half | `gh secret set DEPLOY_SSH_KEY < ~/.ssh/ucp-integrator-deploy` |
+| `DO_FIREWALL_TOKEN` | secret | repository | DigitalOcean token that opens SSH to the runner for one deploy; custom scopes, firewall read and update only | create it in DigitalOcean, then `gh secret set DO_FIREWALL_TOKEN` |
+| `SLACK_WEBHOOK_URL` | secret | repository, optional | deploy results to a channel | `gh secret set SLACK_WEBHOOK_URL` |
 
 `GITHUB_TOKEN` pushes the images (`packages: write`, release job only) and creates the release. Application
 secrets (JWT key, vault master key, service passwords) are generated on the server by `deploy/vps/init.sh` and never
@@ -92,12 +93,8 @@ pass through GitHub.
 ### One-time GitHub setup
 
 ```bash
-# production environment, deploys only after a reviewer approves
-gh api -X PUT repos/{owner}/{repo}/environments/production \
-  -F 'reviewers[][type]=User' -F "reviewers[][id]=$(gh api user --jq .id)" \
-  -F 'deployment_branch_policy[protected_branches]=false' -F 'deployment_branch_policy[custom_branch_policies]=true'
-# release.yml and rollback.yml run on main, so only main may deploy
-gh api -X POST repos/{owner}/{repo}/environments/production/deployment-branch-policies -f name=main -f type=branch
+# Each merchant's environment (merchant-<name>) is created by tools/infra/new-merchant.sh, with you as its
+# required reviewer where the repository's plan offers that.
 
 # main: pull requests only, CI green
 gh api -X PUT repos/{owner}/{repo}/branches/main/protection --input - <<'JSON'
@@ -112,10 +109,10 @@ JSON
 
 | Task | How |
 |---|---|
-| Cut a release | Actions → **release** → Run workflow on `main` (bump `auto`); approve the `production` deployment when asked |
+| Cut a release | Actions → **release** → Run workflow on `main` (bump `auto`); approve each merchant's deployment when asked |
 | First release | bump `major` → `1.0.0` |
 | Read a failure | the job summary; `images` prints the Trivy table; `deploy` prints the api/worker logs from the server |
 | Vulnerable base image | rebuild picks up OS fixes (`apk upgrade` in the UI image); bump the base tag in the Dockerfile if the fix is in a newer base |
-| Roll back | Actions → **rollback** → the earlier version; read the migration list it prints first ([runbook](../runbooks/deploy-vps.md#5-roll-back)) |
-| Rotate the deploy key | new key pair, add the public half on the server, `gh secret set DEPLOY_SSH_KEY`, remove the old public half |
+| Roll back | Actions → **rollback** → the earlier version and the merchant; read the migration list it prints first ([runbook](../runbooks/deploy-vps.md#5-roll-back)) |
+| Rotate the deploy key | new key pair at `~/.ssh/ucp-integrator-deploy`, `gh secret set DEPLOY_SSH_KEY`, apply the foundation; each merchant gets the new public half at its next up |
 | Server operations | [docs/runbooks/deploy-vps.md](../runbooks/deploy-vps.md) |
