@@ -7,7 +7,7 @@ set -euo pipefail
 # shellcheck source=tools/infra/lib.sh
 source "$(dirname "$0")/lib.sh"
 
-need tofu jq curl doctl docker
+need tofu jq curl doctl docker gh
 load_tofu_env
 # The live stack wants an address for SSH; a read needs no real one.
 export TF_VAR_admin_ip=127.0.0.1
@@ -45,6 +45,9 @@ step "DigitalOcean, tagged ucp-integrator"
 doctl compute droplet list --tag-name ucp-integrator -o json \
   | jq -r '.[] | "  droplet  \(.name)  \(.networks.v4[]? | select(.type == "public") | .ip_address)  \(.size_slug)"' \
   | grep . || echo "  nothing"
+
+step "GitHub"
+echo "Releases deploy to: $(live_merchants)"
 
 step "cost"
 echo "Live merchants: about \$$total a month on DigitalOcean. Off merchants: \$0 there."

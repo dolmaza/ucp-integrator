@@ -1,5 +1,6 @@
 # Cuts a release from main (docs/cicd/PIPELINE.md): the next semver from Conventional Commits, the images
-# built once, scanned, given an SBOM and pushed to GHCR, then the tag and GitHub Release, then the production deploy.
+# built once, scanned, given an SBOM and pushed to GHCR, then the tag and GitHub Release, then a deploy to every
+# merchant that is on.
 # A release is the only way anything is deployed; pushes and pull requests only run ci.yml.
 name: release
 
@@ -155,15 +156,23 @@ jobs:
             --notes-file artifacts/release-notes.md \
             artifacts/*.spdx.json "artifacts/ucp-integrator-vps-$VERSION.tar.gz"
 
-  # Off until the production environment and its secrets exist (docs/cicd/SECRETS.md): set the repository
-  # variable DEPLOY_ENABLED=true. The production environment's required reviewers approve each deploy.
+  # One deploy per merchant that is on: tools/infra/up.sh and down.sh keep the repository variable LIVE_MERCHANTS
+  # (a JSON list of names). With none on, nothing is deployed; a merchant gets this version at its next up.
+  # Each merchant's environment (merchant-<name>) and its required reviewers approve its deploy.
   deploy:
     needs: [version, publish]
-    if: vars.DEPLOY_ENABLED == 'true'
+    if: vars.LIVE_MERCHANTS != '' && vars.LIVE_MERCHANTS != '[]'
+    strategy:
+      # One merchant's failed deploy must not stop the others halfway.
+      fail-fast: false
+      matrix:
+        # The fallback only keeps the expression valid while the job is skipped.
+        merchant: ${{ fromJSON(vars.LIVE_MERCHANTS || '["none"]') }}
     permissions:
       contents: read
       packages: read
     uses: ./.github/workflows/deploy.yml
     with:
       version: ${{ needs.version.outputs.version }}
+      merchant: ${{ matrix.merchant }}
     secrets: inherit

@@ -104,6 +104,9 @@ One pull request each. Each ends with a check.
 5. **Workflows per merchant.** `deploy.yml` and `rollback.yml` take a merchant and use its Environment;
    `release.yml` deploys to every Environment with `LIVE=true`. Each starts with a "merchant is live" step.
    - Done when a release skips a sleeping merchant and deploys to a live one after approval.
+   - Status: written. The list of live merchants is one repository variable, `LIVE_MERCHANTS`, rather than a flag
+     per Environment: a workflow cannot list Environments without an extra token. The deploy job opens the
+     merchant's firewall to its runner for the job (`DO_FIREWALL_TOKEN`). Workflows pass actionlint; no run yet.
 6. **Prove the cycle, retire the old server, document.** Full down and up of `demo` with a published connector and a
    completed order; record timings and cost. Delete the hand-built Droplet and its firewall (confirmed by hand).
    New ADR-0020 recording D1 to D16; update `deploy-vps.md`, `PIPELINE.md` and `merchant-onboarding.md`; add a

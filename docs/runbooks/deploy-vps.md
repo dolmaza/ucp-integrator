@@ -91,7 +91,7 @@ Secrets reach the api and worker as files under `/run/secrets` (`Jwt__SigningKey
 
 ## 4. Deploy a new version
 
-Normally the **release** workflow deploys after a required reviewer approves the `production` environment
+Normally the **release** workflow deploys to each merchant that is on, after a required reviewer approves that merchant's environment
 (see [PIPELINE.md](../cicd/PIPELINE.md)). By hand, on the server:
 
 ```bash
