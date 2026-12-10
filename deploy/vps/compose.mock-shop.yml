@@ -1,0 +1,55 @@
+# The mock shop beside the gateway, for a demo merchant only: a store to connect, so the demo has a
+# catalog, carts, orders and a payment page. Never for a real merchant.
+#
+# Switched on by three lines in .env (tools/infra/new-merchant.sh --mock-shop writes them):
+#   COMPOSE_FILE=compose.yml:compose.mock-shop.yml
+#   SHOP_DOMAIN=shop.<merchant>.<zone>
+#   MOCK_SHOP_API_KEY=…  MOCK_SHOP_WEBHOOK_SECRET=…
+# Every docker compose command in this folder then includes this file, deploy.sh among them.
+#
+# In the console the connector is the "Mock shop (Generic REST)" template with the base URL
+# http://mock-shop:8080; its API key is MOCK_SHOP_API_KEY, and MOCK_SHOP_WEBHOOK_SECRET is stored
+# under Security -> Secrets as platform-webhook-secret.
+#
+# The mock shop keeps its data in memory: a restart, a deploy or a down empties its carts and orders.
+
+x-mock-shop-connector: &mock-shop-connector
+  # The mock shop is on the compose network, a private address the connector would otherwise refuse.
+  # This lifts that guard for every connector on this server, which is why the overlay is for demos only.
+  Connectors__Outbound__AllowPrivateNetworks: "true"
+  Connectors__Templates__MockShopBaseUrl: http://mock-shop:8080
+
+services:
+  mock-shop:
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: 20m, max-file: "5" } }
+    image: ${REGISTRY:-ghcr.io/dolmaza}/ucp-integrator-mock-shop:${UCP_VERSION}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      MockShop__ApiKey: ${MOCK_SHOP_API_KEY:?set MOCK_SHOP_API_KEY in .env}
+      # Browser-reachable, for the hosted payment page links it hands out.
+      MockShop__PublicBaseUrl: https://${SHOP_DOMAIN:?set SHOP_DOMAIN in .env}
+      # Order changes are pushed to the gateway, signed with the webhook secret.
+      MockShop__Webhooks__Url: http://api:8080/platform/webhooks/orders
+      MockShop__Webhooks__Secret: ${MOCK_SHOP_WEBHOOK_SECRET:?set MOCK_SHOP_WEBHOOK_SECRET in .env}
+    # No published port: the api and worker reach its API here, and Caddy serves only its pages.
+    networks: { edge: {} }
+
+  api:
+    environment:
+      <<: *mock-shop-connector
+      # The mock shop's order webhooks, as it signs them; these replace the PLATFORM_WEBHOOKS_* settings of .env.
+      PlatformWebhooks__Enabled: "true"
+      PlatformWebhooks__SignatureHeader: X-Shop-Signature
+      PlatformWebhooks__TimestampHeader: X-Shop-Timestamp
+      PlatformWebhooks__SignaturePrefix: sha256=
+
+  worker:
+    environment:
+      <<: *mock-shop-connector
+
+  caddy:
+    environment:
+      SHOP_DOMAIN: ${SHOP_DOMAIN}
+    volumes:
+      - ./Caddyfile.mock-shop:/etc/caddy/sites/mock-shop.caddy:ro

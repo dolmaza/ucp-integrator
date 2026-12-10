@@ -43,6 +43,14 @@ for secret in jwt-signing-key.pem vault-master-key bootstrap-admin-email bootstr
 done
 [ -e "$merchant_dir/secrets/vault-master-key-previous" ] || fail "$merchant_dir/secrets/vault-master-key-previous is missing (an empty file outside a key rotation)"
 [ -n "$(env_value "$env_file" ADMIN_ALLOWED_IPS)" ] || fail "ADMIN_ALLOWED_IPS is empty in $env_file"
+# The mock shop is switched on in two places that must agree: the tfvars file (its hostname) and
+# the .env (its overlay and keys).
+if [ "$(merchant_setting mock_shop false)" = true ]; then
+  [ -n "$(env_value "$env_file" MOCK_SHOP_API_KEY)" ] && [ -n "$(env_value "$env_file" COMPOSE_FILE)" ] \
+    || fail "$merchant has mock_shop = true but $env_file has no mock shop settings: run tools/infra/new-merchant.sh $merchant <admin e-mail> again"
+elif [ -n "$(env_value "$env_file" COMPOSE_FILE)" ]; then
+  fail "$env_file switches an overlay on (COMPOSE_FILE) but infra/merchants/$merchant.tfvars has mock_shop = false"
+fi
 [ -n "$TF_VAR_cloudflare_zone_id" ] || fail "CLOUDFLARE_ZONE_ID is empty in $tofu_env: the hostnames need the domain's zone"
 [ "$(tofu_output foundation backup_buckets | jq -r --arg m "$merchant" '.[$m] // empty')" = "$backup_bucket" ] \
   || fail "no backups bucket for $merchant yet: tools/infra/tofu.sh foundation apply"
@@ -82,6 +90,8 @@ plan_and_apply live ''
 host="$(tofu_output live droplet_ip)"
 ucp_domain="$(tofu_output live ucp_domain)"
 admin_domain="$(tofu_output live admin_domain)"
+# Empty for a merchant without the mock shop.
+shop_domain="$(tofu_output live shop_domain)"
 [ -n "$host" ] && [ -n "$ucp_domain" ] && [ -n "$admin_domain" ] || fail "the live stack has no Droplet or hostnames after the apply"
 echo "Droplet $host: $ucp_domain, $admin_domain"
 printf '%s\n' "$host" > "$host_file"
@@ -103,7 +113,7 @@ resolves() {
   curl -fsS -H 'accept: application/dns-json' "https://cloudflare-dns.com/dns-query?name=$1&type=A" \
     | jq -e --arg ip "$host" '[.Answer[]?.data] | index($ip)' > /dev/null
 }
-for domain in "$ucp_domain" "$admin_domain"; do
+for domain in "$ucp_domain" "$admin_domain" $shop_domain; do
   for _ in $(seq 1 30); do resolves "$domain" && break; sleep 6; done
   resolves "$domain" || fail "$domain does not resolve to $host yet; run up.sh again in a minute"
   echo "$domain -> $host"
@@ -115,7 +125,7 @@ git archive --format=tar "v$version" deploy/vps | as_deploy "$host" "tar -xf - -
 # The merchant's .env with this up's hostnames and version.
 tr -d '\r' < "$env_file" \
   | sed -e "s|^UCP_VERSION=.*|UCP_VERSION=$version|" -e "s|^UCP_DOMAIN=.*|UCP_DOMAIN=$ucp_domain|" \
-    -e "s|^ADMIN_DOMAIN=.*|ADMIN_DOMAIN=$admin_domain|" \
+    -e "s|^ADMIN_DOMAIN=.*|ADMIN_DOMAIN=$admin_domain|" -e "s|^SHOP_DOMAIN=.*|SHOP_DOMAIN=$shop_domain|" \
   | as_deploy "$host" "umask 077; cat > $remote_dir/.env"
 # Secrets are files only the containers' app user (uid 1654) reads; the folder is deploy's.
 tar -C "$merchant_dir" -cf - secrets | as_owner "$host" "
@@ -164,6 +174,10 @@ echo "02:15 UTC to $backup_bucket/nightly/, kept 14 days"
 step "$merchant is up"
 echo "Agents:   https://$ucp_domain/.well-known/ucp"
 echo "Console:  https://$admin_domain (open to $(env_value "$env_file" ADMIN_ALLOWED_IPS))"
+if [ -n "$shop_domain" ]; then
+  echo "Mock shop: connector base URL http://mock-shop:8080; payment pages on https://$shop_domain."
+  echo "          Its API key and webhook secret are MOCK_SHOP_* in $env_file; the shop starts empty of orders."
+fi
 if [ -n "$dump_name" ]; then
   echo "Database from final/$dump_name, on version $version."
 else

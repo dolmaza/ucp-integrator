@@ -69,6 +69,12 @@ tools/infra/status.sh
 
 Its hostnames are `agents.<merchant>.<zone>` and `admin.<merchant>.<zone>`.
 
+A merchant made with `--mock-shop` also runs the mock shop (`deploy/vps/compose.mock-shop.yml`): a store
+for the demo's connector, reachable by the gateway at `http://mock-shop:8080`, with its payment and order
+pages on `shop.<merchant>.<zone>`. Its API key and webhook secret are generated per merchant
+(`MOCK_SHOP_*` in the merchant's `.env`). It keeps its data in memory, so it is empty after every up. The
+overlay lets connectors call private addresses, so it is never for a real merchant.
+
 What survives a down, and where:
 
 | What | Where |

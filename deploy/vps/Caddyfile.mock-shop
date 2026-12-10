@@ -1,0 +1,14 @@
+# The mock shop's pages, for a demo merchant (compose.mock-shop.yml mounts this into Caddy's sites/).
+# Only what a shopper's browser opens: the hosted payment page and the order page. The shop's API
+# (/api/v1) is not served here; the gateway reaches it inside the compose network.
+{$SHOP_DOMAIN} {
+	import common
+
+	@pages path /pay/* /orders/*
+	handle @pages {
+		reverse_proxy mock-shop:8080
+	}
+	handle {
+		respond 404
+	}
+}

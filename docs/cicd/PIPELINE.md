@@ -21,7 +21,7 @@ nothing else ever reaches production (ADR-0019).
 | File | Trigger | Does |
 |---|---|---|
 | `ci.yml` | pull request, push to `main` | every gate in [CONTRIBUTING](../CONTRIBUTING.md#gates-ci-runs-all-of-them-on-every-pr), the UCP conformance suite against the mock shop and WooCommerce, a secret scan, dependency audits, and an image build with a Trivy scan |
-| `release.yml` | **Run workflow** on `main`, bump `auto` / `patch` / `minor` / `major` | computes the version, builds the api, worker and ui images once, fails on fixable HIGH/CRITICAL vulnerabilities, writes an SPDX SBOM per image, pushes to GHCR, creates the tag and GitHub Release, then deploys |
+| `release.yml` | **Run workflow** on `main`, bump `auto` / `patch` / `minor` / `major` | computes the version, builds the api, worker, ui and mock-shop images once (the mock shop runs only beside a demo merchant), fails on fixable HIGH/CRITICAL vulnerabilities, writes an SPDX SBOM per image, pushes to GHCR, creates the tag and GitHub Release, then deploys |
 | `deploy.yml` | called by release/rollback, or run by hand with a version | checks the images exist, copies that tag's `deploy/vps` files to the server, runs `deploy.sh`, posts the result |
 | `rollback.yml` | **Run workflow** with an earlier version | refuses without the schema confirmation, lists migrations added since that version, then runs `deploy.yml` |
 

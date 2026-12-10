@@ -63,6 +63,19 @@ set_if_empty() { # key, value
 sed -i "s|^ACME_EMAIL=ops@example.ge$|ACME_EMAIL=$email|" "$env_file"
 # The console opens only to this machine's address until the operator widens it.
 set_if_empty ADMIN_ALLOWED_IPS "$(my_ip)/32"
+# The mock shop's overlay (deploy/vps/compose.mock-shop.yml): its own key and webhook secret, never
+# the development defaults, which are public. up.sh fills in SHOP_DOMAIN.
+if [ "$(merchant_setting mock_shop false)" = true ] && ! grep -q '^COMPOSE_FILE=' "$env_file"; then
+  cat >> "$env_file" << EOF
+
+# The mock shop beside the gateway (compose.mock-shop.yml).
+COMPOSE_FILE=compose.yml:compose.mock-shop.yml
+SHOP_DOMAIN=
+MOCK_SHOP_API_KEY=$(openssl rand -hex 24)
+MOCK_SHOP_WEBHOOK_SECRET=$(openssl rand -hex 24)
+EOF
+  echo "added    the mock shop's settings"
+fi
 
 step "next"
 cat << EOF

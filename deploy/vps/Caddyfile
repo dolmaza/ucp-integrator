@@ -56,3 +56,7 @@
 		}
 	}
 }
+
+# Sites an overlay adds (compose.mock-shop.yml mounts one). Without an overlay the folder is absent:
+# Caddy logs that the pattern matched no file and carries on.
+import sites/*.caddy
