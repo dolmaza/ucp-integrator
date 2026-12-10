@@ -9396,20 +9396,20 @@
     "semantic_hash": ""
   },
   ".github/workflows/deploy.yml": {
-    "mtime": 1796938983.6058109,
-    "seen": 1796939120.4510381,
+    "mtime": 1796939598.010204,
+    "seen": 1796939743.0108402,
     "ast_hash": "3eda4596254538d093103b608d547e7d",
     "semantic_hash": ""
   },
   ".github/workflows/release.yml": {
-    "mtime": 1796939082.780421,
-    "seen": 1796939120.4510381,
+    "mtime": 1796939598.010204,
+    "seen": 1796939743.0108402,
     "ast_hash": "6873ff48d7a98eec908022c00b031e1b",
     "semantic_hash": ""
   },
   ".github/workflows/rollback.yml": {
-    "mtime": 1796938984.3834302,
-    "seen": 1796939120.4510381,
+    "mtime": 1796939598.010204,
+    "seen": 1796939743.0108402,
     "ast_hash": "63f7c1c64c613e566885e439ca966d02",
     "semantic_hash": ""
   },
@@ -9426,8 +9426,8 @@
     "semantic_hash": ""
   },
   "docs/cicd/PIPELINE.md": {
-    "mtime": 1796939082.7777784,
-    "seen": 1796939120.4667122,
+    "mtime": 1796939598.013873,
+    "seen": 1796939743.021627,
     "ast_hash": "83d5c66f423f1705c6823885ad30f24a",
     "semantic_hash": ""
   },
@@ -9438,15 +9438,15 @@
     "semantic_hash": ""
   },
   "docs/runbooks/deploy-vps.md": {
-    "mtime": 1796939082.779866,
-    "seen": 1796939120.4667122,
-    "ast_hash": "72f2e9438bdfd54e49b83e67ea5087a1",
+    "mtime": 1796939702.9608028,
+    "seen": 1796939743.021627,
+    "ast_hash": "ffb6c750f1c1eb191f9d605d7a0d9bd6",
     "semantic_hash": ""
   },
   "docs/runbooks/merchant-onboarding.md": {
-    "mtime": 1796660572.1448293,
-    "seen": 1796915168.573463,
-    "ast_hash": "34e50b2d79d8746df3b7da071d130e43",
+    "mtime": 1796939702.9608028,
+    "seen": 1796939743.021627,
+    "ast_hash": "9cfad070174d2989c640105da64f6f95",
     "semantic_hash": ""
   },
   "docs/security/threat-model.md": {
@@ -10062,8 +10062,8 @@
     "semantic_hash": ""
   },
   "tools/infra/lib.sh": {
-    "mtime": 1796939017.8950624,
-    "seen": 1796939120.4510381,
+    "mtime": 1796939598.15332,
+    "seen": 1796939743.0031443,
     "ast_hash": "84ccb15976464a79eecd39e74311dbc0",
     "semantic_hash": ""
   },
@@ -10074,15 +10074,15 @@
     "semantic_hash": ""
   },
   "docs/plans/on-demand-infrastructure.md": {
-    "mtime": 1796939082.778828,
-    "seen": 1796939120.4667122,
-    "ast_hash": "f235340337d001dbd53ce5faa7713c6c",
+    "mtime": 1796939702.9608028,
+    "seen": 1796939743.021627,
+    "ast_hash": "0d504fec816a569e9682f1dedeba5cce",
     "semantic_hash": ""
   },
   "infra/README.md": {
-    "mtime": 1796939082.7783003,
-    "seen": 1796939120.4667122,
-    "ast_hash": "d1a7520f42181f0642f35325da6e0b13",
+    "mtime": 1796939756.2774382,
+    "seen": 1796939793.7002065,
+    "ast_hash": "15da23a081fbbdc545ca81e3f18a0164",
     "semantic_hash": ""
   },
   "deploy/vps/park.sh": {
@@ -10104,26 +10104,26 @@
     "semantic_hash": ""
   },
   "tools/infra/down.sh": {
-    "mtime": 1796939019.7006721,
-    "seen": 1796939120.4510381,
+    "mtime": 1796939598.15332,
+    "seen": 1796939743.0031443,
     "ast_hash": "74240b9dba3997d429873a2f250af60d",
     "semantic_hash": ""
   },
   "tools/infra/new-merchant.sh": {
-    "mtime": 1796939018.3527641,
-    "seen": 1796939120.4510381,
+    "mtime": 1796939598.1556675,
+    "seen": 1796939743.0031443,
     "ast_hash": "408df41a1f51666fd8676a153f251ca5",
     "semantic_hash": ""
   },
   "tools/infra/status.sh": {
-    "mtime": 1796939020.1138885,
-    "seen": 1796939120.4510381,
+    "mtime": 1796939598.1556675,
+    "seen": 1796939743.0031443,
     "ast_hash": "3ea33914009cc01c319a922f883235cc",
     "semantic_hash": ""
   },
   "tools/infra/up.sh": {
-    "mtime": 1796939018.7984335,
-    "seen": 1796939120.4510381,
+    "mtime": 1796939598.1556675,
+    "seen": 1796939743.0031443,
     "ast_hash": "07b89ba023b7e6e387557e047d78b656",
     "semantic_hash": ""
   },
@@ -10137,6 +10137,24 @@
     "mtime": 1796938946.763702,
     "seen": 1796939120.4667122,
     "ast_hash": "cd13f299350cf680165cc55cdf656680",
+    "semantic_hash": ""
+  },
+  "tools/infra/remove-merchant.sh": {
+    "mtime": 1796939643.6379602,
+    "seen": 1796939743.0031443,
+    "ast_hash": "f330144fcbe161c904438ea1c0bfabcc",
+    "semantic_hash": ""
+  },
+  "docs/adr/0020-on-demand-merchant-infrastructure.md": {
+    "mtime": 1796939701.9848611,
+    "seen": 1796939743.021627,
+    "ast_hash": "6b8e72a2bc7fa7561fa4f4df5c66abf0",
+    "semantic_hash": ""
+  },
+  "docs/runbooks/on-demand-merchants.md": {
+    "mtime": 1796939756.2774382,
+    "seen": 1796939793.686228,
+    "ast_hash": "6c6fd1c0bc69e704ce8362c5aaefd7bc",
     "semantic_hash": ""
   }
 }

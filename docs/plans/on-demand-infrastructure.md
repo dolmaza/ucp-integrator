@@ -112,6 +112,9 @@ One pull request each. Each ends with a check.
    New ADR-0020 recording D1 to D16; update `deploy-vps.md`, `PIPELINE.md` and `merchant-onboarding.md`; add a
    runbook `on-demand-merchants.md`; add `remove-merchant.sh`.
    - Done when no document names the hand-built server as current and the billing page shows only what `status.sh` lists.
+   - Status: ADR-0020, `docs/runbooks/on-demand-merchants.md` and `remove-merchant.sh` are written. Still open: the
+     full down and up of `demo` with timings, and deleting the hand-built Droplet. Both wait on the one-time setup,
+     the domain and a first release.
 
 ## 5. Facts (phase 1)
 

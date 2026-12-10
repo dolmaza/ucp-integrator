@@ -18,6 +18,10 @@ One store, one server, Docker Compose, Caddy for TLS (ADR-0010, ADR-0019). The f
                           Postgres · Redis · RabbitMQ
 ```
 
+> Merchants on DigitalOcean are built, turned off and on, and removed by scripts:
+> [on-demand-merchants.md](on-demand-merchants.md). Sections 1 and 2 below are for a server you build by hand;
+> the rest applies to both.
+
 ## 1. Server
 
 | | Minimum | Comfortable |
