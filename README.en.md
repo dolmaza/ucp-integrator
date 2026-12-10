@@ -92,24 +92,22 @@ Everything touching security, authorization, pricing, mandates, and payment — 
 | UCP Integrator API & Worker (`.NET 10`), `/.well-known/ucp`, UCP REST & MCP transport, `/complete`, orders, OAuth Identity Linking, Outbox/Webhooks | **Real** (passes the official UCP conformance suite in CI) |
 | Declarative HTTP Connector (JSONPath + Scriban), WooCommerce adapter & PHP companion plugin, React 19 Admin UI (`ka`/`en`) | **Real** |
 | Security: two-way RFC 9421 signing, Agent Approval, AP2 mandate verification, AES-GCM Vault, PII encryption, masked Audit Log | **Real** |
-| Claude MCP Connector (`backend/ucp-connector/`): Streamable HTTP MCP, MCP App card, Vault, RFC 9421 | **Real** |
 | Demo store & payments | **Test/Sandbox.** Reference mock shop (`backend/ucp-integrator-mock-shop`, REST API + payments + webhooks) and sandbox card tokens (WooCommerce dev stack is also tested in CI). No real money or card data anywhere |
-| AI model | Shopper's own Claude on `claude.ai` via Custom Connector |
+| AI model | Not bundled — any UCP/MCP agent (e.g. Claude) connects over UCP REST (`/ucp/v1`) or MCP (`/ucp/mcp`) |
 
 ## Technologies, AI models and protocols
 
 | Component | Version | Purpose |
 | --- | --- | --- |
 | UCP & AP2 | `2026-08-25` / `v0.2` | Commerce protocol (catalog, cart, checkout, `/complete`, fulfillment, discount, orders) & payment mandates |
-| MCP & MCP Apps (`io.modelcontextprotocol/ui`) | `2026-01-26` | Agent transport and in-chat offer card |
+| MCP (Streamable HTTP, `/ucp/mcp`) | `2025-11-25` | Agent transport |
 | RFC 9421 / RFC 9530 / RFC 7638 | — | Two-way HTTP signatures (ES256 / Ed25519), `Content-Digest`, JWK thumbprints |
 | .NET, ASP.NET Core, EF Core, Dapper, BouncyCastle, Scriban, JsonPath.Net | `10.0` | UCP Integrator API, Worker & Mock Shop (Clean Architecture) |
 | PostgreSQL, Redis, RabbitMQ | — | Database, cache, Outbox & Order Webhooks |
 | React, TypeScript, Vite, Tailwind, TanStack | `React 19` | Admin UI (`ka` / `en`) |
 | PHP / WooCommerce Plugin | `PHP 8.1+` | Companion plugin for WooCommerce stores |
-| Python, FastAPI, MCP SDK, `cryptography`, SQLite (`backend/ucp-connector/`) | `3.13` / `2.3` | Claude MCP shopping connector |
 | Docker Compose, Caddy, OpenTelemetry, Grafana, Prometheus, Tempo, Loki, k6 | Caddy `2.10` | Deployment, automatic HTTPS, observability & load testing |
-| Claude (Anthropic) | `claude.ai` | Shopping AI agent (Tool Calling, Custom Connector) |
+| Claude (Anthropic) | — | Example shopping AI agent (tool calling over MCP) |
 
 ## Error scenarios
 
@@ -125,25 +123,7 @@ Everything touching security, authorization, pricing, mandates, and payment — 
 | Store or agent webhook delivery failure | Worker delivers from Outbox via RabbitMQ (retries + polling fallback); inbound store webhooks are HMAC-verified |
 | Malicious URL / SSRF attempt in connector or agent profile | Outbound HTTP calls are SSRF-guarded and block internal networks |
 
-## Claude MCP Connector integration (`backend/ucp-connector/`)
-
-To test UCP Integrator with a real AI agent, this repository includes the **Claude MCP Connector** ([`backend/ucp-connector/README.en.md`](backend/ucp-connector/README.en.md)): a shopper adds it once to `claude.ai` as a custom connector and stores their address and sandbox card in an encrypted vault. In chat, Claude calls UCP Integrator with RFC 9421-signed UCP requests, searches the catalog, clarifies details, and renders an in-chat MCP App offer card with 1–3 options — the shopper presses **Accept** themselves (using a one-time token invisible to the model), the connector calls UCP Integrator's `/checkout-sessions/{id}/complete` with the card token, the store creates the order and charges through its PSP, and Claude never sees any card or personal data.
-
-- **Live AI Connector:** https://ucp-gateway-ge.swedencentral.cloudapp.azure.com/ (register on the platform)
-- **Add to `claude.ai`:** register → add an address (`სახლი`) and sandbox cards (`4111 1111 1111 1111` approve / `4000 0000 0000 0002` decline) → generate the connector URL on the Dashboard → in `claude.ai`, go to **Settings → Connectors → Add custom connector** and paste the URL.
-- **Example chat scenarios** (keep [Admin UI](https://admin.207-154-208-228.sslip.io/) open alongside):
-
-| # | Prompt | Result |
-| --- | --- | --- |
-| 1 | `მაჩვენე საფერავი` | Shows `საფერავი 2021` (34.50 GEL); Admin shows signed `catalog.search` |
-| 2 | `ღვინო მიყიდე` | Does not buy vaguely — clarifies wine (`საფერავი 2021` / `ქინძმარაული`), quantity, and budget, then shows offer card → **Accept** creates a paid order |
-| 3 | `ჩურჩხელა მიყიდე, ბარათით „უარყოფილი“` → **Accept** | `/complete` returns `payment_failed`; offer remains open |
-| 4 | `რა სტატუსშია ჩემი შეკვეთა?` | Returns order number, line items, and status (`GET /orders/{id}`) |
-
-See [`backend/ucp-connector/README.en.md`](backend/ucp-connector/README.en.md) and [`backend/ucp-connector/docs/demo/scenarios.md`](backend/ucp-connector/docs/demo/scenarios.md) for full setup and scenario details.
-
 ## Further documentation
 
 - **UCP Integrator:** [Developer guide](docs/developer-guide.md) · [Plan](docs/PLAN.md) · [ADRs](docs/adr/) · [Connector mapping](docs/connectors/MAPPING.md) · [Merchant onboarding](docs/runbooks/merchant-onboarding.md) · [VPS runbook](docs/runbooks/deploy-vps.md) · [Threat model](docs/security/threat-model.md) · [Performance baseline](docs/performance/baseline.md) · [Georgia e-commerce research](docs/research/georgia-ecommerce-market/REPORT.md)
-- **Claude MCP Connector:** [`backend/ucp-connector/README.en.md`](backend/ucp-connector/README.en.md) · [Security](backend/ucp-connector/docs/security.md) · [Deployment](backend/ucp-connector/docs/deployment.md)
 - **Demo & languages:** [Demo video (MP4)](docs/demo-video/ucp-integrator-demo-ka.mp4) · [ქართული README](README.md)
