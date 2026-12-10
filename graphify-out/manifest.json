@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/src/Infrastructure/UcpIntegrator.Infrastructure.csproj": {
-    "mtime": 1796494006.021382,
-    "seen": 1796497753.3244507,
-    "ast_hash": "2a9732e9c153c40e1e9fb6c45f78e7ab",
+    "mtime": 1796915647.5348644,
+    "seen": 1796915872.9370172,
+    "ast_hash": "e882dc281e69a9f4cfe7e3b0e62234f8",
     "semantic_hash": ""
   },
   "backend/ucp-integrator-api/tests/Api.EndToEndTests/LivenessProbeTests.cs": {
@@ -9576,9 +9576,9 @@
     "semantic_hash": ""
   },
   "docs/developer-guide.md": {
-    "mtime": 1796915116.1924257,
-    "seen": 1796915168.573463,
-    "ast_hash": "47eed29e8910a14c66d5003959b8465d",
+    "mtime": 1796915174.02444,
+    "seen": 1796915873.033419,
+    "ast_hash": "eabe764fe79c3619aa5d588d8308e43a",
     "semantic_hash": ""
   },
   "docs/research/georgia-ecommerce-market/REPORT.md": {
