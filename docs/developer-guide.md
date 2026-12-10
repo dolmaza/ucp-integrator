@@ -1,6 +1,6 @@
 # Developer Guide — UCP Integrator
 
-Detailed local setup, service ports, seeded admin accounts, production settings, and containerless development commands for **UCP Integrator**. See [README.md](../README.md) ([English](../README.en.md)) for the project overview, architecture, and AI Connector (`backend/ucp-connector/`) setup.
+Detailed local setup, service ports, seeded admin accounts, production settings, and containerless development commands for **UCP Integrator**. See [README.md](../README.md) ([English](../README.en.md)) for the project overview and architecture.
 
 ## Repository layout
 
@@ -8,7 +8,6 @@ Detailed local setup, service ports, seeded admin accounts, production settings,
 backend/ucp-integrator-api/                 .NET 10 API & Worker (Clean Architecture: Domain, Application, Infrastructure, Api, BuildingBlocks)
 backend/ucp-integrator-mock-shop/           Reference store platform (REST, API key, payments, webhooks) for the connector
 backend/ucp-integrator-woocommerce-plugin/  PHP companion plugin ("UCP Integrator Connector")
-backend/ucp-connector/                      Python MCP shopping gateway, AES-GCM Vault, MCP App offer card & RFC 9421 UCP client
 frontend/ucp-integrator-ui/                 React 19 admin UI (en + ka)
 deploy/                                     Local observability configs (OTel Collector, Tempo, Grafana); vps/: production bundle
 docs/                                       Plan, ADRs, constitutions, connector mapping, runbooks, threat model, demo video, research
@@ -102,10 +101,6 @@ npm run api:generate                         # regenerate Zod contract schemas f
 # mock shop
 cd backend/ucp-integrator-mock-shop
 dotnet test && dotnet run --project src/MockShop   # http://localhost:5080
-
-# AI connector
-cd backend/ucp-connector
-uv sync && uv run pytest
 ```
 
 The UI keeps the access token in memory only; the refresh token is an HttpOnly cookie scoped to `/admin/auth`, so a reload restores the session through `POST /admin/auth/refresh`. Point the UI at another API with `VITE_API_URL` (and add that UI origin to the API's `Cors:AllowedOrigins`).
