@@ -1,9 +1,9 @@
 # Graph Report - ucp-integrator  (2026-12-11)
 
 ## Corpus Check
-- 1665 files · ~940,455 words
+- 1665 files · ~941,107 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 46 file(s) not represented in the graph (top: (none) 22, .woff2 7, .props 4)
+- Unclassified: 47 file(s) not represented in the graph (top: (none) 22, .woff2 7, .props 4)
 
 ## Summary
 - 10456 nodes · 30842 edges · 373 communities (309 shown, 64 thin omitted)
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b2c889df`
+- Built from commit: `13e3baf6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1677,11 +1677,11 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `UcpOutcome` be split into smaller, more focused modules?**
   _Cohesion score 0.07268170426065163 - nodes in this community are weakly interconnected._
 - **Why does `error()` connect `live.md` to `UcpObservation`, `Orders.php`?**
-  _High betweenness centrality (0.132) - this node is a cross-community bridge._
+  _High betweenness centrality (0.131) - this node is a cross-community bridge._
 - **Should `apiRequest` be split into smaller, more focused modules?**
   _Cohesion score 0.05255613951266125 - nodes in this community are weakly interconnected._
 - **Why does `Decision` connect `UcpObservation` to `HttpContext`, `live.md`, `UcpPipeline`?**
-  _High betweenness centrality (0.130) - this node is a cross-community bridge._
+  _High betweenness centrality (0.129) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

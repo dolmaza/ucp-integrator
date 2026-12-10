@@ -98,6 +98,9 @@ One pull request each. Each ends with a check.
    and a Caddy site `shop.<merchant>.<zone>` that serves only the hosted payment page paths; the mock shop's API is
    reachable on the edge network only.
    - Done when the demo merchant's mock-shop connector passes "Test all operations" and is published.
+   - Status: written. The overlay is switched on by `COMPOSE_FILE` in the merchant's `.env`, so `deploy.sh` and the
+     other scripts need no change. Compose renders with and without it and Caddy validates both Caddyfile shapes;
+     not run on a server yet.
 5. **Workflows per merchant.** `deploy.yml` and `rollback.yml` take a merchant and use its Environment;
    `release.yml` deploys to every Environment with `LIVE=true`. Each starts with a "merchant is live" step.
    - Done when a release skips a sleeping merchant and deploys to a live one after approval.

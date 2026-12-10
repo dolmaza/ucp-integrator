@@ -64,7 +64,7 @@ jobs:
       # .env and secrets/ live only on the server and are never copied.
       - name: Copy this version's compose file and scripts
         run: |
-          scp deploy/vps/compose.yml deploy/vps/Caddyfile deploy/vps/.env.example deploy/vps/*.sh \
+          scp deploy/vps/compose*.yml deploy/vps/Caddyfile* deploy/vps/.env.example deploy/vps/*.sh \
             "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
       - name: Deploy
         # Expanded here on purpose: the server gets the literal path and version.

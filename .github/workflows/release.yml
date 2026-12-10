@@ -1,4 +1,4 @@
-# Cuts a release from main (docs/cicd/PIPELINE.md): the next semver from Conventional Commits, the three images
+# Cuts a release from main (docs/cicd/PIPELINE.md): the next semver from Conventional Commits, the images
 # built once, scanned, given an SBOM and pushed to GHCR, then the tag and GitHub Release, then the production deploy.
 # A release is the only way anything is deployed; pushes and pull requests only run ci.yml.
 name: release
@@ -74,6 +74,10 @@ jobs:
           - name: ui
             context: frontend/ucp-integrator-ui
             file: frontend/ucp-integrator-ui/Dockerfile
+          # Runs only beside a demo merchant's gateway (deploy/vps/compose.mock-shop.yml), never for a real store.
+          - name: mock-shop
+            context: backend/ucp-integrator-mock-shop
+            file: backend/ucp-integrator-mock-shop/src/MockShop/Dockerfile
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
