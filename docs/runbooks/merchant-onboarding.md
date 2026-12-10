@@ -1,7 +1,7 @@
 # Merchant onboarding: from a fresh install to the first agent order
 
 For the store's integration engineer and its operations staff, once the gateway runs
-([deploy runbook](deploy-vps.md)). Every step happens in the admin console on the admin host. The **Overview** page
+([deploy runbook](deploy-vps.md), or [merchants on demand](on-demand-merchants.md) when the scripts built it). Every step happens in the admin console on the admin host. The **Overview** page
 shows the same path under "Path to the first agent checkout", with a link to the area for each step.
 
 | # | Step | Where | Who |

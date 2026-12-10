@@ -13,6 +13,7 @@ demand. The design and its phases are in
 | `tools/infra/up.sh`, `down.sh` | Bring a merchant up with its parked data; park it and destroy what is billed |
 | `tools/infra/status.sh` | Every merchant: on or off, cost, what is parked |
 | `tools/infra/allow-my-ip.sh` | Reopens SSH to a live merchant after your address changed |
+| `tools/infra/remove-merchant.sh` | Removes a merchant that is off, for good |
 | `tools/infra/tofu.sh` | Runs OpenTofu on a stack with the secrets loaded and the state on R2 |
 | `tools/infra/lib.sh` | Shared helpers, sourced by the scripts |
 | `tools/infra/tofu.env.example` | Template for `~/.ucp-integrator/tofu.env` |
@@ -65,7 +66,12 @@ tools/infra/up.sh demo                                         # about 10 minute
 tools/infra/down.sh demo --dry-run                             # rehearse a down; stops nothing
 tools/infra/down.sh demo                                       # park and destroy; $0 on DigitalOcean
 tools/infra/status.sh
+tools/infra/remove-merchant.sh demo                             # for good: dumps, bucket, state, environment
 ```
+
+The operator's runbook, with what to do when a step fails, is
+[docs/runbooks/on-demand-merchants.md](../docs/runbooks/on-demand-merchants.md); the decisions are in
+[ADR-0020](../docs/adr/0020-on-demand-merchant-infrastructure.md).
 
 Its hostnames are `agents.<merchant>.<zone>` and `admin.<merchant>.<zone>`.
 
