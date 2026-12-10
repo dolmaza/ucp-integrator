@@ -1,3 +1,0 @@
-{$PUBLIC_HOST} {
-	reverse_proxy gateway:8787
-}
