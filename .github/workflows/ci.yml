@@ -233,3 +233,22 @@ jobs:
       - name: Vulnerable npm packages (runtime)
         working-directory: frontend/ucp-integrator-ui
         run: npm audit --omit=dev --audit-level=high
+
+  # The OpenTofu stacks and the scripts that run them (infra/README.md). Offline: no backend, no credentials.
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.10.6
+      - name: Format
+        run: tofu fmt -check -recursive -diff infra/tofu
+      - name: Validate
+        run: |
+          for stack in infra/tofu/*/; do
+            tofu -chdir="$stack" init -backend=false -input=false
+            tofu -chdir="$stack" validate
+          done
+      - name: Shellcheck
+        run: shellcheck -x tools/infra/*.sh

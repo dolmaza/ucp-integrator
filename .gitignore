@@ -74,3 +74,8 @@ deploy/digitalocean/.provisioned/
 
 # Impeccable build scratch: comp measurements, crops and plate sources (15 MB)
 .impeccable/build/
+
+# OpenTofu (infra/tofu): providers, saved plans, and state, which lives encrypted on R2
+infra/tofu/**/.terraform/
+infra/tofu/**/*.tfplan
+infra/tofu/**/*.tfstate*

@@ -366,9 +366,9 @@
     "semantic_hash": "e40ffdca893cfe97614b06f68204212d"
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1796555363.7217402,
-    "seen": 1796562516.4101617,
-    "ast_hash": "feb05a21bd297e76f06a88274bbf297b",
+    "mtime": 1796935559.3887358,
+    "seen": 1796935620.957978,
+    "ast_hash": "e1c99ef83ad7d38f6571f9a3421d232d",
     "semantic_hash": ""
   },
   "README.md": {
@@ -10059,6 +10059,30 @@
     "mtime": 1796660572.1506343,
     "seen": 1796915168.573463,
     "ast_hash": "32b1c247240958a1db47462bef727897",
+    "semantic_hash": ""
+  },
+  "tools/infra/lib.sh": {
+    "mtime": 1796935475.3334594,
+    "seen": 1796935620.9562159,
+    "ast_hash": "33a2a616c10e07bda5b14e34cd5801ab",
+    "semantic_hash": ""
+  },
+  "tools/infra/tofu.sh": {
+    "mtime": 1796935475.604889,
+    "seen": 1796935620.9562159,
+    "ast_hash": "9e346a9728a3287d8762411608abf504",
+    "semantic_hash": ""
+  },
+  "docs/plans/on-demand-infrastructure.md": {
+    "mtime": 1796935562.609517,
+    "seen": 1796935620.9736736,
+    "ast_hash": "df5691e58f874567ed582f572527e7e1",
+    "semantic_hash": ""
+  },
+  "infra/README.md": {
+    "mtime": 1796935559.9609044,
+    "seen": 1796935620.9736736,
+    "ast_hash": "9609c8141d2cd7dcd76d8439cc0e60fb",
     "semantic_hash": ""
   }
 }
