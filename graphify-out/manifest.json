@@ -9438,14 +9438,14 @@
     "semantic_hash": ""
   },
   "docs/runbooks/deploy-vps.md": {
-    "mtime": 1796939702.9608028,
-    "seen": 1796939743.021627,
+    "mtime": 1796973075.0219607,
+    "seen": 1796973260.71181,
     "ast_hash": "ffb6c750f1c1eb191f9d605d7a0d9bd6",
     "semantic_hash": ""
   },
   "docs/runbooks/merchant-onboarding.md": {
-    "mtime": 1796939702.9608028,
-    "seen": 1796939743.021627,
+    "mtime": 1796973075.0219607,
+    "seen": 1796973260.71181,
     "ast_hash": "9cfad070174d2989c640105da64f6f95",
     "semantic_hash": ""
   },
@@ -10074,14 +10074,14 @@
     "semantic_hash": ""
   },
   "docs/plans/on-demand-infrastructure.md": {
-    "mtime": 1796939702.9608028,
-    "seen": 1796939743.021627,
+    "mtime": 1796973075.0202525,
+    "seen": 1796973260.696152,
     "ast_hash": "0d504fec816a569e9682f1dedeba5cce",
     "semantic_hash": ""
   },
   "infra/README.md": {
-    "mtime": 1796939756.2774382,
-    "seen": 1796939793.7002065,
+    "mtime": 1796973075.1226351,
+    "seen": 1796973260.71181,
     "ast_hash": "15da23a081fbbdc545ca81e3f18a0164",
     "semantic_hash": ""
   },
@@ -10140,21 +10140,27 @@
     "semantic_hash": ""
   },
   "tools/infra/remove-merchant.sh": {
-    "mtime": 1796939643.6379602,
-    "seen": 1796939743.0031443,
+    "mtime": 1796973075.1226351,
+    "seen": 1796973260.696152,
     "ast_hash": "f330144fcbe161c904438ea1c0bfabcc",
     "semantic_hash": ""
   },
   "docs/adr/0020-on-demand-merchant-infrastructure.md": {
-    "mtime": 1796939701.9848611,
-    "seen": 1796939743.021627,
+    "mtime": 1796973075.0185921,
+    "seen": 1796973260.696152,
     "ast_hash": "6b8e72a2bc7fa7561fa4f4df5c66abf0",
     "semantic_hash": ""
   },
   "docs/runbooks/on-demand-merchants.md": {
-    "mtime": 1796939756.2774382,
-    "seen": 1796939793.686228,
+    "mtime": 1796973075.0219607,
+    "seen": 1796973260.71181,
     "ast_hash": "6c6fd1c0bc69e704ce8362c5aaefd7bc",
+    "semantic_hash": ""
+  },
+  "docs/plans/on-demand-infrastructure-test-checklist.md": {
+    "mtime": 1796973084.8689384,
+    "seen": 1796973260.696152,
+    "ast_hash": "d0c77bc4656c7f522d029cb325d2a25a",
     "semantic_hash": ""
   }
 }
